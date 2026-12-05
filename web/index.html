@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en" data-course="dsa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Line</title>
+<meta name="description" content="DSA interview prep and AAOS SDV, with a Kotlin playground and an AI coach">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Line">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise training tool; professional and quiet, the work is the hero
+   IDEA: a well-made learning product: a route of lessons, cards, one accent per course
+   PICTURE: progress ring + the lesson path; step-by-step visualizers inside lessons
+   COLOUR and TYPE: neutral greys, one accent (per site), green for done, red for errors; Geist + Geist Mono
+   LAYOUT: one 960px column, soft cards, generous spacing, sticky slim header */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#0c0d10);--panel:light-dark(#ffffff,#15171b);--ink:light-dark(#101217,#eceef2);
+--muted:light-dark(#646a75,#9096a1);--line:light-dark(#e4e6ea,#262930);--soft:light-dark(#f0f2f5,#1c1f24);
+--ok:light-dark(#15803d,#34d399);--oksoft:light-dark(#e7f6ec,#11291f);--bad:light-dark(#d92d20,#f87171);--badsoft:light-dark(#fdeceb,#2d1515);
+--accsoft:color-mix(in srgb,var(--acc) 12%,var(--panel));--accline:color-mix(in srgb,var(--acc) 45%,var(--line));
+--onsolid:light-dark(#fff,#0c0d10);--r:16px;--shadow:light-dark(0 1px 2px rgba(15,18,25,.05),0 0 0 rgba(0,0,0,0))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(28px,5vw,40px);font-weight:700}h2{font-size:clamp(20px,3vw,24px);font-weight:650}h3{font-size:18px;font-weight:650}
+.wrap{max-width:960px;margin:0 auto;padding-inline:max(4vw,16px)}
+.band{padding-block:clamp(20px,3.5vw,40px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"Geist Mono",ui-monospace,monospace;font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px}
+pre{font:13.5px/1.6 "Geist Mono",ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);padding:14px 16px;border-radius:12px;margin:14px 0}
+pre code{background:none;padding:0;font-size:inherit}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.mark i{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;flex:none}
+.mark i svg{width:16px;height:16px;color:var(--onacc)}
+.stats{margin-left:auto;display:flex;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line);background:var(--panel);border-radius:999px;font-size:13px;white-space:nowrap}
+.pill b{font-weight:650;font-variant-numeric:tabular-nums}.pill .lab,.pill .sub{color:var(--muted);font-size:12.5px}.pill .sub{margin-left:-4px}
+.pill svg{width:15px;height:15px;flex:none}
+.pill.streak svg{color:#f97316}.pill.tot svg{color:var(--acc)}
+.mini{transform:rotate(-90deg)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;border-radius:12px;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{border-color:var(--accline)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.btn.pri:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+.btn.big{min-height:50px;padding:0 22px;font-size:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:is(.btn,a,textarea,input,.opt,summary):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* hero */
+.hcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px);box-shadow:var(--shadow)}
+.eyebrow{margin:0 0 8px;color:var(--muted);font-size:14px;font-weight:500}
+.sub{margin:8px 0 0;color:var(--muted);font-size:16px}
+.upnext{margin:22px 0 0;padding:14px 16px;border-radius:14px;background:var(--accsoft);border:1px solid var(--accline);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.upnext small{display:block;color:var(--muted);font-size:13px}.upnext b{font-size:17px;font-weight:650}
+.meta{margin:14px 0 0;color:var(--muted);font-size:13px}
+.ring{position:relative;width:148px;height:148px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .rv b{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1}.ring .rv small{color:var(--muted);font-size:12px;margin-top:4px}
+/* path */
+.sec{margin:34px 0 14px;font-size:15px;font-weight:650;color:var(--muted)}
+.unit{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.uh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start}
+.num{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:17px;background:var(--accsoft);color:var(--acc);font-variant-numeric:tabular-nums}
+.num svg{width:20px;height:20px}
+.unit.complete .num{background:var(--oksoft);color:var(--ok)}
+.topics{color:var(--muted);margin:4px 0 0;font-size:14px;line-height:1.45}
+.ufrac{font-size:13px;color:var(--muted);white-space:nowrap;padding-top:4px}
+.ubar{height:6px;border-radius:99px;background:var(--soft);margin:16px 0 6px;overflow:hidden}
+.ubar span{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .4s}
+.unit.complete .ubar span{background:var(--ok)}
+.stops{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.stops:before{content:"";position:absolute;left:17px;top:22px;bottom:22px;width:2px;background:var(--line)}
+.stop{position:relative}
+.stop a,.stop span.lk{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 10px 8px 0;text-decoration:none;border-radius:12px}
+.stop a:hover{background:var(--soft)}
+.dot{position:relative;z-index:1;flex:none;width:36px;display:grid;place-items:center}
+.dot i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.dot svg{width:13px;height:13px}
+.stop.done .dot i{background:var(--ok);border-color:var(--ok);color:var(--onsolid)}
+.stop.next .dot i{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 5px var(--accsoft);color:var(--onacc)}
+.stop.lock .dot i{color:var(--muted)}
+.stop.open .dot i{border-color:var(--accline)}
+.tt{flex:1;font-weight:550;font-size:15px;line-height:1.35}
+.stop.lock .tt{color:var(--muted);font-weight:450}
+.st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;color:var(--muted);background:var(--soft)}
+.stop.done .st{color:var(--ok);background:var(--oksoft)}.stop.next .st{color:var(--onacc);background:var(--acc)}
+.soon{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.soon .unit{margin:0;padding:14px 16px;box-shadow:none;background:transparent}
+.soon .num{width:34px;height:34px;font-size:14px;border-radius:10px;background:var(--soft);color:var(--muted)}
+.soon h2{font-size:15px;font-weight:600}.soon .topics{font-size:13px}
+.note{background:var(--accsoft);border:1px solid var(--accline);padding:14px 16px;border-radius:14px;margin:18px 0 0}
+details{margin:28px 0 10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 18px}
+summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center}
+details p{color:var(--muted);font-size:15px}
+.src a{color:var(--acc)}
+/* lesson */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;min-height:44px}
+.back:hover{color:var(--ink)}
+.kick{color:var(--muted);margin:6px 0 8px;font-size:14px}
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0}
+.chip{font-size:13px;font-weight:550;padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--oksoft);border-color:transparent;color:var(--ok)}
+section.part{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,3vw,28px);margin-top:16px;box-shadow:var(--shadow)}
+.plabel{font-size:13px;font-weight:600;color:var(--acc);margin:0 0 10px;letter-spacing:.01em}
+.card p{margin:12px 0;max-width:70ch}
+.card p:first-of-type{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}
+td,th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px}
+/* visualizer */
+.viz{background:var(--soft);border-radius:14px;padding:16px;outline:none}
+.stage{overflow-x:auto;padding-bottom:4px}
+.vrow{display:flex;align-items:flex-end;gap:10px;margin:8px 0}
+.vlab{width:56px;flex:none;font-size:12px;color:var(--muted);padding-bottom:26px;text-align:right;font-weight:500}
+.cells{display:flex;gap:5px}
+.cell{width:42px;flex:none;text-align:center}
+.cell i{display:block;font-style:normal;font-size:11px;color:var(--muted);height:16px}
+.cell b{display:flex;align-items:center;justify-content:center;height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font:600 14px "Geist Mono",monospace;transition:background .25s,border-color .25s,opacity .25s}
+.cell u{display:block;text-decoration:none;height:22px;font-weight:700;color:var(--acc);font-size:13px}
+.cell.empty b{border-style:dashed;color:var(--muted);background:transparent}
+.cell.dim b{opacity:.3}
+.cell.act b{border-color:var(--acc);background:var(--accsoft);box-shadow:0 0 0 3px var(--accsoft)}
+.cell.win b{background:var(--accsoft);border-color:var(--accline)}
+.cell.copy b{background:var(--line)}
+.cell.ok b{border-color:var(--ok);background:var(--oksoft)}
+.vnote{min-height:3.2em;margin:12px 0 8px;font-size:15.5px}
+.vstat{font:12.5px "Geist Mono",monospace;color:var(--muted);margin-bottom:12px}
+.ctr{font:12.5px "Geist Mono",monospace;color:var(--muted);margin-left:auto}
+.grow input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.gn{font-weight:700;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.grow .gr{display:grid;grid-template-columns:96px minmax(0,1fr) 104px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.gr .gl{font:600 13px "Geist Mono",monospace;white-space:nowrap}
+.gr .gb{height:10px;background:var(--panel);border-radius:99px;overflow:hidden}
+.gr .gb span{display:block;height:100%;background:var(--acc);border-radius:99px}
+.gr.slow .gb span{background:var(--bad)}
+.gr .gt{font:12.5px "Geist Mono",monospace;text-align:right;white-space:nowrap}
+.gr.slow .gt{color:var(--bad);font-weight:600}
+/* quiz */
+.q{padding:18px 0;border-bottom:1px solid var(--line)}.q:last-child{border-bottom:0;padding-bottom:0}.q:first-child{padding-top:0}
+.q>p{margin:0 0 10px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:12px;text-align:left;min-height:48px;padding:11px 14px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;cursor:pointer;border-radius:12px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accline);background:var(--soft)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft);color:var(--muted)}
+.opt:disabled{cursor:default}
+.opt.good{border-color:var(--ok);background:var(--oksoft)}.opt.good .k{background:var(--ok);color:var(--onsolid)}
+.opt.bad{border-color:var(--bad);background:var(--badsoft)}.opt.bad .k{background:var(--bad);color:var(--onsolid)}
+.fb{margin:10px 0 0;padding:11px 14px;font-size:14.5px;border-radius:12px}
+.fb.good{background:var(--oksoft)}.fb.bad{background:var(--badsoft)}
+/* problem */
+.ex{font:13.5px/1.55 "Geist Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;white-space:pre-wrap}
+.hint{background:var(--accsoft);border:1px solid var(--accline);padding:12px 14px;margin:8px 0;border-radius:12px;font-size:15px}
+.hint b{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.keys button{flex:none;min-width:40px;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:600 14px "Geist Mono",monospace;cursor:pointer}
+textarea{width:100%;font:15px/1.5 Geist,system-ui,sans-serif;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:11px 13px;border-radius:12px;resize:vertical}
+textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--accsoft)}
+textarea.code{font:13.5px/1.6 "Geist Mono",monospace;min-height:300px;tab-size:4;white-space:pre;overflow-x:auto;background:#0f1218;color:#e6e9ef;border-color:#0f1218;caret-color:#fff}
+.log{display:grid;gap:10px;margin:16px 0}
+.msg{padding:11px 14px;white-space:pre-wrap;font-size:14.5px;border-radius:14px;max-width:100%}
+.msg.me{background:var(--accsoft);justify-self:end;max-width:88%;border-bottom-right-radius:4px}
+.msg.coach{background:var(--soft);border-bottom-left-radius:4px}
+.verdict{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:3px 10px;margin-bottom:6px;color:var(--onsolid);background:var(--bad);border-radius:999px}
+.verdict.good{background:var(--ok)}
+.solved{background:var(--oksoft);color:var(--ok);padding:12px 16px;font-weight:600;margin:14px 0;border-radius:12px}
+.lang{font:500 12px "Geist Mono",monospace;color:var(--muted)}
+.req{font-size:14px;color:var(--muted)}
+.done-bar{position:sticky;bottom:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 0;margin-top:28px}
+.done-bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:72px;transform:translate(-50%,-8px);background:var(--ink);color:var(--bg);padding:9px 16px;font-weight:650;font-size:14px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 5px var(--accsoft)}50%{box-shadow:0 0 0 9px var(--accsoft)}}
+.stop.next .dot i{animation:pulse 2.4s ease-in-out infinite}
+@media(max-width:600px){
+ .hcard{grid-template-columns:1fr;gap:20px}.ring{width:112px;height:112px;justify-self:start;order:-1}.ring .rv b{font-size:24px}
+ .pill .lab{display:none}.pill{padding:0 9px;gap:5px}.mark span{display:none}
+ .uh{grid-template-columns:auto minmax(0,1fr)}.ufrac{grid-column:2;padding:0}
+ .unit{padding:16px}.cell{width:36px}.cell b{height:38px;font-size:13px;border-radius:9px}.vlab{width:40px}
+ .grow .gr{grid-template-columns:88px minmax(0,1fr) 84px;gap:8px}
+ .done-bar{position:static}
+ table{font-size:13.5px}
+ .stops:before{left:15px}.dot{width:32px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.dg{display:flex;gap:10px;align-items:stretch;overflow-x:auto;padding:2px 0}
+.dcol{display:flex;flex-direction:column;gap:8px;justify-content:center;flex:1 1 0;min-width:120px}
+.arr{flex:none;align-self:center;color:var(--muted);font-size:18px;font-weight:600}
+.box{border:1.5px solid var(--line);border-radius:12px;background:var(--panel);padding:9px 12px;transition:background .25s,border-color .25s,opacity .25s}
+.box b{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.box small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.box em{display:inline-block;font-style:normal;font:600 11px "Geist Mono",monospace;padding:2px 8px;margin-top:6px;background:var(--soft);border-radius:999px}
+.box.dim{opacity:.3}.box.act{border-color:var(--acc);background:var(--accsoft);box-shadow:0 0 0 3px var(--accsoft)}.box.act em{background:var(--acc);color:var(--onacc)}
+.box.ok{border-color:var(--ok);background:var(--oksoft)}.box.ok em{background:var(--ok);color:var(--onsolid)}
+.box.bad{border-color:var(--bad);background:var(--badsoft);border-style:dashed}.box.bad em{background:var(--bad);color:var(--onsolid)}
+.cl{font:13px/1.6 "Geist Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 0;overflow-x:auto}
+.cl div{padding:0 14px;white-space:pre;border-left:3px solid transparent}
+.cl div.act{background:var(--accsoft);border-left-color:var(--acc)}
+.cl div.bad{background:var(--badsoft);border-left-color:var(--bad)}
+.cl div.ok{background:var(--oksoft);border-left-color:var(--ok)}
+.src{font-size:14px}
+@media(max-width:600px){.viz{display:flex;flex-direction:column}.viz .stage{order:3;margin-top:12px}.viz .vnote{order:1;margin-top:0}.viz>.row{order:2}.box{padding:7px 11px}.dg{flex-direction:column;gap:6px}.dcol{gap:6px;min-width:0}.arr{transform:rotate(90deg);line-height:1}}
+
+
+:root[data-course=dsa]{--acc:light-dark(#2f5bea,#7b96ff);--onacc:light-dark(#fff,#0a1230)}
+:root[data-course=sdv]{--acc:light-dark(#0d8a7a,#2dd4bf);--onacc:light-dark(#fff,#04241f)}
+:root{--acc:light-dark(#2f5bea,#7b96ff);--onacc:light-dark(#fff,#0a1230)}
+.seg{display:inline-flex;padding:3px;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.seg button{display:inline-flex;align-items:center;white-space:nowrap;min-height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14px Geist,system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+.seg button[aria-pressed=true] i{background:var(--acc)}
+.seg i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--line);margin-right:7px}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.ring{width:184px;height:184px}.ring .rv b{font-size:36px}.ring .rv small{font-size:13px}
+.vstat[hidden]{display:none}
+.lead{font-size:17px;color:var(--muted)}
+@media(max-width:600px){.ring{width:148px;height:148px}.ring .rv b{font-size:30px}.ring .rv small{font-size:12px}.seg button{padding:0 11px}.top .wrap{gap:8px}.stats{gap:4px}.pill{padding:0 8px}}
+@media(max-width:380px){.pill.tot{display:none}}
+
+
+details.terms{margin:20px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 14px;box-shadow:none}
+details.terms summary{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-height:48px;padding:12px 0 12px 22px;position:relative;list-style:none;font-weight:600}
+details.terms summary::-webkit-details-marker{display:none}
+details.terms summary:before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .2s}
+details.terms[open] summary:before{transform:rotate(45deg);top:16px}
+details.terms small{color:var(--muted);font-weight:400;font-size:13px}
+details.terms dl{margin:0 0 14px;display:grid;gap:12px}
+details.terms dt{font-weight:600;font-size:14.5px}
+details.terms dd{margin:2px 0 0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.xbtn{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);min-height:46px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 15px Geist,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}
+.xbtn svg{width:16px;height:16px;flex:none;color:var(--acc)}
+.xbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xbtn[hidden]{display:none}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(720px,100%);max-height:72vh;overflow:auto;z-index:45;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.2);transition:transform .25s ease;visibility:hidden}
+.sheet.on{transform:translate(-50%,0);visibility:visible}
+.shd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shd b{font-size:16px}
+.sx{width:44px;height:44px;border:0;background:var(--soft);border-radius:12px;font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
+.sheet blockquote{margin:10px 0;padding:10px 14px;border-left:3px solid var(--acc);background:var(--accsoft);border-radius:0 10px 10px 0;font-size:14.5px;overflow-wrap:anywhere}
+.sg{background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14.5px}.sg b{display:block;margin-bottom:2px}
+.sans{white-space:pre-wrap;font-size:15.5px;line-height:1.6;margin:10px 0 14px;min-height:1.6em}
+
+.field{display:grid;gap:6px;margin:14px 0}.field label{font-weight:600;font-size:14px}.field small{color:var(--muted);font-size:13px}
+.field input{width:100%;font:16px Geist,system-ui,sans-serif;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:11px 13px;border-radius:12px}
+.field input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--accsoft)}
+.res{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.rh{padding:12px 14px;font-weight:650;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.rh small{font-weight:500;opacity:.8;font-size:12.5px}
+.rh.ok{background:var(--oksoft);color:var(--ok)}.rh.bad{background:var(--badsoft);color:var(--bad)}.rh.wait{background:var(--soft);color:var(--muted)}
+.tr{padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.tn{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tc{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tc.pass{background:var(--oksoft);color:var(--ok)}.tc.fail,.tc.error,.tc.timeout{background:var(--badsoft);color:var(--bad)}.tc.skipped{background:var(--soft);color:var(--muted)}
+.kv{font:12.5px/1.55 "Geist Mono",ui-monospace,monospace;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;overflow-wrap:anywhere}
+.kv b{color:var(--muted);font-weight:500}
+.res pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;font-size:12.5px;max-height:260px;overflow:auto}
+.res .row{padding:12px 14px;border-top:1px solid var(--line)}
+.stops.plain:before{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="mark" href="#" aria-label="Home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5"/></svg></i><span>Study Line</span></a>
+  <nav class="seg" aria-label="Course"><button type="button" data-c="dsa" aria-pressed="true"><i></i>DSA</button><button type="button" data-c="sdv" aria-pressed="false"><i></i>SDV</button></nav>
+  <div class="stats" id="stats"></div>
+</div></header>
+<main id="app"><div class="band wrap"><p class="lead">Loading…</p></div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="xbtn" id="xbtn" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.6L19.5 9l-5.7 1.6L12 16l-1.8-5.4L4.5 9l5.7-1.4zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span>Explain</span></button>
+<div class="sheet" id="sheet" role="dialog" aria-label="Explanation" aria-hidden="true"><div class="shd"><b>Explanation</b><button class="sx" id="sx" type="button" aria-label="Close">×</button></div><blockquote id="sq"></blockquote><div id="sgl"></div><div id="sans" class="sans"></div><div class="row"><button class="btn" id="sfu" type="button">Ask a follow-up in the lesson chat</button></div></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K=s=>`<pre><code>${esc(s.trim())}</code></pre>`;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DOCS='https://source.android.com/docs/automotive/sdv';
+const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const B=(id,b,s)=>({id,b,s});
+
+const DSA_C=(()=>{
+const UNITS=[
+{n:1,t:'Problem solving & arrays',k:'Interview method, Big-O, amortized cost, two pointers, prefix sums, sliding window',ls:['method','bigo','dynarr','twoptr','prefix','window','check1']},
+{n:2,t:'Hashing & strings',k:'Hash maps and sets, frequency counting, anagrams, string building',ls:[]},
+{n:3,t:'Linked lists',k:'Runner technique, reversal, cycle detection, merging, LRU cache',ls:[]},
+{n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:[]},
+{n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:[]},
+{n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, serialization',ls:[]},
+{n:7,t:'Heaps & intervals',k:'Top-k, k-way merge, two-heap median, merging intervals, meeting rooms',ls:[]},
+{n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:[]},
+{n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:[]},
+{n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:[]},
+{n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:[]},
+{n:12,t:'Tries & advanced structures',k:'Tries, word search, LRU/LFU design, iterators',ls:[]},
+{n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:[]},
+{n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:[]},
+{n:15,t:'System design basics',k:'Scalability, caching, sharding, queues, consistency trade-offs',ls:[]},
+{n:16,t:'Mock interviews',k:'Timed 45-minute problems, the coach as interviewer, feedback',ls:[]}
+];
+
+const L={};
+L.method={t:'How to solve it in an interview',viz:'method',cards:`
+<p>A big-tech interview isn't graded on correct code alone. Interviewers score <b>problem solving, coding, verification and communication</b>. A silent perfect solution can score worse than a well-explained one with a small bug you catch yourself.</p>
+<p><b>The loop to use on every problem:</b></p>
+<p>1. <b>Clarify.</b> Ask about input size, sortedness, duplicates, negatives, empty input, and exactly what to return. Write the assumptions down.<br>
+2. <b>Make an example.</b> Make it big enough and not special. With [1,2], many wrong algorithms still pass.<br>
+3. <b>Brute force.</b> State it with its time and space in about 20 seconds. Don't code it.<br>
+4. <b>Optimize.</b> Look for <i>bottlenecks</i>, <i>unnecessary work</i> and <i>duplicated work</i> (<i>Cracking the Coding Interview</i> calls this BUD). Ask what the best conceivable runtime is: if you have to read every element, nothing beats O(n). Try each tool in turn: hash map, sorting, two pointers, heap, precomputation.<br>
+5. <b>Walk through it before coding</b> and get the interviewer to agree.<br>
+6. <b>Code</b> cleanly: real names, small helpers, no one-liners you can't explain.<br>
+7. <b>Test.</b> Trace your example by hand, then edge cases. Fix bugs deliberately and out loud.</p>
+<p><b>A rough 45-minute budget:</b> about 5 minutes clarifying, 10–15 designing, 15–20 coding, 5–10 testing.</p>
+<p><b>Kotlin:</b> it's widely accepted at big companies, but say it up front. Know <code>HashMap</code>, <code>ArrayDeque</code>, <code>java.util.PriorityQueue</code>, <code>IntArray</code>, <code>sortedBy</code> and <code>StringBuilder</code> cold.</p>`,
+quiz:[
+{q:'You see the optimal approach immediately. What about brute force?',o:[['State it in one sentence with its complexity, then move on',1,'It costs 20 seconds, shows you can reason from a baseline, and gives you a fallback.'],['Code it first, to be safe',0,'That burns 10–15 minutes you need for the real solution.'],['Skip it: it looks weak',0,'Interviewers do not penalize naming it, and it anchors your optimization story.']]},
+{q:'Unsorted array of n ints: find two that sum to a target. Best conceivable runtime?',o:[['O(n)',1,'You must look at every element at least once, so nothing beats O(n), and a hash map reaches it.'],['O(n log n)',0,'That is what sorting gives you, but it is not a lower bound here.'],['O(log n)',0,'You cannot answer without reading the input.']]},
+{q:'Testing your code out loud, you find an off-by-one. Best move?',o:[['Say what you found and why, then fix that line deliberately',1,'Finding and fixing your own bug is a positive signal.'],['Quietly patch it and hope they missed it',0,'They saw it. Silence turns a positive into a negative.'],['Rewrite the function from scratch',0,'That costs time and risks new bugs. Fix the specific line.']]},
+{q:'Your example for "longest substring without repeats" is "ab". Problem?',o:[['Too small and special: many wrong algorithms pass it',1,'Use something like "abcabcbb", where the window has to shrink.'],['None: short examples are faster',0,'Speed is not the goal. Catching wrong ideas early is.'],['It should be empty',0,'The empty string is an edge case to test later, not your design example.']]}
+]};
+
+L.bigo={t:'Big-O the way interviewers ask',viz:'growth',cards:`
+<p>Big-O is an upper bound on how work grows with input size. Count how often the innermost statement runs, then drop constants and lower-order terms. In an interview you're expected to give <b>both time and space</b> for every solution without being asked, and to justify them.</p>
+<p>Interviewers rarely give constraints, so ask how big the input can be. A rough guide: for large inputs (10⁵ and up) aim for O(n) or O(n log n). O(n²) is usually the brute force they expect you to improve on.</p>
+<table><thead><tr><th>Shape of the work</th><th>Typical cost</th></tr></thead><tbody>
+<tr><td>Halve the problem each step</td><td>O(log n)</td></tr><tr><td>One pass, constant work per item</td><td>O(n)</td></tr>
+<tr><td>Sort, or n × a log step</td><td>O(n log n)</td></tr><tr><td>All pairs</td><td>O(n²)</td></tr>
+<tr><td>All subsets</td><td>O(2ⁿ)</td></tr><tr><td>All orderings</td><td>O(n!)</td></tr></tbody></table>
+<p><b>Rules interviewers check:</b></p>
+<p>1. <b>Different inputs get different variables.</b> Looping over A inside a loop over B is O(a·b), not O(n²).</p>
+<p>2. <b>Sequential loops add; nested loops multiply.</b> O(a + b) versus O(a·b).</p>
+<p>3. <b>Recursion:</b> b branches per call and depth d gives roughly O(bᵈ) calls. The stack uses O(d) space even when nothing else does.</p>
+<p>4. <b>Hidden loops:</b> <code>x in list</code>, <code>string += …</code>, <code>substring</code> and <code>toList()</code> are all linear.</p>`,
+quiz:[
+{q:'Complexity?',c:`for (i in 0 until n) {
+    var j = 1
+    while (j < n) j *= 2
+}`,o:[['O(n)',0,'The inner loop is not constant work. How many doublings until j reaches n?'],['O(n log n)',1,'n outer iterations × log₂ n doublings.'],['O(n²)',0,'j doubles; it does not increment by 1.'],['O(log n)',0,'That is only the inner loop.']]},
+{q:'Complexity?',c:`var s = ""
+for (i in 0 until n) s += "x"`,o:[['O(n)',0,'Strings are immutable. What does += have to do with the characters already in s?'],['O(n²)',1,'Each += copies the whole string: 1 + 2 + … + n. StringBuilder makes it O(n). This is a classic interview gotcha.'],['O(n log n)',0,'Nothing here halves or doubles.']]},
+{q:'Complexity?',c:`for (x in a)        // size a
+    for (y in b)    // size b
+        if (x == y) count++`,o:[['O(a·b)',1,'Two different inputs, nested, so multiply.'],['O(n²)',0,'Only if a = b. Use one variable per input; interviewers notice.'],['O(a + b)',0,'That is what two sequential loops would give.']]},
+{q:'Time and space?',c:`fun fib(n: Int): Int =
+    if (n <= 1) n else fib(n - 1) + fib(n - 2)`,o:[['O(2ⁿ) time, O(n) space',1,'Two branches per call, depth n. Only one root-to-leaf path is on the stack at a time. Memoization makes it O(n) time.'],['O(2ⁿ) time and O(2ⁿ) space',0,'The calls are not all alive at once; the stack only holds the current path.'],['O(n) time',0,'Without memoization each call branches twice.']]},
+{q:'Worst case?',c:`val seen = mutableListOf<Int>()
+for (x in a) if (x !in seen) seen += x`,o:[['O(n)',0,'`in` on a List is a linear scan.'],['O(n²)',1,'All distinct: 0 + 1 + … + (n−1). A HashSet makes it O(n) expected.'],['O(n log n)',0,'Nothing is sorted or halved.']]}
+]};
+
+L.dynarr={t:'Dynamic arrays & amortized cost',viz:'dynarr',cards:`
+<p><code>ArrayList</code> (Kotlin's <code>MutableList</code>) is a fixed-size array plus a size counter. When it is full, it allocates a bigger array and copies everything over. That copy is O(n), but it happens rarely.</p>
+<p><b>Why appends are O(1) amortized:</b> with doubling, the copies over n appends total 1 + 2 + 4 + … + n/2 &lt; n. Spread across n appends, that's a constant per append. The JVM grows by ×1.5 instead of ×2. Any constant factor above 1 keeps the bound. Growing by a <i>fixed amount</i> does not.</p>
+<p><b>Amortized is not average.</b> No probability is involved. It's a guarantee over every sequence of operations. A single append can still take O(n); that matters for latency-sensitive code, not for total running time. Interviewers love asking "what does amortized mean here?"</p>
+<p><b>Kotlin practice:</b> use <code>IntArray</code>/<code>LongArray</code> in hot loops (no boxing), preallocate when you know n, and never use <code>removeAt(0)</code> as a queue. Use <code>ArrayDeque</code>.</p>`,
+quiz:[
+{q:'Capacity doubles when full, starting at 1. Total element copies over n appends (n a power of 2)?',o:[['n − 1',1,'1 + 2 + 4 + … + n/2 = n − 1 < 2n, so O(1) amortized per append.'],['n log n',0,'Sum the geometric series; the last term dominates.'],['n² / 2',0,'That is what growth by a fixed amount gives.']]},
+{q:'Capacity grows by +100 slots instead of ×2. Cost of n appends?',o:[['O(n)',0,'A resize happens every 100 appends, and each one copies everything so far.'],['O(n²)',1,'n/100 resizes, each copying up to n elements, gives n²/200 = O(n²).'],['O(n log n)',0,'The number of resizes is linear in n, not logarithmic.']]},
+{q:'list.removeAt(0) on an ArrayList of size n:',o:[['O(1)',0,'ArrayList is contiguous; everything after index 0 has to shift.'],['O(n)',1,'It shifts n−1 elements. Use ArrayDeque for queue behaviour.'],['O(log n)',0,'There is no tree here.']]},
+{q:'Why prefer IntArray over List<Int> in hot loops?',o:[['List<Int> stores boxed Integer objects',1,'Each element is a pointer to a heap object: more memory, cache misses, GC. IntArray is a raw int[].'],['List<Int> has a worse Big-O for get(i)',0,'Both are O(1). The difference is constant factors.'],['IntArray can grow',0,'It cannot. That is the trade-off.']]}
+]};
+
+L.twoptr={t:'Two pointers',viz:'twoptr',prob:'water',cards:`
+<p>Two indices that only move in one direction each, so together they make at most n steps: <b>O(n)</b>. The technique works when one comparison tells you which candidate you can <i>discard forever</i>.</p>
+<p><b>Sorted pair-sum.</b> If <code>a[L] + a[R] &lt; target</code>, then a[L] can't pair with anything: every remaining value is ≤ a[R]. Discard L. The mirror argument discards R. The invariant: <i>no valid pair is ever thrown away</i>. That is the whole proof, and in interviews you should say it out loud.</p>
+<p><b>Shapes you'll meet:</b> opposite ends (pair sums, containers, palindromes), same direction (fast/slow, in-place dedupe, partitioning), and two arrays (the merge step of merge sort).</p>`,
+quiz:[
+{q:'Sorted array, a[L] + a[R] < target. Why is it safe to discard L?',o:[['a[R] is the largest remaining value, so a[L] + anything ≤ a[L] + a[R] < target',1,'Exactly. The discard is justified by a[R] being the maximum of what is left.'],['a[L] has already been compared with every element',0,'It was only compared with a[R]. The argument is about a[R] being the maximum.'],['The array has no duplicates',0,'Duplicates do not break this argument.']]},
+{q:'Time complexity of the pair search?',o:[['O(n)',1,'L only moves right and R only moves left, so they meet after at most n moves.'],['O(n log n)',0,'There is no search inside each step.'],['O(n²)',0,'Count the total pointer moves, not pairs.']]},
+{q:'Unsorted array; return the original indices of two values summing to target. Best approach?',o:[['One pass with a HashMap from value to index: O(n)',1,'For each x, look up target − x, then insert x.'],['Sort, then two pointers: O(n log n)',0,'This works if you sort (value, index) pairs, but the map is strictly better here.'],['Two pointers on the unsorted array',0,'Without sorted order the discard argument fails.']]}
+]};
+
+L.prefix={t:'Prefix sums',viz:'prefix',prob:'subk',cards:`
+<p>Define <code>P[0] = 0</code> and <code>P[i+1] = P[i] + a[i]</code>. Then the sum of <code>a[l..r]</code> is <b><code>P[r+1] − P[l]</code></b>. You pay O(n) to build it, then each range sum is O(1).</p>
+<p>The extra slot (n+1 entries) removes the special case for l = 0. Use <code>LongArray</code>: 2·10⁵ values up to 10⁹ overflow Int fast.</p>
+<p><b>The same idea extends to</b> 2D prefix sums (inclusion–exclusion), difference arrays (the inverse operation, used for range add), prefix XOR, and prefix counts. The power move is <b>prefix sums plus a hash map</b>: "how many earlier prefixes equal X?" turns many subarray-counting problems into O(n).</p>`,
+quiz:[
+{q:'With P[0] = 0 and P[i+1] = P[i] + a[i], the inclusive sum of a[l..r] is:',o:[['P[r+1] − P[l]',1,'P[r+1] covers a[0..r], and P[l] covers a[0..l−1].'],['P[r] − P[l]',0,'That leaves out a[r].'],['P[r] − P[l−1]',0,'That is the 1-indexed convention. Here it breaks at l = 0.']]},
+{q:'n = 2·10⁵, |a[i]| ≤ 10⁹. Element type for P?',o:[['Long',1,'Values reach about 2·10¹⁴. Int tops out near 2.1·10⁹.'],['Int',0,'It overflows silently. Kotlin does not throw on overflow.'],['Double',0,'It is exact up to 2⁵³, but you lose integer semantics. Long is the right tool.']]},
+{q:'Many updates "add v to a[l..r]", then read the final array once. Use:',o:[['A difference array',1,'Do d[l] += v and d[r+1] −= v, then one prefix sum at the end: O(1) per update, O(n) to finish.'],['A prefix sum array',0,'Prefix sums answer range sums. Here you need the inverse operation.'],['Loop over l..r for every update',0,'That is O(n) per update, O(n·q) in total.']]}
+]};
+
+L.window={t:'Sliding window',viz:'window',prob:'kdistinct',cards:`
+<p>A window <code>[L, R]</code> that grows on the right and shrinks on the left. It's valid when the condition is <b>monotonic</b>: if a window satisfies it, every window inside it does too (or every window containing it, depending on the problem).</p>
+${K(`var l = 0
+for (r in a.indices) {
+    add(a[r])
+    while (!valid()) { remove(a[l]); l++ }
+    best = maxOf(best, r - l + 1)
+}`)}
+<p>The <code>while</code> inside the <code>for</code> looks like O(n²), but L only moves forward, at most n times in total, so the whole loop is O(n). This is amortized analysis again.</p>
+<p><b>When it breaks:</b> sum constraints with negative numbers. Adding an element can make the sum smaller, so monotonicity is gone. Use prefix sums with a map, or a monotonic deque (Unit 3).</p>`,
+quiz:[
+{q:'"Shortest subarray with sum ≥ S": why does the shrinking window fail when values can be negative?',o:[['Adding an element can decrease the sum, so validity is not monotonic',1,'Right. The window relies on "growing never hurts" and "shrinking never helps".'],['Negative numbers overflow',0,'Overflow is not the issue.'],['It becomes O(n²)',0,'The problem is correctness, not speed.']]},
+{q:'The inner while can run many times per outer iteration. Total complexity?',o:[['O(n)',1,'L only moves forward, at most n times across the whole run.'],['O(n²)',0,'Count the total moves of L, not the moves per iteration.'],['O(n log n)',0,'Nothing is halving.']]},
+{q:'Fixed window of size k: maximum sum over k consecutive elements. Per-step update:',o:[['sum += a[r] − a[r−k]',1,'O(1) per step, O(n) in total.'],['Recompute the sum over the window',0,'That is O(k) per step, O(nk) in total.'],['Sort the window',0,'Order does not matter for a sum.']]}
+]};
+
+L.check1={t:'Checkpoint: test out of Unit 1',check:true,prob:'minwin',cards:`
+<p>This combines every idea in the unit. Solve it, with the coach confirming it's correct, and the whole unit is marked complete. If you want to go fast, start here.</p>
+<p>If you get stuck, that's useful information. Go back to the lessons it points to. Being stuck here isn't a failure.</p>`};
+
+const P={
+water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
+    TODO()
+}`,s:`<p>You get n vertical lines; line i stands at x = i with height h[i]. Pick two lines. Together with the x-axis they form a container that holds <i>(distance between them) × (the shorter height)</i> units of water. Return the maximum over all pairs.</p>`,
+c:['2 ≤ n ≤ 10⁵','0 ≤ h[i] ≤ 10⁴','Target: O(n) time, O(1) space'],
+e:[['h = [1,8,6,2,5,4,8,3,7]','49','lines at i=1 (8) and i=8 (7): width 7 × 7'],['h = [1,1]','1','']],
+h:['Brute force is O(n²), about 10¹⁰ operations here. Start from the widest container, the two ends. What limits its area?','The area is capped by the shorter line. If you move the taller line inward, can the area ever go up?','No. Width shrinks and the height can\'t exceed the shorter line. So the shorter line has given its best answer already: discard it, which means moving the pointer on the shorter side.']},
+subk:{t:'Subarrays summing to k',fn:`fun countSubarrays(a: IntArray, k: Int): Long {
+    TODO()
+}`,s:`<p>Given an integer array a (values may be negative) and an integer k, count the contiguous non-empty subarrays whose sum is exactly k.</p>`,
+c:['1 ≤ n ≤ 2·10⁵','−10⁴ ≤ a[i] ≤ 10⁴','−10⁹ ≤ k ≤ 10⁹','Target: O(n) expected'],
+e:[['a = [1,1,1], k = 2','2',''],['a = [3,4,7,2,-3,1,4,2], k = 7','4','[3,4], [7], [7,2,-3,1], [1,4,2]']],
+h:['The window doesn\'t work because of the negatives. Write sum(a[l..r]) using prefix sums.','For a fixed right end, you need the number of earlier prefixes equal to P[r+1] − k. Which structure answers "how many times have I seen value X?" in O(1)?','A HashMap<Long, Int> of prefix counts, seeded with {0 → 1}. Check your types: the prefix can reach 2·10⁹, which is just over Int.MAX_VALUE, and the answer can reach about 2·10¹⁰.']},
+kdistinct:{t:'Longest substring with at most K distinct',fn:`fun longestAtMostK(s: String, k: Int): Int {
+    TODO()
+}`,s:`<p>Return the length of the longest substring of s that contains at most k distinct characters.</p>`,
+c:['1 ≤ |s| ≤ 2·10⁵, lowercase English letters','1 ≤ k ≤ 26','Target: O(n)'],
+e:[['s = "eceba", k = 2','3','"ece"'],['s = "abaccc", k = 2','4','"accc"'],['s = "aa", k = 1','2','']],
+h:['If a window has at most k distinct characters, does every smaller window inside it too? What does that say about the technique?','Keep an IntArray(26) of counts and a variable for the number of distinct characters (count > 0). Extend R; while distinct > k, shrink L.','Only change "distinct" when a count goes 0 → 1 or 1 → 0. Update the answer after the shrink loop, when the window is valid again.']},
+minwin:{t:'Minimum window substring',fn:`fun minWindow(s: String, t: String): String {
+    TODO()
+}`,s:`<p>Return the shortest substring of s that contains every character of t, counting duplicates. If there's none, return "". If there are several of the same minimum length, return the leftmost.</p>`,
+c:['1 ≤ |s|, |t| ≤ 10⁵','s and t contain English letters (upper and lower case)','Target: O(|s| + |t|)'],
+e:[['s = "ADOBECODEBANC", t = "ABC"','"BANC"',''],['s = "a", t = "aa"','""','t needs two a\'s']],
+h:['Same window skeleton as before, but "valid" now means "covers t". If a window covers t, does every bigger window cover it too? So what do you minimize, and when?','Keep need[c] (from t) and one counter, missing = |t|. When you add a character, decrement missing only if need[c] > 0 before the decrement. The window is valid exactly when missing == 0.','While missing == 0: record the window, then remove s[L]. If that makes need[s[L]] go above 0, missing goes back up and you resume extending R. An IntArray(128) indexed by char code is enough.']}
+};
+
+
+const FR={
+method(){const a=[3,8,11,4,7,2],T=9,F=[];const row=(hi,ptr)=>({label:'a',cells:a,hi,ptr});
+ F.push({rows:[row({})],note:'Clarify: unsorted? Duplicates? Exactly one answer? Return indices or values? Here: indices, exactly one pair, target 9.',stat:'step 1 · clarify'});
+ F.push({rows:[row({})],note:'Example: [3, 8, 11, 4, 7, 2], target 9. The answer is not the first pair, so a lazy algorithm will not pass by luck.',stat:'step 2 · example'});
+ F.push({rows:[row({0:'act',1:'win',2:'win',3:'win',4:'win',5:'win'},{0:'i'})],note:'Brute force: try every pair i < j. Say "O(n²) time, O(1) space" and move on. Do not code it.',stat:'step 3 · brute force · O(n²)'});
+ F.push({rows:[row({3:'act',0:'win',1:'win',2:'win',4:'win',5:'win'},{3:'i'})],note:'Bottleneck: for each a[i], the inner loop searches for 9 − a[i]. Repeated searching is what a hash map removes.',stat:'step 4 · optimize'});
+ const seen=[];for(let i=0;i<a.length;i++){const need=T-a[i],k=seen.indexOf(need);
+  if(k>=0){F.push({rows:[row({[i]:'ok',[a.indexOf(need)]:'ok'},{[i]:'i'}),{label:'map',cells:seen.slice(),hi:{[k]:'ok'}}],note:`Need ${need}. It's in the map at index ${a.indexOf(need)}, so return [${a.indexOf(need)}, ${i}].`,stat:'one pass · O(n) time · O(n) space'});break}
+  F.push({rows:[row({[i]:'act'},{[i]:'i'}),{label:'map',cells:seen.concat([a[i]]),hi:{[seen.length]:'act'}}],note:`Need ${need}: not seen yet. Store ${a[i]} → ${i} in the map.`,stat:'walk through · one pass'});seen.push(a[i])}
+ F.push({rows:[row({4:'ok',5:'ok'})],note:'O(n) matches the best conceivable runtime, so stop optimizing. Now code it, then test: [3, 3] with target 6, no answer, negative numbers.',stat:'steps 6–7 · code, then test'});
+ return F},
+dynarr(){const F=[];let cap=1,arr=[null],size=0,work=0;F.push({rows:[{label:'memory',cells:arr}],note:'Empty list, capacity 1. Watch what happens when it fills up.',stat:'appends 0 · work 0'});
+ for(let v=1;v<=9;v++){if(size===cap){const old=cap;cap*=2;arr=range(cap,i=>i<size?arr[i]:null);work+=size;F.push({rows:[{label:'memory',cells:arr,hi:Object.fromEntries(range(size,i=>[i,'copy']))}]
+ ,note:`Full at ${old}. Allocate ${cap} slots and copy ${size} element${size>1?'s':''}: the rare O(n) step.`,stat:`appends ${size} · work ${work} · work/append ${(work/size).toFixed(2)}`})}
+ arr=arr.slice();arr[size]=v;size++;work++;F.push({rows:[{label:'memory',cells:arr,hi:{[size-1]:'act'}}],note:`append(${v}): one write.`,stat:`appends ${size} · work ${work} · work/append ${(work/size).toFixed(2)}`})}
+ F.push({rows:[{label:'memory',cells:arr}],note:'Work per append stays below 3, no matter how far you go: copies total < n, plus n writes. That is O(1) amortized.',stat:`appends ${size} · work ${work} · work/append ${(work/size).toFixed(2)}`});return F},
+twoptr(){const a=[1,3,4,6,8,11,14,17],T=22,F=[];let l=0,r=a.length-1;
+ const row=(l,r,ok)=>({label:'a',cells:a,hi:Object.fromEntries(a.map((_,i)=>[i,ok&&(i===l||i===r)?'ok':i<l||i>r?'dim':(i===l||i===r)?'act':''])),ptr:l===r?{[l]:'L R'}:{[l]:'L',[r]:'R'}});
+ F.push({rows:[row(l,r)],note:'Sorted array, target 22. Start at both ends.',stat:'moves 0'});let m=0;
+ while(l<r){const s=a[l]+a[r];if(s===T){F.push({rows:[row(l,r,1)],note:`${a[l]} + ${a[r]} = 22. Found it after ${m} moves; brute force checks up to 28 pairs.`,stat:`moves ${m}`});break}
+  if(s<T){F.push({rows:[row(l,r)],note:`${a[l]} + ${a[r]} = ${s} < 22. a[R] is the biggest value left, so a[L] can't reach 22 with anyone. Discard L.`,stat:`moves ${m}`});l++}
+  else{F.push({rows:[row(l,r)],note:`${a[l]} + ${a[r]} = ${s} > 22. a[L] is the smallest value left, so a[R] overshoots with everyone. Discard R.`,stat:`moves ${m}`});r--}m++}
+ return F},
+prefix(){const a=[3,-1,4,1,-5,9,2],n=a.length,F=[],p=[0];const Pc=k=>range(n+1,i=>i<k?p[i]:null);
+ F.push({rows:[{label:'a',cells:a},{label:'P',cells:Pc(1),hi:{0:'act'}}],note:'P[0] = 0, the empty prefix. P has n + 1 slots.',stat:'build O(n)'});
+ for(let i=0;i<n;i++){p.push(p[i]+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'P',cells:Pc(i+2),hi:{[i]:'win',[i+1]:'act'}}],note:`P[${i+1}] = P[${i}] + a[${i}] = ${p[i]} + ${a[i]} = ${p[i+1]}`,stat:'build O(n)'})}
+ const l=2,r=5,win=Object.fromEntries(range(r-l+1,k=>[l+k,'win']));
+ F.push({rows:[{label:'a',cells:a,hi:win,ptr:{[l]:'l',[r]:'r'}},{label:'P',cells:p,hi:{[l]:'act',[r+1]:'act'}}],note:`Query sum(a[2..5]) = P[6] − P[2] = ${p[6]} − ${p[2]} = ${p[6]-p[2]}. One subtraction, whatever the range length.`,stat:'query O(1)'});
+ F.push({rows:[{label:'a',cells:a,hi:win},{label:'P',cells:p,hi:{[l]:'act',[r+1]:'act'}}],note:'Check it by hand: 4 + 1 − 5 + 9 = 9. P[6] covers a[0..5]; P[2] removes a[0..1].',stat:'query O(1)'});return F},
+window(){const a=[2,3,1,2,4,3],S=7,F=[];let l=0,sum=0,best=Infinity;
+ const row=(l,r,ok)=>({label:'a',cells:a,hi:Object.fromEntries(a.map((_,i)=>[i,i>=l&&i<=r?(ok?'ok':'win'):''])),ptr:l===r?{[l]:'L R'}:{[l]:'L',[r]:'R'}});
+ F.push({rows:[{label:'a',cells:a}]},);F[0].note='Shortest subarray with sum ≥ 7. All values are positive, so the window works.';F[0].stat='best —';
+ for(let r=0;r<a.length;r++){sum+=a[r];F.push({rows:[row(l,r)],note:`Extend R: add ${a[r]} → sum ${sum}${sum>=S?' ≥ 7. Valid.':' < 7. Keep extending.'}`,stat:`sum ${sum} · best ${best===Infinity?'—':best}`});
+  while(sum>=S){best=Math.min(best,r-l+1);F.push({rows:[row(l,r,1)],note:`Valid with length ${r-l+1}, best = ${best}. Now shrink: remove a[L] = ${a[l]}.`,stat:`sum ${sum} · best ${best}`});sum-=a[l];l++}}
+ F.push({rows:[{label:'a',cells:a,hi:{4:'ok',5:'ok'}}],note:`Done. Answer ${best}: [4, 3]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
+};
+
+const COACH=`You are a terse, honest coding-interview coach who has interviewed at Google, Meta and Microsoft. The student is a senior Kotlin developer (10 years, CS master's degree) preparing for big-tech coding interviews. Rules: Never give a full solution or corrected code, and never write more than one line of code, unless the student's latest message contains the exact phrase SHOW SOLUTION. When the student is wrong, say so plainly, give a concrete counterexample input when you can, and give the smallest hint that unblocks them. Keep replies under 130 words, plain text with simple "- " bullets, no headings, no praise padding.`;
+const REVIEW=`Review this interview answer (explanation + code) as the interviewer would. Begin your reply with exactly one line: "VERDICT: CORRECT", "VERDICT: WRONG", "VERDICT: TOO SLOW" or "VERDICT: INCOMPLETE". CORRECT means it would pass every test within the constraints, including edge cases and integer overflow; be strict. Then give its time and space complexity (and say whether the candidate stated it correctly), then at most 4 short bullets covering correctness, edge cases and code clarity. End with one line: "Interview signal: strong hire / hire / lean no / no" and the main reason (consider the explanation, not just the code). Do not include fixed code.`;
+const HOWTO=`<details><summary>How this works</summary><p>Each lesson has a short concept section, a step-by-step visual, a quiz, and usually a problem you solve in Kotlin. Quiz answers explain <i>why</i> a wrong option is wrong. Problems have three hints; each one you open costs 10 XP from that problem's reward.</p><p>For each problem, write your approach the way you'd say it out loud, then the code. The coach reviews both like an interviewer. It gives a verdict, the complexity, a counterexample or hint when something's wrong, and an interview signal (strong hire to no). It won't write the solution unless you type SHOW SOLUTION. Progress and code sync to your account, so your phone and laptop stay in step.</p><p><b>Run examples</b> compiles your Kotlin on your server and runs the visible examples. <b>Submit</b> also runs hidden tests, including large inputs that catch slow solutions and overflow; passing them all solves the problem. Your println output appears under the results.</p></details>`;
+return {UNITS,L,P,FR,COACH,REVIEW,HOWTO};
+})();
+
+const SDV_C=(()=>{
+const UNITS=[
+{n:1,t:'SDV foundations',k:'Execution profiles, service bundles, packages, topics and channels',ls:['arch','bundles','comms','c1']},
+{n:2,t:'VSIDL & catalogs',k:'Protobuf types, architecture.vsidl, vsidlc, generated code, deploy loop',ls:['catalog','vsidl','codegen','c2']},
+{n:3,t:'Orchestration & lifecycle',k:'Modes and conditions, state precedence, groups, retries, Lifecycle Manager',ls:['modes','prec','recovery','c3']},
+{n:4,t:'Rust for service developers',k:'Ownership and borrowing for Kotlin devs, Result, traits, async/await',ls:[]},
+{n:5,t:'Build, run & debug',k:'Lunch targets, Cuttlefish multi-VM, sdv_service_bundle, logcat, tracing',ls:[]},
+{n:6,t:'Comms authorization & attestation',k:'Authz policy, unit type ACLs, VM identity, DICE, violations',ls:[]},
+{n:7,t:'Power & suspend',k:'Vehicle Mode and Power Management, suspend/resume in bundles',ls:[]},
+{n:8,t:'Health & QoS',k:'Health Monitor heartbeats, QoS thresholds, scheduling',ls:[]},
+{n:9,t:'SOME/IP & IVI bridging',k:'SOME/IP broker, ISomeIpStack, ISdvGateway, VHAL mapping',ls:[]},
+{n:10,t:'Updates',k:'Service bundle updates, Update Manager, A/B system updates',ls:[]},
+{n:11,t:'Automotive services',k:'Configuration and calibration, diagnostics, user preferences',ls:[]},
+{n:12,t:'Display Safety',k:'HAR, Safety Monitor, DriverUI, chimes, cluster boot',ls:[]},
+{n:13,t:'Telemetry',k:'Telemetry SDK, Rust client, metrics configuration, signal catalogs',ls:[]},
+{n:14,t:'Platform refresher',k:'Soong and Android.bp, stable AIDL, AIDL VHAL, SELinux',ls:[]}
+];
+
+const L={};
+L.arch={t:'What AAOS SDV is',viz:'profiles',cards:`
+<p><b>AAOS SDV</b> takes Android Automotive beyond infotainment, to compute domains such as instrument clusters, body controls and driver assistance. Google targets the <i>non-safety</i> parts of the vehicle. It's open source in AOSP on an <b>Android 17 (26Q2)</b> baseline, with AOSP drops in Q2 and Q4.</p>
+<p>The base is <b>SDV Core</b>: a lightweight, fast-booting, <b>headless Android with no JVM</b>. Google compares it to Microdroid. It runs as the OS inside a VM on a VirtIO-capable hypervisor, or on bare metal for lower latency. One running copy is an <i>SDV instance</i> (SDV VM), and a vehicle's deployment is usually several of them.</p>
+<table><thead><tr><th>Profile</th><th>What runs there</th></tr></thead><tbody>
+<tr><td>SDV Core</td><td>Headless, no JVM: core services, comms, orchestration</td></tr>
+<tr><td>SDV Media</td><td>Cockpit graphics; Display Safety (HAR + Safety Monitor)</td></tr>
+<tr><td>SDV IVI</td><td>Infotainment plus the DriverUI cluster VM</td></tr></tbody></table>
+<p><b>What's different from the AAOS you know:</b> services are declared in <code>.vsidl</code> + <code>.proto</code> and compiled by <code>vsidlc</code>. Business logic is <b>Rust</b> (C++ works, but has no scaffolding). Services ship as independently updatable APEXes. The middleware hides the transport (vsock, Ethernet, Binder, gRPC, FMQ). External ECUs are reached over <b>SOME/IP</b> (<code>ISomeIpStack</code>), and the IVI VHAL is bridged through <code>ISdvGateway</code>.</p>`,
+quiz:[
+{q:'Which execution profile runs without a JVM?',o:[['SDV Core',1,'Core is headless Android with no JVM. That is why service logic is Rust or C++.'],['SDV IVI',0,'IVI hosts infotainment apps, which need the Android framework and ART.'],['All three',0,'IVI still runs regular Android apps.']]},
+{q:'Where do HAR and the Safety Monitor (Display Safety) run?',o:[['SDV Media',1,'The Media profile carries cockpit graphics and Display Safety.'],['SDV Core',0,'Core is headless. It has no graphics stack for cluster rendering.'],['SDV IVI',0,'IVI hosts DriverUI and infotainment, but the safety-relevant rendering is in Media.']]},
+{q:'Which language gets generated scaffolding for SDV service business logic?',o:[['Rust',1,'vsidlc --services generates Rust scaffolding (main.rs and so on).'],['Kotlin',0,'There is no JVM on the Core profile.'],['C++',0,'C++ is supported, but you write the header, source and Android.bp by hand. vsidlc generates no C++ scaffolding.']]},
+{q:'An SDV service needs data from an external AUTOSAR ECU. Path?',o:[['The SOME/IP broker, exposed as ISomeIpStack',1,'SOME/IP links SDV services to external ECU services, and VSIDL can declare SOME/IP mappings.'],['ISdvGateway',0,'ISdvGateway bridges the IVI VHAL. It does not reach external ECUs.'],['gRPC over vsock',0,'That is how the older trout platform virtualized HALs between VMs on the same SoC. It does not cross ECUs.']]}
+]};
+L.bundles={t:'Bundles, instances, packages',viz:'nesting',cards:`
+<p><b>Service bundle:</b> a group of related business logic for one domain. It's the unit of <b>deployment and authorization</b>: topic and channel permissions are granted to the whole bundle.</p>
+<p><b>Service bundle instance:</b> a bundle loaded at runtime, and <b>one Linux process</b> on an SDV VM. The <b>Orchestrator</b> triggers its start and the <b>Lifecycle Manager</b> tracks it. Instances are named by FQIN: <code>vm.package.bundle.instance</code>.</p>
+<p><b>SDV package:</b> an <b>APEX</b>, and the <b>smallest updatable unit</b>. It holds one or more bundles that always update together. All code in a package comes from one publisher, and different VMs can run different versions of the same package.</p>
+<p><b>Service unit:</b> an endpoint inside a bundle, either an RPC server or a publisher, that <code>mw::clientlib</code> registers and discovers. Units in the same bundle share a process.</p>
+<p><b>SDV agent:</b> a privileged, OS-lifetime daemon providing core functionality: Orchestrator, Service Discovery, Health Monitor, Update Manager, VPM.</p>`,
+quiz:[
+{q:'What is the smallest updatable unit?',o:[['The SDV package (APEX)',1,'Bundles inside one package always update together.'],['The service bundle',0,'A bundle is the unit of deployment and authorization, but it ships inside a package and updates with it.'],['The service unit',0,'A service unit is just an endpoint inside a bundle.']]},
+{q:'Bundles A and B ship in the same package. Can you update A without touching B?',o:[['No: they update together',1,'To update them independently, split them into separate packages.'],['Yes, if only A\'s code changed',0,'The APEX is replaced as a whole.'],['Yes, through the Update Manager',0,'The Update Manager works on packages.']]},
+{q:'Topic and channel permissions are granted to:',o:[['The service bundle',1,'The bundle is the authorization boundary.'],['Each instance separately',0,'Instances run the bundle; the grant belongs to the bundle.'],['The APEX',0,'One package can hold several bundles, each with its own permissions.']]},
+{q:'What runs as its own Linux process?',o:[['A service bundle instance',1,'One process per instance, managed by the Lifecycle Manager.'],['A service unit',0,'Units live inside the instance\'s process; that is why units in a bundle can talk freely.'],['An SDV package',0,'A package is a deployable file, not a process.']]}
+]};
+L.comms={t:'Topics and channels',viz:'pubsub',cards:`
+<p><b>Topic:</b> a named publish/subscribe path for one protobuf message type. It's many-to-many and decoupled: publishers don't know who subscribes. Names are lowercase dash-case and globally unique, for example <code>front-left</code>.</p>
+<p><b>Channel:</b> a named rendezvous for an RPC service. The client names the <i>channel</i>, not the server, and the middleware finds the server. Channels let you run several instances of the same service type side by side, for example <code>driver-seat</code> and <code>passenger-seat</code>.</p>
+<p><b>Interaction types:</b> unary RPC, client streaming, server streaming, a data tunnel, and SOME/IP service mappings.</p>
+<p><b>Rule of thumb:</b> a state or signal that others observe is a <b>topic</b>. A command that needs an answer is an <b>RPC on a channel</b>. Faking request/response with two topics loses the pairing and the error path.</p>`,
+quiz:[
+{q:'"Set driver seat heating to HIGH, and tell me if it worked." Model it as:',o:[['An RPC on a channel',1,'It is a command with a response.'],['A topic the seat bundle subscribes to',0,'Pub/sub has no response path. You would end up inventing a reply topic and matching requests yourself.'],['A topic plus a reply topic',0,'That works, but it is reinventing RPC badly.']]},
+{q:'Two instances of SeatHeatingService exist (driver and passenger). How does a client target one?',o:[['Each server uses a different channel',1,'The channel is the rendezvous; the client never needs to know the instance.'],['By FQIN of the server instance',0,'FQINs are for lifecycle management. Clients address channels.'],['By message type',0,'Both servers implement the same service type, so the type alone cannot tell them apart.']]},
+{q:'A subscriber declares topic "front-left" with TirePressure, but no publisher declares that pair. Result?',o:[['vsidlc rejects the catalog',1,'Every subscriber needs a matching publisher for its message and topic (error E504).'],['It builds and simply receives nothing',0,'The check happens at compile time.'],['The middleware creates the topic on first publish',0,'Topics are declared up front in VSIDL.']]}
+]};
+L.c1={t:'Checkpoint: design a domain',check:true,prob:'design',cards:`
+<p>A design review in miniature. Describe how you would split a domain into packages, bundles, topics and channels. When the coach confirms your design, the whole unit is marked complete.</p>`};
+
+L.catalog={t:'Catalogs and protobuf types',viz:'pipeline',cards:`
+<p>A <b>catalog</b> is a directory of <code>.proto</code> and <code>.vsidl</code> files defining a vehicle's service interfaces; <code>vsidlc</code> generates code from it. A <b>dependency catalog</b> points to external definitions. vsidlc reads it, but generates no code for it.</p>
+${K(`my_catalog/
+  Android.bp          # rust_protobuf module(s) + filegroup
+  types.proto         # messages and RPC services
+  architecture.vsidl  # service bundles`)}
+<p><b>Android.bp rules that bite:</b> <code>rust_protobuf</code> <code>rustlibs</code> must include <code>libvsidl_v1_proto_rs</code>, and the samples use <code>min_sdk_version: "35"</code> plus <code>apex_available</code>. A <code>filegroup</code> must list <b>every</b> .vsidl, .proto and Android.bp file (error E10B). <code>vsidlc</code> parses Android.bp with <b>regexes</b>, so follow the template strictly and <b>don't use defaults</b>.</p>
+<p>Prefer several small <code>rust_protobuf</code> libraries over one big one, with each .proto in exactly one library. Follow protobuf compatibility rules: never reuse or renumber fields, add new fields with new numbers, and reserve removed ones. Packages can run different versions on different VMs, so mixed versions really happen.</p>`,
+quiz:[
+{q:'You add architecture.vsidl but don\'t list it in the filegroup. What happens?',o:[['vsidlc fails (E10B)',1,'Every catalog file must be in the filegroup.'],['Soong builds fine; vsidlc ignores it',0,'vsidlc checks the filegroup.'],['It works if the file is in the same directory',0,'Being in the directory is not enough; it must be listed.']]},
+{q:'You factor shared rust_protobuf properties into a defaults module. Fine?',o:[['No: vsidlc\'s regex parser doesn\'t support defaults',1,'Soong would accept it, but vsidlc would not.'],['Yes, it\'s standard Soong',0,'Standard Soong, yes, but vsidlc parses the file too.'],['Only inside the same Android.bp',0,'The docs say defaults are not supported at all.']]},
+{q:'Package v2 renames a field but keeps its number. v1 and v2 run on different VMs. Binary compatibility?',o:[['Compatible: the wire format uses field numbers',1,'Renames are wire-safe. Changing numbers or types is what breaks peers.'],['Broken: names are on the wire',0,'Protobuf binary encoding carries numbers, not names.'],['Only if both VMs reboot',0,'Compatibility does not depend on reboots.']]}
+]};
+L.vsidl={t:'Writing architecture.vsidl',viz:'lint',cards:`
+<p>VSIDL is <b>textproto</b>: <code>field: value</code> for scalars, <code>name { … }</code> for blocks, a repeated field by writing the key again, and <code>#</code> for comments.</p>
+${K(`package: "com.example.tires"
+
+service_bundle {
+  name: "TireMonitor"
+  publisher {
+    message: "TirePressure"
+    topic: "front-left"
+    capacity: 10
+  }
+}
+
+service_bundle {
+  name: "TireAlerts"
+  subscriber {
+    message: "TirePressure"
+    topic: "front-left"
+  }
+  server {
+    service: "TireAlertService"
+    channel: "tire-alerts"
+  }
+}`)}
+<table><thead><tr><th>Field</th><th>Rule</th></tr></thead><tbody>
+<tr><td>package</td><td>Required, ≤ 127 chars</td></tr>
+<tr><td>service_bundle.name</td><td>PascalCase identifier, not a Rust/Java/C++ reserved word</td></tr>
+<tr><td>publisher.topic</td><td>Repeatable; lowercase dash-case; globally unique; ≤ 127 chars</td></tr>
+<tr><td>publisher.capacity</td><td>Required queue size: <b>even, ≥ 2</b></td></tr>
+<tr><td>service_unit_name</td><td>Optional; only when the publisher has exactly one topic</td></tr>
+<tr><td>subscriber</td><td>message + topic must match a publisher (E504)</td></tr>
+<tr><td>server.channel</td><td>Required, dash-case, used by only one service</td></tr>
+<tr><td>client.channel</td><td>Must match a server's channel</td></tr></tbody></table>
+<p>Other top-level blocks: <code>apex</code>, <code>host</code> (VMs, instances, orchestration, health, QoS), <code>extension</code>, <code>some_ip_mapping</code>, <code>vhal_mapping</code>. <code>sdv_service_bundle</code> is deprecated. The docs' examples use both bare (<code>"TirePressure"</code>) and fully qualified message names.</p>`,
+quiz:[
+{q:'publisher { … capacity: 5 }',o:[['Invalid: capacity must be even and ≥ 2',1,'Use 4 or 6.'],['Valid',0,'Look at the capacity rule.'],['Valid, rounded up to 6',0,'There is no rounding; it is a validation error.']]},
+{q:'A publisher declares topics "front-left" and "front-right" and a service_unit_name.',o:[['Invalid: service_unit_name needs exactly one topic',1,'Drop service_unit_name, or split the publisher.'],['Valid',0,'Check the service_unit_name rule.'],['Invalid: a publisher can\'t have two topics',0,'topic is repeatable. Only the service_unit_name combination is the problem.']]},
+{q:'Which bundle name is rejected?',o:[['Self',1,'Self is a reserved word in Rust, and generated code must compile in Rust, Java and C++.'],['SeatHeater',0,'A normal PascalCase identifier.'],['Tpms2',0,'Digits after the first character are fine.']]},
+{q:'Servers for ClimateService and SeatService both use channel "hvac-main".',o:[['Rejected: a channel is used by only one service',1,'Give each service its own channel.'],['Fine: different services',0,'The channel is the rendezvous point; it has to be unique per service.'],['Fine if both are in the same bundle',0,'Being in the same bundle does not change the rule.']]}
+]};
+L.codegen={t:'From catalog to a running bundle',viz:'pipeline',cards:`
+<p><b>Android 17 QPR2+:</b> <code>lunch aosp_cf_x86_64_sdv_core-aosp_current-userdebug</code>. <b>Android 17:</b> <code>lunch sdv_core_cf-aosp_current-userdebug</code>. Then <code>m vsidlc</code>.</p>
+${K(`vsidlc -c /path/to/catalog -o /path/to/out --services --apex`)}
+<p><b>Output (17 QPR2+):</b> <code>out/generated/{rust,apex,vm,services}</code>, and your editable code under <code>out/hwc/services/…</code>. On Android 17 it's <code>generated_rs/</code>, <code>apex/</code>, <code>configs/</code>, and <code>services/&lt;Bundle&gt;/src/main.rs</code>.</p>
+<p><b>Regenerating is safe:</b> if <code>main.rs</code> exists, vsidlc writes <code>main.rs.new</code> and you merge by hand. <code>--purge</code> overwrites. You can also move <code>services/</code> out of the output directory.</p>
+<p><b>Ship it:</b> add the APEX, VSIDL config and orchestration modules to <code>PRODUCT_PACKAGES</code> (the module names differ between 17 and 17 QPR2), then run <code>m</code> and <code>sdv-cf create --instance_name=instance1</code>. Start bundles manually with <code>adb shell sdv_service_bundle start local-vm:&lt;package&gt;.&lt;Bundle&gt;/instance</code>, or let the Orchestrator do it. Logcat tags look like <code>com_android_sdv_sample_quickstart_Manager_instance</code>.</p>
+<p><b>Fast loop:</b> for an APEX-only change, rebuild the APEX module, push it, and reboot. Changes in <code>/system/etc/orch/</code> need a system image rebuild or a remount.</p>
+<p><b>C++ path:</b> no codegen. Derive from <code>android::sdv::service_bundle::ServiceBundle</code>, override <code>onStart</code>/<code>onStop</code>, and call <code>REGISTER_SERVICE_BUNDLE</code>. Create sockets, publishers and subscribers in <code>onStart</code> and release them in <code>onStop</code>, because the system can suspend to RAM.</p>`,
+quiz:[
+{q:'You edited main.rs, then re-run vsidlc without --purge. What happens?',o:[['It writes main.rs.new next to your file',1,'Your edits are kept; you merge the changes by hand.'],['It overwrites main.rs',0,'Only --purge overwrites.'],['It fails because main.rs exists',0,'It does not fail; it writes a .new file.']]},
+{q:'You changed only Rust logic inside a bundle. Fastest correct loop?',o:[['Rebuild the APEX module, push it, reboot',1,'The docs\' APEX-only path.'],['Full m and recreate the Cuttlefish instance',0,'That works, but it is the slow path.'],['Edit /system/etc/orch/ and restart the bundle',0,'Orchestration config is not where your code lives.']]},
+{q:'A C++ bundle opens its sockets in the constructor. Problem?',o:[['Dynamic resources belong in onStart/onStop because of suspend-to-RAM',1,'The constructor is for static resources only.'],['None: the constructor runs once',0,'Resources must be released across suspend and recreated on resume.'],['The constructor never runs in SDV',0,'It does run; it is just the wrong place for dynamic resources.']]},
+{q:'Lunch target on Android 17 QPR2?',o:[['aosp_cf_x86_64_sdv_core-aosp_current-userdebug',1,'The QPR2 naming.'],['sdv_core_cf-aosp_current-userdebug',0,'That is the Android 17 (26Q2) name. Check which branch you are on.'],['aosp_cf_x86_64_auto-userdebug',0,'That is a regular AAOS Cuttlefish target, not SDV Core.']]}
+]};
+L.c2={t:'Checkpoint: fix the catalog',check:true,prob:'fixcat',cards:`<p>A broken <code>architecture.vsidl</code> from a code review. Find every bug and fix it. When the coach confirms your fix, the unit is complete.</p>`};
+
+L.modes={t:'Modes and conditions',viz:'modes',cards:`
+<p>The <b>Orchestrator</b> is a local SDV agent on <b>each VM</b>. It decides when bundle instances are <b>created, started, stopped or destroyed</b>, based on <b>vehicle mode</b>, <b>power mode</b> (from VPM) and <b>custom modes</b>. It re-evaluates its rules on <i>every</i> mode update, gives each instance a target state, and asks the <b>Lifecycle Manager</b> to make the transitions. It caches each instance's last state and skips redundant transitions.</p>
+<p><b>Config:</b> the VM-wide config path comes from <code>persist.sdv.orchestrator_config_path</code> (initialized from <code>ro.boot.sdv.orchestrator_config_path</code>). Per-bundle metadata comes from the Service Bundle Registry. You can write it as textproto or in VSIDL <code>host</code>/<code>vm</code>/<code>instance</code>/<code>orchestration</code> blocks; vsidlc compiles the VSIDL into <code>orchestrator.textproto</code> and <code>vm_&lt;name&gt;_orch_config.textproto</code>.</p>
+<p><b>Conditions</b> combine <code>power_state</code>, <code>vehicle_state</code> and <code>custom_state</code> with not/and/or (in VSIDL: <code>! && || ( )</code>). <b>A condition on a mode that hasn't been reported is Undefined, and Undefined counts as false.</b></p>
+<p><b>Custom modes</b> are global across VMs. A bundle sets one with <code>CustomStateService.SetCustomState</code>, and only modes listed in that bundle's <code>custom_mode</code> are accepted. Custom modes must be configured in <b>textproto</b>, not VSIDL.</p>`,
+quiz:[
+{q:'Right after boot, a rule says "vehicle == PARKED → start X", but vehicle mode hasn\'t been reported yet. X is:',o:[['Not started: Undefined evaluates to false',1,'Do not assume that a missing mode means the default state.'],['Started: rules default to true',0,'The opposite: Undefined resolves to false.'],['Started once the rule loads',0,'The rule only fires when its condition is actually true.']]},
+{q:'You need a custom mode "diag-session". Where do you configure it?',o:[['In textproto config',1,'Custom modes are textproto-only.'],['In architecture.vsidl',0,'The VSIDL orchestration blocks do not support custom modes.'],['As a system property',0,'Custom modes are set through CustomStateService.SetCustomState.']]},
+{q:'A bundle on VM2 sets custom mode diag-session=ACTIVE. Rules on VM1 that reference it:',o:[['See it: custom modes are global across VMs',1,'Each Orchestrator manages only its own VM\'s instances, but custom modes are shared.'],['Never see it: Orchestrators are per-VM',0,'Orchestrators are per-VM, but custom modes are global.'],['See it only if VM1 also lists it in custom_mode',0,'custom_mode lists the modes a bundle may set, not the ones it may read.']]}
+]};
+L.prec={t:'States, precedence and groups',viz:'prec',cards:`
+<p>Each <code>state</code> block pairs a <code>condition</code> with target states, either per instance (<code>instances_states</code>: created / started / destroyed) or per group (<code>groups_states</code>).</p>
+<p><b>Precedence per instance:</b> <code>destroyed</code> beats <code>started</code>, which beats <code>created</code>. <b>If no active state applies, the instance is destroyed.</b> Nothing stays in its previous state by default.</p>
+<p><b>Groups:</b> map instances to groups with <code>group_mapping</code>; groups nest through <code>subgroup</code> (VSIDL: <code>subgroup_of</code>). Use them to switch whole feature sets with one rule.</p>
+<p><b>Ordering:</b> the Orchestrator applies modes in sequence. Within one transition, bundles are handled in parallel (up to <code>ro.boot.sdv.max_bundles_management_threads</code>, default 12), and <b>no order is guaranteed between them</b>. A bundle that needs another bundle's server must tolerate it being absent and retry. At boot, the registry starts first, then the Lifecycle Manager and the Orchestrator; other agents wait on <code>ro.sdv.orchestrator.state.ready</code>.</p>`,
+quiz:[
+{q:'Two active rules: one says start X, another says destroy X.',o:[['X is destroyed',1,'destroyed > started > created.'],['X is started: the most specific rule wins',0,'There is no specificity rule; the state ranking decides.'],['Undefined: config error',0,'Conflicts are allowed and resolved by precedence.']]},
+{q:'Modes change and no rule matches X anymore. X:',o:[['Is destroyed',1,'No active state means destroyed.'],['Keeps its last state',0,'It is the opposite of "sticky".'],['Is stopped but kept created',0,'Created has to be asked for explicitly.']]},
+{q:'Bundle B calls A\'s server at startup. Both start in the same mode transition. Guaranteed safe?',o:[['No: no order is guaranteed, so B must handle A being absent',1,'Design for discovery and retry.'],['Yes, if A is listed first',0,'The docs give no ordering guarantee within a transition.'],['Yes, groups start in order',0,'Groups organize rules; they do not order startup.']]}
+]};
+L.recovery={t:'Failures and retries',viz:'recovery',cards:`
+<p><b>Retries:</b> <code>max_retries</code> per instance (<code>retries</code> in VSIDL). If unset, it uses <code>ro.boot.sdv.orchestrator.recovery.max_retries</code>, and falls back to 0. When several mappings apply, the highest value wins.</p>
+<table><thead><tr><th>LM error class</th><th>Errors</th><th>Orchestrator does</th></tr></thead><tbody>
+<tr><td>Transient</td><td>SERVICE_NOT_FOUND, OPERATION_FAILED, INTERNAL_ERROR</td><td>Retry</td></tr>
+<tr><td>Persistent</td><td>VALUE_CORRUPTED, INVALID_ARGUMENT</td><td>Kill the instance, then retry</td></tr>
+<tr><td>Permanent</td><td>PERMISSION_DENIED</td><td>No retry</td></tr></tbody></table>
+<p>The retry counter <b>resets after a successful operation or a new mode</b>, and a new mode request <b>cancels recovery in progress</b>.</p>
+<p><b>Crashes:</b> the Lifecycle Manager reports bundle crashes through binder death notifications. If the <i>LM itself</i> crashes, every bundle process is lost, and the Orchestrator invalidates and restarts all instances.</p>
+<p><b>Health Monitor</b> registers with an internal Orchestrator binder interface. It receives, for every instance, the lifecycle state (the intended state) and the recovery state: operational, retrying, or failed after retries.</p>`,
+quiz:[
+{q:'Start fails with PERMISSION_DENIED, and retries = 5.',o:[['No retry: permanent error',1,'Retrying cannot fix an authorization problem; fix the policy.'],['Retried 5 times',0,'Permanent errors skip retries.'],['Killed, then retried',0,'That is what happens for persistent errors.']]},
+{q:'Start fails with VALUE_CORRUPTED.',o:[['Kill the instance, then retry',1,'A persistent error: the process state is not trusted.'],['Plain retry',0,'That is for transient errors.'],['No retry',0,'That is only for PERMISSION_DENIED.']]},
+{q:'Two retries used, then the vehicle mode changes. The counter:',o:[['Resets, and recovery in progress is cancelled',1,'The new mode gets a fresh budget.'],['Keeps counting',0,'It resets on a new mode or a successful operation.'],['Resets only after success',0,'A new mode resets it too.']]}
+]};
+L.c3={t:'Checkpoint: predict the Orchestrator',check:true,prob:'predict'};
+L.c3.cards=`<p>No code this time. Run the Orchestrator in your head through a mode timeline, the way you would when debugging a bundle that "randomly" stops. When the coach confirms every state, the unit is complete.</p>`;
+
+/* ---------- exercises ---------- */
+const P={
+design:{t:'Design the climate domain',lang:'Plain text',fn:`Packages:
+-
+
+Bundles (one line each: name, responsibility, VM/profile):
+-
+
+Topics (name, message, publisher -> subscribers, why a topic):
+-
+
+Channels (name, service, server <- clients, why RPC):
+-
+
+Trade-offs / open questions:
+- `,s:`<p>Design the SDV side of a climate feature. The requirements:</p><ul><li>A <b>climate controller</b> owns the HVAC actuators.</li><li>Cabin temperature sensors produce readings about 10 times a second, per zone (front, rear). The climate controller and a telemetry bundle both consume them.</li><li>The IVI climate screen sets the target temperature <b>per zone</b> (driver, passenger) and must show whether the change was accepted.</li><li>Seat heating is built by a <b>different supplier</b> than climate and has its own release cadence.</li></ul><p>List your packages, bundles, topics and channels, with names that would pass VSIDL validation, and justify each topic-versus-RPC choice.</p>`,
+c:['Names: topics/channels lowercase dash-case, bundles PascalCase','No code required; aim for 10–25 lines'],e:[],
+h:['Start with the update boundary. A package is updated as one unit and comes from one publisher. What does that say about seat heating versus climate?','Sensor readings that several consumers observe and a command that needs an accept/reject answer are different interaction types. Which is the topic, and which is the RPC?','Per-zone targeting has two valid shapes: one channel per zone (several server units or instances), or one channel with the zone in the request. Pick one and say what you gain and lose. Topic names must be globally unique, so include the zone in them, e.g. cabin-temp-front.'],
+ref:`Grade as a design review. Expected essentials: (1) at least two packages: seat heating in its own package because a package is the smallest updatable unit, comes from one publisher, and its bundles update together; (2) cabin temperature as topic(s) per zone, lowercase dash-case, globally unique (e.g. cabin-temp-front/cabin-temp-rear), published by a sensor bundle, subscribed by climate controller and telemetry; (3) set target temperature as an RPC (unary) on a channel served by the climate controller, because it needs a response; per-zone either separate channels (e.g. climate-driver, climate-passenger) or one channel with zone in the request, both acceptable if justified; (4) bundles named PascalCase; (5) bonus: notes cross-VM (IVI client to Core server) is handled by middleware/service discovery, permissions are per bundle. Verdict CORRECT if 1-4 are present and justified, even if names differ. WRONG if the set-target is modeled as a topic without response, or seat heating shares a package with climate without discussing update coupling.`},
+fixcat:{t:'Fix the tire catalog',lang:'VSIDL (textproto)',fn:`package: "com.example.tires"
+
+service_bundle {
+  name: "TireMonitor"
+  publisher {
+    message: "TirePressure"
+    topic: "FrontLeftPressure"
+    topic: "front-right"
+    capacity: 3
+    service_unit_name: "tire-pub"
+  }
+}
+
+service_bundle {
+  name: "TireAlerts"
+  subscriber {
+    message: "TirePressure"
+    topic: "rear-left"
+  }
+  server {
+    service: "TireAlertService"
+    channel: "tire-alerts"
+  }
+}
+
+service_bundle {
+  name: "Cluster"
+  client {
+    service: "TireAlertService"
+    channel: "tire-alert"
+  }
+}`,s:`<p>This file fails validation in several places. Edit it in the box until it is valid, and keep the intent: TireMonitor publishes front-left and front-right pressure, TireAlerts listens to the front-left wheel and serves alerts, and Cluster calls the alert service. Then submit it with a one-line comment (<code># …</code>) on each bug you fixed.</p>`,
+c:['Assume TirePressure and TireAlertService exist in types.proto','Keep the bundle names'],e:[],
+h:['There are 5 bugs. Two are in the publisher\'s numbers and names, one is a field that conflicts with another field, one is a subscriber/publisher mismatch, and one is a client/server mismatch.','Topic names are lowercase dash-case. Capacity must be even and ≥ 2. service_unit_name is only allowed when the publisher has exactly one topic.','Every subscriber needs a publisher with the same message and topic (E504), and a client\'s channel must exactly match a server\'s channel.'],
+ref:`Bugs (5): (1) topic "FrontLeftPressure" must be lowercase dash-case -> "front-left"; (2) capacity 3 must be even >= 2 -> 2/4/...; (3) service_unit_name only allowed with exactly one topic -> remove it (or split into two publishers each with one topic and its own unit name); (4) subscriber topic "rear-left" has no publisher (E504) -> "front-left" per the stated intent; (5) client channel "tire-alert" does not match server channel "tire-alerts". Verdict CORRECT only if all five are fixed and nothing new is broken. If some are missing say how many remain without naming them.`},
+predict:{t:'Predict the Orchestrator',lang:'Plain text',fn:`t1: climate=?, telemetry=?, diag=?
+t2: climate=?, telemetry=?, diag=?
+t3: climate=?, telemetry=?, diag=?
+t4: climate=?, telemetry=?, diag=?
+Retry question:
+`,s:`<p>One VM. Instance <code>climate</code> is in group <code>comfort</code>, <code>telemetry</code> in group <code>background</code>, and <code>diag</code> is ungrouped. The mode names are illustrative.</p>${K(`R1: power == ON                      -> start comfort, start background
+R2: power == ON && vehicle == PARKED -> destroy comfort
+R3: diag-session == ACTIVE           -> start diag
+R4: power == SHUTDOWN_PREPARE        -> create background`)}<p>Timeline (each step adds to the previous one):</p>${K(`t1: power=ON, vehicle=DRIVING   (diag-session never reported)
+t2: vehicle=PARKED
+t3: diag-session=ACTIVE         (set by a bundle on another VM)
+t4: power=SHUTDOWN_PREPARE`)}<p>Give the target state (started / created / destroyed) of every instance at each step. Then answer: at t3, diag's start fails with <code>PERMISSION_DENIED</code> and diag has <code>retries: 3</code>. What does the Orchestrator do, and what does Health Monitor see?</p>`,
+c:['States: started, created, destroyed','Apply precedence and the Undefined rule exactly'],e:[],
+h:['At t1, what is diag-session\'s value as far as R3 is concerned? And what happens to an instance with no active rule?','At t2, two rules target the comfort group. Which state wins?','At t4, R1 and R2 are false because power is no longer ON. Which rules are still active? Custom modes are global, so the diag-session set on another VM counts. For the retry question, look up which error class PERMISSION_DENIED is in.'],
+ref:`Correct answer: t1 climate=started, telemetry=started, diag=destroyed (R3 Undefined -> false; no active state -> destroyed). t2 climate=destroyed (R1 start vs R2 destroy -> destroyed wins), telemetry=started, diag=destroyed. t3 climate=destroyed, telemetry=started, diag=started (custom modes are global across VMs). t4 climate=destroyed (no active rule), telemetry=created (R4), diag=started (R3 still true). Retry: PERMISSION_DENIED is permanent -> no retry regardless of retries:3; Health Monitor sees lifecycle (intended) state started and recovery state failed. Verdict CORRECT only if all 12 states and the retry answer are right. If wrong, say which time step(s) contain errors, without giving the right values.`}
+};
+
+
+const FR={
+profiles(){const cols=[[B('core','SDV Core','headless · no JVM'),B('media','SDV Media','cluster graphics · HAR · Safety Monitor'),B('ivi','SDV IVI','infotainment · DriverUI')],[B('comms','SDV Comms','vsock / Ethernet'),B('gw','ISdvGateway','IVI VHAL bridge')],[B('someip','SOME/IP broker','ISomeIpStack'),B('ecu','External ECUs','AUTOSAR · vsomeip')]];
+ const fr=(on,note,tags={})=>({cols,hi:Object.fromEntries(cols.flat().map(x=>[x.id,on.includes(x.id)?'act':'dim'])),tags,note});
+ return [fr(['core','media','ivi'],'One SoC, several SDV VMs on a VirtIO hypervisor (or bare metal). Each VM runs one execution profile.'),
+ fr(['core'],'SDV Core: headless Android, no JVM. Core services, orchestration and comms live here. Your Rust service bundles usually run here.',{core:'Rust bundles'}),
+ fr(['media'],'SDV Media: cockpit graphics outside the IVI VM. Display Safety (HAR plus the Safety Monitor) draws speed and tell-tales early in boot.'),
+ fr(['ivi'],'SDV IVI: the AAOS you know, with infotainment and the DriverUI cluster. Java, Kotlin and CarService still live here.'),
+ fr(['core','media','ivi','comms'],'SDV Comms connects services across VMs over vsock or Ethernet. Service discovery finds endpoints, so callers never hard-code a VM.'),
+ fr(['ivi','gw','core'],'ISdvGateway bridges the IVI VHAL to SDV services, so existing IVI apps see vehicle properties backed by SDV.'),
+ fr(['core','someip','ecu'],'Outside the SoC, the SOME/IP broker (ISomeIpStack) connects SDV services to AUTOSAR ECUs. VSIDL declares the mappings.'),
+ fr(['core','media','ivi','comms','gw','someip','ecu'],'Every piece of SDV code ships as APEX packages that update independently, without reflashing the VM.')]},
+nesting(){const cols=[[B('pkg','SDV package','com.oem.climate (APEX)')],[B('ba','Bundle ClimateController','RPC server + subscriber'),B('bb','Bundle CabinSensors','publisher')],[B('i1','core-vm…ClimateController.main','process'),B('i2','core-vm…CabinSensors.main','process'),B('i3','zone-vm…CabinSensors.rear','process')]];
+ const fr=(hi,note,tags={})=>({cols,hi,tags,note});
+ return [fr({pkg:'act',ba:'dim',bb:'dim',i1:'dim',i2:'dim',i3:'dim'},'An SDV package is one APEX from one publisher: the smallest thing you can update.'),
+ fr({pkg:'',ba:'act',bb:'act',i1:'dim',i2:'dim',i3:'dim'},'Inside it: service bundles. Each is a unit of deployment and authorization; topic and channel permissions are granted per bundle.'),
+ fr({pkg:'',ba:'',bb:'',i1:'act',i2:'act',i3:'dim'},'At runtime, the Orchestrator starts instances and the Lifecycle Manager runs each one as its own Linux process.',{i1:'started',i2:'started'}),
+ fr({pkg:'',ba:'',bb:'act',i1:'',i2:'act',i3:'act'},'The same bundle can run as several instances, even on different VMs. Each gets an FQIN: vm.package.bundle.instance.',{i1:'started',i2:'started',i3:'started'}),
+ fr({pkg:'act',ba:'act',bb:'act',i1:'',i2:'',i3:''},'Update to v2: the whole APEX is replaced, so both bundles change together. Want independent releases? Use separate packages.',{pkg:'v2'}),
+ fr({pkg:'',ba:'',bb:'',i1:'ok',i2:'ok',i3:'bad'},'The zone VM can keep running v1 while the core VM runs v2. That is why protobuf compatibility rules matter.',{i1:'v2',i2:'v2',i3:'v1'})]},
+pubsub(){const cols=[[B('pub','TireMonitor','publisher'),B('cli','SeatUi','client')],[B('tp','topic front-left','TirePressure'),B('cd','channel driver-seat','SeatHeatingService'),B('cp','channel passenger-seat','SeatHeatingService')],[B('s1','ClimateController','subscriber'),B('s2','Telemetry','subscriber'),B('vd','SeatHeater driver','server'),B('vp','SeatHeater passenger','server')]];
+ const all=cols.flat().map(x=>x.id);const fr=(on,note,tags={},ok=[])=>({cols,hi:Object.fromEntries(all.map(i=>[i,ok.includes(i)?'ok':on.includes(i)?'act':'dim'])),tags,note});
+ return [fr(['pub','tp','s1','s2'],'Pub/sub: TireMonitor publishes TirePressure on topic front-left.'),
+ fr(['pub','tp'],'The publisher writes into a queue of size capacity. It does not know who listens.',{tp:'32 kPa'}),
+ fr(['tp','s1','s2'],'Every subscriber of front-left gets the message, many-to-many and decoupled.',{s1:'32 kPa',s2:'32 kPa'}),
+ fr(['cli','cd','vd','cp','vp'],'RPC: one service type, two servers, each on its own channel.'),
+ fr(['cli','cd','vd'],'SeatUi calls SetSeatHeating(HIGH) on driver-seat. The middleware finds the server, and the client never names a VM or instance.',{cli:'request'}),
+ fr(['cli','cd'],'The server answers. That response path is why commands are RPCs and not topics.',{cli:'success=true'},['vd']),
+ fr(['cli','cp','vp'],'The same client code with channel passenger-seat reaches the other instance.')]},
+pipeline(){const cols=[[B('cat','Catalog','.proto · .vsidl · Android.bp')],[B('vs','vsidlc','-c cat -o out --services --apex')],[B('gen','generated/','rust · apex · vm · services'),B('hwc','hwc/services/…/main.rs','your Rust')],[B('img','Image','PRODUCT_PACKAGES · m')],[B('run','Cuttlefish','sdv-cf create · instance')]];
+ const all=cols.flat().map(x=>x.id);const fr=(on,note,tags={})=>({cols,hi:Object.fromEntries(all.map(i=>[i,on.includes(i)?'act':'dim'])),tags,note});
+ return [fr(['cat'],'Start with the catalog: messages and services in .proto, bundles in architecture.vsidl, and an Android.bp whose filegroup lists every file.'),
+ fr(['cat','vs'],'vsidlc validates the catalog (E5xx and E6xx errors for bad references, E10B for missing filegroup entries) and generates middleware.'),
+ fr(['gen','hwc'],'Generated bindings go under generated/. Your logic goes in main.rs. Re-running writes main.rs.new instead of overwriting.',{hwc:'TODO'}),
+ fr(['img'],'Add the APEX, VSIDL config and orchestration modules to PRODUCT_PACKAGES, then run m.'),
+ fr(['run'],'Boot the device with sdv-cf. Start the bundle with sdv_service_bundle start, or let the Orchestrator do it.',{run:'started'}),
+ fr(['hwc','img','run'],'Iterating on logic only: rebuild the APEX module, push it, reboot. Orchestration config in /system/etc/orch/ needs a system rebuild or remount.')]},
+lint(){const code=`package: "com.example.tires"
+service_bundle {
+  name: "TireMonitor"
+  publisher {
+    message: "TirePressure"
+    topic: "front-left"
+    capacity: 3
+  }
+}
+service_bundle {
+  name: "Cluster"
+  subscriber {
+    message: "TirePressure"
+    topic: "front_left"
+  }
+  client {
+    service: "TireAlertService"
+    channel: "tire-alerts"
+  }
+}`.split('\n');
+ const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'ok'},'package is required at the top: OK.'),fr({2:'ok'},'Bundle name: PascalCase, not reserved: OK.'),fr({5:'ok'},'topic: lowercase dash-case: OK.'),
+ fr({6:'bad'},'capacity: 3. The queue size must be even and ≥ 2. Error.'),fr({13:'bad'},'topic "front_left": underscore, so not dash-case. It also does not match the publisher\'s "front-left", so E504.'),
+ fr({16:'act',17:'act'},'client on channel tire-alerts: valid only if some bundle declares server { channel: "tire-alerts" }. None does here, so error.'),
+ fr({6:'bad',13:'bad',17:'bad'},'Three errors. The validator checks names, numbers and cross-references across the whole catalog, not one bundle at a time.')]},
+modes(){const cols=[[B('pw','power'),B('vh','vehicle')],[B('ra','power == ON → start media'),B('rb','vehicle == PARKED → start ota'),B('rc','vehicle == DRIVING → destroy ota')],[B('m','media'),B('o','ota')]];
+ const fr=(t,hi,note)=>({cols,tags:t,hi,note});
+ return [fr({pw:'—',vh:'—',m:'destroyed',o:'destroyed'},{ra:'dim',rb:'dim',rc:'dim'},'Boot: no mode reported yet. Every condition is Undefined, so false. No active state means destroyed.'),
+ fr({pw:'ON',vh:'—',ra:'true',m:'started',o:'destroyed'},{pw:'act',ra:'ok',rb:'dim',rc:'dim',m:'act'},'VPM reports power ON. Rule A becomes true and media starts. Vehicle mode is still Undefined.'),
+ fr({pw:'ON',vh:'DRIVING',ra:'true',rc:'true',m:'started',o:'destroyed'},{vh:'act',ra:'ok',rb:'dim',rc:'ok',o:'act'},'Vehicle DRIVING. Rule C says destroy ota, which it already is, so no transition.'),
+ fr({pw:'ON',vh:'PARKED',ra:'true',rb:'true',m:'started',o:'started'},{vh:'act',ra:'ok',rb:'ok',rc:'dim',o:'act'},'PARKED. Rule B is true and C false, so ota starts. Every mode update re-evaluates every rule.'),
+ fr({pw:'OFF',vh:'PARKED',rb:'true',m:'destroyed',o:'started'},{pw:'act',ra:'dim',rb:'ok',rc:'dim',m:'act'},'Power OFF. Rule A is false and nothing else targets media, so media is destroyed. Instances never keep their state by default.')]},
+prec(){const cols=[[B('r1','R1: start group comfort'),B('r2','R2: destroy seat'),B('r3','R3: create seat')],[B('g','group comfort','seat · climate')],[B('seat','seat'),B('cl','climate')]];
+ const fr=(hi,tags,note)=>({cols,hi,tags,note});
+ return [fr({r1:'ok',r2:'dim',r3:'dim',g:'act'},{seat:'started',cl:'started'},'R1 is active: the whole comfort group (seat and climate) targets started.'),
+ fr({r1:'ok',r2:'dim',r3:'ok',seat:'act'},{seat:'started',cl:'started'},'R3 also becomes active: seat targets created too. started beats created, so seat stays started.'),
+ fr({r1:'ok',r2:'ok',r3:'ok',seat:'bad'},{seat:'destroyed',cl:'started'},'R2 becomes active: destroyed beats everything. seat is destroyed even though its group is started.'),
+ fr({r1:'dim',r2:'dim',r3:'ok',seat:'act',cl:'bad'},{seat:'created',cl:'destroyed'},'Only R3 is left: seat drops to created. Nothing targets climate, so it is destroyed.')]},
+recovery(){const cols=[[B('o','Orchestrator','target: started')],[B('lm','Lifecycle Manager')],[B('i','instance'),B('hm','Health Monitor')]];
+ const fr=(hi,tags,note)=>({cols,hi,tags,note});
+ return [fr({o:'act',lm:'act'},{i:'retries 0/3'},'Target started; LM tries to start the process.'),
+ fr({lm:'bad',i:'act'},{lm:'OPERATION_FAILED',i:'retry 1/3',hm:'retrying'},'OPERATION_FAILED is transient: plain retry. HM sees the recovery state as retrying.'),
+ fr({lm:'bad',i:'bad'},{lm:'INVALID_ARGUMENT',i:'kill · retry 2/3',hm:'retrying'},'INVALID_ARGUMENT is persistent: kill the instance first, then retry.'),
+ fr({lm:'ok',i:'ok'},{i:'started · counter 0',hm:'operational'},'Success. The counter resets, so the next failure starts a fresh budget.'),
+ fr({o:'act',lm:'bad',i:'bad'},{lm:'PERMISSION_DENIED',i:'failed',hm:'failed'},'Later, after a new mode: PERMISSION_DENIED is permanent, so no retry. HM sees failed. Fix the authorization policy, not the code.')]}
+};
+
+const COACH=`You are a terse, honest coach for AAOS SDV (Android Automotive OS for Software Defined Vehicles, open source in AOSP, Android 17 baseline). The student is a senior Android/AOSP automotive engineer (AAOS since 2019) who just started on SDV; skip basics of Android, AOSP and Binder. Your own knowledge of AAOS SDV may be missing or outdated: treat the REFERENCE block as the source of truth, and if an answer needs facts that are not in it, say so plainly and point to source.android.com/docs/automotive/sdv or the AOSP source instead of guessing. Rules: never give the full answer or corrected code, and never more than one line of code, unless the student's latest message contains the exact phrase SHOW SOLUTION. When the student is wrong, say so plainly and give the smallest hint that unblocks them. Under 130 words, plain text, simple "- " bullets, no headings, no praise padding.`;
+const REVIEW=`Review the submission below. Begin your reply with exactly one line: "VERDICT: CORRECT", "VERDICT: WRONG" or "VERDICT: INCOMPLETE". Judge strictly against the REFERENCE and the grading notes. Then at most 4 short bullets. Never reveal the expected answer.`;
+const HOWTO=`<details><summary>How this works</summary><p>Each lesson has a concept section, a step-by-step diagram, a quiz, and at the end of each unit a checkpoint exercise. Every checkpoint lets you test out of its unit. Hints cost 10 XP from the exercise reward.</p><p>The coach gives a verdict and hints, never the answer, unless you type SHOW SOLUTION. <b>It only knows what's in the lesson and the exercise reference.</b> AAOS SDV is new and changes every quarter, so for anything beyond that, the AOSP source on your machine and the official docs win.</p><p class="src">Facts come from <a href="${DOCS}">source.android.com/docs/automotive/sdv</a> (checked December 2026, 26Q2/26Q4). Where Android 17 and 17 QPR2 differ, the lessons say so.</p></details>`;
+return {UNITS,L,P,FR,COACH,REVIEW,HOWTO};
+})();
+
+/* ---------- key terms per lesson ---------- */
+const TERMS={
+dsa:{
+method:[
+['Brute force','The most direct solution: try every possibility (every pair, every subset). Usually correct but slow. In interviews you name it and its cost, then improve on it.'],
+['Time complexity','How the number of steps grows as the input grows, written in Big-O. Says nothing about seconds on a real machine, only about the growth.'],
+['Space complexity','How much extra memory the algorithm needs as the input grows, not counting the input itself. A hash map holding n items is O(n) space.'],
+['Best conceivable runtime','A lower bound for the problem itself: what no algorithm can beat. If you must look at every element, nothing beats O(n). Once you reach it, stop optimizing.'],
+['Bottleneck','The part of your algorithm that dominates the cost. Speeding up anything else barely matters. In the brute-force Two Sum, the inner search loop is the bottleneck.'],
+['Edge case','An input at the boundary of what is allowed: empty array, one element, all duplicates, negative numbers, the largest values. Bugs live here.'],
+['Hash map','A key-to-value table (Kotlin HashMap) with O(1) average lookup, insert and delete. The single most useful tool for removing a search loop.']],
+bigo:[
+['Big-O','An upper bound on growth: "the work grows at most like this function of n", ignoring constant factors and smaller terms. 3n + 20 is O(n).'],
+['n','The size of the input: number of elements in an array, characters in a string, nodes in a graph. With two inputs, use two variables (a and b).'],
+['O(1), constant','The work does not depend on n. Reading a[5], a HashMap lookup on average, pushing onto a stack. 10 items or 10 million: same cost.'],
+['O(log n), logarithmic','The problem is cut in half (or by any constant factor) at every step. log₂ of 1,000,000 is about 20, so binary search over a million sorted items takes about 20 steps.'],
+['O(n), linear','Constant work per element, one pass. Doubling the input doubles the work. Summing an array, finding the max.'],
+['O(n log n)','n times a halving process. Typical of good sorting (merge sort, Kotlin sorted()). For n = 1,000,000: about 20 million steps.'],
+['O(n²), quadratic','Work for every pair of elements, usually two nested loops over the same input. Doubling n makes it 4× slower. Fine for 1,000 items, hopeless for 1,000,000.'],
+['O(2ⁿ), exponential','Each extra element doubles the work, as when trying every subset. n = 30 is already a billion steps.'],
+['O(n!), factorial','Trying every ordering (permutation). 10! is about 3.6 million; 15! is over a trillion.'],
+['Drop constants','O(2n) and O(n/2) are both O(n). Big-O describes the shape of growth, not the exact count.'],
+['Drop non-dominant terms','O(n² + n) is O(n²): for large n the n² part dwarfs the rest.'],
+['Amortized','The average cost per operation over a whole sequence, with a guarantee (no randomness). ArrayList.add is O(1) amortized even though a single add sometimes copies everything.'],
+['Harmonic series','1 + 1/2 + 1/3 + … + 1/n, which grows like ln n. A loop that does n/i work for every i sums to O(n log n).'],
+['Call stack','Memory holding one frame per active function call. Recursion depth d costs O(d) space, even if nothing else is stored.']],
+dynarr:[
+['Dynamic array','An array that grows automatically (Kotlin MutableList/ArrayList). Underneath it is a fixed-size array that gets replaced by a bigger one when full.'],
+['Size vs capacity','Size: how many elements you stored. Capacity: how many fit before the next resize. Capacity ≥ size.'],
+['Resize','Allocate a bigger array and copy every element over: O(n) for that one operation.'],
+['Geometric growth','Growing by a factor (×1.5, ×2) instead of a fixed amount. This is what keeps appends O(1) amortized, because copies sum to a geometric series below 2n.'],
+['Amortized O(1)','Over any sequence of n operations the total is O(n), so each costs O(1) on average, even if a rare single one costs O(n).'],
+['Boxing','Wrapping a primitive (int) in an object (Integer) so it can live in a generic collection. Costs memory and speed; IntArray avoids it.'],
+['ArrayDeque','A double-ended queue backed by a circular array: O(1) add/remove at both ends. The right tool for queues in Kotlin.']],
+twoptr:[
+['Pointer (here)','Just an index into the array, like L and R. Not a memory pointer.'],
+['Invariant','A statement that stays true at every step of the loop. Here: no valid pair has ever been discarded. Stating it is how you prove the algorithm correct.'],
+['Discard','Rule a candidate out permanently because no answer can use it. Each discard moves a pointer, so at most n discards happen.'],
+['Sorted precondition','Two-pointer pair search only works because the array is sorted; that is what makes "a[R] is the biggest remaining" true.'],
+['Opposite-ends vs same-direction','Opposite ends: L from the left, R from the right, meeting in the middle. Same direction: both move right at different speeds (fast/slow, read/write).']],
+prefix:[
+['Prefix sum','P[i] = sum of the first i elements. Precompute once in O(n), then any range sum is one subtraction.'],
+['Range sum','The sum of a contiguous block a[l..r]. With prefix sums: P[r+1] − P[l].'],
+['Inclusive range','a[l..r] includes both ends l and r. Off-by-one bugs come from mixing inclusive and exclusive ends.'],
+['Integer overflow','A value exceeding Int.MAX_VALUE (about 2.1 billion) wraps around to a negative number silently in Kotlin. Use Long when sums can get large.'],
+['Difference array','The inverse of prefix sums: record +v at l and −v at r+1, then one prefix-sum pass applies all range additions at once.'],
+['Subarray','A contiguous block of an array. Different from a subsequence, which may skip elements.']],
+window:[
+['Sliding window','A contiguous range [L, R] that moves through the array: extend R to include more, advance L to drop elements, never moving either pointer backwards.'],
+['Monotonic condition','If a window is valid, every smaller window inside it is too (or every bigger one containing it). This property is what makes the window technique correct.'],
+['Valid window','A window that satisfies the problem condition (sum ≥ S, at most k distinct characters, …).'],
+['Frequency array','IntArray(26) or IntArray(128) counting characters by index. Faster and simpler than a HashMap when the alphabet is small.'],
+['Fixed vs variable window','Fixed: size k never changes, slide by one. Variable: grows and shrinks depending on validity.'],
+['Substring','A contiguous run of characters in a string. "ece" is a substring of "eceba"; "eea" is not.']],
+check1:[
+['Covers t','The window contains every character of t at least as many times as t does.'],
+['need / missing counters','need[c] is how many more c the window needs; missing is the total still needed. The window is valid exactly when missing = 0.']]
+},
+sdv:{
+arch:[
+['SDV','Software-defined vehicle: a car whose features are mostly delivered and updated as software, on central computers rather than many fixed-function ECUs.'],
+['AAOS','Android Automotive OS: Android built into the car itself (not phone projection). The IVI system you already know.'],
+['AAOS SDV','Google\'s extension of AAOS beyond infotainment to other vehicle domains, open sourced in AOSP on the Android 17 baseline.'],
+['Headless','Runs without a display or UI. SDV Core has no screen and no app framework, only services.'],
+['JVM / ART','The runtime that executes Java and Kotlin. SDV Core does not include it, which is why services are Rust or C++.'],
+['Microdroid','A minimal Android-based OS used for small virtual machines. Google uses it as a comparison for how lean SDV Core is.'],
+['Hypervisor','Software that runs several virtual machines on one SoC and isolates them from each other.'],
+['VirtIO','A standard interface for virtual devices (disk, network, sound, GPU) so a guest OS can run on any compliant hypervisor.'],
+['Bare metal','Running directly on the hardware with no hypervisor: lower latency, less isolation.'],
+['Execution profile','A predefined shape of an SDV VM: Core (headless services), Media (cluster graphics, Display Safety) or IVI (infotainment).'],
+['APEX','Android\'s container format for updatable system components, mounted under /apex. SDV packages are APEXes.'],
+['ECU','Electronic control unit: any computer in the car, from a tiny microcontroller to a multi-SoC Linux box.'],
+['AUTOSAR','The automotive software architecture standard used by most traditional ECUs.'],
+['SOME/IP','Scalable service-oriented middleware over IP: the automotive standard for service calls and events over Ethernet. vsomeip is the open-source implementation from COVESA.'],
+['VHAL','Vehicle HAL: the AAOS interface exposing vehicle properties (speed, HVAC, gear) to the Android framework.'],
+['FMQ','Fast Message Queue: Android\'s shared-memory queue for low-latency IPC, mostly used with HALs.']],
+bundles:[
+['Service bundle','A group of related business logic for one domain, and the unit of deployment and permissions. Example: ClimateController.'],
+['Service bundle instance','A running copy of a bundle: one Linux process on one VM. A bundle can have several instances.'],
+['FQIN','Fully qualified instance name: vm.package.bundle.instance. How the Orchestrator and tools identify one running instance.'],
+['SDV package','An APEX holding one or more bundles from one publisher. The smallest thing you can update.'],
+['Service unit','An endpoint inside a bundle that the middleware registers and discovers: an RPC server or a publisher.'],
+['SDV agent','A privileged daemon that lives as long as the OS and provides platform functions: Orchestrator, Service Discovery, Health Monitor, Update Manager, VPM.'],
+['Orchestrator','The agent on each VM that decides which instances should be created, started or destroyed, based on modes.'],
+['Lifecycle Manager','The component that actually starts and stops instance processes when the Orchestrator asks, and reports crashes.']],
+comms:[
+['Publish/subscribe','Senders publish messages to a named topic; anyone subscribed receives them. Senders and receivers never know about each other.'],
+['Topic','A named stream of one protobuf message type, for pub/sub. Example: front-left carrying TirePressure.'],
+['Channel','A named meeting point for one RPC service. Clients call the channel; the middleware finds the server behind it.'],
+['RPC','Remote procedure call: a request that expects a response, like calling a function in another process.'],
+['Unary vs streaming','Unary: one request, one response. Client streaming: many requests, one response. Server streaming: one request, many responses.'],
+['Rendezvous','Where two sides meet without knowing each other\'s address. The channel is the rendezvous for RPC.'],
+['Dash-case','lowercase-words-joined-by-dashes, like driver-seat. Required for topic and channel names.'],
+['Protobuf message','A typed data structure defined in a .proto file and serialized to compact binary for transport.']],
+c1:[
+['Update boundary','Everything inside one package updates together. Put things in separate packages when they must ship on separate schedules.'],
+['Design review','Arguing for each choice (topic or RPC, one package or two) with the trade-off, not just listing components.']],
+catalog:[
+['Catalog','A directory of .proto and .vsidl files describing a set of service interfaces. vsidlc generates code from it.'],
+['Dependency catalog','External definitions your catalog references. vsidlc reads it but generates no code for it.'],
+['Protocol buffers','Google\'s language-neutral format for typed, compact, versionable messages (.proto files).'],
+['Field number','The number attached to each protobuf field (int32 speed = 1). The binary format uses numbers, not names, so numbers must never change or be reused.'],
+['Soong / Android.bp','AOSP\'s build system and its build files. Modules like rust_protobuf and filegroup are declared there.'],
+['filegroup','A Soong module that simply lists files. vsidlc uses it to know every file in the catalog.'],
+['rust_protobuf','A Soong module that compiles .proto files into a Rust library.'],
+['Regex-based parser','vsidlc reads Android.bp with pattern matching rather than a full parser, so the file must follow the expected template exactly.']],
+vsidl:[
+['VSIDL','Vehicle Service Interface Definition Language: declares service bundles, publishers, subscribers, servers and clients on top of protobuf types.'],
+['Textproto','The human-readable text form of a protobuf message: field: value and block { … }. VSIDL files are written this way.'],
+['PascalCase','Words joined with each starting in upper case: TireMonitor. Required for bundle names.'],
+['Reserved word','A keyword of a language (Self in Rust, class in Java). Not allowed as a bundle name because generated code must compile.'],
+['Capacity','The size of a publisher\'s message queue. Must be even and at least 2.'],
+['service_unit_name','An optional explicit name for a publisher\'s endpoint, allowed only when that publisher has exactly one topic.'],
+['E504','The vsidlc error for a subscriber whose message and topic have no matching publisher.']],
+codegen:[
+['lunch target','The product-release-variant combination you build, chosen with lunch. Example: sdv_core_cf-aosp_current-userdebug.'],
+['userdebug','A build variant like the shipping user build, plus root access and debugging tools.'],
+['QPR','Quarterly Platform Release: an Android feature drop between major versions (Android 17 QPR2).'],
+['Cuttlefish','Google\'s configurable virtual Android device that runs on Linux hosts and in the cloud. For SDV it emulates the multi-VM setup.'],
+['Scaffolding','Generated starter code: the files and stubs you fill in, like main.rs with TODO markers.'],
+['PRODUCT_PACKAGES','The make variable listing which modules get installed into the device image.'],
+['Suspend-to-RAM','A low-power state where the system pauses with memory kept alive. Sockets and handles must be released before and recreated after.'],
+['logcat tag','The label on log lines from one source. For SDV bundles it is derived from the package, bundle and instance names.']],
+modes:[
+['Power mode','The vehicle\'s power state as reported by VPM (Vehicle Mode and Power Management), for example on or preparing to shut down.'],
+['Vehicle mode','The vehicle\'s operating state, for example parked or driving, also delivered through VPM.'],
+['Custom mode','A mode your own bundles define and set (through CustomStateService.SetCustomState). Global across VMs.'],
+['Condition','A boolean expression over modes that decides when a state rule applies, combined with and, or and not.'],
+['Undefined','The value of a condition that refers to a mode nobody has reported yet. Treated as false.'],
+['System property','A key/value setting of the Android system. ro. properties are fixed after boot; persist. properties survive reboots.']],
+prec:[
+['Target state','What the Orchestrator wants an instance to be right now: created, started or destroyed.'],
+['created','Loaded and initialized but not running its work.'],
+['started','Running.'],
+['destroyed','Not present. Also the default when no rule applies.'],
+['Precedence','The tie-break when rules disagree: destroyed beats started, started beats created.'],
+['Group','A named set of instances so one rule can control them all; groups can nest.']],
+recovery:[
+['Transient error','A failure likely to go away if you try again (timeouts, service not found yet). Retried as-is.'],
+['Persistent error','A failure suggesting the process state is broken. The instance is killed, then retried.'],
+['Permanent error','A failure retrying cannot fix, such as PERMISSION_DENIED. Not retried.'],
+['Retry budget','The maximum number of retries for an instance (retries / max_retries). Resets after success or a new mode.'],
+['Binder death notification','A callback (linkToDeath) that fires when the process on the other side of a Binder connection dies.'],
+['Health Monitor','The agent tracking instance health. It receives each instance\'s intended state and recovery state from the Orchestrator.']],
+c3:[
+['Timeline evaluation','Re-run every rule after each mode change, apply precedence, and apply "no rule means destroyed".']]
+}
+};
+function termsHTML(list){return `<details class="terms"><summary><span>Key terms</span><small>${list.length} explained · tip: select any text to ask about it</small></summary><dl>${list.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
+
+/* ---------- select to explain ---------- */
+let XSEL=null,XCTRL=null;
+function xHide(){const b=$('#xbtn');if(b)b.hidden=true}
+function selInfo(){
+  const sel=window.getSelection();if(!sel||sel.isCollapsed)return null;
+  const txt=sel.toString().replace(/\s+/g,' ').trim();if(txt.length<2||txt.length>700)return null;
+  let n=sel.anchorNode;if(n&&n.nodeType===3)n=n.parentElement;if(!n||!n.closest('#app')||n.closest('textarea,.sheet,button'))return null;
+  if(!parseHash().l)return null;
+  const blk=n.closest('p,li,td,dd,.msg,.vnote,.fb,.hint,.q,pre,.box')||n;
+  return {txt,ctx:blk.textContent.replace(/\s+/g,' ').trim().slice(0,700)};
+}
+let xT=null;
+document.addEventListener('selectionchange',()=>{clearTimeout(xT);xT=setTimeout(()=>{const i=selInfo();const b=$('#xbtn');if(!b)return;if(i){XSEL=i;b.querySelector('span').textContent=`Explain "${i.txt.length>28?i.txt.slice(0,26)+'…':i.txt}"`;b.hidden=false}else if(!$('#sheet').classList.contains('on'))b.hidden=true},220)});
+function openSheet(){
+  const i=XSEL;if(!i)return;xHide();
+  const lid=parseHash().l,l=L[lid];if(!l)return;
+  const sh=$('#sheet');sh.classList.add('on');sh.setAttribute('aria-hidden','false');
+  $('#sq').textContent=i.txt;
+  const out=$('#sans');out.textContent='';
+  const nz=x=>x.toLowerCase().replace(/[.:;!?"'“”]+$/,'').trim(),sv=nz(i.txt);const g=(TERMS[CID][lid]||[]).concat(...Object.values(TERMS[CID])).find(([t])=>{const f=nz(t),h=nz(t.split(',')[0]);return f===sv||h===sv||h.split(' (')[0]===sv});
+  $('#sgl').innerHTML=g?`<div class="sg"><b>${esc(g[0])}</b>${esc(g[1])}</div>`:'';
+  $('#sfu').onclick=()=>{closeSheet();const ta=$('#ask textarea');if(ta){ta.value=`About "${i.txt}": `;ta.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>ta.focus(),350)}};
+  if(!SAMPLE){out.textContent=g?'':'The AI buddy needs your server to explain this, and it isn\'t in the key terms.';return}
+  out.textContent='Thinking…';
+  if(XCTRL)XCTRL.abort();XCTRL=new AbortController();
+  const plain=document.createElement('div');plain.innerHTML=l.cards;
+  const prompt=`${COACH}\n\nThis is an EXPLANATION request, not an exercise: explain fully and directly (the no-solution rule does not apply, but do not solve any exercise or quiz on the page).\nLesson: "${l.t}".\nLesson text (reference): ${plain.textContent.replace(/\s+/g,' ').trim().slice(0,2500)}\n\nThe student highlighted: "${i.txt}"\nIt appears in: "${i.ctx}"\n\nExplain what the highlighted text means here. Start with one plain-language sentence, then why it matters in this lesson, then one tiny concrete example (${CID==='dsa'?'numbers or a few lines of Kotlin':'an automotive or AOSP example'}). Under 150 words, plain text, no headings.`;
+  SAMPLE(prompt,{modelTier:'default',signal:XCTRL.signal,onText:({text})=>{out.textContent=text}}).then(r=>{out.textContent=r.text}).catch(e=>{if(e&&e.name==='AbortError')return;out.textContent=e&&e.code==='rate_limited'?'The coach is rate-limited. Try again in a minute.':'The coach did not answer. Try again.'});
+}
+function closeSheet(){const sh=$('#sheet');sh.classList.remove('on');sh.setAttribute('aria-hidden','true');if(XCTRL){XCTRL.abort();XCTRL=null}}
+
+/* ---------- course registry ---------- */
+const META={
+ dsa:{id:'dsa',name:'DSA',title:'Algorithms &amp; data structures',sub:'Coding interview prep for big tech',goal:80,kind:'code',probWord:'Problem',solveWord:'solve the problem',ask:'e.g. why is amortized different from average?',keys:['Tab','{','}','(',')','[',']','<','>','=','+','-','!','&','|','"',':','.'],indent:'    ',C:DSA_C},
+ sdv:{id:'sdv',name:'SDV',title:'Android Automotive SDV',sub:'Service development on AAOS for software-defined vehicles',goal:60,kind:'text',probWord:'Exercise',solveWord:'pass the exercise',ask:'e.g. how is this different from CarService?',keys:['{','}',':','"','-','_','.','#','(',')','=','>','!','&','|'],indent:'  ',C:SDV_C}
+};
+let CID='dsa',M=META.dsa,UNITS,L,P,FR,COACH,REVIEW,GOAL,KEY;
+const blank=()=>({xp:0,days:{},done:{},quiz:{},hints:{},solved:{},seen:{},updated:0});
+let S=blank();
+let DB=null,REF=null,SAMPLE=null,SAMPLE_DONE=false,saving=false,dirty=false,flushT=null,SYNC='Saved on this device',LOADSEQ=0;
+
+function useCourse(id){
+  if(!META[id])id='dsa';
+  if(id===CID&&UNITS)return false;
+  if(REF&&dirty){clearTimeout(flushT);const r=REF,c=JSON.parse(JSON.stringify(S));r.set(c).catch(()=>{});dirty=false}
+  CID=id;M=META[id];({UNITS,L,P,FR,COACH,REVIEW}=M.C);GOAL=M.goal;KEY=id+'-v1';
+  document.documentElement.dataset.course=id;
+  try{localStorage.setItem('line-course',id)}catch(e){}
+  S=blank();try{const j=localStorage.getItem(KEY);if(j)Object.assign(S,JSON.parse(j))}catch(e){}
+  REF=null;dirty=false;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id?'true':'false'));
+  if(DB)attachRemote();
+  return true;
+}
+async function attachRemote(){
+  const seq=++LOADSEQ,id=CID,ref=DB.doc('progress/'+id);
+  const tm=setTimeout(()=>setSync('Sync unreachable, saved on this device'),10000);
+  try{
+    let snap=await ref.get();
+    if(!snap.exists&&id==='dsa'){const old=await DB.doc('progress/main').get();if(old.exists)snap={exists:true,data:()=>old.data()}}
+    clearTimeout(tm);if(seq!==LOADSEQ||id!==CID)return;
+    REF=ref;
+    if(snap.exists){const r=snap.data()||{};
+      if((r.updated||0)>(S.updated||0)){for(const k of Object.keys(blank()))if(r[k]!==undefined)S[k]=JSON.parse(JSON.stringify(r[k]));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSync('Synced');route(true);return}
+      else if((S.updated||0)>(r.updated||0)){dirty=true;flush()}
+      else if(!(await ref.get()).exists){dirty=true;flush()}}
+    else if(S.updated){dirty=true;flush()}
+    setSync('Synced');
+  }catch(e){clearTimeout(tm);setSync('Not synced: saved on this device')}
+}
+
+/* ---------- state ---------- */
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(flushT);flushT=setTimeout(flush,700)}
+async function flush(){if(!REF||saving||!dirty)return;saving=true;dirty=false;const ref=REF;try{await ref.set(JSON.parse(JSON.stringify(S)));setSync('Synced')}catch(e){setSync('Not synced: saved on this device')}saving=false;if(dirty&&REF===ref)flush()}
+function setSync(t){SYNC=t;document.querySelectorAll('[data-sync]').forEach(e=>e.textContent=t)}
+const today=()=>dkey(new Date());
+function streak(){let c=0;const d=new Date();if(!(S.days[dkey(d)]>0))d.setDate(d.getDate()-1);while(S.days[dkey(d)]>0){c++;d.setDate(d.getDate()-1)}return c}
+function addXP(n){S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();toast('+'+n+' XP');stats()}
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
+const IC={flame:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.7-1.3 2.4-3.4C17.6 10.4 19 12.7 19 15a7 7 0 1 1-14 0c0-4.6 4.5-7.2 7-13z"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'};
+function stats(){const t=S.days[today()]||0,p=Math.min(1,t/GOAL),C=2*Math.PI*6;
+ $('#stats').innerHTML=`<span class="pill streak" title="Day streak">${IC.flame}<b>${streak()}</b><span class="lab">day streak</span></span><span class="pill" title="Today's XP goal"><svg class="mini" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--line)" stroke-width="3"/>${t>0?`<circle cx="8" cy="8" r="6" fill="none" stroke="${p>=1?'var(--ok)':'var(--acc)'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg><b>${Math.min(t,999)}</b><span class="sub">/${GOAL}</span><span class="lab">XP today</span></span><span class="pill tot" title="Total XP">${IC.bolt}<b>${S.xp}</b><span class="lab">XP</span></span>`}
+
+/* ---------- progress ---------- */
+const unitOf=id=>UNITS.find(u=>u.ls.includes(id));
+const unitDone=u=>u.ls.length>0&&u.ls.every(x=>S.done[x]);
+function unitOpen(u){if(!u.ls.length)return false;if(u.n===1)return true;const p=UNITS[u.n-2];return unitDone(p)||!!S.done[p.ls[p.ls.length-1]]}
+function open(id){const u=unitOf(id);if(!u||!unitOpen(u))return false;if(L[id].check)return true;const i=u.ls.indexOf(id);return i===0||!!S.done[u.ls[i-1]]}
+function nextLesson(){for(const u of UNITS)for(const id of u.ls)if(!S.done[id]&&open(id))return id;return null}
+function quizOk(id){const q=L[id].quiz||[];return q.every((_,i)=>S.quiz[id]&&S.quiz[id][i]&&S.quiz[id][i].ok)}
+const canComplete=id=>quizOk(id)&&(!L[id].prob||!!S.solved[L[id].prob]);
+const lh=id=>`#${CID}-l-${id}`;
+
+/* ---------- views ---------- */
+function home(){
+ const nx=nextLesson(),built=UNITS.flatMap(u=>u.ls),dn=built.filter(x=>S.done[x]).length,pct=built.length?dn/built.length:0;
+ const cu=nx?unitOf(nx):null,last=cu?cu.ls[cu.ls.length-1]:null,R=56,C=2*Math.PI*R;
+ let h=`<section class="band wrap"><div class="hcard"><div><p class="eyebrow">${cu?`Unit ${cu.n} of ${UNITS.length} · ${esc(cu.t)}`:'All built units complete'}</p><h1>${M.title}</h1><p class="sub">${M.sub}</p>`;
+ if(nx)h+=`<div class="upnext"><div><small>Up next</small><b>${esc(L[nx].t)}</b></div><div class="row"><a class="btn pri" href="${lh(nx)}">${IC.play.replace('<svg','<svg width="14" height="14"')} Continue</a>${!S.done[last]&&nx!==last?`<a class="btn" href="${lh(last)}">Test out of Unit ${cu.n}</a>`:''}</div></div>`;
+ else h+=`<div class="note"><b>Unit ${UNITS.findIndex(u=>!u.ls.length)+1} is next.</b> It gets built when you reach it, tuned to how the earlier units went. New units arrive with app updates.</div>`;
+ h+=`<p class="meta">${S.xp} XP total · <span data-sync>${esc(SYNC)}</span> · <a href="#setup">Server</a></p></div><div class="ring" role="img" aria-label="${dn} of ${built.length} lessons done"><svg viewBox="0 0 136 136"><circle cx="68" cy="68" r="${R}" fill="none" stroke="var(--soft)" stroke-width="11"/>${dn?`<circle cx="68" cy="68" r="${R}" fill="none" stroke="${pct>=1?'var(--ok)':'var(--acc)'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg><div class="rv"><b>${Math.round(pct*100)}%</b><small>${dn} of ${built.length} lessons</small></div></div></div></section><section class="wrap" style="padding-bottom:40px"><p class="sec">Your path</p>`;
+ for(const u of UNITS.filter(u=>u.ls.length)){const op=unitOpen(u),d=u.ls.filter(x=>S.done[x]).length,cd=unitDone(u);
+  h+=`<div class="unit ${op?'':'locked'} ${cd?'complete':''}"><div class="uh"><div class="num">${cd?IC.check:u.n}</div><div><h2>${esc(u.t)}</h2><p class="topics">${esc(u.k)}</p></div><div class="ufrac">${d} / ${u.ls.length} done</div></div><div class="ubar"><span style="width:${d/u.ls.length*100}%"></span></div><ol class="stops">`+u.ls.map(id=>{
+   const dd=S.done[id],o=open(id),nxt=id===nx,cls=dd?'done':nxt?'next':o?'open':'lock';
+   const st=dd?(dd==='skip'?'Tested out':'Done'):nxt?'Next':L[id].check?'Test out':o?'Open':'Locked',ic=dd?IC.check:nxt?IC.play:o?'':IC.lock;
+   const inner=`<span class="dot"><i>${ic}</i></span><span class="tt">${esc(L[id].t)}</span><span class="st">${st}</span>`;
+   return `<li class="stop ${cls}">${o?`<a href="${lh(id)}">${inner}</a>`:`<span class="lk">${inner}</span>`}</li>`}).join('')+`</ol></div>`}
+ const probs=UNITS.flatMap(u=>u.ls.filter(id=>L[id].prob).map(id=>[id,L[id].prob]));
+ if(probs.length)h+=`<p class="sec">${M.probWord}s</p><div class="unit"><ol class="stops plain">`+probs.map(([id,pid])=>{const sv=S.solved[pid],o=open(id),cls=sv?'done':o?'open':'lock';const inner=`<span class="dot"><i>${sv?IC.check:o?'':IC.lock}</i></span><span class="tt">${esc(P[pid].t)}<small style="display:block;color:var(--muted);font-weight:400;font-size:13px">${esc(L[id].t)}</small></span><span class="st">${sv?(sv.v==='tests'?'All tests pass':'Passed'):o?'Open':'Locked'}</span>`;return `<li class="stop ${cls}">${o?`<a href="${lh(id)}">${inner}</a>`:`<span class="lk">${inner}</span>`}</li>`}).join('')+`</ol></div>`;
+ h+=`<p class="sec">Coming up</p><div class="soon">`+UNITS.filter(u=>!u.ls.length).map(u=>`<div class="unit locked"><div class="uh"><div class="num">${u.n}</div><div><h2>${esc(u.t)}</h2><p class="topics">${esc(u.k)}</p></div></div></div>`).join('')+`</div>${M.C.HOWTO}</section>`;
+ return h;
+}
+function lessonView(id){
+  const l=L[id];if(!l)return home();
+  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">← Back to path</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">Locked. Finish the previous stop first, or test out of the unit.</p></section>`;
+  const u=unitOf(id),p=l.prob&&P[l.prob];
+  const chips=[['Concept',true]];if(l.viz)chips.push(['Visual',!!S.seen[id]]);if(l.quiz)chips.push(['Quiz',quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to path</a><p class="kick">Unit ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
+  h+=`<section class="part card"><p class="plabel">Concept</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
+  if(l.viz)h+=`<section class="part"><p class="plabel">Watch it run</p><div id="viz"></div></section>`;
+  if(l.quiz)h+=`<section class="part"><p class="plabel">Quick check · 10 XP each, first try</p><div id="quiz"></div></section>`;
+  if(p)h+=`<section class="part" id="prob"></section>`;
+  h+=`<section class="part"><p class="plabel">Ask the coach about this lesson</p><div id="ask"></div></section></section>`;
+  const ok=canComplete(id),d=S.done[id],nx=nextLesson();
+  h+=`<div class="done-bar"><div class="wrap">${d?`<span class="req">${d==='skip'?'Tested out':'Completed'}</span><a class="btn pri" href="${nx?lh(nx):'#'+CID}">${nx?'Next stop':'Back to the path'}</a>`:`<button class="btn pri" id="complete" ${ok?'':'disabled'}>${l.check?'Complete Unit '+u.n:'Complete lesson +20 XP'}</button><span class="req">${ok?'Ready.':reqText(id)}</span>`}</div></div>`;
+  return h;
+}
+function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push('answer every quiz question correctly');if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return 'To finish: '+r.join(' and ')+'.'}
+function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
+function route(keepScroll){
+  if(location.hash==='#setup'||(!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
+  const {c,l}=parseHash();useCourse(c);closeSheet();xHide();
+  $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
+  if(l&&L[l]&&open(l))mountLesson(l);
+}
+function refreshBar(id){const nb=$('.done-bar');if(!nb)return;const tmp=document.createElement('div');tmp.innerHTML=lessonView(id);nb.replaceWith(tmp.querySelector('.done-bar'));const cr=$('.crumbs');if(cr)cr.replaceWith(tmp.querySelector('.crumbs'));bindComplete(id)}
+function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;S.done[id]=1;if(L[id].check)for(const x of unitOf(id).ls)if(!S.done[x])S.done[x]='skip';addXP(20);save();location.hash='#'+CID}}
+function mountLesson(id){
+  const l=L[id];
+  if(l.viz)(l.viz==='growth'?mountGrowth:mountViz)($('#viz'),id);
+  if(l.quiz)mountQuiz($('#quiz'),id);
+  if(l.prob)mountProblem($('#prob'),id,l.prob);
+  const plain=document.createElement('div');plain.innerHTML=l.cards;
+  mountChat($('#ask'),'ask-'+id,{context:`${COACH}\n\nREFERENCE (lesson "${l.t}"):\n${plain.textContent.replace(/\s+/g,' ').trim()}\n\nStudent question:\n`,placeholder:M.ask});
+  bindComplete(id);
+}
+
+/* ---------- visual steppers ---------- */
+function rowHTML(r){return `<div class="vrow"><div class="vlab">${r.label}</div><div class="cells">${r.cells.map((v,j)=>`<div class="cell ${v==null?'empty':''} ${(r.hi&&r.hi[j])||''}"><i>${j}</i><b>${v==null?'·':v}</b><u>${(r.ptr&&r.ptr[j])||''}</u></div>`).join('')}</div></div>`}
+function diagHTML(f){return `<div class="dg">${f.cols.map((c,ci)=>(ci?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="dcol">${c.map(x=>`<div class="box ${(f.hi&&f.hi[x.id])||''}"><b>${esc(x.b)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${f.tags&&f.tags[x.id]?`<em>${esc(f.tags[x.id])}</em>`:''}</div>`).join('')}</div>`).join('')}</div>`}
+function codeHTML(f){return `<div class="cl">${f.code.map((l,i)=>`<div class="${(f.hi&&f.hi[i])||''}">${esc(l)||' '}</div>`).join('')}</div>`}
+function mountViz(el,id){
+  const Fr=FR[L[id].viz]();let i=0,tm=null;const slow=Fr[0]&&Fr[0].cols?2600:1300;
+  el.innerHTML=`<div class="viz" tabindex="0" aria-label="Step-by-step visual, use arrow keys"><div class="stage"></div><p class="vnote"></p><div class="vstat"></div><div class="row"><button class="btn" data-a="prev">Prev</button><button class="btn pri" data-a="play">Play</button><button class="btn" data-a="next">Next</button><span class="ctr"></span></div></div>`;
+  const v=$('.viz',el),pb=$('[data-a=play]',el);
+  function draw(){const f=Fr[i];$('.stage',el).innerHTML=f.rows?f.rows.map(rowHTML).join(''):f.code?codeHTML(f):diagHTML(f);$('.vnote',el).textContent=f.note;const vs=$('.vstat',el);vs.textContent=f.stat||'';vs.hidden=!f.stat;$('.ctr',el).textContent=`${i+1} / ${Fr.length}`;if(i===Fr.length-1&&!S.seen[id]){S.seen[id]=1;save();refreshBar(id)}}
+  function stop(){clearInterval(tm);tm=null;pb.textContent='Play'}
+  const go=d=>{i=Math.max(0,Math.min(Fr.length-1,i+d));draw()};
+  el.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;if(a==='prev'){stop();go(-1)}if(a==='next'){stop();go(1)}if(a==='play'){if(tm)return stop();if(i===Fr.length-1){i=0;draw()}pb.textContent='Pause';tm=setInterval(()=>{if(i>=Fr.length-1)return stop();go(1)},slow)}};
+  v.onkeydown=e=>{if(e.key==='ArrowRight'){stop();go(1)}if(e.key==='ArrowLeft'){stop();go(-1)}};
+  draw();
+}
+function mountGrowth(el,id){
+  const fs=[['O(1)',n=>1],['O(log n)',n=>Math.max(1,Math.log2(n))],['O(n)',n=>n],['O(n log n)',n=>n*Math.max(1,Math.log2(n))],['O(n²)',n=>n*n],['O(2ⁿ)',n=>Math.pow(2,n)]];
+  el.innerHTML=`<div class="viz grow"><p style="margin:0">Input size n = <span class="gn"></span></p><input type="range" min="0" max="60" value="37" aria-label="input size"><div class="rows"></div><p class="vnote" style="font-size:14px;color:var(--muted)">Time assumes about 10⁸ simple operations per second; red is over 1 second. No judge times you in an interview, but this is why an O(n²) brute force on 10⁵ items isn't an acceptable final answer.</p></div>`;
+  const inp=$('input',el);
+  const tf=s=>s<1e-3?(s*1e6).toFixed(s<1e-5?2:0)+' µs':s<1?(s*1e3).toFixed(1)+' ms':s<120?s.toFixed(1)+' s':s<7200?(s/60).toFixed(0)+' min':s<86400*730?(s/3600).toFixed(0)+' h':'> 2 years';
+  function draw(){const k=+inp.value,n=Math.max(1,Math.round(Math.pow(10,k/10)));$('.gn',el).textContent=n.toLocaleString('en');
+    $('.rows',el).innerHTML=fs.map(([lab,f])=>{const ops=f(n),sec=ops/1e8,w=Math.min(100,Math.log10(ops+1)/18*100);return `<div class="gr ${sec>1?'slow':''}"><span class="gl">${lab}</span><span class="gb"><span style="width:${w}%"></span></span><span class="gt">${ops>1e18?'> 10^18 ops':tf(sec)}</span></div>`}).join('');
+    if(!S.seen[id]&&n>=1e5){S.seen[id]=1;save();refreshBar(id)}}
+  inp.oninput=draw;draw();
+}
+
+/* ---------- quiz ---------- */
+function mountQuiz(el,id){
+  const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};
+  el.innerHTML=Q.map((q,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${esc(q.q)}</p>${q.c?K(q.c):''}<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCDEF"[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`).join('');
+  function showOk(i){const box=el.querySelector(`[data-q="${i}"]`),q=Q[i],j=q.o.findIndex(o=>o[1]);box.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add('good')});box.querySelector('.fbx').innerHTML=`<p class="fb good"><b>Correct.</b> ${esc(q.o[j][2])}</p>`}
+  Q.forEach((q,i)=>{const r=S.quiz[id][i];if(r&&r.ok)showOk(i)});
+  el.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const box=b.closest('.q'),i=+box.dataset.q,j=+b.dataset.o,q=Q[i],good=!!q.o[j][1];
+    let r=S.quiz[id][i];if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;save();
+    if(good){showOk(i);refreshBar(id)}else{box.querySelectorAll('.opt').forEach(x=>x.classList.remove('bad'));b.classList.add('bad');box.querySelector('.fbx').innerHTML=`<p class="fb bad"><b>Not quite.</b> ${esc(q.o[j][2])} Try again.</p>`}};
+}
+
+/* ---------- problems + coach ---------- */
+function mountProblem(el,id,pid){
+  const p=P[pid],code=M.kind==='code',pre=CID+'-';
+  el.innerHTML=`<p class="plabel">${M.probWord} · 40 XP, −10 per hint</p><h2>${esc(p.t)}</h2>${p.s}${p.c.length?`<p style="margin-bottom:4px"><b>${code?'Constraints':'Rules'}</b></p><ul style="margin-top:0">${p.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${(p.e||[]).map(e=>`<div class="ex">${esc(e[0])}\n→ ${esc(e[1])}${e[2]?'\n  '+esc(e[2]):''}</div>`).join('')}
+  <div id="hints"></div><div class="row" style="margin:8px 0 20px"><button class="btn" id="hbtn"></button></div>
+  ${code?`<p class="plabel">Your approach, as you'd say it out loud</p><textarea id="appr" rows="4" placeholder="Brute force and its cost, the idea that beats it, then time and space. 3–5 sentences." aria-label="Your approach"></textarea><p class="plabel" style="margin-top:14px">Your Kotlin</p>`:`<p class="plabel">Your answer <span class="lang">· ${esc(p.lang||'')}</span></p>`}
+  <div class="keys" id="keys">${M.keys.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+  <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your answer"></textarea>
+  <div class="row" style="margin-top:10px">${code?'<button class="btn" id="runx">Run examples</button><button class="btn pri" id="subt">Submit</button><button class="btn" id="submit">Interview feedback</button>':'<button class="btn pri" id="submit">Submit for review</button>'}<button class="btn" id="reset">Reset</button><button class="btn" id="self" hidden>Mark ${code?'solved':'passed'} myself</button></div>
+  <div id="res"></div><div id="solvedbox"></div><div id="pchat"></div>`;
+  const ta=$('#code',el),ck=pre+'code-'+pid,ap=$('#appr',el),ak=pre+'appr-'+pid;
+  if(ap){try{ap.value=localStorage.getItem(ak)||''}catch(e){}ap.addEventListener('input',()=>{try{localStorage.setItem(ak,ap.value)}catch(e){}})}
+  let saved=null;try{saved=localStorage.getItem(ck)}catch(e){}
+  ta.value=saved||p.fn;
+  const persist=()=>{try{localStorage.setItem(ck,ta.value)}catch(e){}};
+  ta.addEventListener('input',persist);
+  const ins=t=>{const s=ta.selectionStart,e=ta.selectionEnd;ta.setRangeText(t,s,e,'end');ta.focus();persist()};
+  ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ins(M.indent)}else if(e.key==='Enter'){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop();const ind=line.match(/^\s*/)[0]+(/[{(\[]\s*$/.test(line)?M.indent:'');e.preventDefault();ins('\n'+ind)}});
+  $('#keys',el).onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)ins(k==='Tab'?M.indent:k)};
+  $('#reset',el).onclick=()=>{ta.value=p.fn;persist()};
+  function drawHints(){const n=S.hints[pid]||0;$('#hints',el).innerHTML=p.h.slice(0,n).map((h,i)=>`<div class="hint"><b>Hint ${i+1}</b>${esc(h)}</div>`).join('');const b=$('#hbtn',el);if(n>=p.h.length)b.hidden=true;else{b.hidden=false;b.textContent=`Show hint ${n+1} of ${p.h.length}${S.solved[pid]?'':' (−10 XP)'}`}}
+  $('#hbtn',el).onclick=()=>{S.hints[pid]=(S.hints[pid]||0)+1;save();drawHints()};drawHints();
+  function drawSolved(){const s=S.solved[pid];$('#solvedbox',el).innerHTML=s?`<div class="solved">${code?'Solved':'Passed'}${s.v==='tests'?': all tests pass':s.v?', confirmed by the coach':' (self-checked)'}. You can keep refining it or ask follow-ups.</div>`:''}
+  drawSolved();
+  const solve=v=>{if(S.solved[pid])return;S.solved[pid]={v,at:Date.now()};addXP(Math.max(10,40-10*(S.hints[pid]||0)));save();drawSolved();refreshBar(id)};
+  const txt=(()=>{const d=document.createElement('div');d.innerHTML=(code?'':(L[id].cards||''))+p.s;return d.textContent.replace(/\s+/g,' ').trim()})();
+  const ctx=`${COACH}\n\n${code?'PROBLEM':'EXERCISE'}: ${p.t}\n${txt}\n${code?'Constraints':'Rules'}: ${p.c.join('; ')}\n${(p.e||[]).length?'Examples: '+p.e.map(e=>e[0]+' -> '+e[1]).join(' | ')+'\n':''}${p.ref?`\nREFERENCE and grading notes (never reveal the expected answer):\n${p.ref}\n`:''}\n`;
+  const chat=mountChat($('#pchat',el),'prob-'+pid,{context:ctx,placeholder:code?'Stuck? Ask for a nudge, or explain your idea first':'Stuck? Ask for a nudge, or explain your reasoning',code:()=>ta.value,onReply:(t,sub)=>{if(sub&&/^\s*VERDICT:\s*CORRECT/i.test(t))solve(true)},onRestore:d=>{if(d.code&&!saved){ta.value=d.code;persist()}}});
+  $('#submit',el).onclick=()=>{const c=ta.value.trim();if(!c||c===p.fn.trim())return toast(code?'Write some code first':'Write your answer first');
+    if(code){const ex=ap.value.trim();if(ex.length<20){ap.focus();return toast('Explain your approach first: interviewers grade it')}chat.send(`${REVIEW}\nHints seen: ${S.hints[pid]||0} of 3.\n\nCANDIDATE'S EXPLANATION:\n${ex}\n\nCANDIDATE'S CODE (Kotlin):\n${c}`,'Submitted my approach and code for review.',true)}
+    else chat.send(`${REVIEW}\nHints seen: ${S.hints[pid]||0} of 3.\n\nSUBMISSION:\n${c}`,'Submitted for review.',true)};
+
+  if(code){
+    const res=$('#res',el),bR=$('#runx',el),bS=$('#subt',el);
+    const fmtMs=ms=>ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms';
+    function renderRes(j,mode){
+      if(j.status==='compile_error'){res.innerHTML=`<div class="res"><div class="rh bad">Compile error</div><pre></pre></div>`;$('pre',res).textContent=j.message||'';return}
+      if(j.status!=='done'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(j.message||'Something went wrong')}</div>${j.stdout?'<pre class="so"></pre>':''}${j.stderr?'<pre class="se"></pre>':''}</div>`;if(j.stdout)$('.so',res).textContent=j.stdout;if(j.stderr)$('.se',res).textContent=j.stderr;return}
+      const r=j.result;
+      if(r.status!=='ok'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(r.message||'Error')}</div></div>`;return}
+      const all=r.passed===r.total;
+      let h=`<div class="res"><div class="rh ${all?'ok':'bad'}"><span>${r.passed} / ${r.total} ${mode==='submit'?'tests':'examples'} passed</span><small>compile ${fmtMs(j.compileMs||0)} · run ${fmtMs(j.runMs||0)}</small></div>`;
+      for(const t of r.tests){const show=t.visible||t.status!=='pass';
+        h+=`<div class="tr"><div class="tn"><span>${esc(t.name)}${t.visible?'':' <small style="color:var(--muted)">(hidden)</small>'}</span><span class="tc ${t.status}">${t.status==='pass'?'Pass':t.status==='fail'?'Wrong answer':t.status==='timeout'?'Too slow':t.status==='skipped'?'Skipped':'Error'}${t.ms!=null&&t.status!=='skipped'?' · '+t.ms+' ms':''}</span></div>`;
+        if(show&&t.status!=='skipped')h+=`<div class="kv"><b>input</b><span>${esc(t.input||'')}</span><b>expected</b><span>${esc(t.expected||'')}</span>${t.got!=null?`<b>got</b><span>${esc(t.got)}</span>`:''}${t.error?`<b>error</b><span>${esc(t.error)}</span>`:''}</div>`;
+        h+=`</div>`}
+      if(j.stdout)h+=`<pre class="so"></pre>`;
+      if(!all&&SAMPLE)h+=`<div class="row"><button class="btn" id="why">Ask the buddy why it fails</button></div>`;
+      res.innerHTML=h+`</div>`;if(j.stdout)$('.so',res).textContent='Your output:\n'+j.stdout;
+      const w=$('#why',res);if(w&&r.firstFail)w.onclick=()=>{const f=r.firstFail;chat.send(`My code fails a test. Explain WHY in terms of my logic and give the smallest hint toward a fix. Do not write the fixed code.\nTest: ${f.name}\nInput: ${f.input}\nExpected: ${f.expected}\nGot: ${f.got??'(none)'}\nError: ${f.error??'(none)'}\n\nMY CODE (Kotlin):\n${ta.value}`,`Why does "${f.name}" fail?`,false);w.disabled=true};
+    }
+    async function exec(mode){
+      if(!CAN_RUN){toast(CONN.token?'Server not reachable right now':'Connect your server to run code');return}
+      bR.disabled=bS.disabled=true;res.innerHTML=`<div class="res"><div class="rh wait">${mode==='submit'?'Compiling and running all tests…':'Compiling and running the examples…'}<small>Kotlin compiles in a few seconds</small></div></div>`;
+      try{const r=await api('/run',{method:'POST',body:JSON.stringify({problem:pid,code:ta.value,mode})});
+        if(r.status===401){needSetup('The server rejected the token.');return}
+        const j=await r.json();renderRes(j,mode);
+        if(mode==='submit'&&j.status==='done'&&j.result&&j.result.status==='ok'&&j.result.passed===j.result.total)solve('tests');
+      }catch(e){res.innerHTML=`<div class="res"><div class="rh bad">Could not reach the server.</div></div>`}
+      finally{bR.disabled=bS.disabled=false}
+    }
+    bR.onclick=()=>exec('run');bS.onclick=()=>exec('submit');
+  }
+  chat.ready.then(ok=>{if(!ok){$('#submit',el).hidden=true;if(!code||!CAN_RUN){const sb=$('#self',el);sb.hidden=false;sb.onclick=()=>solve(false)}}});
+}
+function mountChat(el,key,cfg){
+  el.innerHTML=`<div class="log"></div><form class="row" style="align-items:stretch"><textarea rows="2" placeholder="${esc(cfg.placeholder||'Ask a question')}" aria-label="Message to coach" style="flex:1 1 220px"></textarea><button class="btn" type="submit">Ask</button></form><p class="req" hidden data-off>The AI buddy needs your server (with an Anthropic API key). <a href="#setup">Connect</a></p>`;
+  const log=$('.log',el),form=$('form',el),inp=$('textarea',form),cid=CID,ck=cid+'-chat-'+key,dk='chats/'+cid+'-'+key;
+  let msgs=[];try{msgs=JSON.parse(localStorage.getItem(ck)||'[]')}catch(e){}
+  let busy=false;
+  function coachInto(d,t){d.textContent='';const mm=t.match(/^\s*VERDICT:\s*([A-Z ]+?)\s*(\n|$)/i);if(mm){const b=document.createElement('span');b.className='verdict'+(/CORRECT/i.test(mm[1])?' good':'');b.textContent=mm[1].trim().toUpperCase();d.appendChild(b);d.appendChild(document.createElement('br'));t=t.slice(mm[0].length)}d.appendChild(document.createTextNode(t))}
+  function draw(){log.innerHTML='';for(const m of msgs){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'me':'coach');if(m.role==='user')d.textContent=m.show||m.content;else coachInto(d,m.content);log.appendChild(d)}}
+  function persist(){try{localStorage.setItem(ck,JSON.stringify(msgs))}catch(e){}if(DB){const body={msgs,updated:Date.now()};if(cfg.code)body.code=cfg.code();DB.doc(dk).set(body).catch(()=>{})}}
+  draw();
+  const ready=(async()=>{for(let i=0;i<60&&!SAMPLE_DONE;i++)await new Promise(r=>setTimeout(r,200));if(!SAMPLE){form.hidden=true;$('[data-off]',el).hidden=false;return false}
+    if(DB&&!msgs.length){try{let s=await DB.doc(dk).get();if(!s.exists&&cid==='dsa')s=await DB.doc('chats/'+key).get();if(s.exists){const d=s.data()||{};if(Array.isArray(d.msgs)&&!msgs.length){msgs=d.msgs.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string');draw()}if(cfg.onRestore)cfg.onRestore(d)}}catch(e){}}
+    return true})();
+  async function send(content,show,isSubmit){
+    if(busy)return;if(!SAMPLE)return toast('Coach not available here');busy=true;
+    const first=msgs.length===0;msgs.push({role:'user',content:(first?cfg.context:'')+content,show});draw();
+    const d=document.createElement('div');d.className='msg coach';d.textContent='Thinking…';log.appendChild(d);d.scrollIntoView({block:'nearest',behavior:'smooth'});
+    let hist=msgs.map(m=>({role:m.role,content:m.content}));if(hist.length>15)hist=hist.slice(0,2).concat(hist.slice(-13));
+    try{const r=await SAMPLE(hist,{modelTier:'complex',cache:false,onText:({text})=>coachInto(d,text)});msgs.push({role:'assistant',content:r.text});coachInto(d,r.text);persist();if(cfg.onReply)cfg.onReply(r.text,isSubmit)}
+    catch(e){msgs.pop();d.remove();draw();toast(e&&e.code==='rate_limited'?'Coach is rate-limited, try again in a minute':'Coach did not answer, try again')}
+    busy=false;
+  }
+  form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value='';send(q,q,false)};
+  inp.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();form.requestSubmit()}};
+  return {send,ready};
+}
+
+
+/* ---------- server connection ---------- */
+const CONN={url:'',token:''};let CAN_RUN=false;
+try{const c=JSON.parse(localStorage.getItem('sl-conn')||'{}');CONN.url=c.url||'';CONN.token=c.token||''}catch(e){}
+const apiBase=(u=CONN.url)=>(u||'').replace(/\/+$/,'')+'/api';
+function api(p,o={},conn=CONN){return fetch(apiBase(conn.url)+p,{...o,headers:{'authorization':'Bearer '+conn.token,'content-type':'application/json'}})}
+async function apiCoach(input,opts={}){
+  const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+  let r;try{r=await api('/coach',{method:'POST',body:JSON.stringify({messages,tier:opts.modelTier}),signal:opts.signal})}catch(e){if(e&&e.name==='AbortError')throw e;throw {code:'unavailable'}}
+  if(r.status===401){needSetup('The server rejected the token.');throw {code:'not_granted'}}
+  if(r.status===429)throw {code:'rate_limited'};if(!r.ok)throw {code:'unavailable'};
+  const rd=r.body.getReader(),dec=new TextDecoder();let text='';
+  for(;;){const {done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});if(opts.onText)opts.onText({text})}
+  return {text};
+}
+const DBSHIM={doc:p=>{const key=p.toLowerCase().replace(/[^a-z0-9-]/g,'-');return {
+  get:async()=>{const r=await api('/state/'+key);if(r.status===404)return {exists:false,data:()=>undefined};if(!r.ok)throw {code:'unavailable'};const j=await r.json();return {exists:true,data:()=>j}},
+  set:async o=>{const r=await api('/state/'+key,{method:'PUT',body:JSON.stringify(o)});if(!r.ok)throw {code:'unavailable'}}}}};
+async function connect(){
+  if(!CONN.token){SAMPLE_DONE=true;setSync('Not connected: saved on this device');return}
+  try{const r=await api('/health');const j=await r.json();
+    if(!j.authed){SAMPLE_DONE=true;needSetup('The server rejected the token.');return}
+    SAMPLE=j.coach?apiCoach:null;SAMPLE_DONE=true;CAN_RUN=true;DB=DBSHIM;attachRemote();
+  }catch(e){SAMPLE_DONE=true;setSync('Offline: saved on this device')}
+}
+function needSetup(msg){try{sessionStorage.setItem('sl-msg',msg||'')}catch(e){}location.hash='#setup'}
+function setupView(){
+  let msg='';try{msg=sessionStorage.getItem('sl-msg')||'';sessionStorage.removeItem('sl-msg')}catch(e){}
+  return `<section class="band wrap"><div class="hcard" style="grid-template-columns:1fr"><div><p class="eyebrow">Connection</p><h1>Connect your server</h1>
+  <p class="sub">Lessons, quizzes and visuals work offline. Running Kotlin, the AI buddy and syncing between devices need your Study Line server.</p>
+  ${msg?`<div class="note" style="border-color:var(--bad);background:var(--badsoft)">${esc(msg)}</div>`:''}
+  <form id="cf"><div class="field"><label for="cu">Server URL</label><input id="cu" type="url" inputmode="url" autocomplete="url" placeholder="https://study.example.com" value="${esc(CONN.url)}"><small>Leave empty if this app is served by the server itself.</small></div>
+  <div class="field"><label for="ct">Access token</label><input id="ct" type="password" autocomplete="current-password" value="${esc(CONN.token)}"><small>The APP_TOKEN from the server's .env file.</small></div>
+  <div class="row"><button class="btn pri" type="submit">Connect</button><a class="btn" href="#${CID}">Continue offline</a>${CONN.token?'<button class="btn" type="button" id="cout">Disconnect</button>':''}</div><p class="meta" id="cst"></p></form></div></div></section>`;
+}
+function mountSetup(){
+  const f=$('#cf');if(!f)return;
+  f.onsubmit=async e=>{e.preventDefault();const c={url:$('#cu').value.trim(),token:$('#ct').value.trim()};const st=$('#cst');st.textContent='Checking…';
+    try{const r=await api('/health',{},c);const j=await r.json();if(!j.authed){st.textContent='Connected, but the token is wrong.';return}
+      CONN.url=c.url;CONN.token=c.token;localStorage.setItem('sl-conn',JSON.stringify(CONN));st.textContent=j.coach?'Connected.':'Connected (no Anthropic key on the server, so the coach is off).';
+      LOADSEQ++;UNITS=null;connect();setTimeout(()=>{location.hash='#'+CID},400)}
+    catch(err){st.textContent='Could not reach '+(c.url||location.origin)+'. Check the URL and that the server allows this origin (ALLOWED_ORIGINS).'}};
+  const o=$('#cout');if(o)o.onclick=()=>{CONN.token='';localStorage.setItem('sl-conn',JSON.stringify(CONN));DB=null;REF=null;SAMPLE=null;CAN_RUN=false;location.hash='#'+CID};
+}
+
+/* ---------- boot ---------- */
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(c!==CID||parseHash().l)location.hash='#'+c};
+window.addEventListener('hashchange',()=>route());
+{const xb=$('#xbtn');xb.addEventListener('pointerdown',ev=>ev.preventDefault());xb.addEventListener('click',openSheet);$('#sx').onclick=closeSheet;document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()})}
+route();
+connect();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+}
+</script>
+</body>
+</html>

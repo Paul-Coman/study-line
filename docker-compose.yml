@@ -1,0 +1,53 @@
+# Study Line backend for one VPS: Caddy (HTTPS) -> api -> runner (no internet access).
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    networks: [edge]
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      APP_TOKEN: ${APP_TOKEN:?set APP_TOKEN in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      COACH_MODEL: ${COACH_MODEL:-}
+      COACH_MODEL_FAST: ${COACH_MODEL_FAST:-}
+      COACH_PER_HOUR: ${COACH_PER_HOUR:-120}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      RUNNER_URL: http://runner:8080
+    volumes:
+      - ./data:/data
+    depends_on: [runner]
+    networks: [edge, sandbox]
+
+  runner:
+    build: ./runner
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 256
+    cpus: 2
+    networks: [sandbox]
+
+networks:
+  edge: {}
+  sandbox:
+    internal: true   # the runner can't reach the internet
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}

@@ -1,0 +1,25 @@
+name: Check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Compile runner and harnesses
+        run: javac -d /tmp/runner runner/src/Runner.java && javac -d /tmp/harness runner/src/harness/*.java
+      - name: Check API syntax
+        run: node --check api/server.js
+      - name: Real Kotlin end-to-end (reference solutions must pass all tests)
+        run: |
+          curl -fsSL -o /tmp/k.zip https://github.com/JetBrains/kotlin/releases/download/v2.4.21/kotlin-compiler-2.4.21.zip
+          unzip -q /tmp/k.zip -d /tmp
+          for p in water subk kdistinct minwin; do
+            rm -rf /tmp/out && mkdir /tmp/out
+            /tmp/kotlinc/bin/kotlinc -nowarn -d /tmp/out runner/test/$p.kt
+            java -cp /tmp/out:/tmp/harness:/tmp/kotlinc/lib/kotlin-stdlib.jar Harness_$p submit | tee /tmp/r.txt | tail -1 | cut -c1-120
+            grep -q '"passed":\([0-9]*\),"total":\1,' /tmp/r.txt || { echo "FAILED: $p"; exit 1; }
+          done
