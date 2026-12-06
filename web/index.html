@@ -141,6 +141,18 @@ th{font-weight:600;color:var(--muted);font-size:13px}
 .cell.win b{background:var(--accsoft);border-color:var(--accline)}
 .cell.copy b{background:var(--line)}
 .cell.ok b{border-color:var(--ok);background:var(--oksoft)}
+.vctl{display:flex;align-items:center;gap:12px;margin-top:6px}
+.vbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;min-width:46px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Geist,system-ui,sans-serif;cursor:pointer;flex:none;transition:background .15s,border-color .15s,opacity .15s}
+.vbtn svg{width:18px;height:18px;flex:none}
+.vbtn:hover:not(:disabled){border-color:var(--accline)}
+.vbtn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);padding:0 14px 0 18px;min-width:112px}
+.vbtn.pri:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+.vbtn.pri.again{background:var(--panel);color:var(--acc);border-color:var(--accline);padding:0 16px}
+.vbtn:disabled{opacity:.35;cursor:default}
+.vprog{flex:1;min-width:0;display:grid;gap:7px;justify-items:center}
+.vbar{width:100%;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.vbar span{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .3s ease}
+.vprog .ctr{margin:0;font:500 12.5px Geist,system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .vnote{min-height:3.2em;margin:12px 0 8px;font-size:15.5px}
 .vstat{font:12.5px "Geist Mono",monospace;color:var(--muted);margin-bottom:12px}
 .ctr{font:12.5px "Geist Mono",monospace;color:var(--muted);margin-left:auto}
@@ -217,7 +229,7 @@ textarea.code{font:16px/1.55 "Geist Mono",monospace;min-height:300px;tab-size:4;
 .cl div.bad{background:var(--badsoft);border-left-color:var(--bad)}
 .cl div.ok{background:var(--oksoft);border-left-color:var(--ok)}
 .src{font-size:14px}
-@media(max-width:600px){.viz{display:flex;flex-direction:column}.viz .stage{order:3;margin-top:12px}.viz .vnote{order:1;margin-top:0}.viz>.row{order:2}.box{padding:7px 11px}.dg{flex-direction:column;gap:6px}.dcol{gap:6px;min-width:0}.arr{transform:rotate(90deg);line-height:1}}
+@media(max-width:600px){.viz{display:flex;flex-direction:column}.viz .stage{order:3;margin-top:12px}.viz .vnote{order:1;margin-top:0}.viz>.vctl{order:2}.viz .vstat{order:4;margin:10px 0 0}.box{padding:7px 11px}.dg{flex-direction:column;gap:6px}.dcol{gap:6px;min-width:0}.arr{transform:rotate(90deg);line-height:1}}
 
 
 :root[data-course=dsa]{--acc:light-dark(#2f5bea,#7b96ff);--onacc:light-dark(#fff,#0a1230)}
@@ -1125,14 +1137,22 @@ function rowHTML(r){return `<div class="vrow"><div class="vlab">${r.label}</div>
 function diagHTML(f){return `<div class="dg">${f.cols.map((c,ci)=>(ci?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="dcol">${c.map(x=>`<div class="box ${(f.hi&&f.hi[x.id])||''}"><b>${esc(x.b)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${f.tags&&f.tags[x.id]?`<em>${esc(f.tags[x.id])}</em>`:''}</div>`).join('')}</div>`).join('')}</div>`}
 function codeHTML(f){return `<div class="cl">${f.code.map((l,i)=>`<div class="${(f.hi&&f.hi[i])||''}">${esc(l)||' '}</div>`).join('')}</div>`}
 function mountViz(el,id){
-  const Fr=FR[L[id].viz]();let i=0,tm=null;const slow=Fr[0]&&Fr[0].cols?2600:1300;
-  el.innerHTML=`<div class="viz" tabindex="0" aria-label="Step-by-step visual, use arrow keys"><div class="stage"></div><p class="vnote"></p><div class="vstat"></div><div class="row"><button class="btn" data-a="prev">Prev</button><button class="btn pri" data-a="play">Play</button><button class="btn" data-a="next">Next</button><span class="ctr"></span></div></div>`;
-  const v=$('.viz',el),pb=$('[data-a=play]',el);
-  function draw(){const f=Fr[i];$('.stage',el).innerHTML=f.rows?f.rows.map(rowHTML).join(''):f.code?codeHTML(f):diagHTML(f);$('.vnote',el).textContent=f.note;const vs=$('.vstat',el);vs.textContent=f.stat||'';vs.hidden=!f.stat;$('.ctr',el).textContent=`${i+1} / ${Fr.length}`;if(i===Fr.length-1&&!S.seen[id]){S.seen[id]=1;save();refreshBar(id)}}
-  function stop(){clearInterval(tm);tm=null;pb.textContent='Play'}
+  const Fr=FR[L[id].viz]();let i=0;
+  const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  const again='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+  el.innerHTML=`<div class="viz" tabindex="0" aria-label="Step-by-step visual. Use the left and right arrow keys."><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="Previous step">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
+  const v=$('.viz',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);
+  function draw(){const f=Fr[i],last=i===Fr.length-1;
+    $('.stage',el).innerHTML=f.rows?f.rows.map(rowHTML).join(''):f.code?codeHTML(f):diagHTML(f);
+    $('.vnote',el).textContent=f.note;const vs=$('.vstat',el);vs.textContent=f.stat||'';vs.hidden=!f.stat;
+    $('.ctr',el).textContent=`Step ${i+1} of ${Fr.length}`;$('.vbar span',el).style.width=((i+1)/Fr.length*100)+'%';
+    prev.disabled=i===0;next.innerHTML=last?`${again}<span>Start over</span>`:`<span>Next</span>${chevR}`;next.classList.toggle('again',last);
+    if(last&&!S.seen[id]){S.seen[id]=1;save();refreshBar(id)}}
   const go=d=>{i=Math.max(0,Math.min(Fr.length-1,i+d));draw()};
-  el.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;if(a==='prev'){stop();go(-1)}if(a==='next'){stop();go(1)}if(a==='play'){if(tm)return stop();if(i===Fr.length-1){i=0;draw()}pb.textContent='Pause';tm=setInterval(()=>{if(i>=Fr.length-1)return stop();go(1)},slow)}};
-  v.onkeydown=e=>{if(e.key==='ArrowRight'){stop();go(1)}if(e.key==='ArrowLeft'){stop();go(-1)}};
+  prev.onclick=()=>go(-1);
+  next.onclick=()=>{if(i===Fr.length-1){i=0;draw()}else go(1)};
+  v.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}};
   draw();
 }
 function mountGrowth(el,id){
