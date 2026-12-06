@@ -26,6 +26,16 @@ A personal learning app for **coding-interview DSA** (in Kotlin) and **Android A
 
 ### 1. VPS (backend)
 
+**Quickest (works from a phone SSH app):** after adding the DNS A record, run on the VPS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Paul-Coman/study-line/main/setup.sh | bash -s -- study.example.com
+```
+
+It checks DNS and ports, installs Docker if needed, generates `APP_TOKEN`, starts everything and prints the **server URL and token** to enter in the app. To enable the AI buddy, add `ANTHROPIC_API_KEY` and `COACH_MODEL` to `.env` later and run `docker compose up -d`.
+
+**Manual:**
+
 Requirements: Docker with the compose plugin, and a DNS name pointing at the VPS (e.g. `study.motogna.tech` → A record).
 
 ```bash
