@@ -313,6 +313,47 @@ td code,th code{overflow-wrap:anywhere}
 main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .done-bar{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.done-bar{margin-bottom:calc(-28px - env(safe-area-inset-bottom))}}
+
+.cells{position:relative;padding-bottom:0}
+.ptrs{position:absolute;left:0;right:0;bottom:0;height:22px;pointer-events:none}
+.ptr{position:absolute;left:0;top:2px;font-weight:700;font-size:13px;color:var(--acc);transition:transform .38s cubic-bezier(.3,.7,.25,1);white-space:nowrap}
+.cell b{transition:background .3s,border-color .3s,opacity .3s,box-shadow .3s}
+.vin{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 14px;box-shadow:none}
+.vin summary{min-height:46px;font-weight:600;font-size:14.5px;color:var(--acc);list-style:none;display:flex;align-items:center;gap:8px}
+.vin summary::-webkit-details-marker{display:none}
+.vin summary:before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin:0 2px}
+.vin[open] summary:before{transform:rotate(45deg)}
+.vinf{padding-bottom:14px}.vinf .field{margin:8px 0}
+.verr{color:var(--bad);font-size:14px;margin:6px 0 10px}
+.flow svg{display:block;width:100%;height:auto;margin:6px 0 4px;touch-action:manipulation}
+.fscs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.fsc{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Geist,system-ui,sans-serif;cursor:pointer}
+.fsc[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.fsec{font:600 12px Geist,system-ui,sans-serif;fill:var(--muted)}
+.fn{cursor:pointer;outline:none;transition:opacity .25s}
+.fn rect{fill:color-mix(in srgb,var(--kc) 11%,var(--panel));stroke:color-mix(in srgb,var(--kc) 55%,var(--line));stroke-width:1.2;transition:fill .3s,stroke .3s}
+.fn:focus-visible rect{stroke:var(--acc);stroke-width:2.4}
+.fn .ft{font:600 12.5px Geist,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.fn .fs{font:11px Geist,system-ui,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.fn.k1{--kc:var(--acc)}.fn.k2{--kc:light-dark(#6e62d8,#afa9ec)}.fn.k3{--kc:light-dark(#c2532b,#f0997b)}.fn.k4{--kc:light-dark(#13856b,#5dcaa5)}
+.fn.st-on rect{stroke:var(--kc);stroke-width:2}.fn.st-on .fs{fill:var(--ink);font-weight:600}
+.fn.st-ok rect{fill:var(--oksoft);stroke:var(--ok);stroke-width:2}.fn.st-ok .fs{fill:var(--ok);font-weight:600}
+.fn.st-bad rect{fill:var(--badsoft);stroke:var(--bad);stroke-width:2}.fn.st-bad .fs{fill:var(--bad);font-weight:600}
+.fn.dim{opacity:.28}
+.fe{fill:none;stroke:color-mix(in srgb,var(--muted) 70%,transparent);stroke-width:1.3;transition:opacity .25s,stroke .25s}
+.fe.resp{stroke-dasharray:4 3}.fe.dim{opacity:.15}.fe.lit{stroke:var(--ink);stroke-width:1.8}
+.fam{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fdot{stroke:var(--panel);stroke-width:1.5}
+.fdot.k1{fill:var(--acc)}.fdot.k2{fill:light-dark(#6e62d8,#afa9ec)}.fdot.k3{fill:light-dark(#c2532b,#f0997b)}.fdot.k4{fill:light-dark(#13856b,#5dcaa5)}.fdot.ok{fill:var(--ok)}.fdot.bad{fill:var(--bad)}
+.flow .vctl{margin-top:2px}
+
+.vrow .cells{flex:1 1 auto;min-width:0}
+.cell{flex:1 1 0;min-width:24px;max-width:44px;width:auto}
+@media(max-width:600px){.vlab{width:30px;font-size:11px}.vrow{gap:6px}.cells{gap:4px}.cell b{font-size:12.5px}.viz{padding:14px 12px}section.part{padding:18px 14px}}
+
+.vrow[data-l=memory] .cells{flex-wrap:wrap;row-gap:2px}
+.vrow[data-l=memory] .cell{flex:0 0 34px;max-width:34px}
+@media(max-width:340px){.cell{min-width:21px}.cell b{font-size:11.5px;border-radius:8px}.cells{gap:3px}}
 </style>
 </head>
 <body>
@@ -486,46 +527,59 @@ h:['Same window skeleton as before, but "valid" now means "covers t". If a windo
 
 
 const FR={
-method(){const a=[3,8,11,4,7,2],T=9,F=[];const row=(hi,ptr)=>({label:'a',cells:a,hi,ptr});
- F.push({rows:[row({})],note:'Clarify: unsorted? Duplicates? Exactly one answer? Return indices or values? Here: indices, exactly one pair, target 9.',stat:'step 1 · clarify'});
- F.push({rows:[row({})],note:'Example: [3, 8, 11, 4, 7, 2], target 9. The answer is not the first pair, so a lazy algorithm will not pass by luck.',stat:'step 2 · example'});
- F.push({rows:[row({0:'act',1:'win',2:'win',3:'win',4:'win',5:'win'},{0:'i'})],note:'Brute force: try every pair i < j. Say "O(n²) time, O(1) space" and move on. Do not code it.',stat:'step 3 · brute force · O(n²)'});
- F.push({rows:[row({3:'act',0:'win',1:'win',2:'win',4:'win',5:'win'},{3:'i'})],note:'Bottleneck: for each a[i], the inner loop searches for 9 − a[i]. Repeated searching is what a hash map removes.',stat:'step 4 · optimize'});
- const seen=[];for(let i=0;i<a.length;i++){const need=T-a[i],k=seen.indexOf(need);
-  if(k>=0){F.push({rows:[row({[i]:'ok',[a.indexOf(need)]:'ok'},{[i]:'i'}),{label:'map',cells:seen.slice(),hi:{[k]:'ok'}}],note:`Need ${need}. It's in the map at index ${a.indexOf(need)}, so return [${a.indexOf(need)}, ${i}].`,stat:'one pass · O(n) time · O(n) space'});break}
-  F.push({rows:[row({[i]:'act'},{[i]:'i'}),{label:'map',cells:seen.concat([a[i]]),hi:{[seen.length]:'act'}}],note:`Need ${need}: not seen yet. Store ${a[i]} → ${i} in the map.`,stat:'walk through · one pass'});seen.push(a[i])}
- F.push({rows:[row({4:'ok',5:'ok'})],note:'O(n) matches the best conceivable runtime, so stop optimizing. Now code it, then test: [3, 3] with target 6, no answer, negative numbers.',stat:'steps 6–7 · code, then test'});
+method(o={}){const a=o.a||[3,8,11,4,7,2],T=o.t??9,F=[];const row=(hi,ptr)=>({label:'a',cells:a,hi,ptr});const all=i=>Object.fromEntries(a.map((_,j)=>[j,j===i?'act':'win']));
+ F.push({rows:[row({})],note:`Clarify: unsorted? Duplicates? Exactly one answer? Return indices or values? Here: indices of a pair summing to ${T}.`,stat:'step 1 · clarify'});
+ F.push({rows:[row({})],note:`Example: [${a.join(', ')}], target ${T}. Pick an example where the answer is not the first pair, so a lazy algorithm can't pass by luck.`,stat:'step 2 · example'});
+ F.push({rows:[row(all(0),{0:'i'})],note:'Brute force: try every pair i < j. Say "O(n²) time, O(1) space" and move on. Do not code it.',stat:'step 3 · brute force · O(n²)'});
+ const mid=Math.min(3,a.length-1);
+ F.push({rows:[row(all(mid),{[mid]:'i'})],note:`Bottleneck: for each a[i], the inner loop searches for ${T} − a[i]. Repeated searching is what a hash map removes.`,stat:'step 4 · optimize'});
+ const seen=[],at=[];let found=null;
+ for(let i=0;i<a.length;i++){const need=T-a[i],k=seen.indexOf(need);
+  if(k>=0){found=[at[k],i];F.push({rows:[row({[i]:'ok',[at[k]]:'ok'},{[i]:'i'}),{label:'map',cells:seen.slice(),hi:{[k]:'ok'}}],note:`Need ${need}. It's in the map at index ${at[k]}, so return [${at[k]}, ${i}].`,stat:'one pass · O(n) time · O(n) space'});break}
+  F.push({rows:[row({[i]:'act'},{[i]:'i'}),{label:'map',cells:seen.concat([a[i]]),hi:{[seen.length]:'act'}}],note:`Need ${need}: not seen yet. Store ${a[i]} → ${i} in the map.`,stat:'walk through · one pass'});seen.push(a[i]);at.push(i)}
+ if(!found)F.push({rows:[row({}),{label:'map',cells:seen.slice()}]},),F[F.length-1].note=`No pair sums to ${T}. Still one pass: O(n) time, O(n) space. Ask the interviewer what to return in this case.`,F[F.length-1].stat='no answer';
+ F.push({rows:[row(found?{[found[0]]:'ok',[found[1]]:'ok'}:{})],note:'O(n) matches the best conceivable runtime, so stop optimizing. Now code it, then test: duplicates like [3, 3] with target 6, no answer, negative numbers.',stat:'steps 6–7 · code, then test'});
  return F},
-dynarr(){const F=[];let cap=1,arr=[null],size=0,work=0;F.push({rows:[{label:'memory',cells:arr}],note:'Empty list, capacity 1. Watch what happens when it fills up.',stat:'appends 0 · work 0'});
- for(let v=1;v<=9;v++){if(size===cap){const old=cap;cap*=2;arr=range(cap,i=>i<size?arr[i]:null);work+=size;F.push({rows:[{label:'memory',cells:arr,hi:Object.fromEntries(range(size,i=>[i,'copy']))}]
+dynarr(o={}){const N=o.n||9,F=[];let cap=1,arr=[null],size=0,work=0;F.push({rows:[{label:'memory',cells:arr}],note:'Empty list, capacity 1. Watch what happens when it fills up.',stat:'appends 0 · work 0'});
+ for(let v=1;v<=N;v++){if(size===cap){const old=cap;cap*=2;arr=range(cap,i=>i<size?arr[i]:null);work+=size;F.push({rows:[{label:'memory',cells:arr,hi:Object.fromEntries(range(size,i=>[i,'copy']))}]
  ,note:`Full at ${old}. Allocate ${cap} slots and copy ${size} element${size>1?'s':''}: the rare O(n) step.`,stat:`appends ${size} · work ${work} · work/append ${(work/size).toFixed(2)}`})}
  arr=arr.slice();arr[size]=v;size++;work++;F.push({rows:[{label:'memory',cells:arr,hi:{[size-1]:'act'}}],note:`append(${v}): one write.`,stat:`appends ${size} · work ${work} · work/append ${(work/size).toFixed(2)}`})}
  F.push({rows:[{label:'memory',cells:arr}],note:'Work per append stays below 3, no matter how far you go: copies total < n, plus n writes. That is O(1) amortized.',stat:`appends ${size} · work ${work} · work/append ${(work/size).toFixed(2)}`});return F},
-twoptr(){const a=[1,3,4,6,8,11,14,17],T=22,F=[];let l=0,r=a.length-1;
+twoptr(o={}){const a=(o.a||[1,3,4,6,8,11,14,17]).slice().sort((x,y)=>x-y),T=o.t??22,F=[],n=a.length;let l=0,r=n-1;
  const row=(l,r,ok)=>({label:'a',cells:a,hi:Object.fromEntries(a.map((_,i)=>[i,ok&&(i===l||i===r)?'ok':i<l||i>r?'dim':(i===l||i===r)?'act':''])),ptr:l===r?{[l]:'L R'}:{[l]:'L',[r]:'R'}});
- F.push({rows:[row(l,r)],note:'Sorted array, target 22. Start at both ends.',stat:'moves 0'});let m=0;
- while(l<r){const s=a[l]+a[r];if(s===T){F.push({rows:[row(l,r,1)],note:`${a[l]} + ${a[r]} = 22. Found it after ${m} moves; brute force checks up to 28 pairs.`,stat:`moves ${m}`});break}
-  if(s<T){F.push({rows:[row(l,r)],note:`${a[l]} + ${a[r]} = ${s} < 22. a[R] is the biggest value left, so a[L] can't reach 22 with anyone. Discard L.`,stat:`moves ${m}`});l++}
-  else{F.push({rows:[row(l,r)],note:`${a[l]} + ${a[r]} = ${s} > 22. a[L] is the smallest value left, so a[R] overshoots with everyone. Discard R.`,stat:`moves ${m}`});r--}m++}
+ F.push({rows:[row(l,r)],note:`Sorted array, target ${T}. Start at both ends.`,stat:'moves 0'});let m=0,hit=false;
+ while(l<r){const s=a[l]+a[r];if(s===T){F.push({rows:[row(l,r,1)],note:`${a[l]} + ${a[r]} = ${T}. Found it after ${m} moves; brute force checks up to ${n*(n-1)/2} pairs.`,stat:`moves ${m}`});hit=true;break}
+  if(s<T){F.push({rows:[row(l,r)],note:`${a[l]} + ${a[r]} = ${s} < ${T}. a[R] is the biggest value left, so a[L] can't reach ${T} with anyone. Discard L.`,stat:`moves ${m}`});l++}
+  else{F.push({rows:[row(l,r)],note:`${a[l]} + ${a[r]} = ${s} > ${T}. a[L] is the smallest value left, so a[R] overshoots with everyone. Discard R.`,stat:`moves ${m}`});r--}m++}
+ if(!hit)F.push({rows:[row(l,r)],note:`L and R met: no pair sums to ${T}. Still at most n − 1 moves, so O(n) either way.`,stat:`moves ${m}`});
  return F},
-prefix(){const a=[3,-1,4,1,-5,9,2],n=a.length,F=[],p=[0];const Pc=k=>range(n+1,i=>i<k?p[i]:null);
+prefix(o={}){const a=o.a||[3,-1,4,1,-5,9,2],n=a.length,F=[],p=[0];const Pc=k=>range(n+1,i=>i<k?p[i]:null);
+ let l=o.l??Math.min(2,n-1),r=o.r??Math.min(5,n-1);if(l>r)[l,r]=[r,l];
  F.push({rows:[{label:'a',cells:a},{label:'P',cells:Pc(1),hi:{0:'act'}}],note:'P[0] = 0, the empty prefix. P has n + 1 slots.',stat:'build O(n)'});
  for(let i=0;i<n;i++){p.push(p[i]+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'P',cells:Pc(i+2),hi:{[i]:'win',[i+1]:'act'}}],note:`P[${i+1}] = P[${i}] + a[${i}] = ${p[i]} + ${a[i]} = ${p[i+1]}`,stat:'build O(n)'})}
- const l=2,r=5,win=Object.fromEntries(range(r-l+1,k=>[l+k,'win']));
- F.push({rows:[{label:'a',cells:a,hi:win,ptr:{[l]:'l',[r]:'r'}},{label:'P',cells:p,hi:{[l]:'act',[r+1]:'act'}}],note:`Query sum(a[2..5]) = P[6] − P[2] = ${p[6]} − ${p[2]} = ${p[6]-p[2]}. One subtraction, whatever the range length.`,stat:'query O(1)'});
- F.push({rows:[{label:'a',cells:a,hi:win},{label:'P',cells:p,hi:{[l]:'act',[r+1]:'act'}}],note:'Check it by hand: 4 + 1 − 5 + 9 = 9. P[6] covers a[0..5]; P[2] removes a[0..1].',stat:'query O(1)'});return F},
-window(){const a=[2,3,1,2,4,3],S=7,F=[];let l=0,sum=0,best=Infinity;
+ const win=Object.fromEntries(range(r-l+1,k=>[l+k,'win'])),sum=p[r+1]-p[l];
+ F.push({rows:[{label:'a',cells:a,hi:win,ptr:l===r?{[l]:'l r'}:{[l]:'l',[r]:'r'}},{label:'P',cells:p,hi:{[l]:'act',[r+1]:'act'}}],note:`Query sum(a[${l}..${r}]) = P[${r+1}] − P[${l}] = ${p[r+1]} − ${p[l]} = ${sum}. One subtraction, whatever the range length.`,stat:'query O(1)'});
+ F.push({rows:[{label:'a',cells:a,hi:win},{label:'P',cells:p,hi:{[l]:'act',[r+1]:'act'}}],note:`Check it by hand: ${a.slice(l,r+1).map((v,i)=>i===0?String(v):(v<0?'− '+(-v):'+ '+v)).join(' ')} = ${sum}. P[${r+1}] covers a[0..${r}]; P[${l}] removes a[0..${l-1}].`,stat:'query O(1)'});return F},
+window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinity,bl=-1,br=-1;
  const row=(l,r,ok)=>({label:'a',cells:a,hi:Object.fromEntries(a.map((_,i)=>[i,i>=l&&i<=r?(ok?'ok':'win'):''])),ptr:l===r?{[l]:'L R'}:{[l]:'L',[r]:'R'}});
- F.push({rows:[{label:'a',cells:a}]},);F[0].note='Shortest subarray with sum ≥ 7. All values are positive, so the window works.';F[0].stat='best —';
- for(let r=0;r<a.length;r++){sum+=a[r];F.push({rows:[row(l,r)],note:`Extend R: add ${a[r]} → sum ${sum}${sum>=S?' ≥ 7. Valid.':' < 7. Keep extending.'}`,stat:`sum ${sum} · best ${best===Infinity?'—':best}`});
-  while(sum>=S){best=Math.min(best,r-l+1);F.push({rows:[row(l,r,1)],note:`Valid with length ${r-l+1}, best = ${best}. Now shrink: remove a[L] = ${a[l]}.`,stat:`sum ${sum} · best ${best}`});sum-=a[l];l++}}
- F.push({rows:[{label:'a',cells:a,hi:{4:'ok',5:'ok'}}],note:`Done. Answer ${best}: [4, 3]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
+ F.push({rows:[{label:'a',cells:a}],note:`Shortest subarray with sum ≥ ${S}. All values are positive, so the window works.`,stat:'best —'});
+ for(let r=0;r<a.length;r++){sum+=a[r];F.push({rows:[row(l,r)],note:`Extend R: add ${a[r]} → sum ${sum}${sum>=S?` ≥ ${S}. Valid.`:` < ${S}. Keep extending.`}`,stat:`sum ${sum} · best ${best===Infinity?'—':best}`});
+  while(sum>=S&&l<=r){if(r-l+1<best){best=r-l+1;bl=l;br=r}F.push({rows:[row(l,r,1)],note:`Valid with length ${r-l+1}, best = ${best}. Now shrink: remove a[L] = ${a[l]}.`,stat:`sum ${sum} · best ${best}`});sum-=a[l];l++}}
+ if(best===Infinity)F.push({rows:[{label:'a',cells:a}],note:`Done. No subarray reaches ${S}: the whole array sums to less. Answer 0. Still O(n).`,stat:'best —'});
+ else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
+};
+const VIN={
+method:{f:[['a','Array','3, 8, 11, 4, 7, 2'],['t','Target','9']],rand:()=>{const a=range(6+Math.floor(Math.random()*3),()=>1+Math.floor(Math.random()*15));const i=Math.floor(Math.random()*a.length);let j=Math.floor(Math.random()*a.length);if(j===i)j=(i+1)%a.length;return {a,t:a[i]+a[j]}}},
+twoptr:{f:[['a','Array (sorted for you)','1, 3, 4, 6, 8, 11, 14, 17'],['t','Target','22']],rand:()=>{const a=range(7+Math.floor(Math.random()*3),()=>1+Math.floor(Math.random()*25)).sort((x,y)=>x-y);const i=Math.floor(Math.random()*a.length);let j=Math.floor(Math.random()*a.length);if(j===i)j=(i+1)%a.length;return {a,t:a[i]+a[j]}}},
+prefix:{f:[['a','Array','3, -1, 4, 1, -5, 9, 2'],['l','Query from index','2'],['r','to index','5']],rand:()=>{const a=range(6+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*19)-9);const l=Math.floor(Math.random()*(a.length-1));return {a,l,r:l+1+Math.floor(Math.random()*(a.length-l-1))}}},
+window:{f:[['a','Array (positive)','2, 3, 1, 2, 4, 3'],['s','Target sum S','7']],rand:()=>{const a=range(6+Math.floor(Math.random()*4),()=>1+Math.floor(Math.random()*6));return {a,s:6+Math.floor(Math.random()*8)}}},
+dynarr:{f:[['n','Number of appends','9']],rand:()=>({n:5+Math.floor(Math.random()*12)})}
 };
 
 const COACH=`You are a terse, honest coding-interview coach who has interviewed at Google, Meta and Microsoft. The student is a senior Kotlin developer (10 years, CS master's degree) preparing for big-tech coding interviews. Rules: Never give a full solution or corrected code, and never write more than one line of code, unless the student's latest message contains the exact phrase SHOW SOLUTION. When the student is wrong, say so plainly, give a concrete counterexample input when you can, and give the smallest hint that unblocks them. Keep replies under 130 words, plain text with simple "- " bullets, no headings, no praise padding.`;
 const REVIEW=`Review this interview answer (explanation + code) as the interviewer would. Begin your reply with exactly one line: "VERDICT: CORRECT", "VERDICT: WRONG", "VERDICT: TOO SLOW" or "VERDICT: INCOMPLETE". CORRECT means it would pass every test within the constraints, including edge cases and integer overflow; be strict. Then give its time and space complexity (and say whether the candidate stated it correctly), then at most 4 short bullets covering correctness, edge cases and code clarity. End with one line: "Interview signal: strong hire / hire / lean no / no" and the main reason (consider the explanation, not just the code). Do not include fixed code.`;
 const HOWTO=`<details><summary>How this works</summary><p>Each lesson has a short concept section, a step-by-step visual, a quiz, and usually a problem you solve in Kotlin. Quiz answers explain <i>why</i> a wrong option is wrong. Problems have three hints; each one you open costs 10 XP from that problem's reward.</p><p>For each problem, write your approach the way you'd say it out loud, then the code. The coach reviews both like an interviewer. It gives a verdict, the complexity, a counterexample or hint when something's wrong, and an interview signal (strong hire to no). It won't write the solution unless you type SHOW SOLUTION. Progress and code sync to your account, so your phone and laptop stay in step.</p><p><b>Run examples</b> compiles your Kotlin on your server and runs the visible examples. <b>Submit</b> also runs hidden tests, including large inputs that catch slow solutions and overflow; passing them all solves the problem. Your println output appears under the results.</p></details>`;
-return {UNITS,L,P,FR,COACH,REVIEW,HOWTO};
+return {UNITS,L,P,FR,COACH,REVIEW,HOWTO,VIN};
 })();
 
 const SDV_C=(()=>{
@@ -1122,6 +1176,7 @@ function lessonView(id){
   const chips=[['Concept',true]];if(l.viz)chips.push(['Visual',!!S.seen[id]]);if(l.quiz)chips.push(['Quiz',quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
   let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to path</a><p class="kick">Unit ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
   h+=`<section class="part card"><p class="plabel">Concept</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
+  if(FLOWS[CID]&&FLOWS[CID][id])h+=`<section class="part"><p class="plabel">Live diagram · tap a box or a scenario</p><div id="flow"></div></section>`;
   if(l.viz)h+=`<section class="part"><p class="plabel">Watch it run</p><div id="viz"></div></section>`;
   if(l.quiz)h+=`<section class="part"><p class="plabel">Quick check · 10 XP each, first try</p><div id="quiz"></div></section>`;
   if(p)h+=`<section class="part" id="prob"></section>`;
@@ -1144,6 +1199,7 @@ function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComp
 function mountLesson(id){
   const l=L[id];
   if(l.viz)(l.viz==='growth'?mountGrowth:mountViz)($('#viz'),id);
+  if(FLOWS[CID]&&FLOWS[CID][id])mountFlow($('#flow'),FLOWS[CID][id]);
   if(l.quiz)mountQuiz($('#quiz'),id);
   if(l.prob)mountProblem($('#prob'),id,l.prob);
   const plain=document.createElement('div');plain.innerHTML=l.cards;
@@ -1155,15 +1211,29 @@ function mountLesson(id){
 function rowHTML(r){return `<div class="vrow"><div class="vlab">${r.label}</div><div class="cells">${r.cells.map((v,j)=>`<div class="cell ${v==null?'empty':''} ${(r.hi&&r.hi[j])||''}"><i>${j}</i><b>${v==null?'·':v}</b><u>${(r.ptr&&r.ptr[j])||''}</u></div>`).join('')}</div></div>`}
 function diagHTML(f){return `<div class="dg">${f.cols.map((c,ci)=>(ci?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="dcol">${c.map(x=>`<div class="box ${(f.hi&&f.hi[x.id])||''}"><b>${esc(x.b)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${f.tags&&f.tags[x.id]?`<em>${esc(f.tags[x.id])}</em>`:''}</div>`).join('')}</div>`).join('')}</div>`}
 function codeHTML(f){return `<div class="cl">${f.code.map((l,i)=>`<div class="${(f.hi&&f.hi[i])||''}">${esc(l)||' '}</div>`).join('')}</div>`}
+function rowShell(r){return `<div class="vrow" data-l="${r.label}"><div class="vlab">${r.label}</div><div class="cells">${r.cells.map((v,j)=>`<div class="cell"><i>${j}</i><b></b><u></u></div>`).join('')}<div class="ptrs"></div></div></div>`}
+function renderRows(stage,rows){
+  const sig=rows.map(r=>r.label+':'+r.cells.length).join('|');
+  if(stage.dataset.sig!==sig){stage.innerHTML=rows.map(rowShell).join('');stage.dataset.sig=sig}
+  rows.forEach((r,ri)=>{const rowEl=stage.children[ri];if(!rowEl)return;const cells=rowEl.querySelectorAll('.cell');
+    cells.forEach((c,j)=>{const v=r.cells[j];const cls='cell'+(v==null?' empty':'')+(r.hi&&r.hi[j]?' '+r.hi[j]:'');if(c.className!==cls)c.className=cls;const t=v==null?'·':String(v),b=c.querySelector('b');if(b.textContent!==t)b.textContent=t});
+    const layer=rowEl.querySelector('.ptrs'),want={};
+    for(const [idx,lab] of Object.entries(r.ptr||{})){const ns=String(lab).split(' ');ns.forEach((nm,q)=>want[nm]={idx:+idx,off:(q-(ns.length-1)/2)*14})}
+    [...layer.children].forEach(p=>{if(!want[p.dataset.p])p.remove()});
+    for(const [nm,w] of Object.entries(want)){let p=layer.querySelector(`[data-p="${nm}"]`);const c=cells[w.idx];if(!c)continue;const x=c.offsetLeft+c.offsetWidth/2+w.off;
+      if(!p){p=document.createElement('span');p.className='ptr';p.dataset.p=nm;p.textContent=nm;p.style.transition='none';layer.appendChild(p);p.style.transform=`translateX(${x}px) translateX(-50%)`;p.offsetWidth;p.style.transition=''}
+      else p.style.transform=`translateX(${x}px) translateX(-50%)`}});
+}
 function mountViz(el,id){
-  const Fr=FR[L[id].viz]();let i=0;
+  const vz=L[id].viz,gen=FR[vz],spec=(M.C.VIN||{})[vz];let Fr=gen(),i=0;
   const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
   const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const again='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-  el.innerHTML=`<div class="viz" tabindex="0" aria-label="Step-by-step visual. Use the left and right arrow keys."><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="Previous step">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
-  const v=$('.viz',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);
+  const vin=spec?`<details class="vin"><summary>Try your own input</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">Run it</button><button type="button" class="btn" data-rand>Random</button></div></form></details>`:'';
+  el.innerHTML=`${vin}<div class="viz" tabindex="0" aria-label="Step-by-step visual. Use the left and right arrow keys."><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="Previous step">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
+  const v=$('.viz',el),stage=$('.stage',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);
   function draw(){const f=Fr[i],last=i===Fr.length-1;
-    $('.stage',el).innerHTML=f.rows?f.rows.map(rowHTML).join(''):f.code?codeHTML(f):diagHTML(f);
+    if(f.rows)renderRows(stage,f.rows);else{stage.dataset.sig='';stage.innerHTML=f.code?codeHTML(f):diagHTML(f)}
     $('.vnote',el).textContent=f.note;const vs=$('.vstat',el);vs.textContent=f.stat||'';vs.hidden=!f.stat;
     $('.ctr',el).textContent=`Step ${i+1} of ${Fr.length}`;$('.vbar span',el).style.width=((i+1)/Fr.length*100)+'%';
     prev.disabled=i===0;next.innerHTML=last?`${again}<span>Start over</span>`:`<span>Next</span>${chevR}`;next.classList.toggle('again',last);
@@ -1172,6 +1242,24 @@ function mountViz(el,id){
   prev.onclick=()=>go(-1);
   next.onclick=()=>{if(i===Fr.length-1){i=0;draw()}else go(1)};
   v.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}};
+  if(spec){const form=$('.vinf',el),err=$('.verr',el);
+    const fill=o=>{for(const [k] of spec.f){const inp=form.elements[k];inp.value=Array.isArray(o[k])?o[k].join(', '):String(o[k])}};
+    const fail=m=>{err.textContent=m;err.hidden=false};
+    form.addEventListener('input',()=>{err.hidden=true});
+    $('[data-rand]',form).onclick=()=>{fill(spec.rand());form.requestSubmit()};
+    form.onsubmit=e=>{e.preventDefault();const o={};
+      for(const [k,lab] of spec.f){const raw=form.elements[k].value.trim();
+        if(k==='a'){const parts=raw.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
+          if(nums.some(x=>!Number.isInteger(x)))return fail('Array: use whole numbers separated by commas.');
+          if(nums.length<2||nums.length>12)return fail('Array: use 2 to 12 numbers so it fits on screen.');
+          if(nums.some(x=>Math.abs(x)>999))return fail('Array: keep values between −999 and 999.');
+          if(vz==='window'&&nums.some(x=>x<=0))return fail('Sliding window needs positive numbers. With negatives the window breaks (see the lesson).');
+          o.a=nums}
+        else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+': enter a whole number.');o[k]=x}}
+      if(vz==='dynarr'&&(o.n<1||o.n>20))return fail('Use 1 to 20 appends.');
+      if(vz==='prefix'){const n=o.a.length;if(o.l<0||o.r<0||o.l>=n||o.r>=n)return fail(`Query indexes must be between 0 and ${n-1}.`)}
+      err.hidden=true;Fr=gen(o);i=0;stage.dataset.sig='';draw();v.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(Fr[i].rows)renderRows(stage,Fr[i].rows)})});ro.observe(stage);
   draw();
 }
 function mountGrowth(el,id){
@@ -1183,6 +1271,137 @@ function mountGrowth(el,id){
     $('.rows',el).innerHTML=fs.map(([lab,f])=>{const ops=f(n),sec=ops/1e8,w=Math.min(100,Math.log10(ops+1)/18*100);return `<div class="gr ${sec>1?'slow':''}"><span class="gl">${lab}</span><span class="gb"><span style="width:${w}%"></span></span><span class="gt">${ops>1e18?'> 10^18 ops':tf(sec)}</span></div>`}).join('');
     if(!S.seen[id]&&n>=1e5){S.seen[id]=1;save();refreshBar(id)}}
   inp.oninput=draw;draw();
+}
+
+/* ---------- live flow diagrams ---------- */
+const FX=[14,138,262],FW=104;
+const FLOWS={dsa:{},sdv:{
+comms:{h:300,sec:[[14,'Publish/subscribe'],[160,'RPC on a channel']],
+ nodes:{pub:[0,40,'Tires','publisher','k2'],topic:[1,40,'front-left','topic','k4'],sub1:[2,24,'Climate','subscriber','k2',42],sub2:[2,76,'Telemetry','subscriber','k2',42],
+  cli:[0,184,'Seat UI','client','k3'],chan:[1,184,'driver-seat','channel','k4'],srv:[2,184,'Heater','server','k3']},
+ edges:{p1:['pub','topic'],p2:['topic','sub1',{dy:-6}],p3:['topic','sub2',{dy:6}],q1:['cli','chan',{dy:-9}],q2:['chan','srv',{dy:-9}],r1:['srv','chan',{dy:9,resp:1}],r2:['chan','cli',{dy:9,resp:1}]},
+ info:{pub:'Tires publishes TirePressure on topic front-left. It has no idea who listens.',topic:'A topic is a named pub/sub stream of one message type: many-to-many, decoupled, no reply path.',sub1:'Climate subscribes to front-left and gets every reading. It never calls the publisher.',sub2:'Telemetry subscribes to the same topic. Adding it changed nothing for the publisher.',cli:'Seat UI is an RPC client. It names the channel driver-seat, never a server or a VM.',chan:'A channel is the rendezvous for one RPC service. The middleware finds the server behind it.',srv:'Heater serves SeatHeatingService on driver-seat and answers every request.'},
+ sc:[{t:'Publish a reading',s:[
+  {say:'Tires publishes TirePressure(32 kPa) on topic front-left.',go:['p1'],c:'k2'},
+  {say:'The topic fans out to every subscriber at once.',go:['p2','p3'],c:'k2',set:{sub1:['32 kPa','on'],sub2:['32 kPa','on']}},
+  {say:'Both got the reading, and the publisher never learned who they are. Add a third subscriber and nothing on the publisher side changes.'}]},
+ {t:'Call an RPC',s:[
+  {say:'Seat UI calls SetSeatHeating(HIGH) on channel driver-seat.',go:['q1'],c:'k3'},
+  {say:'The middleware resolves the channel to the Heater server. The client never names a VM.',go:['q2'],c:'k3'},
+  {say:'Heater applies the setting and returns success=true.',go:['r1'],c:'ok',set:{srv:['HIGH','on']}},
+  {say:'The response reaches Seat UI. That reply path is why commands are RPCs, not topics.',go:['r2'],c:'ok',set:{cli:['success','ok']}}]}]},
+arch:{h:262,
+ nodes:{core:[0,40,'SDV Core','headless · Rust','k1'],media:[0,110,'SDV Media','cluster · HAR','k1'],ivi:[0,190,'SDV IVI','apps · CarService','k1'],
+  comms:[1,110,'SDV Comms','vsock · Ethernet','k4'],gw:[1,190,'ISdvGateway','VHAL bridge','k4'],someip:[2,40,'SOME/IP','ISomeIpStack','k3'],ecu:[2,110,'ECU','AUTOSAR','k3']},
+ edges:{cc:['core','comms'],mc:['media','comms'],ig:['ivi','gw'],gc:['gw','comms'],cs:['core','someip'],se:['someip','ecu']},
+ info:{core:'SDV Core: headless Android without a JVM. Your Rust service bundles run here.',media:'SDV Media: cockpit graphics outside IVI. Display Safety (HAR + Safety Monitor) draws speed and tell-tales.',ivi:'SDV IVI: the AAOS you know, with apps, CarService and the VHAL.',comms:'SDV Comms connects services across VMs over vsock or Ethernet, with service discovery.',gw:'ISdvGateway bridges the IVI VHAL to SDV services, so existing apps keep working.',someip:'The SOME/IP broker (ISomeIpStack) connects SDV services to external ECUs.',ecu:'External ECUs, typically AUTOSAR, speaking SOME/IP over automotive Ethernet.'},
+ sc:[{t:'IVI app reads tire pressure',s:[
+  {say:'An IVI app reads a VHAL property, exactly as on any AAOS car.',go:['ig'],c:'k3'},
+  {say:'ISdvGateway maps the property to an SDV service and calls it through SDV Comms.',go:['gc'],c:'k3'},
+  {say:'SDV Comms carries the call to the service on the Core VM.',go:['-cc'],c:'k3',set:{core:['serving','on']}},
+  {say:'The Core service gets the value from the tire ECU over SOME/IP.',go:['cs','se'],c:'k3',set:{ecu:['32 kPa','on']}},
+  {say:'The answer travels back the same way, and the app never knew the VM layout.',go:['-se','-cs','cc','-gc','-ig'],c:'ok',set:{ivi:['32 kPa','ok']}}]},
+ {t:'Cluster shows speed',s:[
+  {say:'A Core service publishes vehicle speed.',set:{core:['publishing','on']}},
+  {say:'SDV Comms delivers it to the Media VM.',go:['cc','-mc'],c:'k2'},
+  {say:'HAR draws it on the cluster, and the Safety Monitor checks what is on screen. IVI is not involved.',set:{media:['72 km/h','ok']}}]}]},
+bundles:{h:258,
+ nodes:{pkg:[0,62,'SDV package','APEX v1','k2'],ba:[1,30,'Climate','bundle','k1'],bb:[1,96,'Sensors','bundle','k1'],
+  i1:[2,14,'core · Climate','process','k4',42],i2:[2,66,'core · Sensors','process','k4',42],i3:[2,118,'zone · Sensors','process','k4',42],
+  orch:[1,196,'Orchestrator','per VM','k3'],lm:[2,196,'Lifecycle Mgr','runs processes','k3']},
+ edges:{pa:['pkg','ba',{dy:0}],pb:['pkg','bb'],a1:['ba','i1',{dy:0}],b2:['bb','i2',{dy:-6}],b3:['bb','i3',{dy:6}],ol:['orch','lm'],li:['lm','i3']},
+ info:{pkg:'An SDV package is one APEX from one publisher: the smallest updatable unit.',ba:'A service bundle is the unit of deployment and authorization. Permissions are granted per bundle.',bb:'One bundle can run as several instances, even on different VMs.',i1:'Each instance is one Linux process. Its FQIN is vm.package.bundle.instance.',i2:'Units inside the bundle share this process.',i3:'The same bundle on another VM: a separate instance with its own lifecycle.',orch:'The Orchestrator decides which instances should run, based on modes.',lm:'The Lifecycle Manager starts and stops the processes and reports crashes.'},
+ sc:[{t:'Boot',s:[
+  {say:'Power comes on. The Orchestrator evaluates its rules and decides which instances should run.',go:['ol'],c:'k3'},
+  {say:'The Lifecycle Manager starts each instance as its own process.',go:['li'],c:'k3',set:{i1:['started','ok'],i2:['started','ok'],i3:['started','ok']}}]},
+ {t:'Update the package',s:[
+  {say:'Package v2 arrives: the whole APEX is replaced.',set:{pkg:['APEX v2','on']}},
+  {say:'Both bundles update together. Want independent releases? Split them into separate packages.',go:['pa','pb'],c:'k2',set:{ba:['v2','on'],bb:['v2','on']}},
+  {say:'The core VM restarts its instances on v2. The zone VM can keep running v1 for now.',go:['a1','b2'],c:'k2',set:{i1:['v2','ok'],i2:['v2','ok'],i3:['v1','bad']}},
+  {say:'v1 and v2 now talk to each other. That is why protobuf field numbers must never change.'}]}]},
+codegen:{h:206,
+ nodes:{cat:[0,30,'Catalog','.proto · .vsidl','k2'],vs:[1,30,'vsidlc','validate · generate','k3'],gen:[2,30,'generated/','bindings','k2'],
+  rs:[2,128,'main.rs','your Rust','k1'],img:[1,128,'Image','packages · m','k3'],cf:[0,128,'Cuttlefish','sdv-cf','k4']},
+ edges:{e1:['cat','vs'],e2:['vs','gen'],e3:['gen','rs'],e4:['rs','img'],e5:['img','cf']},
+ info:{cat:'The catalog: messages and services in .proto, bundles in architecture.vsidl, and an Android.bp listing every file.',vs:'vsidlc validates the catalog (bad references fail here) and generates the middleware.',gen:'Generated bindings. Never edit them; regenerate instead.',rs:'Your business logic. Re-running vsidlc writes main.rs.new rather than overwriting it.',img:'The APEX, VSIDL config and orchestration modules go into PRODUCT_PACKAGES, then m.',cf:'Boot with sdv-cf, then start bundles with sdv_service_bundle or let the Orchestrator do it.'},
+ sc:[{t:'First build',s:[
+  {say:'vsidlc reads the catalog and validates every reference.',go:['e1'],c:'k3',set:{vs:['valid','ok']}},
+  {say:'It generates the Rust bindings, the APEX and the VM configs.',go:['e2'],c:'k2'},
+  {say:'You write your logic in main.rs.',go:['e3'],c:'k1',set:{rs:['edited','on']}},
+  {say:'Add the modules to PRODUCT_PACKAGES and build the image with m.',go:['e4'],c:'k3'},
+  {say:'Boot it on Cuttlefish and start the bundle.',go:['e5'],c:'ok',set:{cf:['running','ok']}}]},
+ {t:'Fast loop',s:[
+  {say:'You changed only Rust logic.',set:{rs:['edited','on']}},
+  {say:'Rebuild just the APEX module, not the whole image.',go:['e4'],c:'k3',set:{img:['APEX only','on']}},
+  {say:'Push it and reboot. Seconds instead of a full build.',go:['e5'],c:'ok',set:{cf:['updated','ok']}}]}]},
+modes:{h:262,
+ nodes:{vpm:[0,40,'VPM','power · vehicle','k2'],cm:[0,150,'Diag bundle','other VM','k2'],orch:[1,95,'Orchestrator','evaluates rules','k3'],lm:[1,190,'Lifecycle Mgr','transitions','k3'],
+  diag:[2,40,'diag','destroyed','k4',46],ota:[2,115,'ota','destroyed','k4',46],media:[2,190,'media','destroyed','k4']},
+ edges:{v:['vpm','orch'],c:['cm','orch'],o:['orch','lm'],l:['lm','media']},
+ info:{vpm:'VPM reports power and vehicle modes. Until a mode is reported, conditions on it are Undefined, which counts as false.',cm:'A bundle can set a custom mode. Custom modes are global across VMs.',orch:'Rules: power == ON → start media · vehicle == PARKED → start ota · diag-session == ACTIVE → start diag. Re-evaluated on every mode update.',lm:'The Lifecycle Manager performs the transitions the Orchestrator asks for.',diag:'Started only while diag-session == ACTIVE.',ota:'Started only while the vehicle is parked.',media:'Started while power is ON.'},
+ sc:[{t:'Power on',s:[
+  {say:'Boot: no modes reported yet, so every condition is false and nothing runs.'},
+  {say:'VPM reports power ON.',go:['v'],c:'k2',set:{vpm:['power ON','on']}},
+  {say:'Rule power == ON is now true. The Orchestrator asks for media to start.',go:['o'],c:'k3'},
+  {say:'The Lifecycle Manager starts media. ota and diag stay destroyed: their modes are still Undefined.',go:['l'],c:'ok',set:{media:['started','ok']}}]},
+ {t:'Park the car',s:[
+  {say:'VPM reports vehicle PARKED.',go:['v'],c:'k2',set:{vpm:['PARKED','on']}},
+  {say:'Every rule is re-evaluated. vehicle == PARKED is true, so ota should start.',go:['o'],c:'k3',set:{ota:['started','ok']}},
+  {say:'Drive away and the rule turns false. With no active rule, ota is destroyed: nothing keeps its state by default.',set:{ota:['destroyed','bad']}}]},
+ {t:'Custom mode',s:[
+  {say:'A bundle on another VM sets diag-session=ACTIVE. Only modes listed in its custom_mode are accepted.',go:['c'],c:'k2',set:{cm:['ACTIVE','on']}},
+  {say:'Custom modes are global, so this VM\'s Orchestrator sees it and starts diag.',go:['o'],c:'k3',set:{diag:['started','ok']}}]}]},
+recovery:{h:210,
+ nodes:{orch:[0,40,'Orchestrator','target: started','k3'],lm:[1,40,'Lifecycle Mgr','runs ops','k3'],inst:[2,40,'Instance','retries 0/3','k1'],hm:[1,140,'Health Monitor','operational','k2']},
+ edges:{ol:['orch','lm',{dy:-8}],li:['lm','inst',{dy:-8}],err:['inst','lm',{dy:8,resp:1}],back:['lm','orch',{dy:8,resp:1}],oh:['orch','hm']},
+ info:{orch:'The Orchestrator sets each instance\'s target state and decides on retries by error class.',lm:'The Lifecycle Manager runs the operation and reports errors back.',inst:'retries comes from VSIDL (max_retries in textproto). The counter resets after success or a new mode.',hm:'Health Monitor sees each instance\'s intended state and recovery state: operational, retrying or failed.'},
+ sc:[{t:'Transient error',s:[
+  {say:'The Orchestrator asks the Lifecycle Manager to start the instance.',go:['ol','li'],c:'k3'},
+  {say:'Start fails with OPERATION_FAILED: a transient error.',go:['err','back'],c:'bad',set:{lm:['transient error','bad']}},
+  {say:'Transient errors get a plain retry. Health Monitor sees "retrying".',go:['oh'],c:'k2',set:{inst:['retry 1/3','on'],hm:['retrying','on']}},
+  {say:'The retry succeeds. The counter resets to 0.',go:['ol','li'],c:'ok',set:{lm:['ok','ok'],inst:['started','ok'],hm:['operational','ok']}}]},
+ {t:'Corrupted state',s:[
+  {say:'Start fails with VALUE_CORRUPTED: a persistent error.',go:['ol','li','err'],c:'bad',set:{lm:['persistent error','bad']}},
+  {say:'The process state isn\'t trusted: the instance is killed first, then retried.',set:{inst:['killed · retry 1/3','bad']}},
+  {say:'Fresh process, clean state: it starts.',go:['li'],c:'ok',set:{inst:['started','ok'],lm:['ok','ok']}}]},
+ {t:'Permission denied',s:[
+  {say:'Start fails with PERMISSION_DENIED.',go:['ol','li','err','back'],c:'bad',set:{lm:['permanent error','bad']}},
+  {say:'Permanent error: no retry, even with retries: 3. Fix the authorization policy, not the code.',go:['oh'],c:'bad',set:{inst:['not running','bad'],hm:['failed','bad']}}]}]}
+}};
+
+function mountFlow(el,def){
+  const NS='http://www.w3.org/2000/svg',B={};
+  for(const [id,n] of Object.entries(def.nodes))B[id]={x:typeof n[0]==='number'&&n[0]<3?FX[n[0]]:n[0],y:n[1],w:FW,h:n[5]||52,t:n[2],s:n[3],k:n[4]};
+  const route=(a,b,o={})=>{const dy=o.dy||0,ay=a.y+a.h/2+dy,by=b.y+b.h/2+dy;
+    if(b.x>=a.x+a.w+4){const sx=a.x+a.w,ex=b.x-3;if(Math.abs(ay-by)<1)return `M${sx} ${ay}L${ex} ${by}`;const mx=(sx+b.x)/2;return `M${sx} ${ay}L${mx} ${ay}L${mx} ${by}L${ex} ${by}`}
+    if(b.x+b.w<=a.x-4){const sx=a.x,ex=b.x+b.w+3;if(Math.abs(ay-by)<1)return `M${sx} ${ay}L${ex} ${by}`;const mx=(sx+b.x+b.w)/2;return `M${sx} ${ay}L${mx} ${ay}L${mx} ${by}L${ex} ${by}`}
+    const cx=(Math.max(a.x,b.x)+Math.min(a.x+a.w,b.x+b.w))/2+(o.dx||0);
+    return b.y>a.y?`M${cx} ${a.y+a.h}L${cx} ${b.y-3}`:`M${cx} ${a.y}L${cx} ${b.y+b.h+3}`};
+  const adj={};for(const [id,[f,t]] of Object.entries(def.edges)){(adj[f]=adj[f]||new Set).add(t);(adj[t]=adj[t]||new Set).add(f)}
+  let svg=`<svg viewBox="0 0 380 ${def.h}" role="img" aria-label="Interactive diagram"><defs><marker id="fa-${def.h}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" class="fam"/></marker></defs>`;
+  for(const [y,l] of def.sec||[])svg+=`<text class="fsec" x="14" y="${y}">${esc(l)}</text>`;
+  for(const [id,[f,t,o]] of Object.entries(def.edges))svg+=`<path class="fe${o&&o.resp?' resp':''}" data-e="${id}" data-f="${f}" data-t="${t}" d="${route(B[f],B[t],o||{})}" marker-end="url(#fa-${def.h})"/>`;
+  for(const [id,b] of Object.entries(B))svg+=`<g class="fn ${b.k}" data-n="${id}" tabindex="0" role="button" aria-label="${esc(b.t)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"/><text class="ft" x="${b.x+b.w/2}" y="${b.y+(b.s?b.h/2-7:b.h/2)}">${esc(b.t)}</text>${b.s!=null?`<text class="fs" x="${b.x+b.w/2}" y="${b.y+b.h/2+9}">${esc(b.s)}</text>`:''}</g>`;
+  svg+=`<g class="fdots"></g></svg>`;
+  el.innerHTML=`<div class="flow"><div class="fscs">${def.sc.map((s,i)=>`<button type="button" class="fsc" data-s="${i}">${esc(s.t)}</button>`).join('')}</div>${svg}<p class="vnote finfo" aria-live="polite">Tap a box to see its role, or pick a scenario above.</p><div class="vctl" hidden><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri fnext"></button></div></div>`;
+  const root=$('.flow',el),S2=$('svg',root),dots=$('.fdots',root),info=$('.finfo',root),ctl=$('.vctl',root),nx=$('.fnext',root);
+  const nodes=[...S2.querySelectorAll('.fn')],edges=[...S2.querySelectorAll('.fe')];
+  const sub=id=>S2.querySelector(`[data-n="${id}"] .fs`);
+  function focus(id){nodes.forEach(g=>g.classList.toggle('dim',!!id&&g.dataset.n!==id&&!(adj[id]&&adj[id].has(g.dataset.n))));edges.forEach(e=>e.classList.toggle('dim',!!id&&e.dataset.f!==id&&e.dataset.t!==id))}
+  function reset(){nodes.forEach(g=>{g.classList.remove('st-on','st-ok','st-bad','dim');const b=B[g.dataset.n],s=sub(g.dataset.n);if(s)s.textContent=b.s});edges.forEach(e=>e.classList.remove('dim','lit'));dots.innerHTML=''}
+  nodes.forEach(g=>{const act=()=>{if(busy)return;focus(g.dataset.n);info.textContent=def.info[g.dataset.n]||''};g.addEventListener('click',act);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function travel(ids,cls){return Promise.all(ids.map(raw=>new Promise(res=>{const rev=raw[0]==='-',p=S2.querySelector(`[data-e="${rev?raw.slice(1):raw}"]`);if(!p)return res();p.classList.add('lit');
+    const c=document.createElementNS(NS,'circle');c.setAttribute('r',5.5);c.setAttribute('class','fdot '+cls);dots.appendChild(c);const L=p.getTotalLength(),t0=performance.now(),dur=reduce?1:750;
+    (function f(t){const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pt=p.getPointAtLength(L*(rev?1-e:e));c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);if(k<1)requestAnimationFrame(f);else{c.remove();p.classList.remove('lit');res()}})(t0)})))}
+  let cur=null,k=0,busy=false;
+  function drawCtl(){const n=cur.s.length;$('.ctr',root).textContent=k===0?`${n} steps`:`Step ${k} of ${n}`;$('.vbar span',root).style.width=(k/n*100)+'%';nx.innerHTML=k>=n?'<span>Replay</span>':`<span>${k===0?'Start':'Next'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;nx.classList.toggle('again',k>=n)}
+  root.querySelectorAll('.fsc').forEach(b=>b.onclick=()=>{if(busy)return;root.querySelectorAll('.fsc').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cur=def.sc[+b.dataset.s];k=0;reset();ctl.hidden=false;info.textContent=cur.t+': tap Start to run it step by step.';drawCtl()});
+  nx.onclick=async()=>{if(busy||!cur)return;if(k>=cur.s.length){k=0;reset();info.textContent=cur.t+': tap Start to run it step by step.';drawCtl();return}
+    const st=cur.s[k];busy=true;nx.disabled=true;info.textContent=st.say;nodes.forEach(g=>g.classList.remove('dim'));
+    if(st.go)await travel(st.go,st.c||'k1');
+    for(const [id,[txt,cls]] of Object.entries(st.set||{})){const g=S2.querySelector(`[data-n="${id}"]`),s=sub(id);if(s)s.textContent=txt;g.classList.remove('st-on','st-ok','st-bad');g.classList.add('st-'+(cls||'on'))}
+    k++;busy=false;nx.disabled=false;drawCtl()};
 }
 
 /* ---------- quiz ---------- */
