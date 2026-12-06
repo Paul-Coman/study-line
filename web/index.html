@@ -328,7 +328,7 @@ main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .flow>svg{display:block;width:100%;height:auto;margin:6px 0 4px;touch-action:manipulation}
 .flow .vctl{display:flex;align-items:center;gap:12px}.flow .vctl .vbtn svg{width:18px;height:18px}
 .fscs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.fsc{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Geist,system-ui,sans-serif;cursor:pointer}
+.fsc{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Geist,system-ui,sans-serif;cursor:pointer}
 .fsc[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .fsec{font:600 12px Geist,system-ui,sans-serif;fill:var(--muted)}
 .fn{cursor:pointer;outline:none;transition:opacity .25s}
@@ -355,6 +355,7 @@ main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .vrow[data-l=memory] .cells{flex-wrap:wrap;row-gap:2px}
 .vrow[data-l=memory] .cell{flex:0 0 34px;max-width:34px}
 @media(max-width:340px){.cell{min-width:21px}.cell b{font-size:11.5px;border-radius:8px}.cells{gap:3px}}
+.fsc svg{width:13px;height:13px;flex:none;opacity:.85}
 </style>
 </head>
 <body>
@@ -1384,8 +1385,8 @@ function mountFlow(el,def){
   for(const [id,[f,t,o]] of Object.entries(def.edges))svg+=`<path class="fe${o&&o.resp?' resp':''}" data-e="${id}" data-f="${f}" data-t="${t}" d="${route(B[f],B[t],o||{})}" marker-end="url(#fa-${def.h})"/>`;
   for(const [id,b] of Object.entries(B))svg+=`<g class="fn ${b.k}" data-n="${id}" tabindex="0" role="button" aria-label="${esc(b.t)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"/><text class="ft" x="${b.x+b.w/2}" y="${b.y+(b.s?b.h/2-7:b.h/2)}">${esc(b.t)}</text>${b.s!=null?`<text class="fs" x="${b.x+b.w/2}" y="${b.y+b.h/2+9}">${esc(b.s)}</text>`:''}</g>`;
   svg+=`<g class="fdots"></g></svg>`;
-  el.innerHTML=`<div class="flow"><div class="fscs">${def.sc.map((s,i)=>`<button type="button" class="fsc" data-s="${i}">${esc(s.t)}</button>`).join('')}</div>${svg}<p class="vnote finfo" aria-live="polite">Tap a box to see its role, or pick a scenario above.</p><div class="vctl" hidden><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri fnext"></button></div></div>`;
-  const root=$('.flow',el),S2=$('svg',root),dots=$('.fdots',root),info=$('.finfo',root),ctl=$('.vctl',root),nx=$('.fnext',root);
+  el.innerHTML=`<div class="flow"><div class="fscs">${def.sc.map((s,i)=>`<button type="button" class="fsc" data-s="${i}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>${esc(s.t)}</span></button>`).join('')}</div>${svg}<p class="vnote finfo" aria-live="polite">Tap a box to see its role, or pick a scenario above.</p><div class="vctl" hidden><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri fnext"></button></div></div>`;
+  const root=$('.flow',el),S2=root.querySelector(':scope>svg'),dots=$('.fdots',root),info=$('.finfo',root),ctl=$('.vctl',root),nx=$('.fnext',root);
   const nodes=[...S2.querySelectorAll('.fn')],edges=[...S2.querySelectorAll('.fe')];
   const sub=id=>S2.querySelector(`[data-n="${id}"] .fs`);
   function focus(id){nodes.forEach(g=>g.classList.toggle('dim',!!id&&g.dataset.n!==id&&!(adj[id]&&adj[id].has(g.dataset.n))));edges.forEach(e=>e.classList.toggle('dim',!!id&&e.dataset.f!==id&&e.dataset.t!==id))}
@@ -1396,7 +1397,7 @@ function mountFlow(el,def){
     const c=document.createElementNS(NS,'circle');c.setAttribute('r',5.5);c.setAttribute('class','fdot '+cls);dots.appendChild(c);const L=p.getTotalLength(),t0=performance.now(),dur=reduce?1:750;
     (function f(t){const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pt=p.getPointAtLength(L*(rev?1-e:e));c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);if(k<1)requestAnimationFrame(f);else{c.remove();p.classList.remove('lit');res()}})(t0)})))}
   let cur=null,k=0,busy=false;
-  function drawCtl(){const n=cur.s.length;$('.ctr',root).textContent=k===0?`${n} steps`:`Step ${k} of ${n}`;$('.vbar span',root).style.width=(k/n*100)+'%';nx.innerHTML=k>=n?'<span>Replay</span>':`<span>${k===0?'Start':'Next'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;nx.classList.toggle('again',k>=n)}
+  function drawCtl(){const n=cur.s.length;$('.ctr',root).textContent=k===0?`${n} steps`:`Step ${k} of ${n}`;$('.vbar span',root).style.width=(k/n*100)+'%';nx.innerHTML=k>=n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span>':`<span>${k===0?'Start':'Next'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;nx.classList.toggle('again',k>=n)}
   root.querySelectorAll('.fsc').forEach(b=>b.onclick=()=>{if(busy)return;root.querySelectorAll('.fsc').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cur=def.sc[+b.dataset.s];k=0;reset();ctl.hidden=false;info.textContent=cur.t+': tap Start to run it step by step.';drawCtl()});
   nx.onclick=async()=>{if(busy||!cur)return;if(k>=cur.s.length){k=0;reset();info.textContent=cur.t+': tap Start to run it step by step.';drawCtl();return}
     const st=cur.s[k];busy=true;nx.disabled=true;info.textContent=st.say;nodes.forEach(g=>g.classList.remove('dim'));
