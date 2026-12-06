@@ -325,7 +325,8 @@ main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .vin[open] summary:before{transform:rotate(45deg)}
 .vinf{padding-bottom:14px}.vinf .field{margin:8px 0}
 .verr{color:var(--bad);font-size:14px;margin:6px 0 10px}
-.flow svg{display:block;width:100%;height:auto;margin:6px 0 4px;touch-action:manipulation}
+.flow>svg{display:block;width:100%;height:auto;margin:6px 0 4px;touch-action:manipulation}
+.flow .vctl{display:flex;align-items:center;gap:12px}.flow .vctl .vbtn svg{width:18px;height:18px}
 .fscs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .fsc{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Geist,system-ui,sans-serif;cursor:pointer}
 .fsc[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
@@ -1276,7 +1277,7 @@ function mountGrowth(el,id){
 /* ---------- live flow diagrams ---------- */
 const FX=[14,138,262],FW=104;
 const FLOWS={dsa:{},sdv:{
-comms:{h:300,sec:[[14,'Publish/subscribe'],[160,'RPC on a channel']],
+comms:{h:250,sec:[[14,'Publish/subscribe'],[160,'RPC on a channel']],
  nodes:{pub:[0,40,'Tires','publisher','k2'],topic:[1,40,'front-left','topic','k4'],sub1:[2,24,'Climate','subscriber','k2',42],sub2:[2,76,'Telemetry','subscriber','k2',42],
   cli:[0,184,'Seat UI','client','k3'],chan:[1,184,'driver-seat','channel','k4'],srv:[2,184,'Heater','server','k3']},
  edges:{p1:['pub','topic'],p2:['topic','sub1',{dy:-6}],p3:['topic','sub2',{dy:6}],q1:['cli','chan',{dy:-9}],q2:['chan','srv',{dy:-9}],r1:['srv','chan',{dy:9,resp:1}],r2:['chan','cli',{dy:9,resp:1}]},
@@ -1319,7 +1320,7 @@ bundles:{h:258,
   {say:'Both bundles update together. Want independent releases? Split them into separate packages.',go:['pa','pb'],c:'k2',set:{ba:['v2','on'],bb:['v2','on']}},
   {say:'The core VM restarts its instances on v2. The zone VM can keep running v1 for now.',go:['a1','b2'],c:'k2',set:{i1:['v2','ok'],i2:['v2','ok'],i3:['v1','bad']}},
   {say:'v1 and v2 now talk to each other. That is why protobuf field numbers must never change.'}]}]},
-codegen:{h:206,
+codegen:{h:194,
  nodes:{cat:[0,30,'Catalog','.proto · .vsidl','k2'],vs:[1,30,'vsidlc','validate · generate','k3'],gen:[2,30,'generated/','bindings','k2'],
   rs:[2,128,'main.rs','your Rust','k1'],img:[1,128,'Image','packages · m','k3'],cf:[0,128,'Cuttlefish','sdv-cf','k4']},
  edges:{e1:['cat','vs'],e2:['vs','gen'],e3:['gen','rs'],e4:['rs','img'],e5:['img','cf']},
@@ -1351,7 +1352,7 @@ modes:{h:262,
  {t:'Custom mode',s:[
   {say:'A bundle on another VM sets diag-session=ACTIVE. Only modes listed in its custom_mode are accepted.',go:['c'],c:'k2',set:{cm:['ACTIVE','on']}},
   {say:'Custom modes are global, so this VM\'s Orchestrator sees it and starts diag.',go:['o'],c:'k3',set:{diag:['started','ok']}}]}]},
-recovery:{h:210,
+recovery:{h:204,
  nodes:{orch:[0,40,'Orchestrator','target: started','k3'],lm:[1,40,'Lifecycle Mgr','runs ops','k3'],inst:[2,40,'Instance','retries 0/3','k1'],hm:[1,140,'Health Monitor','operational','k2']},
  edges:{ol:['orch','lm',{dy:-8}],li:['lm','inst',{dy:-8}],err:['inst','lm',{dy:8,resp:1}],back:['lm','orch',{dy:8,resp:1}],oh:['orch','hm']},
  info:{orch:'The Orchestrator sets each instance\'s target state and decides on retries by error class.',lm:'The Lifecycle Manager runs the operation and reports errors back.',inst:'retries comes from VSIDL (max_retries in textproto). The counter resets after success or a new mode.',hm:'Health Monitor sees each instance\'s intended state and recovery state: operational, retrying or failed.'},
