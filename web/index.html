@@ -2,7 +2,7 @@
 <html lang="en" data-course="dsa">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Study Line</title>
 <meta name="description" content="DSA interview prep and AAOS SDV, with a Kotlin playground and an AI coach">
 <link rel="manifest" href="manifest.webmanifest">
@@ -295,6 +295,24 @@ details.terms dd{margin:2px 0 0;color:var(--muted);font-size:14.5px;line-height:
 .res pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;font-size:12.5px;max-height:260px;overflow:auto}
 .res .row{padding:12px 14px;border-top:1px solid var(--line)}
 .stops.plain:before{display:none}
+
+/* long identifiers in tables wrap instead of widening the page */
+td code,th code{overflow-wrap:anywhere}
+@media(max-width:600px){
+ table.stack thead{display:none}
+ table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+ table.stack tr{padding:12px 0;border-bottom:1px solid var(--line)}
+ table.stack tr:first-child{border-top:1px solid var(--line)}
+ table.stack td{border:0;padding:3px 0;overflow-wrap:anywhere}
+ table.stack td::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:1px}
+ table.stack td:first-child{font-weight:600}
+}
+/* safe areas: notch, home indicator, gesture bar */
+.top .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+.top{padding-top:env(safe-area-inset-top)}
+main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.done-bar{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(max-width:600px){.done-bar{margin-bottom:calc(-28px - env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -1119,6 +1137,7 @@ function route(keepScroll){
   const {c,l}=parseHash();useCourse(c);closeSheet();xHide();
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
   if(l&&L[l]&&open(l))mountLesson(l);
+  document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
 }
 function refreshBar(id){const nb=$('.done-bar');if(!nb)return;const tmp=document.createElement('div');tmp.innerHTML=lessonView(id);nb.replaceWith(tmp.querySelector('.done-bar'));const cr=$('.crumbs');if(cr)cr.replaceWith(tmp.querySelector('.crumbs'));bindComplete(id)}
 function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;S.done[id]=1;if(L[id].check)for(const x of unitOf(id).ls)if(!S.done[x])S.done[x]='skip';addXP(20);save();location.hash='#'+CID}}
