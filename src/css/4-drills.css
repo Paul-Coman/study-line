@@ -18,3 +18,8 @@
 .cln.shake{animation:shake .32s steps(6)}
 .fixl{font-size:14px;margin:8px 0 0}.fixl code{font-size:13px}
 .vctl .ctr{white-space:nowrap;font-size:12px}
+/* back button: a real pixel button, easy to spot and hit */
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;margin:2px 0 6px;background:var(--soft);color:var(--acc);border:3px solid var(--edge);border-radius:4px;box-shadow:0 4px 0 var(--edge);font-family:var(--px);font-size:11px;text-transform:uppercase;text-decoration:none;-webkit-user-select:none;user-select:none}
+.back:hover{background:color-mix(in srgb,var(--soft) 80%,var(--acc))}
+.back:active{transform:translateY(4px);box-shadow:none}
+.back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

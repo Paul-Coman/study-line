@@ -62,10 +62,10 @@ const lh=id=>`#${CID}-l-${id}`;
 /* ---------- views ---------- */
 function lessonView(id){
   const l=L[id];if(!l)return home();
-  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">← Back to path</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">Locked. Finish the previous stop first, or test out of the unit.</p></section>`;
+  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">Locked. Finish the previous stop first, or test out of the unit.</p></section>`;
   const u=unitOf(id),p=l.prob&&P[l.prob];
   const chips=[['Concept',true]];if(l.viz)chips.push(['Visual',!!S.seen[id]]);if(l.quiz)chips.push(['Quiz',quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
-  let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to path</a><p class="kick">Unit ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">Unit ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
   h+=`<section class="part card"><p class="plabel">Concept</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
   if(FLOWS[CID]&&FLOWS[CID][id])h+=`<section class="part"><p class="plabel">Live diagram · tap a box or a scenario</p><div id="flow"></div></section>`;
   if(l.viz)h+=`<section class="part"><p class="plabel">Watch it run</p><div id="viz"></div></section>`;
