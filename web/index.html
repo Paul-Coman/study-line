@@ -2236,6 +2236,7 @@ const PX={
  crown:pix(['#...#...#','##..#..##','###.#.###','#########','#########','#########']),
  play:pix(['#.....','###...','#####.','######','#####.','###...','#.....']),
  flame:pix(['...#...','..##...','.####..','.#####.','###.###','##...##','.##.##.','..###..']),
+ flag:pix(['#.......','#####...','#.#.###.','###.#.##','#.#.###.','#####...','#.......','#.......']),
  q:pix(['.###.','#...#','....#','..##.','..#..','.....','..#..'])
 };
 function levelOf(xp){let L=1,need=100,rest=xp||0;while(rest>=need){rest-=need;L++;need+=25}return {L,rest,need}}
@@ -2253,8 +2254,8 @@ function stats(){
 function worldMap(u,nx){
   let h='';
   u.ls.forEach((id,i)=>{const d=S.done[id],o=open(id),nxt=id===nx,boss=!!L[id].check;
-    const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:boss?PX.crown:o?PX.play:PX.lock;
-    h+=`<div class="mrow ${i%2?'r':'l'}${boss?' boss':''}"><div class="mnode">${nxt?`<span class="bub px">${boss?'FIGHT!':'START!'}</span>`:''}<button type="button" class="mn ${st}${boss?' boss':''}" data-id="${id}" aria-label="${esc((boss?'Boss: ':'Level '+(i+1)+': ')+L[id].t)}">${ic}</button></div><div class="ml"><b class="px">${boss?'BOSS':'LV '+(i+1)}</b><span>${esc(L[id].t.replace(/^Checkpoint: /,''))}</span>${d?starRow(starsOf(id),'sm'):''}</div></div>`});
+    const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:boss?PX.flag:o?PX.play:PX.lock;
+    h+=`<div class="mrow ${i%2?'r':'l'}${boss?' boss':''}"><div class="mnode">${nxt?`<span class="bub px">START!</span>`:''}<button type="button" class="mn ${st}${boss?' boss':''}" data-id="${id}" aria-label="${esc((boss?'Final: ':'Level '+(i+1)+': ')+L[id].t)}">${ic}</button></div><div class="ml"><b class="px">${boss?'FINAL':'LV '+(i+1)}</b><span>${esc(L[id].t.replace(/^Checkpoint: (.)/,(_,c)=>c.toUpperCase()))}</span>${d?starRow(starsOf(id),'sm'):''}</div></div>`});
   return `<div class="map"><svg class="mpath" aria-hidden="true" shape-rendering="crispEdges"></svg>${h}</div>`;
 }
 /* Connect the nodes with a stepped pixel path that runs only through the gaps between rows. */
@@ -2292,8 +2293,8 @@ function mountHome(){
     const u=UNITS[+w.dataset.u-1],card=$('.lvc',w);
     function sel(id){w.querySelectorAll('.mn').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
       const i=u.ls.indexOf(id),l=L[id],d=S.done[id],o=open(id),boss=!!l.check,st=starsOf(id);
-      const status=d?(d==='skip'?'Cleared by beating the boss':'Cleared'):id===nx?'Your next level':o?(boss?'Beat it to clear the whole world':'Open'):'Locked: clear the level before it';
-      card.innerHTML=`<div class="lvc-in"><div><p class="px lvc-cap">${boss?'BOSS':'LEVEL '+(i+1)} · WORLD ${u.n}</p><b>${esc(l.t.replace(/^Checkpoint: /,''))}</b><small>${status}</small>${d?starRow(st):''}</div>${o?`<a class="btn pri px" href="${lh(id)}">${d?'REPLAY':boss&&id!==nx?'FIGHT':'PLAY'} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock} LOCKED</span>`}</div>`}
+      const status=d?(d==='skip'?'Cleared by passing the final':'Cleared'):id===nx?'Your next level':o?(boss?'Pass it to clear the whole world':'Open'):'Locked: clear the level before it';
+      card.innerHTML=`<div class="lvc-in"><div><p class="px lvc-cap">${boss?'FINAL':'LEVEL '+(i+1)} · WORLD ${u.n}</p><b>${esc(l.t.replace(/^Checkpoint: (.)/,(_,c)=>c.toUpperCase()))}</b><small>${status}</small>${d?starRow(st):''}</div>${o?`<a class="btn pri px" href="${lh(id)}">${d?'REPLAY':'PLAY'} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock} LOCKED</span>`}</div>`}
     w.querySelectorAll('.mn').forEach(b=>b.addEventListener('click',()=>{fx('tap');sel(b.dataset.id)}));
     sel(u.ls.includes(nx)?nx:(u.ls.find(x=>!S.done[x]&&open(x))||u.ls[u.ls.length-1]));
   });
