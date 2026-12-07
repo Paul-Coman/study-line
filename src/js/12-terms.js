@@ -54,7 +54,30 @@ window:[
 ['Substring','A contiguous run of characters in a string. "ece" is a substring of "eceba"; "eea" is not.']],
 check1:[
 ['Covers t','The window contains every character of t at least as many times as t does.'],
-['need / missing counters','need[c] is how many more c the window needs; missing is the total still needed. The window is valid exactly when missing = 0.']]
+['need / missing counters','need[c] is how many more c the window needs; missing is the total still needed. The window is valid exactly when missing = 0.']],
+hashing:[
+['Hash function','Turns a key into a number (hashCode). Equal keys must give equal numbers; different keys should spread out.'],
+['Bucket','One slot of the hash table\'s internal array. Keys whose hash maps to the same slot share it.'],
+['Collision','Two different keys landing in the same bucket. Normal and expected; the table handles it with a chain or by probing.'],
+['Chaining','Each bucket holds a small list (or tree) of entries. Java\'s HashMap does this.'],
+['Load factor','Entries divided by buckets. Above the threshold (0.75 by default) the table doubles and rehashes.'],
+['equals/hashCode contract','If a.equals(b), then a.hashCode() == b.hashCode(). Break it and maps silently lose entries.']],
+freq:[
+['Frequency map','A map from item to how many times it appears. IntArray(26) for lowercase letters, HashMap otherwise.'],
+['Canonical key','A representation that is the same for all "equivalent" items, like sorted letters for anagrams.'],
+['groupingBy / eachCount','Kotlin\'s one-liner for a frequency map: list.groupingBy { it }.eachCount().']],
+sets:[
+['HashSet','A hash map with keys only. contains, add and remove are O(1) on average.'],
+['Amortized by charging','Bounding total work by counting how often each element is touched overall, instead of multiplying loop sizes.'],
+['Overflow','Kotlin Int arithmetic wraps around silently: Int.MAX_VALUE + 1 == Int.MIN_VALUE.']],
+strings:[
+['Immutable','Can\'t be changed after creation. Every "change" to a String builds a new one.'],
+['StringBuilder','A growable char buffer. append is amortized O(1); toString copies once.'],
+['UTF-16 code unit','What a Kotlin Char is. Characters outside the basic plane (emoji) take two.']],
+rolling:[
+['Rolling hash','A hash of a window that can be updated in O(1) when the window slides by one.'],
+['Rabin–Karp','Substring search with a rolling hash, confirming each hash match by comparing characters.'],
+['Modulus','Keeping numbers small by taking them mod M. Use Long, and fix negatives with ((x % M) + M) % M.']]
 },
 sdv:{
 arch:[

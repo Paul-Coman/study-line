@@ -126,14 +126,14 @@ function mountViz(el,id){
   const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
   const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const again='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-  const vin=spec?`<details class="vin"><summary>Try your own input</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">Run it</button><button type="button" class="btn" data-rand>Random</button></div></form></details>`:'';
+  const vin=spec?`<details class="vin"><summary>Try your own input</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph,ty])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'||ty==='word'?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">Run it</button><button type="button" class="btn" data-rand>Random</button></div></form></details>`:'';
   el.innerHTML=`${vin}<div class="viz" tabindex="0" aria-label="Step-by-step visual. Use the left and right arrow keys."><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="Previous step">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
   const v=$('.viz',el),stage=$('.stage',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);
   function draw(){const f=Fr[i],last=i===Fr.length-1;
     if(f.rows)renderRows(stage,f.rows);else{stage.dataset.sig='';stage.innerHTML=f.code?codeHTML(f):diagHTML(f)}
     $('.vnote',el).textContent=f.note;const vs=$('.vstat',el);vs.textContent=f.stat||'';vs.hidden=!f.stat;
     $('.ctr',el).textContent=`Step ${i+1} of ${Fr.length}`;$('.vbar span',el).style.width=((i+1)/Fr.length*100)+'%';
-    prev.disabled=i===0;next.innerHTML=last?`${again}<span>Start over</span>`:`<span>Next</span>${chevR}`;next.classList.toggle('again',last);
+    prev.disabled=i===0;next.innerHTML=last?`${again}<span>Again</span>`:`<span>Next</span>${chevR}`;next.classList.toggle('again',last);
     if(last&&!S.seen[id]){S.seen[id]=1;save();refreshBar(id)}}
   const go=d=>{i=Math.max(0,Math.min(Fr.length-1,i+d));draw()};
   prev.onclick=()=>go(-1);
@@ -145,11 +145,14 @@ function mountViz(el,id){
     form.addEventListener('input',()=>{err.hidden=true});
     $('[data-rand]',form).onclick=()=>{fill(spec.rand());form.requestSubmit()};
     form.onsubmit=e=>{e.preventDefault();const o={};
-      for(const [k,lab] of spec.f){const raw=form.elements[k].value.trim();
+      for(const [k,lab,,ty] of spec.f){const raw=form.elements[k].value.trim();
+        if(ty==='word'){if(!/^[a-z]{1,12}$/.test(raw))return fail(lab+': use 1 to 12 lowercase letters.');o[k]=raw;continue}
+        if(ty==='digits'){if(!/^[0-9]{1,14}$/.test(raw))return fail(lab+': use 1 to 14 digits.');o[k]=raw;continue}
         if(k==='a'){const parts=raw.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
           if(nums.some(x=>!Number.isInteger(x)))return fail('Array: use whole numbers separated by commas.');
           if(nums.length<2||nums.length>12)return fail('Array: use 2 to 12 numbers so it fits on screen.');
           if(nums.some(x=>Math.abs(x)>999))return fail('Array: keep values between −999 and 999.');
+          if((vz==='hashtable'||vz==='consec')&&nums.some(x=>x<0))return fail('Use non-negative numbers here.');
           if(vz==='window'&&nums.some(x=>x<=0))return fail('Sliding window needs positive numbers. With negatives the window breaks (see the lesson).');
           o.a=nums}
         else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+': enter a whole number.');o[k]=x}}

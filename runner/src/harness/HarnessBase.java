@@ -50,6 +50,11 @@ public abstract class HarnessBase {
             if (a.length <= 30) return Arrays.toString(a);
             return "[" + a[0] + ", " + a[1] + ", " + a[2] + ", … " + a[a.length - 1] + "] (n=" + a.length + ")";
         }
+        if (o instanceof String[] w) {
+            if (w.length <= 12) return Arrays.toString(w);
+            return "[" + w[0] + ", " + w[1] + ", … " + w[w.length - 1] + "] (n=" + w.length + ")";
+        }
+        if (o instanceof java.util.List<?> l && l.size() > 30) return "[" + l.get(0) + ", " + l.get(1) + ", … " + l.get(l.size() - 1) + "] (size " + l.size() + ")";
         if (o instanceof String s) {
             if (s.length() <= 60) return "\"" + s + "\"";
             return "\"" + s.substring(0, 40) + "…\" (length " + s.length() + ")";
@@ -71,7 +76,9 @@ public abstract class HarnessBase {
         }
         return b.append('"').toString();
     }
-    static Object copyArg(Object o) { return (o instanceof int[] a) ? a.clone() : o; }
+    static Object copyArg(Object o) { return (o instanceof int[] a) ? a.clone() : (o instanceof Object[] b) ? b.clone() : o; }
+    /** Override to compare answers whose order doesn't matter. Applied to both expected and actual. */
+    protected Object normalize(Object o) { return o; }
 
     /* ---------- run ---------- */
     public void run(String mode) {
@@ -109,7 +116,7 @@ public abstract class HarnessBase {
             try {
                 Object r = f.get(timeLimitMs, TimeUnit.MILLISECONDS);
                 got = show(r);
-                status = Objects.equals(r, t.expected) ? "pass" : "fail";
+                status = Objects.equals(normalize(r), normalize(t.expected)) ? "pass" : "fail";
             } catch (TimeoutException e) {
                 f.cancel(true); status = "timeout"; stopped = true;
                 err = "Took longer than " + timeLimitMs + " ms. Probably too slow for this input size (or an infinite loop).";

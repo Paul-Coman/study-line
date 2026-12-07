@@ -1,7 +1,7 @@
 const DSA_C=(()=>{
 const UNITS=[
 {n:1,t:'Problem solving & arrays',k:'Interview method, Big-O, amortized cost, two pointers, prefix sums, sliding window',ls:['method','bigo','dynarr','twoptr','prefix','window','check1']},
-{n:2,t:'Hashing & strings',k:'Hash maps and sets, frequency counting, anagrams, string building',ls:[]},
+{n:2,t:'Hashing & strings',k:'Hash maps and sets, frequency counting, anagrams, string building, rolling hash',ls:['hashing','freq','sets','strings','rolling','check2']},
 {n:3,t:'Linked lists',k:'Runner technique, reversal, cycle detection, merging, LRU cache',ls:[]},
 {n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:[]},
 {n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:[]},
@@ -118,6 +118,71 @@ L.check1={t:'Checkpoint: test out of Unit 1',check:true,prob:'minwin',cards:`
 <p>This combines every idea in the unit. Solve it, with the coach confirming it's correct, and the whole unit is marked complete. If you want to go fast, start here.</p>
 <p>If you get stuck, that's useful information. Go back to the lessons it points to. Being stuck here isn't a failure.</p>`};
 
+L.hashing={t:'How hash maps really work',viz:'hashtable',cards:`
+<p>A hash map is an array of <b>buckets</b>. To store a key, compute <code>hashCode()</code>, squeeze it into a bucket index, and put the entry there. Lookup repeats the same math, so it goes straight to one bucket instead of scanning everything: <b>O(1) on average</b>.</p>
+<p><b>Collisions</b> are normal: two keys can land in the same bucket. Java's <code>HashMap</code> (which Kotlin's <code>HashMap</code> is on the JVM) keeps a small list per bucket (<i>chaining</i>). Since Java 8, a bucket with 8 or more entries in a table of at least 64 buckets turns into a balanced tree, so a terrible hash usually degrades to O(log n) instead of O(n).</p>
+<p><b>Load factor and resize.</b> The default capacity is 16 and the load factor is 0.75: once size exceeds 75% of capacity, the table doubles and every entry is rehashed. Like a dynamic array, that rare O(n) step averages out to <b>amortized O(1)</b> per insert. If you know the final size, presize it and skip the resizes.</p>
+<p><b>The contract that bites in interviews:</b> keys that are <code>equals</code> must have the same <code>hashCode</code>. Kotlin <code>data class</code>es generate both for you. Arrays don't: two <code>IntArray</code>s with the same contents are different keys. Use a <code>String</code>, a <code>List</code> or a data class as the key instead. And never mutate an object while it's a key: its bucket no longer matches its hash, so the entry is "lost".</p>
+<p><b>Kotlin specifics:</b> <code>mutableMapOf()</code> and <code>mutableSetOf()</code> give <i>Linked</i> versions that keep insertion order; <code>HashMap()</code> / <code>hashMapOf()</code> don't. Say "O(1) average, O(n) worst case" when you state complexity.</p>`,
+quiz:[
+{q:'Why is HashMap lookup O(1) on average but not guaranteed?',o:[['Many keys can collide into one bucket, which then has to be searched',1,'With a good hash, buckets stay tiny. With a bad one (or an attack), one bucket holds everything.'],['Computing hashCode is sometimes slow',0,'That is a constant cost per lookup. The worst case comes from collisions.'],['The table resizes during lookups',0,'Resizes happen on inserts, not lookups.']]},
+{q:'You use an IntArray as a HashMap key. Later you look it up with a new IntArray with the same contents. You get:',o:[['null: arrays use identity equals and hashCode',1,'Arrays don\'t override equals/hashCode. Use key.toList(), key.joinToString() or contentHashCode-based wrappers.'],['The stored value',0,'Only if it is the very same array object.'],['A compile error',0,'It compiles fine, which is why the bug is nasty.']]},
+{q:'A HashMap has capacity 16 and load factor 0.75. When does it resize?',o:[['When it holds more than 12 entries',1,'16 × 0.75 = 12. The 13th insert triggers doubling to 32.'],['When it holds 16 entries',0,'It resizes before it is full, to keep buckets short.'],['When any bucket has 8 entries',0,'That triggers treeification of that bucket (in a table of 64+), not a resize of the whole table.']]},
+{q:'Which Kotlin call gives a map that remembers insertion order?',o:[['mutableMapOf()',1,'It returns a LinkedHashMap.'],['HashMap()',0,'Plain HashMap gives no order guarantee.'],['hashMapOf()',0,'That is a plain HashMap too.']]}
+]};
+
+L.freq={t:'Frequency counting',viz:'freq',prob:'anagrams',cards:`
+<p>Half of all string interview problems are "count things, then compare counts". Anagrams, "first unique character", "can you build word A from the letters of B", "most common element": all frequency maps.</p>
+<p><b>Pick the right counter:</b></p>
+<p>• Small known alphabet (lowercase letters): <code>IntArray(26)</code> indexed by <code>c - 'a'</code>. Fastest, O(1) space, and comparing two of them is 26 steps.<br>
+• Unknown keys (words, numbers, Unicode): <code>HashMap&lt;K, Int&gt;</code> with <code>m[k] = (m[k] ?: 0) + 1</code>, or <code>m.merge(k, 1, Int::plus)</code>. Kotlin also has <code>groupingBy { it }.eachCount()</code>.</p>
+<p><b>The "one counter, two directions" trick:</b> to check whether t is an anagram of s, count up for every char of s and down for every char of t. They are anagrams exactly when every count ends at 0. One array, no second map.</p>
+<p><b>Canonical keys</b> group things that are "the same up to rearrangement": the sorted letters (<code>"tea"</code> → <code>"aet"</code>, O(k log k)) or the letter counts written as a key (O(k), better for long words). Say which you chose and why.</p>`,
+quiz:[
+{q:'Check if t is an anagram of s (lowercase letters, length up to 10⁵). Best approach?',o:[['IntArray(26): +1 for s, −1 for t, then all zeros?',1,'O(n) time, O(1) extra space.'],['Sort both and compare',0,'Correct, but O(n log n). Mention it as the simple version.'],['Check that every char of t occurs in s',0,'That ignores counts: "aab" vs "abb" would pass.']]},
+{q:'Grouping words by anagram class with long words (k up to 1000). Better key?',o:[['The 26 letter counts as a string, O(k) per word',1,'Sorting costs O(k log k); counting is linear.'],['The sorted word',0,'Fine for short words; counting wins as k grows.'],['The word\'s hashCode',0,'Anagrams have different hash codes, and different words can collide.']]},
+{q:'In Kotlin, what is m[k] when k was never inserted?',o:[['null',1,'That\'s why you write (m[k] ?: 0) + 1, or use getOrDefault / getOrPut.'],['0',0,'Only with a map that has a default, like withDefault (and even then only via getValue).'],['It throws NoSuchElementException',0,'m[k] (get) returns null; getValue(k) throws.']]}
+]};
+
+L.sets={t:'Sets and the start-of-run trick',viz:'consec',prob:'longestcons',cards:`
+<p>A <code>HashSet</code> answers one question in O(1) average: <i>have I seen this?</i> That alone kills a whole class of nested loops: duplicates, intersections, "is x − 1 present?", visited sets in graph search.</p>
+<p><b>Set operations:</b> <code>a.toHashSet()</code> is O(n); <code>a intersect b</code>, <code>union</code> and <code>subtract</code> are O(n + m) with hashing. <code>x in set</code> calls <code>contains</code>.</p>
+<p><b>The start-of-run trick</b> (longest consecutive sequence): put everything in a set, then only start counting from x when <code>x − 1</code> is <i>not</i> in the set. Each run is walked once, from its start, so the total work is O(n) even though there's a loop inside a loop. Without that check, a long run is re-walked from every element: O(n²).</p>
+<p>That argument has a name: <b>amortized analysis by charging</b>. Each element is visited at most twice in total (once by the outer loop, once by the run walk), so the nested loops still add up to O(n). Interviewers love asking "isn't that O(n²)?" Have this answer ready.</p>`,
+quiz:[
+{q:'Longest consecutive sequence with the "only start where x − 1 is missing" rule. Time?',o:[['O(n): each element is walked once as part of its run',1,'The outer loop is n; the inner walks sum to n in total.'],['O(n²): there is a loop inside a loop',0,'Count total inner steps, not the shape of the code.'],['O(n log n)',0,'No sorting is involved.']]},
+{q:'Remove duplicates from a list while keeping the first occurrence order. In Kotlin:',o:[['list.distinct() (or a LinkedHashSet)',1,'distinct keeps the first occurrence, in order, in O(n).'],['list.toHashSet().toList()',0,'That loses the original order.'],['list.sorted() then drop equal neighbours',0,'Works, but changes order and costs O(n log n).']]},
+{q:'Values span the whole Int range. In "is x + 1 in the set?", what can go wrong?',o:[['x + 1 overflows to Int.MIN_VALUE when x is Int.MAX_VALUE',1,'Kotlin Int arithmetic wraps silently. Guard it or use Long.'],['Nothing: sets handle any Int',0,'The set is fine; the arithmetic is not.'],['HashSet can\'t store negative numbers',0,'It stores any Int, negative or not.']]}
+]};
+
+L.strings={t:'Strings and building them',viz:'concat',prob:'compress',cards:`
+<p><b>Strings are immutable on the JVM.</b> Every <code>s += c</code> creates a new string and copies all of the old one. In a loop that is 1 + 2 + … + n copies: <b>O(n²)</b>. With n = 10⁵ that is 5·10⁹ char copies.</p>
+<p><b>Use <code>StringBuilder</code></b> (or Kotlin's <code>buildString { }</code>). It is a dynamic array of chars: append is amortized O(1), and <code>toString()</code> copies once at the end.</p>
+<p><b>Other costs to know:</b> <code>substring</code> copies its characters (O(k)), so slicing in a loop can hide O(n²). <code>s.toCharArray()</code> copies too; sorting it is how you build an anagram key. <code>String.hashCode()</code> is computed once and cached.</p>
+<p><b>Chars:</b> <code>c - 'a'</code> is an Int (0..25 for lowercase), and <code>'a' + i</code> is a Char. <code>s.length</code> counts UTF-16 units: an emoji is 2. Ask whether input is ASCII; most interview problems say it is.</p>
+<p><b>Comparisons:</b> in Kotlin <code>==</code> compares contents (it calls equals); <code>===</code> compares identity. Java's <code>==</code> on strings is the classic bug; in Kotlin it isn't.</p>`,
+quiz:[
+{q:'result += piece inside a loop of n iterations, pieces of length 1. Total time?',o:[['O(n²)',1,'Each += copies everything so far: 1 + 2 + … + n.'],['O(n)',0,'That is StringBuilder.'],['O(n log n)',0,'There is no halving or doubling here.']]},
+{q:'In Kotlin, a == b for two Strings with the same contents but different objects is:',o:[['true',1,'Kotlin == calls equals. Use === for identity.'],['false',0,'That is Java\'s == behaviour.'],['A compile warning',0,'It is the normal way to compare strings.']]},
+{q:'val k = c - \'a\' where c is a Char. The type of k is:',o:[['Int',1,'Char minus Char is the distance, an Int.'],['Char',0,'Char + Int gives a Char; Char − Char gives an Int.'],['Long',0,'Nothing here widens to Long; Char − Char is an Int distance.']]},
+{q:'Calling s.substring(i) for every i in 0 until n costs:',o:[['O(n²) time in total',1,'Each substring copies up to n chars.'],['O(n): substrings share memory',0,'That was true in very old Java (before 7u6). Today substring copies.'],['O(1) each',0,'It copies.']]}
+]};
+
+L.rolling={t:'Rolling hash (Rabin–Karp)',viz:'rolling',cards:`
+<p>Comparing a window of length m with a pattern costs O(m). Sliding it n times costs O(n·m). A <b>rolling hash</b> keeps a number for the current window and updates it in O(1) when the window moves one step: subtract the leaving char's contribution, multiply by the base, add the new char.</p>
+<p>With base B and modulus M: <code>h' = ((h − out·B^(m−1)) · B + in) mod M</code>. Precompute <code>B^(m−1) mod M</code> once. In Kotlin, do the math in <code>Long</code> and fix negatives with <code>((x % M) + M) % M</code>.</p>
+<p><b>Equal hashes don't prove equal strings.</b> On a hash match, compare the actual characters. Expected time is O(n + m); the worst case (many collisions) is O(n·m). Two independent moduli make collisions practically impossible.</p>
+<p><b>Where it shows up:</b> substring search, "repeated DNA sequences", "longest duplicate substring" (rolling hash + binary search on the length), and comparing many substrings in O(1) after O(n) preprocessing.</p>`,
+quiz:[
+{q:'The hash of the window matches the pattern\'s hash. You should:',o:[['Compare the actual characters before reporting a match',1,'Different strings can share a hash.'],['Report a match: equal hashes mean equal strings',0,'Only the reverse holds: equal strings have equal hashes.'],['Recompute the hash from scratch to be sure',0,'That gives the same number.']]},
+{q:'Why precompute B^(m−1) mod M?',o:[['To remove the leaving character\'s contribution in O(1)',1,'The leftmost char was multiplied by B^(m−1).'],['To avoid overflow in the first window',0,'Overflow is handled with Long and mod.'],['Because the modulus must be prime',0,'Primality of M helps distribution, but that is not what this is for.']]},
+{q:'Expected vs worst-case time of Rabin–Karp on text n, pattern m:',o:[['O(n + m) expected, O(n·m) worst case',1,'The worst case needs many hash collisions, each forcing a full compare.'],['O(n + m) always',0,'Only with a guaranteed collision-free hash, which doesn\'t exist.'],['O(n log m)',0,'There is no log factor.']]}
+]};
+
+L.check2={t:'Checkpoint: test out of Unit 2',check:true,prob:'findanagrams',cards:`
+<p>Frequency counting meets the sliding window from Unit 1. Solve it, with all tests passing, and the unit is complete.</p>
+<p>A fixed-size window plus a 26-letter counter is the whole idea; the hard part is making each step O(1) instead of comparing 26 counts (or re-counting the window) every time.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -142,11 +207,77 @@ minwin:{t:'Minimum window substring',fn:`fun minWindow(s: String, t: String): St
 }`,s:`<p>Return the shortest substring of s that contains every character of t, counting duplicates. If there's none, return "". If there are several of the same minimum length, return the leftmost.</p>`,
 c:['1 ≤ |s|, |t| ≤ 10⁵','s and t contain English letters (upper and lower case)','Target: O(|s| + |t|)'],
 e:[['s = "ADOBECODEBANC", t = "ABC"','"BANC"',''],['s = "a", t = "aa"','""','t needs two a\'s']],
-h:['Same window skeleton as before, but "valid" now means "covers t". If a window covers t, does every bigger window cover it too? So what do you minimize, and when?','Keep need[c] (from t) and one counter, missing = |t|. When you add a character, decrement missing only if need[c] > 0 before the decrement. The window is valid exactly when missing == 0.','While missing == 0: record the window, then remove s[L]. If that makes need[s[L]] go above 0, missing goes back up and you resume extending R. An IntArray(128) indexed by char code is enough.']}
+h:['Same window skeleton as before, but "valid" now means "covers t". If a window covers t, does every bigger window cover it too? So what do you minimize, and when?','Keep need[c] (from t) and one counter, missing = |t|. When you add a character, decrement missing only if need[c] > 0 before the decrement. The window is valid exactly when missing == 0.','While missing == 0: record the window, then remove s[L]. If that makes need[s[L]] go above 0, missing goes back up and you resume extending R. An IntArray(128) indexed by char code is enough.']},
+anagrams:{t:'Group anagrams',fn:`fun groupAnagrams(words: Array<String>): List<List<String>> {
+    TODO()
+}`,s:`<p>Group the words that are anagrams of each other. Return the groups in any order, with the words inside each group in any order. Every word appears in exactly one group (keep duplicates).</p>`,
+c:['1 ≤ n ≤ 10⁴','0 ≤ word length ≤ 100, lowercase letters','Target: O(n·k) or O(n·k log k), k = word length'],
+e:[['words = ["eat","tea","tan","ate","nat","bat"]','[["eat","tea","ate"],["tan","nat"],["bat"]]','any order'],['words = [""]','[[""]]','']],
+h:['Two words are anagrams exactly when they have the same letters with the same counts. How can you turn that into a single map key?','Map from a canonical key to the list of words: the sorted letters, or the 26 counts joined into a string.','getOrPut(key) { mutableListOf() }.add(word), then return map.values.toList(). Sorting each word is O(k log k); counting is O(k).']},
+longestcons:{t:'Longest consecutive sequence',fn:`fun longestConsecutive(a: IntArray): Int {
+    TODO()
+}`,s:`<p>Return the length of the longest run of consecutive integers (x, x+1, x+2, …) that all appear in a. Order in the array doesn't matter; duplicates count once.</p>`,
+c:['0 ≤ n ≤ 10⁵','−2³¹ ≤ a[i] ≤ 2³¹ − 1','Target: O(n) expected (sorting is O(n log n): say it, then beat it)'],
+e:[['a = [100,4,200,1,3,2]','4','1, 2, 3, 4'],['a = [0,3,7,2,5,8,4,6,0,1]','9','0..8']],
+h:['Sorting gives O(n log n). What would let you ask "is x + 1 here?" in O(1)?','Put everything in a HashSet. Walking up from every element is O(n²) on one long run. Which elements are worth starting from?','Only start from x when x − 1 is not in the set. Then each run is walked once. Watch the extremes: x + 1 overflows at Int.MAX_VALUE.']},
+compress:{t:'String compression',fn:`fun compress(s: String): String {
+    TODO()
+}`,s:`<p>Compress runs of repeated characters as the character followed by the run length: <code>"aabcccccaaa"</code> → <code>"a2b1c5a3"</code>. If the compressed string is not strictly shorter than the original, return the original.</p>`,
+c:['0 ≤ |s| ≤ 2·10⁵, letters a–z and A–Z (case-sensitive)','Run lengths can exceed 9 ("a12")','Target: O(n)'],
+e:[['s = "aabcccccaaa"','"a2b1c5a3"',''],['s = "abc"','"abc"','"a1b1c1" is longer']],
+h:['Walk the string with an index i; find where the run starting at i ends.','Append the char and the run length to a StringBuilder. Don\'t build the result with += in the loop.','Compare lengths at the end (or stop early once the builder is already as long as s).']},
+findanagrams:{t:'Find all anagram positions',fn:`fun findAnagrams(s: String, p: String): List<Int> {
+    TODO()
+}`,s:`<p>Return every start index i such that <code>s.substring(i, i + p.length)</code> is an anagram of p, in increasing order.</p>`,
+c:['1 ≤ |s|, |p| ≤ 2·10⁵, lowercase letters','Target: O(|s| + |p|)'],
+e:[['s = "cbaebabacd", p = "abc"','[0, 6]','"cba" and "bac"'],['s = "abab", p = "ab"','[0, 1, 2]','']],
+h:['The window has a fixed size: |p|. Which structure describes a window\'s letters?','Keep counts for the window and for p. When the window slides, one char enters and one leaves: update two counts in O(1).','Comparing 26 counts per step is O(26·n), which is fine. For a strict O(1) step, keep "how many letters differ" and update it only when a count crosses the target.']}
 };
 
 
 const FR={
+hashtable(o={}){const keys=o.a||[12,7,21,5,18,30],F=[],LF=0.75;let m=4,B=range(m,()=>[]),size=0;
+ const rows=(hi={})=>B.map((c,i)=>({label:'b'+i,cells:c.length?c.slice():[null],hi:hi[i]||{}}));
+ F.push({rows:rows(),note:`An empty table with ${m} buckets. Bucket index = key mod ${m} here (Java mixes the bits of hashCode first, then masks).`,stat:`size 0 · capacity ${m} · resize above ${m*LF}`});
+ for(const k of keys){const b=((k%m)+m)%m,col=B[b].length>0;B[b].push(k);size++;
+  F.push({rows:rows({[b]:{[B[b].length-1]:col?'copy':'act'}}),note:col?`put(${k}): ${k} mod ${m} = ${b}. Bucket ${b} is taken: collision. Chain it after ${B[b].slice(0,-1).join(', ')}.`:`put(${k}): ${k} mod ${m} = ${b}. Empty bucket, store it.`,stat:`size ${size} · capacity ${m} · load ${(size/m).toFixed(2)}`});
+  if(size>m*LF){const old=B.flat();m*=2;B=range(m,()=>[]);for(const x of old)B[((x%m)+m)%m].push(x);
+   F.push({rows:rows(Object.fromEntries(B.map((c,i)=>[i,Object.fromEntries(c.map((_,j)=>[j,'win']))]))),note:`Load ${size}/${m/2} is above ${LF}: double to ${m} buckets and rehash all ${size} keys. The rare O(n) step; amortized it's O(1) per put.`,stat:`size ${size} · capacity ${m} · load ${(size/m).toFixed(2)}`})}}
+ const q=keys[Math.min(3,keys.length-1)],qb=((q%m)+m)%m,pos=B[qb].indexOf(q);
+ F.push({rows:rows({[qb]:Object.fromEntries(B[qb].map((_,j)=>[j,j===pos?'ok':j<pos?'act':'']))}),note:`get(${q}): go straight to bucket ${q} mod ${m} = ${qb}, then compare with equals along the chain: ${pos+1} comparison${pos?'s':''}. Not a scan of all ${size} keys.`,stat:'lookup · O(1) average'});
+ const miss=q+m,mb=((miss%m)+m)%m;
+ F.push({rows:rows({[mb]:Object.fromEntries(B[mb].map((_,j)=>[j,'dim']))}),note:`get(${miss}): bucket ${mb}. ${B[mb].length?`Compare with ${B[mb].join(', ')}: no match, so null.`:'Empty bucket: null immediately.'} The cost is the chain length, which a good hash keeps tiny.`,stat:'miss · still O(1) average'});
+ return F},
+freq(o={}){const s=o.w1||'anagram',t=o.w2||'nagaram',F=[];const letters=[...new Set((s+t).split(''))].sort(),cnt=letters.map(()=>0);
+ const rows=(hi={},w=null,wi=-1)=>[{label:'char',cells:letters},{label:'count',cells:cnt.slice(),hi}].concat(w?[{label:w===s?'s':'t',cells:w.split(''),hi:{[wi]:'act'}}]:[]);
+ F.push({rows:rows(),note:`Is "${t}" an anagram of "${s}"? One counter, two directions: +1 for each char of s, −1 for each char of t.`,stat:'counts start at 0'});
+ if(s.length!==t.length)F.push({rows:rows(),note:`Lengths differ (${s.length} vs ${t.length}): not anagrams. Check this first, it's free.`,stat:'answer: no'});
+ else{for(let i=0;i<s.length;i++){const k=letters.indexOf(s[i]);cnt[k]++;F.push({rows:rows({[k]:'act'},s,i),note:`s[${i}] = '${s[i]}': count['${s[i]}'] → ${cnt[k]}`,stat:'counting s'})}
+  for(let i=0;i<t.length;i++){const k=letters.indexOf(t[i]);cnt[k]--;F.push({rows:rows({[k]:cnt[k]<0?'copy':'act'},t,i),note:`t[${i}] = '${t[i]}': count['${t[i]}'] → ${cnt[k]}${cnt[k]<0?`. Negative: t has more '${t[i]}' than s.`:''}`,stat:'uncounting t'})}
+  const ok=cnt.every(x=>x===0);F.push({rows:[{label:'char',cells:letters},{label:'count',cells:cnt.slice(),hi:Object.fromEntries(cnt.map((x,i)=>[i,x===0?'ok':'copy']))}],note:ok?'Every count is 0: anagrams. O(n) time, O(alphabet) space.':'Some count is not 0: not anagrams.',stat:ok?'answer: yes':'answer: no'})}
+ return F},
+consec(o={}){const a=o.a||[100,4,200,1,3,2],F=[],set=[...new Set(a)];let best=0,walks=0;
+ const has=x=>set.includes(x);
+ F.push({rows:[{label:'a',cells:a},{label:'set',cells:set}],note:'Put everything in a HashSet: O(n). Now "is x here?" is O(1).',stat:'best 0'});
+ for(let i=0;i<set.length;i++){const x=set[i];
+  if(has(x-1)){F.push({rows:[{label:'set',cells:set,hi:{[i]:'dim',[set.indexOf(x-1)]:'win'}}],note:`${x}: ${x-1} is in the set, so ${x} is inside someone else's run. Skip it.`,stat:`best ${best} · walk steps ${walks}`});continue}
+  let len=1,hi={[i]:'act'};while(has(x+len)){hi[set.indexOf(x+len)]='act';len++;walks++}
+  best=Math.max(best,len);F.push({rows:[{label:'set',cells:set,hi}],note:`${x}: ${x-1} is missing, so ${x} starts a run. Walk up: ${range(len,k=>x+k).join(', ')}. Length ${len}.`,stat:`best ${best} · walk steps ${walks}`})}
+ F.push({rows:[{label:'set',cells:set}],note:`Answer ${best}. Walk steps total ${walks} < n: each element is walked at most once, so O(n) despite the loop inside a loop.`,stat:`best ${best}`});return F},
+concat(o={}){const n=Math.max(2,Math.min(12,o.n||8)),F=[];let s=[],work=0;
+ F.push({rows:[{label:'s',cells:[null]}],note:`Build a string of ${n} chars with s += c. Strings are immutable, so each += makes a new string.`,stat:'copies 0'});
+ for(let i=0;i<n;i++){const c=String.fromCharCode(97+i%26);work+=s.length+1;s=s.concat([c]);
+  F.push({rows:[{label:'s',cells:s.slice(),hi:Object.fromEntries(s.map((_,j)=>[j,j===s.length-1?'act':'copy']))}],note:`s += '${c}': allocate ${s.length} chars and copy ${s.length-1} old ones.`,stat:`chars copied ${work} · ≈ n²/2 = ${Math.round(s.length*s.length/2)}`})}
+ const sb=n+(()=>{let c=1,t=0;while(c<n){t+=c;c*=2}return t})();
+ F.push({rows:[{label:'s',cells:s.slice(),hi:Object.fromEntries(s.map((_,j)=>[j,'ok']))}],note:`Total ${work} char copies for ${n} chars: O(n²). A StringBuilder doubles its buffer instead: about ${sb} writes here, O(n) in total.`,stat:`+= ${work} · StringBuilder ≈ ${sb}`});return F},
+rolling(o={}){const text=o.d1||'31415926535',pat=o.d2||'592',m=pat.length,F=[],B=10;let h=0,ph=+pat,pw=Math.pow(B,m-1);
+ const row=(l,cls)=>({label:'text',cells:text.split(''),hi:Object.fromEntries(range(m,k=>[l+k,cls]))});
+ if(m>text.length){F.push({rows:[{label:'text',cells:text.split('')}],note:'The pattern is longer than the text: no match.',stat:''});return F}
+ for(let k=0;k<m;k++)h=h*B+(+text[k]);
+ F.push({rows:[row(0,'win'),{label:'pattern',cells:pat.split('')}],note:`Base 10 makes the "hash" readable: window ${text.slice(0,m)} has hash ${h}. Pattern hash ${ph}. Real code uses a big base and a mod.`,stat:`window hash ${h}`});
+ for(let l=0;l+m<=text.length;l++){if(l>0){const out=+text[l-1],inn=+text[l+m-1];const nh=(h-out*pw)*B+inn;F.push({rows:[row(l,'win'),{label:'pattern',cells:pat.split('')}],note:`Slide: (${h} − ${out}·${pw}) · 10 + ${inn} = ${nh}. O(1), no matter how long the window is.`,stat:`window hash ${nh}`});h=nh}
+  if(h===ph){F.push({rows:[row(l,'ok'),{label:'pattern',cells:pat.split(''),hi:Object.fromEntries(range(m,k=>[k,'ok']))}],note:`Hash ${h} = pattern hash. Now compare the characters (with a real mod, different strings can share a hash). They match: found at index ${l}.`,stat:`match at ${l}`});return F}}
+ F.push({rows:[{label:'text',cells:text.split('')}],note:'No window matched. n − m + 1 O(1) updates: O(n + m) expected.',stat:'no match'});return F},
 method(o={}){const a=o.a||[3,8,11,4,7,2],T=o.t??9,F=[];const row=(hi,ptr)=>({label:'a',cells:a,hi,ptr});const all=i=>Object.fromEntries(a.map((_,j)=>[j,j===i?'act':'win']));
  F.push({rows:[row({})],note:`Clarify: unsorted? Duplicates? Exactly one answer? Return indices or values? Here: indices of a pair summing to ${T}.`,stat:'step 1 · clarify'});
  F.push({rows:[row({})],note:`Example: [${a.join(', ')}], target ${T}. Pick an example where the answer is not the first pair, so a lazy algorithm can't pass by luck.`,stat:'step 2 · example'});
@@ -189,6 +320,11 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+hashtable:{f:[['a','Keys (non-negative)','12, 7, 21, 5, 18, 30']],rand:()=>({a:range(5+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*40))})},
+freq:{f:[['w1','Word s','anagram','word'],['w2','Word t','nagaram','word']],rand:()=>{const w=range(5+Math.floor(Math.random()*3),()=>'abcdeno'[Math.floor(Math.random()*7)]).join('');const t=Math.random()<.6?w.split('').sort(()=>Math.random()-.5).join(''):w.slice(1)+'z';return {w1:w,w2:t}}},
+consec:{f:[['a','Array','100, 4, 200, 1, 3, 2']],rand:()=>({a:range(6+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*14))})},
+concat:{f:[['n','Characters to append','8']],rand:()=>({n:4+Math.floor(Math.random()*9)})},
+rolling:{f:[['d1','Text (digits)','31415926535','digits'],['d2','Pattern (digits)','592','digits']],rand:()=>{const t=range(9+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*10)).join('');const i=Math.floor(Math.random()*(t.length-3));return {d1:t,d2:Math.random()<.8?t.slice(i,i+3):'000'}}},
 method:{f:[['a','Array','3, 8, 11, 4, 7, 2'],['t','Target','9']],rand:()=>{const a=range(6+Math.floor(Math.random()*3),()=>1+Math.floor(Math.random()*15));const i=Math.floor(Math.random()*a.length);let j=Math.floor(Math.random()*a.length);if(j===i)j=(i+1)%a.length;return {a,t:a[i]+a[j]}}},
 twoptr:{f:[['a','Array (sorted for you)','1, 3, 4, 6, 8, 11, 14, 17'],['t','Target','22']],rand:()=>{const a=range(7+Math.floor(Math.random()*3),()=>1+Math.floor(Math.random()*25)).sort((x,y)=>x-y);const i=Math.floor(Math.random()*a.length);let j=Math.floor(Math.random()*a.length);if(j===i)j=(i+1)%a.length;return {a,t:a[i]+a[j]}}},
 prefix:{f:[['a','Array','3, -1, 4, 1, -5, 9, 2'],['l','Query from index','2'],['r','to index','5']],rand:()=>{const a=range(6+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*19)-9);const l=Math.floor(Math.random()*(a.length-1));return {a,l,r:l+1+Math.floor(Math.random()*(a.length-l-1))}}},

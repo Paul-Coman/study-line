@@ -17,3 +17,4 @@
 .cln:disabled{cursor:default}
 .cln.shake{animation:shake .32s steps(6)}
 .fixl{font-size:14px;margin:8px 0 0}.fixl code{font-size:13px}
+.vctl .ctr{white-space:nowrap;font-size:12px}
