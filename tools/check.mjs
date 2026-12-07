@@ -3,9 +3,9 @@ import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';
 const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const rd=p=>fs.readFileSync(path.join(root,p),'utf8');
 const files=fs.readdirSync(path.join(root,'src/js')).sort().filter(f=>/^(0|1|30-)/.test(f));
-const src=files.map(f=>rd('src/js/'+f)).join('\n')+'\n;({DSA_C,SDV_C,TERMS,FLOWS})';
+const src=files.map(f=>rd('src/js/'+f)).join('\n')+'\n;({DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS})';
 const ctx=vm.createContext({window:{},console});
-const {DSA_C,SDV_C,TERMS,FLOWS}=vm.runInContext(src,ctx);
+const {DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS}=vm.runInContext(src,ctx);
 const errs=[];const E=(c,m)=>errs.push(`[${c}] ${m}`);
 const plain=h=>String(h||'').replace(/<[^>]+>/g,'');
 function tags(c,where,html){ // rough balance check for common block tags
@@ -41,5 +41,14 @@ for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){
   for(const id of Object.keys(FLOWS[c]||{}))if(!L[id])E(c,`FLOWS for missing lesson "${id}"`);
   for(const [id,ts] of Object.entries(TERMS[c]||{}))ts.forEach(([t,d])=>{if(!t||!d||d.length<10)E(c,`TERMS ${id}: "${t}" has no real definition`)});
 }
+let nd=0;
+for(const [c,D] of Object.entries(DRILLS)){const L=(c==='dsa'?DSA_C:SDV_C).L;
+  for(const [kind,items] of Object.entries(D))items.forEach((it,i)=>{nd++;const w=`drill ${kind} #${i+1}`;
+    if(it.l&&!L[it.l])E(c,`${w}: unknown lesson "${it.l}"`);
+    if(kind==='pattern'){if(!PATTERNS.includes(it.a))E(c,`${w}: answer "${it.a}" not in PATTERNS`);(it.alt||[]).forEach(a=>{if(!PATTERNS.includes(a))E(c,`${w}: alt "${a}" not in PATTERNS`)});if(!it.p||!it.why)E(c,`${w}: needs p and why`)}
+    if(kind==='order'){if(!it.code||it.code.length<4)E(c,`${w}: needs at least 4 lines`);const t=it.code.map(x=>x.trim());const uniq=new Set(it.code);if(uniq.size<3)E(c,`${w}: too few distinct lines`)}
+    if(kind==='bug'){if(!(it.bug>=0&&it.bug<it.code.length))E(c,`${w}: bug index out of range`);if(!it.why||!it.fix)E(c,`${w}: needs why and fix`)}
+    if(kind==='predict'){const r=(it.o||[]).filter(o=>o[1]).length;if(r!==1)E(c,`${w}: ${r} correct options`);(it.o||[]).forEach((o,j)=>{if(!o[2])E(c,`${w} option ${j+1}: no explanation`)})}
+  })}
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} problem(s)`);process.exit(1)}
-console.log(`content ok: ${nl} lessons, ${nq} quiz questions`);
+console.log(`content ok: ${nl} lessons, ${nq} quiz questions, ${nd} drill items`);

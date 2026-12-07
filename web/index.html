@@ -551,6 +551,25 @@ details.mk summary{display:block}
 .tg input:checked+i{background:var(--ok)}.tg input:checked+i::after{transform:translateX(20px);background:#fff}
 .tg input:focus-visible+i{outline:3px solid var(--acc);outline-offset:2px}
 .note{border:2px solid var(--line);border-radius:4px;padding:12px;margin-top:12px;font-size:14px}
+/* ---------- drills ---------- */
+.plinks{gap:8px}.plinks .btn{min-width:0;padding:10px 2px;font-size:9.5px}
+@media(max-width:360px){.plinks .btn{font-size:8px}}
+.dk{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;background:var(--panel);border:3px solid var(--line);border-radius:6px;box-shadow:0 5px 0 var(--edge);padding:14px 16px}
+.dk>div{flex:1 1 200px}.dk p{margin:0 0 6px;font-size:10px;color:var(--acc)}.dk span{display:block;font-size:14px}.dk small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
+.dk.locked{opacity:.6}.dk.locked p{color:var(--muted)}
+.dk .btn[aria-disabled]{box-shadow:none}.dk .btn svg{width:12px;height:12px}
+.dprob{font-size:16px;font-weight:600;line-height:1.45}
+.codel{display:flex;flex-direction:column;gap:4px;margin:8px 0;background:#0f1218;border:3px solid var(--edge);border-radius:4px;padding:6px;min-height:44px}
+.cln{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:transparent;border:2px solid transparent;border-radius:3px;color:#e6e9ef;padding:7px 6px;cursor:pointer;font:13px/1.45 "Geist Mono",ui-monospace,monospace;min-height:36px}
+.cln i{flex:none;width:18px;color:#6b7393;font-style:normal;font-size:11px;text-align:right}
+.cln code{white-space:pre-wrap;word-break:break-word;background:none;padding:0;color:inherit;font:inherit}
+#pp .cln{background:#1a2030;border-color:#2a3350}
+.cln:active:not(:disabled){transform:translateY(2px)}
+.cln.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.cln.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.cln:disabled{cursor:default}
+.cln.shake{animation:shake .32s steps(6)}
+.fixl{font-size:14px;margin:8px 0 0}.fixl code{font-size:13px}
 </style>
 </head>
 <body>
@@ -1241,7 +1260,7 @@ modes:[
 prec:[
 ['Target state','What the Orchestrator wants an instance to be right now: created, started or destroyed.'],
 ['created','Loaded and initialized but not running its work.'],
-['started','Running.'],
+['started','Running and doing its work.'],
 ['destroyed','Not present. Also the default when no rule applies.'],
 ['Precedence','The tie-break when rules disagree: destroyed beats started, started beats created.'],
 ['Group','A named set of instances so one rule can control them all; groups can nest.']],
@@ -1257,6 +1276,93 @@ c3:[
 }
 };
 function termsHTML(list){return `<details class="terms"><summary><span>Key terms</span><small>${list.length} explained · tip: select any text to ask about it</small></summary><dl>${list.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
+/* ---------- drill content ---------- */
+const PATTERNS=['Two pointers','Sliding window','Prefix sums','Prefix sums + hash map','Hash map / set','Binary search','Stack / monotonic stack','Heap (priority queue)','BFS','DFS / backtracking','Dynamic programming','Greedy','Union-find','Sorting + sweep','Topological sort','Trie'];
+const DRILLS={
+dsa:{
+pattern:[
+ {p:'Sorted array. Find two numbers that add up to a target, using O(1) extra space.',a:'Two pointers',why:'Sorted + pair + O(1) space: move one end in, depending on whether the sum is too small or too big.'},
+ {p:'Longest substring without repeating characters.',a:'Sliding window',why:'"Longest contiguous run with a property you can maintain as you add and drop one char" is the window signal.'},
+ {p:'Count subarrays whose sum is exactly k. Values can be negative.',a:'Prefix sums + hash map',alt:['Prefix sums'],why:'Negatives break the sliding window. Count earlier prefixes equal to prefix − k in a map.'},
+ {p:'Does any value appear twice in the array?',a:'Hash map / set',why:'Membership in O(1): one pass with a set.'},
+ {p:'Versions 1..n; isBad(v) is false then true from some point on. Find the first bad one with few calls.',a:'Binary search',why:'A monotonic yes/no predicate over a range is binary search on the answer.'},
+ {p:'For each element, find the next element to its right that is larger.',a:'Stack / monotonic stack',why:'"Next greater/smaller" is the classic monotonic stack.'},
+ {p:'Keep the k closest points to the origin from a stream of a million points.',a:'Heap (priority queue)',why:'Top-k of a stream: a max-heap of size k, so O(n log k).'},
+ {p:'Fewest moves for a knight to reach a square on an empty board.',a:'BFS',why:'Shortest path with equal-cost moves is BFS.'},
+ {p:'Return every subset of a set of distinct numbers.',a:'DFS / backtracking',why:'"All combinations / subsets / permutations" means enumerate with backtracking.'},
+ {p:'Number of ways to climb n stairs taking 1 or 2 steps at a time.',a:'Dynamic programming',why:'ways(n) = ways(n−1) + ways(n−2): overlapping subproblems.'},
+ {p:'Check whether a string of (), [] and {} is correctly nested.',a:'Stack / monotonic stack',why:'Matching the most recent opener is last-in, first-out.'},
+ {p:'Can you finish all courses, given pairs "a needs b first"?',a:'Topological sort',why:'Dependencies plus "is there a valid order / a cycle?" is topological sort.'},
+ {p:'Friendships arrive one by one. After each, report how many separate friend groups exist.',a:'Union-find',why:'Merging groups online and counting components is union-find.'},
+ {p:'Autocomplete: list all dictionary words that start with a typed prefix.',a:'Trie',why:'Prefix lookups over many words is the textbook trie.'},
+ {p:'Maximum sum of any k consecutive elements.',a:'Sliding window',why:'Fixed-size window: add the new element, drop the old one.'},
+ {p:'Pick two vertical lines that hold the most water.',a:'Two pointers',why:'Start wide and always move the shorter side in.'},
+ {p:'Immutable array, 10^5 queries "sum of a[l..r]".',a:'Prefix sums',why:'Precompute once, then each query is pre[r+1] − pre[l] in O(1).'},
+ {p:'Merge all overlapping intervals.',a:'Sorting + sweep',why:'Sort by start, then sweep and extend or close the current interval.'},
+ {p:'Array of max jump lengths. Can you reach the last index?',a:'Greedy',alt:['Dynamic programming'],why:'Track the farthest reachable index in one pass. DP works but is slower.'},
+ {p:'Find a value in a sorted array that was rotated at an unknown point, in O(log n).',a:'Binary search',why:'One half is always sorted; decide which half to keep.'},
+ {p:'Length of the longest strictly increasing subsequence.',a:'Dynamic programming',alt:['Binary search'],why:'Classic DP in O(n²); the O(n log n) version adds binary search over tails.'},
+ {p:'Count islands of 1s in a grid.',a:'BFS',alt:['DFS / backtracking','Union-find'],why:'Flood-fill each unvisited land cell; BFS, DFS or union-find all work.'},
+ {p:'Return the k most frequent elements.',a:'Heap (priority queue)',alt:['Hash map / set'],why:'Count with a map, then keep the top k with a heap (or bucket sort).'},
+ {p:'Group words that are anagrams of each other.',a:'Hash map / set',why:'Key each word by its sorted letters (or letter counts) in a map.'},
+ {p:'Smallest substring of s that contains every character of t.',a:'Sliding window',why:'Grow until valid, then shrink while still valid.'},
+ {p:'For each day, how many days until a warmer temperature?',a:'Stack / monotonic stack',why:'Another "next greater element" in disguise.'},
+ {p:'Minimum edits (insert, delete, replace) to turn one word into another.',a:'Dynamic programming',why:'2D table over prefixes of both words.'},
+ {p:'Running median of a stream of numbers.',a:'Heap (priority queue)',why:'Two heaps: a max-heap for the lower half, a min-heap for the upper half.'},
+ {p:'Does a word exist in a letter grid, moving to adjacent cells without reuse?',a:'DFS / backtracking',why:'Try each path, mark visited, undo on the way back.'},
+ {p:'Sorted array with negatives. Return the squares, sorted, in O(n).',a:'Two pointers',why:'The largest square is at one of the ends; fill the result from the back.'},
+ {p:'Linked list: does it have a cycle? O(1) extra space.',a:'Two pointers',why:'Fast and slow pointers meet if there is a cycle.'},
+ {p:'Longest subarray with sum k, all values positive.',a:'Sliding window',alt:['Prefix sums + hash map'],why:'Positive values make the window sum monotonic, so a window works; prefix + map also works.'},
+ {p:'Minimum number of arrows to burst all balloons given as x-intervals.',a:'Greedy',alt:['Sorting + sweep'],why:'Sort by end and shoot at each end greedily.'},
+ {p:'Minimum meeting rooms needed for a list of meetings.',a:'Heap (priority queue)',alt:['Sorting + sweep'],why:'Sort by start and keep end times in a min-heap, or sweep sorted starts and ends.'}
+],
+order:[
+ {l:'twoptr',t:'Container with most water',code:['fun maxArea(h: IntArray): Int {','    var l = 0; var r = h.lastIndex; var best = 0','    while (l < r) {','        best = maxOf(best, (r - l) * minOf(h[l], h[r]))','        if (h[l] < h[r]) l++ else r--','    }','    return best','}']},
+ {l:'twoptr',t:'Move zeroes to the end, in place',code:['fun moveZeroes(a: IntArray) {','    var w = 0','    for (r in a.indices) {','        if (a[r] != 0) {','            val t = a[w]; a[w] = a[r]; a[r] = t','            w++','        }','    }','}']},
+ {l:'prefix',t:'Count subarrays summing to k',code:['fun countSubarrays(a: IntArray, k: Int): Long {','    val seen = HashMap<Long, Int>().apply { put(0L, 1) }','    var prefix = 0L; var count = 0L','    for (x in a) {','        prefix += x','        count += seen.getOrDefault(prefix - k, 0)','        seen[prefix] = seen.getOrDefault(prefix, 0) + 1','    }','    return count','}'],any:[[1,2]]},
+ {l:'prefix',t:'Two sum with a hash map',code:['fun twoSum(a: IntArray, target: Int): IntArray {','    val seen = HashMap<Int, Int>()','    for ((i, x) in a.withIndex()) {','        val j = seen[target - x]','        if (j != null) return intArrayOf(j, i)','        seen[x] = i','    }','    return intArrayOf()','}']},
+ {l:'window',t:'Longest substring with at most k distinct',code:['fun longestAtMostK(s: String, k: Int): Int {','    val cnt = IntArray(26); var l = 0; var distinct = 0; var best = 0','    for (r in s.indices) {','        if (cnt[s[r] - \'a\']++ == 0) distinct++','        while (distinct > k) {','            if (--cnt[s[l] - \'a\'] == 0) distinct--','            l++','        }','        best = maxOf(best, r - l + 1)','    }','    return best','}']},
+ {l:'bigo',t:'Lower bound with binary search',code:['fun lowerBound(a: IntArray, x: Int): Int {','    var lo = 0; var hi = a.size','    while (lo < hi) {','        val mid = lo + (hi - lo) / 2','        if (a[mid] < x) lo = mid + 1 else hi = mid','    }','    return lo','}']}
+],
+bug:[
+ {l:'window',t:'Max sum of k consecutive elements',code:['fun maxSumK(a: IntArray, k: Int): Int {','    var sum = 0','    for (i in 0 until k) sum += a[i]','    var best = sum','    for (i in k until a.size) {','        sum += a[i] - a[i - k + 1]','        best = maxOf(best, sum)','    }','    return best','}'],bug:5,why:'When a[i] enters, the element leaving is a[i − k], not a[i − k + 1]. Off-by-one: the window silently grows wrong.',fix:'sum += a[i] - a[i - k]'},
+ {l:'bigo',t:'Lower bound',code:['fun lowerBound(a: IntArray, x: Int): Int {','    var lo = 0; var hi = a.size','    while (lo < hi) {','        val mid = lo + (hi - lo) / 2','        if (a[mid] < x) lo = mid else hi = mid','    }','    return lo','}'],bug:4,why:'lo = mid can leave lo unchanged when hi = lo + 1: infinite loop. Since a[mid] < x, mid is never the answer, so skip it.',fix:'if (a[mid] < x) lo = mid + 1 else hi = mid'},
+ {l:'prefix',t:'Count subarrays summing to k (n = 2·10^5, |a[i]| ≤ 10^4)',code:['fun countSubarrays(a: IntArray, k: Int): Long {','    val seen = HashMap<Int, Int>().apply { put(0, 1) }','    var prefix = 0; var count = 0L','    for (x in a) {','        prefix += x','        count += seen.getOrDefault(prefix - k, 0)','        seen[prefix] = seen.getOrDefault(prefix, 0) + 1','    }','    return count','}'],bug:2,why:'Prefix sums reach 2·10^9 here: past Int.MAX_VALUE. They overflow silently in Kotlin. The map key must be Long too.',fix:'var prefix = 0L (and HashMap<Long, Int>)'},
+ {l:'twoptr',t:'Container with most water',code:['fun maxArea(h: IntArray): Int {','    var l = 0; var r = h.lastIndex; var best = 0','    while (l < r) {','        best = maxOf(best, (r - l) * minOf(h[l], h[r]))','        if (h[l] < h[r]) r-- else l++','    }','    return best','}'],bug:4,why:'It moves the taller side. The shorter line limits every container that still uses it, so it is the one to drop.',fix:'if (h[l] < h[r]) l++ else r--'},
+ {l:'prefix',t:'Two sum',code:['fun twoSum(a: IntArray, target: Int): IntArray {','    val seen = HashMap<Int, Int>()','    for ((i, x) in a.withIndex()) {','        seen[x] = i','        val j = seen[target - x]','        if (j != null) return intArrayOf(j, i)','    }','    return intArrayOf()','}'],bug:3,why:'Storing x before looking up target − x lets an element pair with itself (target 6, x 3 returns [i, i]). Look up first, then store.',fix:'Move seen[x] = i after the check'},
+ {l:'prefix',t:'Range sum, inclusive l..r',code:['fun buildPre(a: IntArray): IntArray {','    val pre = IntArray(a.size + 1)','    for (i in a.indices) pre[i + 1] = pre[i] + a[i]','    return pre','}','fun rangeSum(pre: IntArray, l: Int, r: Int) = pre[r] - pre[l]'],bug:5,why:'pre[i] holds the sum of the first i elements, so a[l..r] inclusive is pre[r + 1] − pre[l]. This drops a[r].',fix:'pre[r + 1] - pre[l]'},
+ {l:'dynarr',t:'Collect n values (n = 10^5)',code:['fun collect(input: IntArray): IntArray {','    var out = IntArray(0)','    for (x in input) {','        if (x > 0) out += x','    }','    return out','}'],bug:3,why:'IntArray += copies the whole array every time: O(n²). Use an ArrayList / MutableList (amortized O(1) append) and convert once.',fix:'val out = ArrayList<Int>(); … out.add(x); return out.toIntArray()'},
+ {l:'bigo',t:'Binary search on large indexes',code:['fun search(lo0: Int, hi0: Int, ok: (Int) -> Boolean): Int {','    var lo = lo0; var hi = hi0','    while (lo < hi) {','        val mid = (lo + hi) / 2','        if (ok(mid)) hi = mid else lo = mid + 1','    }','    return lo','}'],bug:3,why:'lo + hi overflows Int when both are near 2^31 (searching over values, not indexes). Use lo + (hi − lo) / 2.',fix:'val mid = lo + (hi - lo) / 2'}
+],
+predict:[
+ {l:'method',q:'What does this print?',c:'val m = HashMap<String, Int>()\nfor (w in listOf("a", "b", "a")) m[w] = (m[w] ?: 0) + 1\nprintln(m["a"])',o:[['2',1,'"a" is counted twice.'],['1',0,'The second "a" increments the existing count.'],['null',0,'"a" is in the map after the first iteration.']]},
+ {l:'bigo',q:'What does this print?',c:'val a = intArrayOf(3, 1, 2)\na.sort()\nprintln(a.binarySearch(4))',o:[['-4',1,'Not found returns -(insertionPoint) - 1. The insertion point is 3, so -4.'],['-1',0,'That is Java indexOf style, not binarySearch.'],['3',0,'3 is the insertion point; binarySearch encodes it as -(3) - 1.'],['It throws',0,'A missing key is not an error.']]},
+ {l:'bigo',q:'What does this print?',c:'println(Int.MAX_VALUE + 1)',o:[['-2147483648',1,'Int overflow wraps around silently in Kotlin.'],['2147483648',0,'That does not fit in an Int.'],['It throws ArithmeticException',0,'Only Math.addExact throws. Plain + wraps.']]},
+ {l:'prefix',q:'What does this print?',c:'val a = intArrayOf(2, 4, 6)\nval p = IntArray(4)\nfor (i in a.indices) p[i + 1] = p[i] + a[i]\nprintln(p[3] - p[1])',o:[['10',1,'p = [0, 2, 6, 12]. 12 − 2 = 10 = 4 + 6.'],['12',0,'That is p[3], the total.'],['6',0,'That is p[2].']]},
+ {l:'dynarr',q:'What happens?',c:'val l = mutableListOf(1, 2, 3)\nfor (x in l) if (x == 2) l.remove(x)\nprintln(l)',o:[['Prints [1, 3]',1,'Gotcha: after removing the second-to-last element, hasNext() sees cursor == size and the loop just ends. Remove any other element and it throws.'],['ConcurrentModificationException',0,'It would for most positions. Here the loop ends before next() checks.'],['Prints [1, 2, 3]',0,'The remove does happen.']]},
+ {l:'twoptr',q:'What does this print?',c:'var l = 0; var r = 4; var steps = 0\nwhile (l < r) { l++; r--; steps++ }\nprintln(steps)',o:[['2',1,'(0,4) → (1,3) → (2,2), and the loop stops when l == r.'],['3',0,'At (2,2), l < r is false.'],['4',0,'Both pointers move each step.']]},
+ {l:'window',q:'What does this print?',c:'val s = "abcabcbb"\nval seen = HashSet<Char>(); var l = 0; var best = 0\nfor (r in s.indices) {\n    while (s[r] in seen) seen.remove(s[l++])\n    seen.add(s[r]); best = maxOf(best, r - l + 1)\n}\nprintln(best)',o:[['3',1,'"abc" is the longest run without repeats.'],['2',0,'"abc" fits.'],['8',0,'Repeats force the window to shrink.']]},
+ {l:'dynarr',q:'A dynamic array doubles when full. Starting at capacity 1, how many element copies happen while appending 8 elements?',c:'',o:[['7',1,'Resizes at sizes 1, 2 and 4 copy 1 + 2 + 4 = 7 elements. That is under n, which is why append is amortized O(1).'],['28',0,'That would be copying on every append.'],['8',0,'Count copies during resizes: 1 + 2 + 4.']]}
+]},
+sdv:{
+bug:[
+ {l:'vsidl',t:'Publisher in architecture.vsidl',code:['service_bundle {','  name: "TireMonitor"','  publisher {','    message: "TirePressure"','    topic: "FrontLeftPressure"','    capacity: 2','  }','}'],bug:4,why:'Topic names must be lowercase dash-case.',fix:'topic: "front-left-pressure"'},
+ {l:'vsidl',t:'Publisher queue',code:['service_bundle {','  name: "SeatState"','  publisher {','    message: "SeatPosition"','    topic: "seat-position"','    capacity: 3','  }','}'],bug:5,why:'capacity must be even and at least 2.',fix:'capacity: 2 (or 4, …)'},
+ {l:'vsidl',t:'Client and server',code:['service_bundle {','  name: "TireAlerts"','  server { service: "TireAlertService" channel: "tire-alerts" }','}','service_bundle {','  name: "Cluster"','  client { service: "TireAlertService" channel: "tire-alert" }','}'],bug:6,why:'A client\'s channel must match a server\'s channel exactly. "tire-alert" has no server.',fix:'channel: "tire-alerts"'},
+ {l:'vsidl',t:'Bundle names',code:['service_bundle {','  name: "Self"','  publisher {','    message: "Heartbeat"','    topic: "self-heartbeat"','    capacity: 2','  }','}'],bug:1,why:'Self is a reserved word in Rust, and generated code must compile.',fix:'name: "SelfCheck"'},
+ {l:'vsidl',t:'Subscriber',code:['service_bundle {','  name: "Pub"','  publisher { message: "TirePressure" topic: "front-left" capacity: 2 }','}','service_bundle {','  name: "Sub"','  subscriber { message: "TirePressure" topic: "rear-left" }','}'],bug:6,why:'No publisher has this message and topic (error E504).',fix:'topic: "front-left"'},
+ {l:'vsidl',t:'Unit names',code:['service_bundle {','  name: "Wheels"','  publisher {','    message: "TirePressure"','    topic: "front-left"','    topic: "front-right"','    capacity: 2','    service_unit_name: "tire-pub"','  }','}'],bug:7,why:'service_unit_name is only allowed when the publisher has exactly one topic.',fix:'Remove it, or split into two publishers.'}
+],
+predict:[
+ {l:'prec',q:'R1: power == ON → start X. R2: power == ON && vehicle == PARKED → destroy X. Now power = ON, vehicle = PARKED. X is:',o:[['destroyed',1,'Both rules are active, and destroyed beats started.'],['started',0,'Precedence: destroyed > started > created.'],['unchanged',0,'Nothing keeps its previous state; precedence decides.']]},
+ {l:'prec',q:'Active rules give X both "start" and "create". X is:',o:[['started',1,'started beats created.'],['created',0,'created is the weakest target.'],['destroyed',0,'No active rule destroys X.']]},
+ {l:'modes',q:'Only rule: power == ON && vehicle == DRIVING → start X. Power is ON; vehicle mode was never reported. X is:',o:[['destroyed',1,'ON && Undefined is not True, so no state is active, and an instance with no active state is destroyed.'],['started',0,'Only True activates a state.'],['created',0,'Nothing asked for created.']]},
+ {l:'modes',q:'Only rule: !(vehicle == PARKED) → start X. Vehicle mode never reported. X is:',o:[['destroyed',1,'not(Undefined) is still Undefined, so the rule is inactive.'],['started',0,'That treats Undefined as false and then negates it.'],['created',0,'Nothing asks for created.']]},
+ {l:'recovery',q:'Start fails with INTERNAL_ERROR, retries: 2. The Orchestrator:',o:[['Retries as is',1,'INTERNAL_ERROR is transient.'],['Kills the instance, then retries',0,'That is for persistent errors.'],['Gives up',0,'Only PERMISSION_DENIED is permanent.']]},
+ {l:'recovery',q:'Start fails with INVALID_ARGUMENT, retries: 2. The Orchestrator:',o:[['Kills the instance, then retries',1,'INVALID_ARGUMENT is persistent: the process state is not trusted.'],['Retries as is',0,'That is for transient errors.'],['Gives up',0,'Only PERMISSION_DENIED is permanent.']]},
+ {l:'recovery',q:'Two retries used, then a new mode arrives. The retry budget:',o:[['Resets',1,'A new mode (or a success) resets the counter.'],['Keeps counting',0,'It resets on a new mode.'],['Resets only after a success',0,'A new mode also resets it.']]},
+ {l:'modes',q:'A bundle on VM2 sets custom mode diag-session = ACTIVE. A rule on VM1 uses diag-session. It:',o:[['Sees ACTIVE',1,'Custom modes are global across VMs.'],['Sees Undefined',0,'Orchestrators are per-VM, but custom modes are shared.'],['Sees it only after a reboot',0,'It is re-evaluated on every mode update.']]}
+]}};
 /* ---------- select to explain ---------- */
 let XSEL=null,XCTRL=null;
 function xHide(){const b=$('#xbtn');if(b)b.hidden=true}
@@ -1370,8 +1476,8 @@ function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?
 function route(keepScroll){
   if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
   closeSheet();xHide();
-  const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings)$/);
-  if(sp){useCourse(sp[1]||parseHash().c);const v=sp[2];$('#app').innerHTML=v==='review'?reviewView():v==='stats'?statsView():settingsView();stats();if(!keepScroll)window.scrollTo(0,0);(v==='review'?mountReview:v==='stats'?mountStats:mountSettings)();enter();return}
+  const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings|drills|mock|drill-[a-z]+)$/);
+  if(sp){useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
   const {c,l}=parseHash();useCourse(c);
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
   if(l&&L[l]&&open(l))mountLesson(l);
@@ -1632,7 +1738,7 @@ function home(){
   let h=`<section class="band wrap"><div class="hcard player"><div class="pl-top"><span class="lvbig px">LV ${lv.L}</span><div class="pl-xp"><p class="px pl-cap">${esc(M.name)} · ${lv.rest}/${lv.need} XP</p><div class="segbar">${range(12,i=>`<i class="${i<Math.round(lv.rest/lv.need*12)?'f':''}"></i>`).join('')}</div></div></div>
     <div class="pl-stats"><span><b class="px">${PX.star}${totalStars}</b><small>stars</small></span><span><b class="px">${dn}/${built.length}</b><small>levels cleared</small></span><span><b class="px">${PX.flame}${streak()}</b><small>day streak</small></span></div>
     <div class="quest${t>=GOAL?' done':''}"><p class="px">DAILY QUEST</p><span>Earn ${GOAL} XP today</span><div class="segbar sm">${range(10,i=>`<i class="${i<Math.round(Math.min(1,t/GOAL)*10)?'f':''}"></i>`).join('')}</div><small>${t>=GOAL?'Complete! Come back tomorrow to keep the streak.':`${Math.min(t,GOAL)} / ${GOAL} XP`}</small></div>
-    <div class="row plinks"><a class="btn px" href="#${CID}-stats">STATS</a><a class="btn px" href="#settings">SETTINGS</a></div><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}${needBackup()?`<div class="nudge"><span>Your progress lives only on this phone. Back it up.</span><a class="btn px" href="#settings">BACK UP</a></div>`:''}</section>`;
+    <div class="row plinks"><a class="btn px" href="#${CID}-stats">STATS</a><a class="btn px" href="#${CID}-drills">DRILLS</a><a class="btn px" href="#settings">SETTINGS</a></div><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}${needBackup()?`<div class="nudge"><span>Your progress lives only on this phone. Back it up.</span><a class="btn px" href="#settings">BACK UP</a></div>`:''}</section>`;
   h+=`<section class="wrap" style="padding-bottom:40px">`;
   UNITS.filter(u=>u.ls.length).forEach(u=>{const d=u.ls.filter(x=>S.done[x]).length,cd=unitDone(u),op=unitOpen(u);
     h+=`<div class="world${cd?' clear':''}${op?'':' locked'}" data-u="${u.n}"><div class="wh"><p class="px wnum">WORLD ${u.n} OF ${UNITS.length}${cd?' · CLEAR':''}</p><h2 class="px">${esc((W[u.n-1]||u.t).toUpperCase())}</h2><p class="topics">${esc(u.t)} · ${esc(u.k)}</p><div class="segbar sm">${u.ls.map(x=>`<i class="${S.done[x]?'f':''}"></i>`).join('')}</div></div>${worldMap(u,nx)}<div class="lvc" aria-live="polite"></div></div>`});
@@ -1835,6 +1941,76 @@ function homeUnlock(){let u=null;try{u=JSON.parse(sessionStorage.getItem('sl-unl
   if(!u||u.c!==CID)return;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce')return;
   const dots=[...document.querySelectorAll(`.md[data-a="${u.from}"]`)];dots.forEach((d,i)=>{d.classList.remove('lit');setTimeout(()=>{d.classList.add('lit','pop');fx('step')},350+i*170)});
   if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},350+dots.length*170+120)}}
+/* ---------- drills ---------- */
+const DKIND={pattern:{n:'Pattern spotting',d:'Which technique fits? Quick rounds of 10. Spotting the pattern is most of the interview.',k:10},
+ order:{n:'Rebuild the code',d:'Tap shuffled lines into the right order. Builds recall of whole solutions without typing on a phone.',k:4},
+ bug:{n:'Find the bug',d:'Tap the broken line, like a code review or an interviewer\'s "is this correct?".',k:5},
+ predict:{n:'Predict it',d:'Read code or rules and predict the result before running anything.',k:6}};
+const drillOpen=it=>!it.l||(L[it.l]&&(S.done[it.l]||open(it.l)));
+function drillPool(kind){const D=(DRILLS[CID]||{})[kind]||[];return D.map((it,i)=>({it,i})).filter(x=>drillOpen(x.it))}
+function drillsView(){
+  const D=DRILLS[CID]||{};S.drill=S.drill||{best:{},n:{}};
+  const cards=Object.keys(DKIND).filter(k=>D[k]&&D[k].length).map(k=>{const pool=drillPool(k),best=S.drill.best[k];
+    return `<div class="dk${pool.length?'':' locked'}"><div><p class="px">${DKIND[k].n.toUpperCase()}</p><span>${DKIND[k].d}</span><small>${pool.length}/${D[k].length} unlocked${best!=null?` · best ${best}%`:''}${k==='pattern'?' · includes patterns from later worlds':''}</small></div>${pool.length?`<a class="btn pri px" href="#${CID}-drill-${k}">PLAY ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`}).join('');
+  const probs=CID==='dsa'?UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)):[];
+  const mock=CID==='dsa'?`<div class="dk${probs.length?'':' locked'}"><div><p class="px">MOCK INTERVIEW</p><span>A random problem from the levels you've opened, with the 45-minute clock running and no lesson context.</span><small>${probs.length} problem${probs.length===1?'':'s'} in the pool</small></div>${probs.length?`<a class="btn pri px" href="#${CID}-mock">START ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`:'';
+  return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)} · practice</p><h1>Drills</h1><p class="lead">Short, replayable rounds. +2 XP per right answer.</p>${mock}${cards}</section>`;
+}
+function mountDrills(){try{sessionStorage.removeItem('sl-mock')}catch(e){}}
+let DR=null;
+function drillView(kind){return `<section class="band wrap"><a class="back" href="#${CID}-drills">← Drills</a><p class="kick">${esc(M.name)} · drill</p><h1>${esc(DKIND[kind]?DKIND[kind].n:'Drill')}</h1><div id="dr"></div></section>`}
+function mountDrill(kind){
+  const el=$('#dr'),pool=shuffle(drillPool(kind)),k=Math.min(DKIND[kind].k,pool.length);
+  S.drill=S.drill||{best:{},n:{}};DR={kind,q:pool.slice(0,k),i:0,ok:0,xp:0,combo:0};
+  if(!k){el.innerHTML='<p class="lead">Nothing unlocked yet. Clear a level first.</p>';return}
+  const head=()=>`<div class="rvh"><span class="px">${DR.i+1} / ${DR.q.length}</span><div class="segbar sm">${DR.q.map((_,j)=>`<i class="${j<DR.i?'f':''}"></i>`).join('')}</div></div>`;
+  const next=()=>`<div class="row"><button class="btn pri px" id="drn">${DR.i+1<DR.q.length?'NEXT':'FINISH'} ${PX.play}</button></div>`;
+  function result(good,html){if(good){DR.ok++;DR.combo++;addXP(2,true);DR.xp+=2;fx(DR.combo>=3?'combo':'ok');if(DR.combo>=3)toast('COMBO x'+DR.combo)}else{DR.combo=0;fx('bad')}
+    S.drill.n[kind+':'+DR.q[DR.i].i]=(S.drill.n[kind+':'+DR.q[DR.i].i]||0)+(good?0:1);save();
+    $('.fbx',el).innerHTML=html+next();$('#drn').onclick=()=>{DR.i++;draw();window.scrollTo({top:0,behavior:PREF.mo==='reduce'?'auto':'smooth'})};$('#drn').focus({preventScroll:true})}
+  function draw(){
+    if(DR.i>=DR.q.length){const pct=Math.round(DR.ok/DR.q.length*100),prev=S.drill.best[kind];const rec=prev==null||pct>prev;if(rec)S.drill.best[kind]=pct;save();fx('clear');
+      el.innerHTML=`<div class="part rvdone"><p class="px cele-title">${pct===100?'PERFECT!':'ROUND CLEAR!'}</p><p class="px cele-xp">+<span id="drx">0</span> XP</p><p>${DR.ok} of ${DR.q.length} right${rec&&prev!=null?' · new best':''}.</p><div class="row"><a class="btn pri px" href="#${CID}-drill-${kind}" id="again">AGAIN ${PX.play}</a><a class="btn px" href="#${CID}-drills">DRILLS</a></div></div>`;
+      rollNum($('#drx'),DR.xp);$('#again').onclick=e=>{e.preventDefault();mountDrill(kind)};return}
+    const it=DR.q[DR.i].it;
+    if(kind==='pattern'){const opts=shuffle([it.a,...shuffle(PATTERNS.filter(p=>p!==it.a&&!(it.alt||[]).includes(p))).slice(0,3)]);
+      el.innerHTML=head()+`<div class="part q"><p class="dprob">${esc(it.p)}</p><div class="opts">${opts.map((o,n)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[n]}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
+      $('.opts',el).onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const good=b.dataset.o===it.a;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o===it.a)x.classList.add('good')});if(!good)b.classList.add('bad','shake');
+        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?'Yes.':'It\'s '+esc(it.a)+'.'}</b> ${esc(it.why)}${it.alt?` Also fine: ${esc(it.alt.join(', '))}.`:''}</p>`)}}
+    else if(kind==='predict'){const ord=shuffle(it.o.map((_,j)=>j));
+      el.innerHTML=head()+`<div class="part q"><p>${esc(it.q)}</p>${it.c?K(it.c):''}<div class="opts">${ord.map((j,n)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCD"[n]}</span><span>${esc(it.o[j][0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
+      $('.opts',el).onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const j=+b.dataset.o,good=!!it.o[j][1],cj=it.o.findIndex(o=>o[1]);el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(it.o[+x.dataset.o][1])x.classList.add('good')});if(!good)b.classList.add('bad','shake');
+        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?'Correct.':'Not quite.'}</b> ${esc(good?it.o[j][2]:it.o[j][2]+' Answer: '+it.o[cj][0]+'. '+it.o[cj][2])}</p>`)}}
+    else if(kind==='bug'){
+      el.innerHTML=head()+`<div class="part q"><p><b>${esc(it.t)}</b><br>Tap the line with the bug.</p><div class="codel">${it.code.map((ln,n)=>`<button type="button" class="cln" data-n="${n}"><i>${n+1}</i><code>${esc(ln)||' '}</code></button>`).join('')}</div><div class="fbx"></div></div>`;
+      $('.codel',el).onclick=e=>{const b=e.target.closest('.cln');if(!b||b.disabled)return;const n=+b.dataset.n,good=n===it.bug;el.querySelectorAll('.cln').forEach(x=>{x.disabled=true;if(+x.dataset.n===it.bug)x.classList.add('good')});if(!good)b.classList.add('bad','shake');
+        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?'Found it.':'The bug is on line '+(it.bug+1)+'.'}</b> ${esc(it.why)}</p><p class="fixl">Fix: <code>${esc(it.fix)}</code></p>`)}}
+    else if(kind==='order'){
+      const exp=it.code,ord=(()=>{let o;do{o=shuffle(exp.map((_,j)=>j))}while(exp.length>2&&o.every((v,j)=>exp[v]===exp[j]));return o})();
+      let ans=[],tries=0;
+      el.innerHTML=head()+`<div class="part q"><p><b>${esc(it.t)}</b><br>Tap lines in order. Tap a placed line to send it back.</p><p class="plabel">Your code</p><div class="codel" id="pa"></div><p class="plabel">Lines left</p><div class="codel" id="pp"></div><div class="row"><button class="btn pri px" id="pchk" disabled>CHECK</button></div><div class="fbx"></div></div>`;
+      const pa=$('#pa',el),pp=$('#pp',el),chk=$('#pchk',el);
+      const line=(j,n,cls='')=>`<button type="button" class="cln ${cls}" data-j="${j}">${n!=null?`<i>${n+1}</i>`:''}<code>${esc(exp[j])||' '}</code></button>`;
+      function render(mark){pa.innerHTML=ans.map((j,n)=>line(j,n,mark&&mark.has(n)?'bad':'')).join('')||'<p class="meta" style="margin:8px">Nothing yet.</p>';pp.innerHTML=ord.filter(j=>!ans.includes(j)).map(j=>line(j,null)).join('')||'';chk.disabled=ans.length!==exp.length}
+      pp.onclick=e=>{const b=e.target.closest('.cln');if(!b)return;ans.push(+b.dataset.j);fx('step');render()};
+      pa.onclick=e=>{const b=e.target.closest('.cln');if(!b||chk.dataset.done)return;ans=ans.filter(j=>j!==+b.dataset.j);render()};
+      const slotOk=(n)=>{const g=(it.any||[]).find(g=>g.includes(n));if(!g)return exp[ans[n]]===exp[n];const want=g.map(k=>exp[k]).sort().join('\n'),got=g.map(k=>exp[ans[k]]).sort().join('\n');return want===got};
+      chk.onclick=()=>{tries++;const bad=new Set(exp.map((_,n)=>n).filter(n=>!slotOk(n)));
+        if(!bad.size){chk.dataset.done=1;chk.hidden=true;render();pa.querySelectorAll('.cln').forEach(x=>x.classList.add('good'));result(tries===1,`<p class="fb good"><b>${tries===1?'Perfect order.':'Fixed it.'}</b> ${tries===1?'':'Counts as a miss for the score, but now it is in your head.'}</p>`);return}
+        if(tries<2){fx('bad');render(bad);$('.fbx',el).innerHTML=`<p class="fb bad"><b>${bad.size} line${bad.size>1?'s are':' is'} out of place</b> (marked). Tap them to send them back and try once more.</p>`;return}
+        chk.dataset.done=1;chk.hidden=true;ans=exp.map((_,j)=>j);render();pa.querySelectorAll('.cln').forEach(x=>x.classList.add('good'));result(false,`<p class="fb bad"><b>Here is the right order.</b> Read it top to bottom once, then try this one again next round.</p>`)};
+      render()}
+  }
+  draw();
+}
+function mockView(){return `<section class="band wrap"><a class="back" href="#${CID}-drills">← Drills</a><p class="kick">Mock interview</p><h1>Your problem</h1><p class="lead">Talk through it out loud as if someone were listening: clarify, example, brute force, then optimize. The clock is running.</p><section class="part" id="prob"></section></section>`}
+function mountMock(){
+  const ids=UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id));if(!ids.length){$('#prob').innerHTML='<p>Open a level with a problem first.</p>';return}
+  let pick;try{pick=sessionStorage.getItem('sl-mock')}catch(e){}if(!ids.includes(pick)){pick=ids[Math.floor(Math.random()*ids.length)];try{sessionStorage.setItem('sl-mock',pick)}catch(e){}}
+  const pid=L[pick].prob;S.iv=S.iv||{};S.iv[pid]={start:Date.now(),ph:[]};save();
+  mountProblem($('#prob'),pick,pid);mountInterview($('#prob'),pid);
+  const lab=$('#prob .plabel');if(lab)lab.textContent='Mock interview · hints cost XP and an interviewer would notice';
+}
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
   const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;

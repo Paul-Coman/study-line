@@ -1,0 +1,19 @@
+/* ---------- drills ---------- */
+.plinks{gap:8px}.plinks .btn{min-width:0;padding:10px 2px;font-size:9.5px}
+@media(max-width:360px){.plinks .btn{font-size:8px}}
+.dk{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;background:var(--panel);border:3px solid var(--line);border-radius:6px;box-shadow:0 5px 0 var(--edge);padding:14px 16px}
+.dk>div{flex:1 1 200px}.dk p{margin:0 0 6px;font-size:10px;color:var(--acc)}.dk span{display:block;font-size:14px}.dk small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
+.dk.locked{opacity:.6}.dk.locked p{color:var(--muted)}
+.dk .btn[aria-disabled]{box-shadow:none}.dk .btn svg{width:12px;height:12px}
+.dprob{font-size:16px;font-weight:600;line-height:1.45}
+.codel{display:flex;flex-direction:column;gap:4px;margin:8px 0;background:#0f1218;border:3px solid var(--edge);border-radius:4px;padding:6px;min-height:44px}
+.cln{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:transparent;border:2px solid transparent;border-radius:3px;color:#e6e9ef;padding:7px 6px;cursor:pointer;font:13px/1.45 "Geist Mono",ui-monospace,monospace;min-height:36px}
+.cln i{flex:none;width:18px;color:#6b7393;font-style:normal;font-size:11px;text-align:right}
+.cln code{white-space:pre-wrap;word-break:break-word;background:none;padding:0;color:inherit;font:inherit}
+#pp .cln{background:#1a2030;border-color:#2a3350}
+.cln:active:not(:disabled){transform:translateY(2px)}
+.cln.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.cln.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.cln:disabled{cursor:default}
+.cln.shake{animation:shake .32s steps(6)}
+.fixl{font-size:14px;margin:8px 0 0}.fixl code{font-size:13px}
