@@ -1,6 +1,23 @@
 fun main() {
     val all = __ALL__
-    fun ref(a: IntArray, k: Int): Long { fun parts(c: Long): Int { var p = 1; var s = 0L; for (x in a) { if (s + x > c) { p++; s = 0 }; s += x }; return p }; var lo = a.max().toLong(); var hi = a.sumOf { it.toLong() }; while (lo < hi) { val m = lo + (hi - lo) / 2; if (parts(m) <= k) hi = m else lo = m + 1 }; return lo }
+    fun ref(a: IntArray, k: Int): Long {
+        fun parts(c: Long): Int {
+            var p = 1
+            var s = 0L
+            for (x in a) {
+                if (s + x > c) { p++; s = 0 }
+                s += x
+            }
+            return p
+        }
+        var lo = a.max().toLong()
+        var hi = a.sumOf { it.toLong() }
+        while (lo < hi) {
+            val m = lo + (hi - lo) / 2
+            if (parts(m) <= k) hi = m else lo = m + 1
+        }
+        return lo
+    }
     fun case(name: String, vis: Boolean, exp: Long?, a: IntArray, k: Int) = slTest(name, vis, all, "a=" + slShow(a) + ", k=" + k, exp, { ref(a, k) }, { splitArray(a.copyOf(), k) })
     case("example 1", true, 18L, intArrayOf(7, 2, 5, 10, 8), 2)
     case("example 2", true, 9L, intArrayOf(1, 2, 3, 4, 5), 2)

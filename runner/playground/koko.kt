@@ -1,6 +1,19 @@
 fun main() {
     val all = __ALL__
-    fun ref(p: IntArray, h: Int): Int { fun hours(k: Long) = p.sumOf { (it + k - 1) / k }; var lo = 1L; var hi = p.max().toLong(); while (lo < hi) { val m = lo + (hi - lo) / 2; if (hours(m) <= h) hi = m else lo = m + 1 }; return lo.toInt() }
+    fun ref(p: IntArray, h: Int): Int {
+        fun hours(k: Long): Long {
+            var t = 0L
+            for (x in p) t += (x + k - 1) / k
+            return t
+        }
+        var lo = 1L
+        var hi = p.max().toLong()
+        while (lo < hi) {
+            val m = lo + (hi - lo) / 2
+            if (hours(m) <= h) hi = m else lo = m + 1
+        }
+        return lo.toInt()
+    }
     fun case(name: String, vis: Boolean, exp: Int?, p: IntArray, h: Int) = slTest(name, vis, all, "piles=" + slShow(p) + ", h=" + h, exp, { ref(p, h) }, { minEatingSpeed(p.copyOf(), h) })
     case("example 1", true, 4, intArrayOf(3, 6, 7, 11), 8)
     case("example 2", true, 30, intArrayOf(30, 11, 23, 4, 20), 5)
