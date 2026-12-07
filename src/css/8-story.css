@@ -1,0 +1,36 @@
+/* ---------- story: dialogue scenes, hero picker, hero on the map ---------- */
+.spr{display:inline-block;width:30px;height:35px;line-height:0}
+.spr svg{width:100%;height:100%;display:block}
+.spr.big{width:52px;height:60px}
+#scene{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(8,10,24,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+#scene.on{opacity:1;pointer-events:auto}
+.sc-card{width:100%;max-width:560px;background:var(--panel);border:3px solid var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.35);border-radius:6px;padding:14px 14px 12px;transform:translateY(16px);transition:transform .2s}
+#scene.on .sc-card{transform:none}
+.sc-ban{font-size:9px;color:var(--acc);margin:0 0 12px;letter-spacing:.04em}
+.sc-row{display:flex;gap:12px;align-items:flex-start}
+.sc-row.me{flex-direction:row-reverse}
+.sc-por{flex:none;width:64px;height:72px;display:grid;place-items:center;background:var(--soft);border:2px solid var(--line);border-radius:4px}
+.sc-por .spr{width:48px;height:56px}
+.sc-bub{flex:1;min-width:0}
+.sc-bub b{display:block;font-size:9px;color:var(--muted);margin-bottom:6px;font-weight:400}
+.sc-row.me .sc-bub{text-align:right}
+.sc-bub p{margin:0;font-size:15.5px;line-height:1.5;min-height:4.5em;overflow-wrap:anywhere}
+.sc-btns{justify-content:flex-end;margin-top:12px;gap:8px}
+.pick .heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hcard-p{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;background:var(--soft);border:2px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
+.hcard-p b{font-size:14px}.hcard-p small{font-size:12px;color:var(--muted)}
+.hcard-p.on{border-color:var(--acc);background:var(--accsoft);box-shadow:0 0 0 3px var(--accsoft)}
+.pick .motto{text-align:center;font-style:italic;color:var(--muted);margin:12px 0 0;font-size:14px}
+.mhero{position:absolute;left:0;top:0;z-index:2;pointer-events:none;width:30px;height:35px;will-change:transform}
+.mhero .spr{animation:hidle 1.6s steps(2) infinite}
+.mhero.walk .spr{animation:hwalk .22s steps(2) infinite}
+@keyframes hidle{50%{transform:translateY(-1px)}}
+@keyframes hwalk{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.mhero .spr{animation:none}}
+.st-h{font-size:16px;line-height:1.5}
+.st-me{display:flex;gap:14px;align-items:center;padding:14px}
+.st-me b{display:block}.st-me small{display:block;color:var(--muted);margin:2px 0 10px}
+.chap{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chap .btn{width:100%;justify-content:flex-start;gap:10px;text-align:left}
+.chap .btn svg{width:12px;height:12px;flex:none}
+.chap .btn.dis{opacity:.5}
