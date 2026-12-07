@@ -100,7 +100,12 @@ stackq:[['LIFO','Last in, first out: the stack\'s order.'],['FIFO','First in, fi
 brackets:[['Matching','A closer pairs with the most recent opener that is still open.']],
 minstack:[['Prefix aggregate','A value (min, max, sum) computed over everything currently below a point in the stack.']],
 queue2:[['Amortized O(1)','Occasional expensive steps averaged over a sequence of operations give a constant cost per operation.']],
-monostack:[['Monotonic stack','A stack whose values stay increasing (or decreasing) from bottom to top, by popping anything that breaks the order.'],['Next greater element','For each position, the first element to its right that is larger.']]
+monostack:[['Monotonic stack','A stack whose values stay increasing (or decreasing) from bottom to top, by popping anything that breaks the order.'],['Next greater element','For each position, the first element to its right that is larger.']],
+sorting:[['Stable sort','Equal elements keep their original relative order.'],['TimSort','The stable merge/insertion hybrid the JVM uses for sorting objects.'],['Comparison lower bound','Any sort based only on comparisons needs Ω(n log n) of them in the worst case.']],
+quickselect:[['Pivot','The element a partition step arranges everything else around.'],['3-way partition','Splitting into < pivot, = pivot and > pivot in one pass; handles many duplicates.']],
+bsearch:[['Lower bound','The first index whose value is ≥ x.'],['Half-open interval','[lo, hi): lo included, hi excluded.'],['Invariant','A statement that stays true every iteration; here, "the answer is in [lo, hi]".']],
+rotated:[['Rotation point','The index where the original start of the sorted array now sits; also the minimum.']],
+answer:[['Monotonic predicate','A yes/no test that flips only once as the input grows: no, no, …, yes, yes.'],['Feasibility check','A fast test of whether a candidate answer works, often greedy and O(n).']]
 },
 sdv:{
 authzbasics:[['AuthzPolicy','A bundle\'s declared publisher, subscriber, server and client permissions.'],['Least privilege','Granting exactly what is needed and nothing more.'],['Implicit deny','A denial caused by a system problem or invalid data, rather than a missing rule.']],

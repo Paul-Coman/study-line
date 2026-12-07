@@ -4,7 +4,7 @@ const UNITS=[
 {n:2,t:'Hashing & strings',k:'Hash maps and sets, frequency counting, anagrams, string building, rolling hash',ls:['hashing','freq','sets','strings','rolling','check2']},
 {n:3,t:'Linked lists',k:'Runner technique, reversal, cycle detection, merging, LRU cache',ls:['llbasics','reverse','runner','merge','lru','check3']},
 {n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:['stackq','brackets','minstack','queue2','monostack','check4']},
-{n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:[]},
+{n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:['sorting','quickselect','bsearch','rotated','answer','check5']},
 {n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, serialization',ls:[]},
 {n:7,t:'Heaps & intervals',k:'Top-k, k-way merge, two-heap median, merging intervals, meeting rooms',ls:[]},
 {n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:[]},
@@ -336,6 +336,85 @@ L.check4={t:'Checkpoint: test out of Unit 4',check:true,prob:'histogram',cards:`
 <p>The hardest monotonic-stack classic, and a favourite at Google. Solve it with all tests passing and the unit is complete.</p>
 <p>The naive O(n²) "expand from every bar" won't pass the large tests. Think about when a bar's rectangle can't be extended any further to the right.</p>`};
 
+L.sorting={t:'Sorting: what interviews expect',viz:'mergesort',cards:`
+<p>You'll rarely write a sort from scratch, but you must know what the library does and when it matters.</p>
+<p><b>Merge sort:</b> split in half, sort both, merge. Always <b>O(n log n)</b>, <b>stable</b> (equal elements keep their order), O(n) extra space. <b>Quick sort:</b> partition around a pivot, recurse. O(n log n) on average, in place, but <b>O(n²)</b> with consistently bad pivots (e.g. always the last element on sorted input). Random pivots make that astronomically unlikely.</p>
+<p><b>On the JVM:</b> sorting primitives (<code>IntArray.sort()</code>) uses a dual-pivot quicksort: fast, not stable (stability means nothing for plain ints anyway). Sorting objects (<code>sortedBy</code>, <code>sortWith</code>, <code>Collections.sort</code>) uses TimSort: a stable merge-sort hybrid, very fast on partly sorted data.</p>
+${K(`people.sortedWith(compareBy<Person>({ it.age }).thenByDescending { it.name })`)}
+<p><b>Lower bound:</b> any comparison sort needs Ω(n log n) comparisons. To beat it you need structure: counting sort or bucket sort for small integer ranges, O(n + range).</p>
+<p><b>Interview habit:</b> "sort first" is often the key step (intervals, two pointers, deduplication). Say the cost: O(n log n) time, plus the space the sort uses.</p>`,
+quiz:[
+{q:'Sort employees by department, keeping the existing name order inside each department. You need:',o:[['A stable sort: sortedBy { it.dept } on objects (TimSort) is stable',1,'Equal keys keep their previous relative order.'],['Any sort: order within equal keys is always preserved',0,'Only stable sorts guarantee it.'],['Quick sort',0,'Classic quick sort isn\'t stable.']]},
+{q:'Quick sort that always picks the last element as pivot, on already sorted input:',o:[['O(n²): every partition peels off one element',1,'Random (or median-of-three) pivots avoid it.'],['O(n log n)',0,'Only with balanced partitions.'],['O(n)',0,'No comparison sort is O(n) in general.']]},
+{q:'Sort 10⁷ exam scores in 0..100. Fastest approach:',o:[['Counting sort: O(n + 101)',1,'Small integer range beats the comparison lower bound.'],['Merge sort',0,'O(n log n) works, but counting is linear here.'],['Insertion sort',0,'O(n²) on 10⁷ items: hopeless.']]}
+]};
+
+L.quickselect={t:'Quickselect and the k-th element',viz:'partition',prob:'kth',cards:`
+<p>"Find the k-th largest" doesn't need a full sort. Three answers, in the order to say them:</p>
+<p>• <b>Sort</b>, take index n − k: O(n log n). Fine as a first answer.<br>
+• <b>Min-heap of size k</b>: keep the k largest seen; the top is the answer. O(n log k), and it works on a stream.<br>
+• <b>Quickselect</b>: partition like quick sort, but recurse only into the side containing the target index. <b>O(n) on average</b>.</p>
+<p><b>Partitioning:</b> pick a pivot; move smaller elements left and larger ones right. After it, the pivot (or the block of pivot-equal values) is at its final sorted position. If that's the target index, done; otherwise continue on one side only: n + n/2 + n/4 + … ≈ 2n.</p>
+<p><b>Two traps the tests check:</b> a fixed pivot on sorted input degrades to O(n²) (use a random pivot), and many equal values do too with a plain two-way partition. A <b>3-way partition</b> (&lt; pivot | = pivot | &gt; pivot) handles duplicates in one pass.</p>`,
+quiz:[
+{q:'Average time of quickselect:',o:[['O(n)',1,'Each step keeps about half: n + n/2 + n/4 + … ≈ 2n.'],['O(n log n)',0,'That\'s quick sort, which recurses into both sides.'],['O(log n)',0,'You must look at every element at least once.']]},
+{q:'Top 100 values from a stream of 10⁹ numbers that doesn\'t fit in memory:',o:[['A min-heap of size 100',1,'O(n log k) time, O(k) memory, one pass.'],['Quickselect',0,'Needs all the data in memory.'],['Sort everything',0,'Doesn\'t fit, and wasteful.']]},
+{q:'An array of 10⁵ equal values with a two-way (Lomuto) partition:',o:[['Degrades to O(n²): every partition is maximally unbalanced',1,'A 3-way partition fixes it.'],['Finishes in one step',0,'Only with a 3-way partition.'],['Throws',0,'It\'s just slow.']]}
+]};
+
+L.bsearch={t:'Binary search without bugs',viz:'bsearch',prob:'searchrange',cards:`
+<p>Binary search is easy to describe and famously easy to get wrong. Pick <b>one template</b> and use it everywhere: the half-open <b>lower bound</b>, which returns the first index whose value is ≥ x:</p>
+${K(`var lo = 0; var hi = a.size          // answer is in [lo, hi]
+while (lo < hi) {
+    val mid = lo + (hi - lo) / 2      // never (lo + hi) / 2
+    if (a[mid] < x) lo = mid + 1      // mid is too small: exclude it
+    else hi = mid                     // mid might be the answer: keep it
+}
+return lo                             // first index with a[i] >= x (or a.size)`)}
+<p><b>Why it can't loop forever:</b> mid is always &lt; hi, so either lo grows or hi shrinks. <b>Why it can't overflow:</b> <code>lo + (hi − lo) / 2</code>.</p>
+<p><b>Everything else derives from it:</b> first occurrence of x = lowerBound(x) if a[it] == x. Last occurrence = lowerBound(x + 1) − 1 (use Long for x + 1 if x can be Int.MAX_VALUE). Count of x = the difference. Insertion point = lowerBound itself.</p>
+<p><b>Kotlin:</b> <code>a.binarySearch(x)</code> returns <i>some</i> index of x, not necessarily the first, or −(insertionPoint) − 1. Know that before relying on it with duplicates.</p>`,
+quiz:[
+{q:'a = [1, 3, 3, 3, 8]. lowerBound(3) and lowerBound(4):',o:[['1 and 4',1,'First index ≥ 3 is 1; first ≥ 4 is 4 (the 8). So 3 occupies 1..3.'],['1 and 3',0,'lowerBound(4) points past all the 3s.'],['3 and 4',0,'Lower bound gives the first 3, not the last.']]},
+{q:'Why lo + (hi − lo) / 2 instead of (lo + hi) / 2?',o:[['lo + hi can overflow Int when searching large ranges',1,'Common when binary-searching over values, not indexes.'],['It\'s faster',0,'Same speed.'],['It rounds up',0,'Both round down.']]},
+{q:'Kotlin\'s a.binarySearch(3) on [1, 3, 3, 3, 8] returns:',o:[['Some index of a 3, not necessarily the first',1,'With duplicates it\'s unspecified which one.'],['Always 1',0,'Not guaranteed.'],['−2',0,'Negative means not found.']]}
+]};
+
+L.rotated={t:'Rotated arrays',viz:'rotsearch',prob:'rotated',cards:`
+<p>A sorted array rotated at an unknown point, like <code>[4,5,6,7,0,1,2]</code>, can still be searched in <b>O(log n)</b>. The key fact: split it anywhere and <b>at least one half is normally sorted</b>.</p>
+<p>At each step compare <code>a[lo]</code> with <code>a[mid]</code>:</p>
+<p>• <code>a[lo] &lt;= a[mid]</code>: the left half is sorted. If the target lies in <code>[a[lo], a[mid])</code>, go left; otherwise go right.<br>
+• otherwise the right half is sorted: if the target lies in <code>(a[mid], a[hi]]</code>, go right; otherwise left.</p>
+<p>You only ever check a range on the half you <i>know</i> is sorted. That's the whole trick.</p>
+<p><b>Related:</b> the minimum (the rotation point) is found the same way: if <code>a[mid] &gt; a[hi]</code> the minimum is to the right of mid, else at mid or to its left. <b>Duplicates</b> break the "which half is sorted" test (<code>[1,1,1,0,1]</code>): then the worst case becomes O(n). Mention it if asked.</p>`,
+quiz:[
+{q:'In [4,5,6,7,0,1,2], lo=0, mid=3 (value 7). Which half is sorted?',o:[['The left half: a[lo]=4 ≤ a[mid]=7',1,'4,5,6,7 is in order.'],['The right half',0,'7,0,1,2 contains the rotation point.'],['Neither',0,'At least one half is always sorted.']]},
+{q:'Same array, target 1. Where next?',o:[['Right: 1 is not in [4, 7)',1,'Only the sorted half allows a range check; 1 isn\'t there.'],['Left',0,'The left half only holds 4..7.'],['Return −1',0,'It is in the array.']]},
+{q:'With duplicates allowed, worst-case time becomes:',o:[['O(n)',1,'When a[lo] == a[mid] == a[hi] you can\'t tell which half is sorted.'],['O(log n) still',0,'Duplicates can hide the rotation point.'],['O(n log n)',0,'You can always fall back to a scan.']]}
+]};
+
+L.answer={t:'Binary search on the answer',viz:'answer',prob:'koko',cards:`
+<p>The most valuable binary-search idea for interviews: you often aren't searching an array but a <b>range of possible answers</b>.</p>
+<p>The pattern: "find the <b>minimum</b> X such that something is <b>feasible</b>", where feasibility is <b>monotonic</b>: if X works, any bigger X works too. Then binary-search X over its range and test feasibility at each mid with a greedy O(n) check.</p>
+${K(`var lo = minPossible; var hi = maxPossible
+while (lo < hi) {
+    val mid = lo + (hi - lo) / 2
+    if (feasible(mid)) hi = mid else lo = mid + 1
+}
+return lo   // the smallest feasible value`)}
+<p><b>Total cost:</b> O(n · log(range)). With a range up to 10⁹ that's about 30 feasibility checks.</p>
+<p><b>Spot it:</b> "minimum speed / capacity / time so that…", "maximize the minimum distance", "split into k parts minimizing the largest". If you can write "can it be done with X?" quickly, and the answer flips from no to yes only once, this is it.</p>
+<p><b>Overflow:</b> feasibility often sums things (hours, totals): use Long.</p>`,
+quiz:[
+{q:'What property makes binary search on the answer valid?',o:[['Feasibility is monotonic: once X works, every larger X works',1,'So there\'s a single boundary to find.'],['The input is sorted',0,'The input usually isn\'t sorted at all.'],['The answer is an index',0,'It\'s usually a value: speed, capacity, time.']]},
+{q:'Piles up to 10⁹, n = 10⁵. Cost of the approach:',o:[['O(n log 10⁹) ≈ 30 passes over the piles',1,'One O(n) check per binary-search step.'],['O(10⁹ · n)',0,'That\'s trying every speed.'],['O(n log n)',0,'No sorting needed.']]},
+{q:'Your hours sum is an Int and the piles are huge. What breaks?',o:[['The sum overflows and the check gives nonsense',1,'Sum in Long.'],['The binary search runs forever',0,'It\'s the check that is wrong, not the loop.'],['Nothing',0,'10⁵ piles × 10⁹ is far beyond Int.']]}
+]};
+
+L.check5={t:'Checkpoint: test out of Unit 5',check:true,prob:'splitarray',cards:`
+<p>Binary search on the answer plus a greedy check, with numbers too big for Int. Solve it with all tests passing and the unit is complete.</p>
+<p>First ask: what's the smallest and largest possible answer, and how would you check whether a given candidate works?</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -458,11 +537,78 @@ histogram:{t:'Largest rectangle in a histogram',fn:`fun largestRectangle(h: IntA
 }`,s:`<p>Bars of width 1 have heights h. Return the area of the largest rectangle that fits entirely under the bars.</p>`,
 c:['1 ≤ n ≤ 10⁵','0 ≤ h[i] ≤ 10⁹ (the area can exceed Int)','Target: O(n)'],
 e:[['h = [2,1,5,6,2,3]','10','bars 5 and 6, width 2'],['h = [2,4]','4','']],
-h:['For a bar of height x used as the rectangle\'s height, how far can the rectangle extend left and right?','It extends until the first lower bar on each side. That\'s "previous smaller" and "next smaller": monotonic stack territory.','Keep an increasing stack of indices. When h[i] is lower than the top, pop it: its right limit is i, its left limit is the new top. Add a 0-height bar at the end to flush the stack. Use Long.']}
+h:['For a bar of height x used as the rectangle\'s height, how far can the rectangle extend left and right?','It extends until the first lower bar on each side. That\'s "previous smaller" and "next smaller": monotonic stack territory.','Keep an increasing stack of indices. When h[i] is lower than the top, pop it: its right limit is i, its left limit is the new top. Add a 0-height bar at the end to flush the stack. Use Long.']},
+kth:{t:'K-th largest element',fn:`fun findKthLargest(a: IntArray, k: Int): Int {
+    TODO()
+}`,s:`<p>Return the k-th largest element (the k-th in descending sorted order, counting duplicates). You may reorder a.</p>`,
+c:['1 ≤ k ≤ n ≤ 10⁵','Target: O(n) average (quickselect), or O(n log k) with a heap'],
+e:[['a = [3,2,1,5,6,4], k = 2','5',''],['a = [3,2,3,1,2,4,5,5,6], k = 4','4','duplicates count']],
+h:['Sorting works in O(n log n). Can you avoid sorting the parts you don\'t care about?','The k-th largest is at index n − k of the sorted array. Partition around a pivot and continue only on the side containing that index.','Use a random pivot, and partition into < pivot, = pivot, > pivot so that many duplicates don\'t make it quadratic.']},
+searchrange:{t:'First and last position',fn:`fun searchRange(a: IntArray, x: Int): IntArray {
+    TODO()
+}`,s:`<p>a is sorted in non-decreasing order. Return <code>[first, last]</code>, the indexes of the first and last occurrence of x, or <code>[-1, -1]</code> if x is absent.</p>`,
+c:['0 ≤ n ≤ 2·10⁵','Values span the full Int range','Target: O(log n)'],
+e:[['a = [5,7,7,8,8,10], x = 8','[3, 4]',''],['a = [5,7,7,8,8,10], x = 6','[-1, -1]','']],
+h:['Finding one 8 and expanding outwards is O(n) when the array is all 8s.','Use two binary searches: the first index ≥ x, and the first index > x.','first = lowerBound(x); last = lowerBound(x + 1) − 1. x + 1 overflows at Int.MAX_VALUE: compute in Long.']},
+rotated:{t:'Search a rotated sorted array',fn:`fun search(a: IntArray, target: Int): Int {
+    TODO()
+}`,s:`<p>a is sorted ascending with distinct values, then rotated at an unknown pivot (e.g. <code>[4,5,6,7,0,1,2]</code>). Return the index of target, or −1.</p>`,
+c:['1 ≤ n ≤ 2·10⁵, distinct values','Target: O(log n)'],
+e:[['a = [4,5,6,7,0,1,2], target = 0','4',''],['a = [4,5,6,7,0,1,2], target = 3','-1','']],
+h:['Cut the array at mid. Is at least one of the two halves in sorted order?','If a[lo] ≤ a[mid], the left half is sorted. Otherwise the right half is.','Check whether target lies inside the sorted half\'s range. If yes, search there; otherwise search the other half.']},
+koko:{t:'Minimum eating speed',fn:`fun minEatingSpeed(piles: IntArray, h: Int): Int {
+    TODO()
+}`,s:`<p>There are n piles of bananas. At speed k you eat up to k bananas per hour from one pile (if the pile has fewer, you finish it and wait for the next hour). Return the minimum integer k that finishes all piles within h hours.</p>`,
+c:['1 ≤ n ≤ 10⁵, n ≤ h ≤ 10⁹','1 ≤ piles[i] ≤ 10⁹','Target: O(n log max)'],
+e:[['piles = [3,6,7,11], h = 8','4',''],['piles = [30,11,23,4,20], h = 5','30','']],
+h:['If speed k is fast enough, is k + 1 also fast enough?','Binary-search k between 1 and max(piles). For a candidate k, compute the hours needed.','Hours for one pile = ceil(p / k) = (p + k − 1) / k. Sum in Long: it can exceed Int.']},
+splitarray:{t:'Split array: minimize the largest sum',fn:`fun splitArray(a: IntArray, k: Int): Long {
+    TODO()
+}`,s:`<p>Split a into exactly k non-empty contiguous parts. Return the smallest possible value of the largest part's sum.</p>`,
+c:['1 ≤ k ≤ n ≤ 10⁵','0 ≤ a[i] ≤ 10⁶ (sums exceed Int)','Target: O(n log(sum))'],
+e:[['a = [7,2,5,10,8], k = 2','18','[7,2,5] and [10,8]'],['a = [1,2,3,4,5], k = 2','9','[1,2,3] and [4,5]']],
+h:['The answer is between max(a) and sum(a). If a cap S works, does S + 1 work?','For a candidate cap, greedily fill parts left to right, starting a new part when the next element would exceed the cap. Count the parts.','If the greedy count ≤ k, the cap is feasible (you can always split further). Binary-search the smallest feasible cap. Long everywhere.']}
 };
 
 
 const FR={
+mergesort(o={}){const a0=(o.a||[38,27,43,3,9,82,10]).slice(0,10),F=[];let a=a0.slice();
+ const levels=[];(function split(lo,hi,d){if(hi-lo<=1)return;const m=(lo+hi)>>1;split(lo,m,d+1);split(m,hi,d+1);levels.push([lo,m,hi])})(0,a.length,0);
+ F.push({rows:[{label:'a',cells:a.slice()}],note:'Merge sort: split down to single elements (already sorted), then merge neighbours back up.',stat:'O(n log n), stable'});
+ let comps=0;
+ for(const [lo,m,hi] of levels){const L1=a.slice(lo,m),R1=a.slice(m,hi),out=[];let i=0,j=0;while(i<L1.length&&j<R1.length){comps++;out.push(L1[i]<=R1[j]?L1[i++]:R1[j++])}while(i<L1.length)out.push(L1[i++]);while(j<R1.length)out.push(R1[j++]);
+  F.push({rows:[{label:'a',cells:a.slice(),hi:Object.fromEntries([...range(m-lo,k=>[lo+k,'act']),...range(hi-m,k=>[m+k,'win'])])}],note:`Merge [${L1.join(', ')}] and [${R1.join(', ')}]: repeatedly take the smaller head (<= keeps it stable).`,stat:`comparisons ${comps}`});
+  for(let k=0;k<out.length;k++)a[lo+k]=out[k];
+  F.push({rows:[{label:'a',cells:a.slice(),hi:Object.fromEntries(range(hi-lo,k=>[lo+k,'ok']))}],note:`→ [${out.join(', ')}]`,stat:`comparisons ${comps}`})}
+ F.push({rows:[{label:'a',cells:a.slice(),hi:Object.fromEntries(range(a.length,k=>[k,'ok']))}],note:`Sorted with ${comps} comparisons. log₂(n) levels, each doing O(n) merging work.`,stat:'done'});return F},
+partition(o={}){const a=(o.a||[3,2,1,5,6,4]).slice(0,10),k=Math.max(1,Math.min(a.length,o.k||2)),F=[],t=a.length-k;let lo=0,hi=a.length-1,round=0;
+ F.push({rows:[{label:'a',cells:a.slice()}],note:`k-th largest with k = ${k} means index ${t} once sorted ascending. Partition, then keep only the side containing index ${t}.`,stat:`target index ${t}`});
+ while(true){round++;const pi=hi,p=a[pi];let lt=lo,i=lo,gt=hi;while(i<=gt){if(a[i]<p){[a[lt],a[i]]=[a[i],a[lt]];lt++;i++}else if(a[i]>p){[a[gt],a[i]]=[a[i],a[gt]];gt--}else i++}
+  const hl={};for(let x=lo;x<=hi;x++)hl[x]=x<lt?'dim':x>gt?'win':'act';
+  F.push({rows:[{label:'a',cells:a.slice(),hi:hl,ptr:{[t]:'target'}}],note:`Round ${round}: pivot ${p} (the demo uses the last element; real code picks randomly). Now: smaller | equal to ${p} at ${lt}..${gt} | bigger.`,stat:`range ${lo}..${hi}`});
+  if(t<lt){hi=lt-1;F.push({rows:[{label:'a',cells:a.slice(),hi:Object.fromEntries(range(a.length,x=>[x,x>=lo&&x<=hi?'':'dim'])),ptr:{[t]:'target'}}],note:`Target index ${t} < ${lt}: continue only on the left part. The right part is never touched again.`,stat:`range ${lo}..${hi}`})}
+  else if(t>gt){lo=gt+1;F.push({rows:[{label:'a',cells:a.slice(),hi:Object.fromEntries(range(a.length,x=>[x,x>=lo&&x<=hi?'':'dim'])),ptr:{[t]:'target'}}],note:`Target index ${t} > ${gt}: continue only on the right part.`,stat:`range ${lo}..${hi}`})}
+  else{F.push({rows:[{label:'a',cells:a.slice(),hi:{[t]:'ok'},ptr:{[t]:'target'}}],note:`Index ${t} is inside the pivot block: the answer is ${p}. Average total work ≈ 2n.`,stat:`answer ${p}`});return F}}},
+bsearch(o={}){const a=(o.a||[1,3,3,3,5,8,9]).slice().sort((x,y)=>x-y),x=o.x??3,F=[];let lo=0,hi=a.length,steps=0;
+ const row=(hl={})=>({label:'a',cells:a,hi:hl,ptr:Object.assign({},lo<a.length?{[lo]:'lo'}:{},hi<a.length?{[hi]:(lo===hi?'lo hi':'hi')}:{})});
+ F.push({rows:[row()],note:`lowerBound(${x}): the first index whose value is ≥ ${x}. The answer is in [lo, hi]; hi starts at size (${a.length}).`,stat:`lo ${lo} · hi ${hi}`});
+ while(lo<hi){const m=lo+((hi-lo)>>1);steps++;const less=a[m]<x;F.push({rows:[row({[m]:'act'})],note:`mid = ${m}, a[mid] = ${a[m]} ${less?'<':'≥'} ${x}: ${less?'mid is too small, so lo = mid + 1':'mid might be the answer, so hi = mid'}.`,stat:`lo ${lo} · hi ${hi}`});if(less)lo=m+1;else hi=m}
+ F.push({rows:[row(lo<a.length?{[lo]:'ok'}:{})],note:lo<a.length&&a[lo]===x?`lo = hi = ${lo}: the first ${x} is at index ${lo}. ${steps} steps for ${a.length} elements.`:`lo = hi = ${lo}: ${x} isn't present; ${lo} is where it would be inserted.`,stat:`answer ${lo}`});return F},
+rotsearch(o={}){const a=o.a||[4,5,6,7,0,1,2],t=o.x??0,F=[];let lo=0,hi=a.length-1;
+ const row=(hl={})=>({label:'a',cells:a,hi:hl,ptr:{[lo]:lo===hi?'lo hi':'lo',...(lo!==hi?{[hi]:'hi'}:{})}});
+ F.push({rows:[row()],note:`Find ${t} in a rotated sorted array. At each step one half is sorted; only range-check that half.`,stat:''});
+ while(lo<=hi){const m=lo+((hi-lo)>>1);if(a[m]===t){F.push({rows:[row({[m]:'ok'})],note:`a[${m}] = ${t}: found.`,stat:`answer ${m}`});return F}
+  const left=a[lo]<=a[m];const sorted=left?Object.fromEntries(range(m-lo+1,k=>[lo+k,'win'])):Object.fromEntries(range(hi-m+1,k=>[m+k,'win']));sorted[m]='act';
+  let inside,note;if(left){inside=t>=a[lo]&&t<a[m];note=`a[lo]=${a[lo]} ≤ a[mid]=${a[m]}: the left half is sorted. Is ${t} in [${a[lo]}, ${a[m]})? ${inside?'Yes, go left.':'No, go right.'}`}else{inside=t>a[m]&&t<=a[hi];note=`a[lo]=${a[lo]} > a[mid]=${a[m]}: the right half is sorted. Is ${t} in (${a[m]}, ${a[hi]}]? ${inside?'Yes, go right.':'No, go left.'}`}
+  F.push({rows:[row(sorted)],note,stat:`mid ${m}`});
+  if(left){if(inside)hi=m-1;else lo=m+1}else{if(inside)lo=m+1;else hi=m-1}
+  if(lo>hi)break}
+ F.push({rows:[{label:'a',cells:a}],note:`The range is empty: ${t} isn't in the array.`,stat:'answer −1'});return F},
+answer(o={}){const p=o.a||[3,6,7,11],h=o.h||8,F=[];const hours=k=>p.reduce((s,x)=>s+Math.ceil(x/k),0);let lo=1,hi=Math.max(...p);
+ const row=(m,okk)=>({label:'speed',cells:range(hi0,i=>i+1),hi:Object.assign(Object.fromEntries(range(hi0,i=>[i,i+1<lo||i+1>hi?'dim':''])),m?{[m-1]:okk?'ok':'copy'}:{})});const hi0=hi;
+ F.push({rows:[row(0)],note:`piles [${p.join(', ')}], ${h} hours. Speeds 1..${hi0} are the search space: too slow on the left, fast enough on the right, one boundary in between.`,stat:`lo ${lo} · hi ${hi}`});
+ while(lo<hi){const m=lo+((hi-lo)>>1),hr=hours(m),ok=hr<=h;F.push({rows:[row(m,ok)],note:`Try speed ${m}: ${p.map(x=>`⌈${x}/${m}⌉`).join(' + ')} = ${hr} hours. ${ok?`≤ ${h}: feasible, so try slower (hi = ${m}).`:`> ${h}: too slow (lo = ${m+1}).`}`,stat:`lo ${lo} · hi ${hi}`});if(ok)hi=m;else lo=m+1}
+ F.push({rows:[row(lo,true)],note:`lo = hi = ${lo}: the minimum speed that finishes in ${h} hours. Each check was O(n); there were about log₂(${hi0}) of them.`,stat:`answer ${lo}`});return F},
 stackq(){const F=[],st=[],q=[];const rows=(hs={},hq={})=>[{label:'stack',cells:st.length?st.slice():[null],hi:hs,ptr:st.length?{[st.length-1]:'top'}:{}},{label:'queue',cells:q.length?q.slice():[null],hi:hq,ptr:q.length?{0:'front'}:{}}];
  F.push({rows:rows(),note:'Same three items go into a stack and a queue. Watch which one comes out first.',stat:''});
  for(const x of ['A','B','C']){st.push(x);q.push(x);F.push({rows:rows({[st.length-1]:'act'},{[q.length-1]:'act'}),note:`add ${x}: stack addLast, queue addLast. Both grow at the end.`,stat:''})}
@@ -623,6 +769,10 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+mergesort:{f:[['a','Array (up to 10)','38, 27, 43, 3, 9, 82, 10']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*90))})},
+partition:{f:[['a','Array','3, 2, 1, 5, 6, 4'],['k','k (1 = largest)','2']],rand:()=>{const n=5+Math.floor(Math.random()*4);return {a:range(n,()=>Math.floor(Math.random()*20)),k:1+Math.floor(Math.random()*n)}}},
+bsearch:{f:[['a','Array (sorted for you)','1, 3, 3, 3, 5, 8, 9'],['x','Search for','3']],rand:()=>({a:range(6+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*12)),x:Math.floor(Math.random()*12)})},
+answer:{f:[['a','Piles','3, 6, 7, 11'],['h','Hours','8']],rand:()=>{const p=range(3+Math.floor(Math.random()*3),()=>1+Math.floor(Math.random()*14));return {a:p,h:p.length+Math.floor(Math.random()*6)}}},
 brackets:{f:[['w','Brackets','{[()()]}','brk']],rand:()=>{const ok=Math.random()<.6;let s='';const st=[];for(let i=0;i<8;i++){if(st.length&&Math.random()<.5){s+={'(':')','[':']','{':'}'}[st.pop()]}else{const c='([{'[Math.floor(Math.random()*3)];st.push(c);s+=c}}while(st.length)s+={'(':')','[':']','{':'}'}[st.pop()];if(!ok)s=s.slice(0,-1)+(s.endsWith(')')?']':')');return {w:s}}},
 monostack:{f:[['a','Temperatures','73, 74, 75, 71, 69, 72, 76, 73']],rand:()=>({a:range(6+Math.floor(Math.random()*4),()=>60+Math.floor(Math.random()*25))})},
 llrev:{f:[['a','List values','1, 2, 3, 4, 5']],rand:()=>({a:range(3+Math.floor(Math.random()*5),()=>Math.floor(Math.random()*20))})},
