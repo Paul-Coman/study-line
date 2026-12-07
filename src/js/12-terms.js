@@ -77,7 +77,25 @@ strings:[
 rolling:[
 ['Rolling hash','A hash of a window that can be updated in O(1) when the window slides by one.'],
 ['Rabin–Karp','Substring search with a rolling hash, confirming each hash match by comparing characters.'],
-['Modulus','Keeping numbers small by taking them mod M. Use Long, and fix negatives with ((x % M) + M) % M.']]
+['Modulus','Keeping numbers small by taking them mod M. Use Long, and fix negatives with ((x % M) + M) % M.']],
+llbasics:[
+['Node','A small object holding a value and a reference to the next node.'],
+['null terminator','The last node\'s next is null; that is how you know the list ended.'],
+['Dummy (sentinel) node','An extra node placed before the head so the head can change without special cases.']],
+reverse:[
+['Invariant','A fact that stays true on every loop iteration. Here: everything before cur is already reversed.'],
+['Call stack depth','Recursion uses one stack frame per call; 10⁵ nested calls can overflow the JVM\'s default stack.']],
+runner:[
+['Runner technique','Two pointers moving through a list at different speeds.'],
+['Floyd\'s cycle detection','Slow moves 1, fast moves 2; they meet if and only if there is a cycle.'],
+['Identity (===)','Same object in memory, not just equal values. Cycle detection compares nodes by identity.']],
+merge:[
+['Stable merge','Equal elements keep their original relative order (take from the first list on ties).'],
+['k-way merge','Merging k sorted sequences with a min-heap of their current heads.']],
+lru:[
+['LRU','Least recently used: the eviction policy that removes the entry untouched for the longest time.'],
+['Doubly linked list','Each node has prev and next, so any node can be unlinked in O(1).'],
+['LinkedHashMap access order','LinkedHashMap(cap, 0.75f, true) moves entries to the end on access: a ready-made LRU base.']]
 },
 sdv:{
 own:[

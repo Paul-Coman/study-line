@@ -8,5 +8,5 @@ fun main() {
     case("example 2", true, intArrayOf(1, 2))
     case("empty list", false, intArrayOf())
     case("single node", false, intArrayOf(7))
-    case("n=2e5 (recursion depth trap)", false, IntArray(200_000) { it })
+    case("n=2e5", false, IntArray(200_000) { it })
 }

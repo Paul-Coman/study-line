@@ -11,5 +11,5 @@ fun main() {
     case("one node", false, intArrayOf(1))
     case("two nodes", false, intArrayOf(1, 2))
     case("three nodes", false, intArrayOf(1, 2, 3))
-    case("n=1e5 (O(n²) and recursion traps)", false, IntArray(100_000) { it })
+    case("n=1e5 (O(n²) trap)", false, IntArray(100_000) { it })
 }

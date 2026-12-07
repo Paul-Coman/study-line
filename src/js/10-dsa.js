@@ -2,7 +2,7 @@ const DSA_C=(()=>{
 const UNITS=[
 {n:1,t:'Problem solving & arrays',k:'Interview method, Big-O, amortized cost, two pointers, prefix sums, sliding window',ls:['method','bigo','dynarr','twoptr','prefix','window','check1']},
 {n:2,t:'Hashing & strings',k:'Hash maps and sets, frequency counting, anagrams, string building, rolling hash',ls:['hashing','freq','sets','strings','rolling','check2']},
-{n:3,t:'Linked lists',k:'Runner technique, reversal, cycle detection, merging, LRU cache',ls:[]},
+{n:3,t:'Linked lists',k:'Runner technique, reversal, cycle detection, merging, LRU cache',ls:['llbasics','reverse','runner','merge','lru','check3']},
 {n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:[]},
 {n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:[]},
 {n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, serialization',ls:[]},
@@ -183,6 +183,79 @@ L.check2={t:'Checkpoint: test out of Unit 2',check:true,prob:'findanagrams',card
 <p>Frequency counting meets the sliding window from Unit 1. Solve it, with all tests passing, and the unit is complete.</p>
 <p>A fixed-size window plus a 26-letter counter is the whole idea; the hard part is making each step O(1) instead of comparing 26 counts (or re-counting the window) every time.</p>`};
 
+L.llbasics={t:'Linked lists: nodes and pointers',viz:'llinsert',cards:`
+<p>A linked list is a chain of small objects, each holding a value and a reference to the next one. In interviews it is always this class (the problems here provide it):</p>
+${K(`class ListNode(var v: Int, var next: ListNode? = null)`)}
+<p><b>Costs:</b> getting the k-th element walks k nodes: <b>O(k)</b>, no random access. Inserting or removing <i>after a node you already hold</i> is <b>O(1)</b>: rewire two references, move nothing. Each node is a separate allocation scattered in memory, so in practice it is much slower to scan than an array.</p>
+<p><b>Dummy head (sentinel).</b> Many bugs come from the head changing (deleting the first node, building a result). Create <code>val dummy = ListNode(0)</code>, attach the real list to <code>dummy.next</code>, work uniformly, and return <code>dummy.next</code>. No special case for the head.</p>
+<p><b>In real Kotlin code</b> you rarely want <code>java.util.LinkedList</code>: <code>ArrayList</code> and <code>ArrayDeque</code> win on almost everything. Linked lists matter in interviews because they test careful pointer work: draw the boxes, and say what each reference points to before and after every assignment.</p>`,
+quiz:[
+{q:'Getting the k-th node of a singly linked list costs:',o:[['O(k)',1,'You must follow k next references from the head.'],['O(1)',0,'Only arrays give random access.'],['O(log k)',0,'There is no structure to binary-search.']]},
+{q:'You hold the node before X. Removing X costs:',o:[['O(1): prev.next = prev.next?.next',1,'Just rewire one reference.'],['O(n): everything after X must shift',0,'That is an array. Nodes don\'t move.'],['O(n): you must find X first',0,'You already hold its predecessor.']]},
+{q:'Why use a dummy head node?',o:[['So the real head can change without special-case code',1,'Insertions and deletions at the front become the same as anywhere else.'],['To make the list doubly linked',0,'It adds no prev pointers.'],['To store the length',0,'Its value is unused.']]},
+{q:'A queue in production Kotlin: which class?',o:[['ArrayDeque',1,'Contiguous memory, no per-element node allocation.'],['java.util.LinkedList',0,'It works, but allocates a node per element and is slower in practice.'],['A hand-written linked list',0,'Only in an interview, when asked.']]}
+]};
+
+L.reverse={t:'Reversing a list',viz:'llrev',prob:'reverse',cards:`
+<p>The most-asked linked list question, and the building block of harder ones (reorder, palindrome check, reverse in groups). Three references walk the list: <code>prev</code>, <code>cur</code>, and a saved <code>next</code>.</p>
+${K(`var prev: ListNode? = null
+var cur = head
+while (cur != null) {
+    val next = cur.next   // 1. save the rest
+    cur.next = prev       // 2. flip this link
+    prev = cur            // 3. step forward
+    cur = next
+}
+return prev               // the old tail is the new head`)}
+<p><b>The order is the whole trick:</b> if you flip <code>cur.next</code> before saving it, you lose the rest of the list. Say the invariant out loud: <i>everything behind prev is already reversed; everything from cur on is untouched.</i></p>
+<p>The recursive version is elegant but uses <b>O(n) stack</b>. On a JVM default stack, a list of 10⁵ nodes can throw StackOverflowError. Prefer the loop, and mention why.</p>`,
+quiz:[
+{q:'Inside the loop, which must happen first?',o:[['val next = cur.next',1,'Otherwise flipping cur.next loses the rest of the list.'],['cur.next = prev',0,'Then the original next is gone.'],['prev = cur',0,'Order matters less here, but saving next must come before the flip.']]},
+{q:'Extra space of the iterative reversal:',o:[['O(1)',1,'Three references, whatever the length.'],['O(n)',0,'That is the recursive version (call stack).'],['O(log n)',0,'Nothing halves.']]},
+{q:'When the loop ends, the new head is:',o:[['prev',1,'cur is null; prev is the last node processed, the old tail.'],['cur',0,'cur is null at the end.'],['head',0,'The old head is now the tail.']]}
+]};
+
+L.runner={t:'Fast and slow pointers',viz:'floyd',prob:'cycle',cards:`
+<p>Two pointers walk the same list at different speeds: <b>slow</b> moves 1 step, <b>fast</b> moves 2. Three classic uses:</p>
+<p>• <b>Middle node:</b> when fast falls off the end, slow is in the middle. One pass, no length needed.<br>
+• <b>Cycle detection (Floyd):</b> if there is a cycle, fast laps slow and they meet. Inside the cycle the gap shrinks by exactly one per step, so fast can't jump over slow. If fast reaches null, there is no cycle.<br>
+• <b>Where the cycle starts:</b> after they meet, put one pointer back at the head and move both 1 step at a time. They meet again exactly at the cycle's first node.</p>
+<p><b>Why phase two works:</b> say the cycle starts after a steps and the meeting point is b steps into the cycle of length c. Slow walked a + b, fast walked 2(a + b), and the extra a + b is a whole number of laps. So a ≡ c − b (mod c): walking a more steps from the meeting point lands on the cycle's start, exactly when the head pointer gets there.</p>
+<p>A <code>HashSet</code> of visited nodes also works in O(n) time, but O(n) space. Floyd is O(1) space: that's what the interviewer is waiting for.</p>`,
+quiz:[
+{q:'Why can\'t fast skip over slow inside a cycle?',o:[['Each step the gap between them shrinks by exactly 1',1,'Fast gains 1 per step, so the gap hits 0.'],['Fast checks every node it passes',0,'It doesn\'t; the gap argument is the reason.'],['The cycle length is always even',0,'It can be anything.']]},
+{q:'To find the middle in one pass:',o:[['Move fast 2 and slow 1; when fast ends, slow is in the middle',1,'Classic runner technique.'],['Count the length, then walk half',0,'That is two passes. Fine, but not what was asked.'],['Reverse the list first',0,'Unnecessary and destructive.']]},
+{q:'After slow and fast meet, how do you find where the cycle starts?',o:[['Reset one pointer to head; move both 1 step until they meet',1,'They meet at the first node of the cycle.'],['The meeting node is the start',0,'Usually not: it\'s b steps into the cycle.'],['Walk fast twice around',0,'That finds the cycle length, not its start.']]},
+{q:'Floyd\'s algorithm vs a HashSet of visited nodes:',o:[['Both O(n) time; Floyd uses O(1) space',1,'That\'s why Floyd is preferred.'],['Floyd is O(log n) time',0,'It\'s linear.'],['The HashSet is wrong with duplicate values',0,'Not if it stores node references (identity), not values.']]}
+]};
+
+L.merge={t:'Merging lists',viz:'llmerge',prob:'merge',cards:`
+<p>Merging two sorted lists is the merge step of merge sort, done by relinking existing nodes: no new nodes, <b>O(n + m)</b> time, <b>O(1)</b> extra space.</p>
+<p>Use a dummy node and a <code>tail</code> reference. While both lists have nodes, attach the smaller head to <code>tail.next</code> and advance that list. When one runs out, attach the rest of the other in one step: it's already sorted.</p>
+<p>Use <code>&lt;=</code> when comparing, so equal values keep their original order (a <i>stable</i> merge). Interviewers sometimes ask.</p>
+<p><b>Follow-ups to expect:</b> merge k sorted lists (a min-heap of the k heads: O(N log k)), and sort a linked list (merge sort: split with fast/slow, sort halves, merge; O(n log n) and no random access needed).</p>`,
+quiz:[
+{q:'Merging two sorted lists of sizes n and m by relinking: extra space?',o:[['O(1)',1,'Only a dummy node and a few references.'],['O(n + m)',0,'Only if you copy values into new nodes.'],['O(log(n + m))',0,'There\'s no recursion in the loop version.']]},
+{q:'One list runs out. What do you do with the other?',o:[['Attach its remaining nodes in one step: tail.next = rest',1,'They are already sorted.'],['Keep looping node by node',0,'Correct, but needless work.'],['Sort the remainder',0,'It\'s already sorted.']]},
+{q:'Merging k sorted lists with N nodes in total. Best approach?',o:[['A min-heap of the current heads: O(N log k)',1,'Each pop and push is O(log k).'],['Merge them one after another into the result: O(N log k)',0,'That is O(N·k) in the worst case.'],['Concatenate and sort: O(N)',0,'Sorting is O(N log N).']]}
+]};
+
+L.lru={t:'Design: LRU cache',viz:'lru',prob:'lru',cards:`
+<p>A classic design-in-code question: a cache with a fixed capacity where <code>get</code> and <code>put</code> are both <b>O(1)</b>, and a put on a full cache evicts the <b>least recently used</b> key. Reading a key counts as using it.</p>
+<p><b>Two structures, each covering the other's weakness:</b> a <code>HashMap&lt;Int, Node&gt;</code> finds a key's node in O(1); a <b>doubly linked list</b> keeps nodes in recency order and can unlink any node in O(1), because each node knows its <code>prev</code>. Most recent at the front, least recent at the back.</p>
+<p><b>get(k):</b> look up the node; if found, unlink it and push it to the front. <b>put(k, v):</b> if present, update and move to front; otherwise, if full, remove the back node (and its map entry), then insert at the front. Two dummy nodes (head and tail) remove all null checks.</p>
+<p><b>Kotlin shortcut:</b> <code>LinkedHashMap(16, 0.75f, true)</code> with <code>removeEldestEntry</code> overridden is an LRU cache in five lines. Mention it, then build the real thing: that's what is being tested.</p>`,
+quiz:[
+{q:'Why a doubly linked list and not a singly linked one?',o:[['To unlink an arbitrary node in O(1), you need its prev',1,'With only next you must walk to find the predecessor.'],['To iterate backwards for printing',0,'Not the reason.'],['Doubly linked lists use less memory',0,'They use more.']]},
+{q:'What does the HashMap store?',o:[['Key → the list node holding that key',1,'So you can jump straight to the node and move it.'],['Key → value only',0,'Then you can\'t find the node to move in O(1).'],['Recency order',0,'That\'s the list\'s job.']]},
+{q:'get(k) finds the key. Besides returning the value it must:',o:[['Move that node to the front (most recent)',1,'A read is a use.'],['Nothing else',0,'Then the eviction order is wrong.'],['Evict the least recent key',0,'Only put evicts, when full.']]},
+{q:'On eviction, what must you remove?',o:[['The tail node from the list and its key from the map',1,'That\'s why each node stores its key too.'],['Only the tail node',0,'The map would still point at it.'],['The head node',0,'The head is the most recent.']]}
+]};
+
+L.check3={t:'Checkpoint: test out of Unit 3',check:true,prob:'reorder',cards:`
+<p>One problem that needs three techniques from this unit, in the right order. Solve it with all tests passing and the unit is complete.</p>
+<p>It must be O(n) time and O(1) extra space: no copying into an array.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -231,11 +304,93 @@ findanagrams:{t:'Find all anagram positions',fn:`fun findAnagrams(s: String, p: 
 }`,s:`<p>Return every start index i such that <code>s.substring(i, i + p.length)</code> is an anagram of p, in increasing order.</p>`,
 c:['1 ≤ |s|, |p| ≤ 2·10⁵, lowercase letters','Target: O(|s| + |p|)'],
 e:[['s = "cbaebabacd", p = "abc"','[0, 6]','"cba" and "bac"'],['s = "abab", p = "ab"','[0, 1, 2]','']],
-h:['The window has a fixed size: |p|. Which structure describes a window\'s letters?','Keep counts for the window and for p. When the window slides, one char enters and one leaves: update two counts in O(1).','Comparing 26 counts per step is O(26·n), which is fine. For a strict O(1) step, keep "how many letters differ" and update it only when a count crosses the target.']}
+h:['The window has a fixed size: |p|. Which structure describes a window\'s letters?','Keep counts for the window and for p. When the window slides, one char enters and one leaves: update two counts in O(1).','Comparing 26 counts per step is O(26·n), which is fine. For a strict O(1) step, keep "how many letters differ" and update it only when a count crosses the target.']},
+reverse:{t:'Reverse a linked list',fn:`// class ListNode(var v: Int, var next: ListNode? = null) is provided
+fun reverseList(head: ListNode?): ListNode? {
+    TODO()
+}`,s:`<p>Reverse a singly linked list and return the new head. Reuse the existing nodes.</p>`,
+c:['0 ≤ n ≤ 2·10⁵','Target: O(n) time, O(1) extra space'],
+e:[['1 → 2 → 3 → 4 → 5','5 → 4 → 3 → 2 → 1',''],['1 → 2','2 → 1','']],
+h:['Walk the list once. For each node, which way should its next point when you\'re done?','You need three references: the reversed part (prev), the current node, and the rest of the list.','Save cur.next first, then cur.next = prev, then move prev and cur forward. Return prev.']},
+cycle:{t:'Find where a cycle starts',fn:`// class ListNode(var v: Int, var next: ListNode? = null) is provided
+fun detectCycle(head: ListNode?): ListNode? {
+    TODO()
+}`,s:`<p>The list may contain a cycle: the tail's next points back to an earlier node. Return the first node of the cycle (the node the tail points to), or null if there's no cycle. Don't modify the list.</p>`,
+c:['0 ≤ n ≤ 10⁵','Values can repeat: compare nodes, not values','Target: O(n) time, O(1) extra space'],
+e:[['3 → 2 → 0 → -4, tail → index 1','the node with value 2',''],['1, no cycle','null','']],
+h:['A HashSet of visited nodes works but costs O(n) space. Which technique detects a cycle with two pointers?','Slow moves 1, fast moves 2. If fast hits null, return null. If they meet, there is a cycle.','After they meet, move one pointer back to head and advance both by 1. Where they meet now is the start. Compare with ===.']},
+merge:{t:'Merge two sorted lists',fn:`// class ListNode(var v: Int, var next: ListNode? = null) is provided
+fun mergeTwoLists(a: ListNode?, b: ListNode?): ListNode? {
+    TODO()
+}`,s:`<p>Both lists are sorted in non-decreasing order. Merge them into one sorted list by relinking their nodes, and return its head.</p>`,
+c:['0 ≤ n, m ≤ 10⁵','Target: O(n + m) time, O(1) extra space'],
+e:[['1 → 2 → 4 and 1 → 3 → 4','1 → 1 → 2 → 3 → 4 → 4',''],['empty and 0','0','']],
+h:['Which node becomes the head? Avoid that question with a dummy node.','Keep a tail reference. Repeatedly attach the smaller of the two current heads and advance that list.','When one list is empty, attach the other one whole and stop.']},
+lru:{t:'LRU cache',fn:`class LRUCache(capacity: Int) {
+    fun get(key: Int): Int {
+        TODO()
+    }
+    fun put(key: Int, value: Int) {
+        TODO()
+    }
+}`,s:`<p>Implement a cache with a fixed capacity. <code>get(key)</code> returns the value, or −1 if missing. <code>put(key, value)</code> inserts or updates; if that makes the cache exceed its capacity, evict the least recently used key first. Both <code>get</code> and <code>put</code> count as a use. Both must be O(1) on average.</p>`,
+c:['1 ≤ capacity ≤ 3000','Up to 2·10⁵ calls','Don\'t use LinkedHashMap: build it yourself (that\'s the exercise)'],
+e:[['capacity 2: put(1,1) put(2,2) get(1) put(3,3) get(2) put(4,4) get(1) get(3) get(4)','gets return 1, −1, −1, 3, 4','put(3,3) evicts 2; put(4,4) evicts 1']],
+h:['You need O(1) lookup by key and O(1) "move to most recent". Which two structures give one each?','A HashMap from key to node, plus a doubly linked list ordered by recency. Each node stores its key, so eviction can also remove the map entry.','Use dummy head and tail nodes. Write two helpers, unlink(node) and pushFront(node), and build get and put from them.']},
+reorder:{t:'Reorder list',fn:`// class ListNode(var v: Int, var next: ListNode? = null) is provided
+fun reorderList(head: ListNode?) {
+    TODO()
+}`,s:`<p>Given L0 → L1 → … → Ln−1 → Ln, reorder it in place to L0 → Ln → L1 → Ln−1 → L2 → Ln−2 → … Change the links, not the values.</p>`,
+c:['0 ≤ n ≤ 10⁵','Target: O(n) time, O(1) extra space'],
+e:[['1 → 2 → 3 → 4','1 → 4 → 2 → 3',''],['1 → 2 → 3 → 4 → 5','1 → 5 → 2 → 4 → 3','']],
+h:['The result alternates between the front half and the back half read backwards. Which three things from this unit does that suggest?','Find the middle (fast/slow), cut the list there, reverse the second half.','Then interleave the two halves node by node. Careful with odd lengths: the first half should keep the middle node.']}
 };
 
 
 const FR={
+llinsert(o={}){const F=[];let val=[10,20,30],nxt=[1,2,null];
+ const rows=(hv={},hn={},ptr={})=>[{label:'value',cells:val.slice(),hi:hv,ptr},{label:'next',cells:nxt.map(x=>x==null?'∅':x),hi:hn}];
+ F.push({rows:rows({0:'act'},{},{0:'head'}),note:'Nodes live anywhere in memory. "next" holds the slot of the following node: 10 → 20 → 30 → ∅ (null).',stat:'list: 10 → 20 → 30'});
+ val.push(15);nxt.push(null);F.push({rows:rows({3:'act'},{},{0:'head',3:'new'}),note:'insert 15 after 10: allocate a node anywhere (slot 3). Nothing else moves.',stat:'O(1) allocation'});
+ nxt[3]=nxt[0];F.push({rows:rows({3:'act'},{3:'act'},{0:'head',3:'new'}),note:'Step 1: new.next = a.next (slot 1). Do this first, or the rest of the list is lost.',stat:'1 assignment'});
+ nxt[0]=3;F.push({rows:rows({0:'ok',3:'ok'},{0:'ok'},{0:'head',3:'new'}),note:'Step 2: a.next = new. List: 10 → 15 → 20 → 30. Two assignments total: O(1).',stat:'list: 10 → 15 → 20 → 30'});
+ nxt[3]=nxt[1];F.push({rows:rows({1:'dim'},{3:'act'},{0:'head',3:'prev'}),note:'delete 20, holding its predecessor 15: prev.next = prev.next.next. Node 20 is now unreachable; the GC frees it.',stat:'list: 10 → 15 → 30'});
+ F.push({rows:rows({0:'act'},{},{0:'head'}),note:'Deleting the head (10) would need a special case: head itself changes. With a dummy node before it, it\'s just prev.next = prev.next.next again.',stat:'use a dummy head'});
+ F.push({rows:rows({0:'act',3:'act',2:'act'},{},{0:'head'}),note:'Finding the 3rd element: follow next from the head, one hop at a time: O(k). That\'s the price of cheap inserts.',stat:'access O(k) · insert/delete O(1)'});return F},
+llrev(o={}){const v=o.a||[1,2,3,4,5],n=v.length,F=[];let nxt=v.map((_,i)=>i+1<n?i+1:null),prev=null,cur=n?0:null;
+ const rows=(hl={},hn={})=>{const p={};const put=(i,l)=>{if(i!=null)p[i]=p[i]?p[i]+' '+l:l};put(prev,'prev');put(cur,'cur');return [{label:'value',cells:v,hi:hl,ptr:p},{label:'next',cells:nxt.map(x=>x==null?'∅':x),hi:hn}]};
+ F.push({rows:rows(),note:`next shows the slot each node points to. prev = null, cur = head.`,stat:'reversed 0'});let k=0;
+ while(cur!=null){const save=nxt[cur];F.push({rows:rows({[cur]:'act'},{[cur]:'act'}),note:`Save next = ${save==null?'null':'slot '+save}. Now cur.next can be changed safely.`,stat:`reversed ${k}`});
+  nxt=nxt.slice();nxt[cur]=prev;F.push({rows:rows({[cur]:'ok'},{[cur]:'ok'}),note:`cur.next = prev (${prev==null?'null':'slot '+prev}). Node ${v[cur]} now points backwards.`,stat:`reversed ${k+1}`});
+  prev=cur;cur=save;k++;F.push({rows:rows(Object.fromEntries(range(n,i=>[i,i===prev?'ok':''])),{}),note:cur==null?'cur is null: done.':`prev = that node, cur = slot ${cur}. Everything behind prev is reversed.`,stat:`reversed ${k}`})}
+ F.push({rows:rows(Object.fromEntries(range(n,i=>[i,'ok'])),{}),note:`Return prev: the new head is ${n?v[prev]:'null'}. List: ${n?(()=>{const out=[];let c=prev;while(c!=null){out.push(v[c]);c=nxt[c]}return out.join(' → ')})():'empty'}. O(n) time, O(1) space.`,stat:'done'});return F},
+floyd(o={}){const v=o.a||[3,2,0,-4,5,7],n=v.length,pos=o.p??2,F=[];const nx=i=>i+1<n?i+1:(pos>=0&&pos<n?pos:null);
+ const cyc=Object.fromEntries(range(n,i=>[i,pos>=0&&i>=pos?'win':'']));
+ const row=(p,extra={})=>({label:'node',cells:v,hi:Object.assign({},cyc,extra),ptr:p});const P=(m)=>{const p={};for(const [i,l] of m)if(i!=null)p[i]=p[i]?p[i]+' '+l:l;return p};
+ F.push({rows:[row(P([[0,'S'],[0,'F']]))],note:pos>=0?`The tail (${v[n-1]}) links back to index ${pos}: the shaded nodes form the cycle. S moves 1, F moves 2.`:'No cycle here. S moves 1, F moves 2.',stat:'phase 1'});
+ let s=0,f=0,step=0,meet=null;
+ while(true){if(f==null||nx(f)==null){F.push({rows:[row(P([[s,'S']]))],note:'F fell off the end: no cycle. Return null.',stat:`steps ${step}`});return F}
+  s=nx(s);f=nx(nx(f));step++;F.push({rows:[row(P([[s,'S'],[f,'F']]))],note:s===f?`They meet at index ${s} (value ${v[s]}). There is a cycle.`:`Step ${step}: S at ${s}, F at ${f}.${pos>=0&&s>=pos?' Both inside the cycle now: the gap shrinks by 1 each step.':''}`,stat:`steps ${step}`});
+  if(s===f){meet=s;break}if(step>4*n)break}
+ let a=0,b=meet;F.push({rows:[row(P([[a,'A'],[b,'B']]))],note:'Phase 2: A starts at the head, B at the meeting point. Both move 1 step at a time.',stat:'phase 2'});
+ while(a!==b){a=nx(a);b=nx(b);F.push({rows:[row(P([[a,'A'],[b,'B']]),a===b?{[a]:'ok'}:{})],note:a===b?`They meet at index ${a} (value ${v[a]}): the start of the cycle.`:`A at ${a}, B at ${b}.`,stat:'phase 2'})}
+ if(meet===0)F.push({rows:[row(P([[0,'A B']]),{0:'ok'})],note:'They met at the head, so the head is where the cycle starts.',stat:'phase 2'});
+ return F},
+llmerge(o={}){const A=(o.a||[1,3,5,7]).slice().sort((x,y)=>x-y),Bv=(o.b||[2,3,6]).slice().sort((x,y)=>x-y),F=[],res=[];let i=0,j=0;
+ const rows=(hl={})=>[{label:'a',cells:A.length?A:[null],hi:Object.fromEntries(A.map((_,k)=>[k,k<i?'dim':k===i&&hl.a?'act':''])),ptr:i<A.length?{[i]:'a'}:{}},{label:'b',cells:Bv.length?Bv:[null],hi:Object.fromEntries(Bv.map((_,k)=>[k,k<j?'dim':k===j&&hl.b?'act':''])),ptr:j<Bv.length?{[j]:'b'}:{}},{label:'out',cells:res.length?res.slice():[null],hi:hl.o?{[res.length-1]:'ok'}:{}}];
+ F.push({rows:rows(),note:'Dummy node → out. Compare the heads of a and b each step.',stat:'merged 0'});
+ while(i<A.length&&j<Bv.length){const takeA=A[i]<=Bv[j];F.push({rows:rows(takeA?{a:1}:{b:1}),note:`${A[i]} vs ${Bv[j]}: take ${takeA?A[i]+' from a':Bv[j]+' from b'}${A[i]===Bv[j]?' (<= keeps a first: stable)':''}.`,stat:`merged ${res.length}`});
+  if(takeA)res.push(A[i++]);else res.push(Bv[j++]);F.push({rows:rows({o:1}),note:`tail.next = that node; tail moves on.`,stat:`merged ${res.length}`})}
+ const rest=i<A.length?A.slice(i):Bv.slice(j);res.push(...rest);i=A.length;j=Bv.length;
+ F.push({rows:rows({o:1}),note:rest.length?`One list is empty: attach the rest (${rest.join(', ')}) in one step. Done: O(n + m), no new nodes.`:'Both empty. Done.',stat:`merged ${res.length}`});return F},
+lru(o={}){const cap=2,ops=[['put',1,1],['put',2,2],['get',1],['put',3,3],['get',2],['put',4,4],['get',1],['get',3],['get',4]],F=[],order=[],val={},got=[];
+ const rows=(hi={})=>[{label:'MRU→LRU',cells:order.length?order.map(k=>k+':'+val[k]):[null],hi}];
+ F.push({rows:rows(),note:`Capacity ${cap}. The list keeps keys by recency, most recent first. The map (not drawn) jumps to any key's node.`,stat:'gets: —'});
+ for(const [op,k,v] of ops){if(op==='put'){const had=order.indexOf(k);if(had>=0)order.splice(had,1);let ev=null;if(had<0&&order.length===cap){ev=order.pop();delete val[ev]}val[k]=v;order.unshift(k);
+   F.push({rows:rows({0:'act'}),note:`put(${k}, ${v}): ${had>=0?'update and move to front.':ev!=null?`full, so evict the least recent key ${ev} (the back), then insert at the front.`:'insert at the front.'}`,stat:`gets: ${got.join(', ')||'—'}`})}
+  else{const at=order.indexOf(k);let r=-1;if(at>=0){r=val[k];order.splice(at,1);order.unshift(k)}got.push(r);
+   F.push({rows:rows(at>=0?{0:'ok'}:{}),note:at>=0?`get(${k}) = ${r}: found, so move it to the front. A read counts as a use.`:`get(${k}) = −1: not in the cache.`,stat:`gets: ${got.join(', ')}`})}}
+ F.push({rows:rows(),note:'Every step touched one map entry and a couple of list links: O(1) per operation.',stat:`gets: ${got.join(', ')}`});return F},
 hashtable(o={}){const keys=o.a||[12,7,21,5,18,30],F=[],LF=0.75;let m=4,B=range(m,()=>[]),size=0;
  const rows=(hi={})=>B.map((c,i)=>({label:'b'+i,cells:c.length?c.slice():[null],hi:hi[i]||{}}));
  F.push({rows:rows(),note:`An empty table with ${m} buckets. Bucket index = key mod ${m} here (Java mixes the bits of hashCode first, then masks).`,stat:`size 0 · capacity ${m} · resize above ${m*LF}`});
@@ -320,6 +475,9 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+llrev:{f:[['a','List values','1, 2, 3, 4, 5']],rand:()=>({a:range(3+Math.floor(Math.random()*5),()=>Math.floor(Math.random()*20))})},
+floyd:{f:[['a','List values','3, 2, 0, -4, 5, 7'],['p','Tail links to index (−1 = no cycle)','2']],rand:()=>{const n=4+Math.floor(Math.random()*6);return {a:range(n,()=>Math.floor(Math.random()*20)),p:Math.random()<.2?-1:Math.floor(Math.random()*n)}}},
+llmerge:{f:[['a','List a (sorted for you)','1, 3, 5, 7'],['b','List b (sorted for you)','2, 3, 6','nums']],rand:()=>({a:range(3+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*15)),b:range(2+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*15))})},
 hashtable:{f:[['a','Keys (non-negative)','12, 7, 21, 5, 18, 30']],rand:()=>({a:range(5+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*40))})},
 freq:{f:[['w1','Word s','anagram','word'],['w2','Word t','nagaram','word']],rand:()=>{const w=range(5+Math.floor(Math.random()*3),()=>'abcdeno'[Math.floor(Math.random()*7)]).join('');const t=Math.random()<.6?w.split('').sort(()=>Math.random()-.5).join(''):w.slice(1)+'z';return {w1:w,w2:t}}},
 consec:{f:[['a','Array','100, 4, 200, 1, 3, 2']],rand:()=>({a:range(6+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*14))})},

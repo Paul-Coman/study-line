@@ -13,6 +13,6 @@ public class Harness_reorder extends LinkedHarness {
         add("two nodes", false, new int[]{1,2}, (Object) new int[]{1,2});
         add("three nodes", false, new int[]{1,3,2}, (Object) new int[]{1,2,3});
         int[] big = new int[100_000]; for (int i = 0; i < big.length; i++) big[i] = i;
-        add("n=1e5 (O(n²) and recursion traps)", false, null, (Object) big);
+        add("n=1e5 (O(n²) trap)", false, null, (Object) big);
     }
 }

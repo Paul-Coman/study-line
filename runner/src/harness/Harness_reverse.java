@@ -12,6 +12,6 @@ public class Harness_reverse extends LinkedHarness {
         add("empty list", false, new int[]{}, (Object) new int[]{});
         add("single node", false, new int[]{7}, (Object) new int[]{7});
         int[] big = new int[200_000]; for (int i = 0; i < big.length; i++) big[i] = i;
-        add("n=2e5 (recursion depth trap)", false, null, (Object) big);
+        add("n=2e5", false, null, (Object) big);
     }
 }

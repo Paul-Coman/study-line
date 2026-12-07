@@ -148,6 +148,7 @@ function mountViz(el,id){
     form.onsubmit=e=>{e.preventDefault();const o={};
       for(const [k,lab,,ty] of spec.f){const raw=form.elements[k].value.trim();
         if(ty==='word'){if(!/^[a-z]{1,12}$/.test(raw))return fail(lab+': use 1 to 12 lowercase letters.');o[k]=raw;continue}
+        if(ty==='nums'){const nums=raw.split(/[\s,;]+/).filter(Boolean).map(Number);if(!nums.length||nums.length>10||nums.some(x=>!Number.isInteger(x)||Math.abs(x)>999))return fail(lab+': 1 to 10 whole numbers between −999 and 999.');o[k]=nums;continue}
         if(ty==='digits'){if(!/^[0-9]{1,14}$/.test(raw))return fail(lab+': use 1 to 14 digits.');o[k]=raw;continue}
         if(k==='a'){const parts=raw.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
           if(nums.some(x=>!Number.isInteger(x)))return fail('Array: use whole numbers separated by commas.');
@@ -157,6 +158,7 @@ function mountViz(el,id){
           if(vz==='window'&&nums.some(x=>x<=0))return fail('Sliding window needs positive numbers. With negatives the window breaks (see the lesson).');
           o.a=nums}
         else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+': enter a whole number.');o[k]=x}}
+      if(vz==='floyd'&&(o.p<-1||o.p>=o.a.length))return fail(`Tail index must be −1 (no cycle) or between 0 and ${o.a.length-1}.`);
       if(vz==='dynarr'&&(o.n<1||o.n>20))return fail('Use 1 to 20 appends.');
       if(vz==='prefix'){const n=o.a.length;if(o.l<0||o.r<0||o.l>=n||o.r>=n)return fail(`Query indexes must be between 0 and ${n-1}.`)}
       err.hidden=true;Fr=gen(o);i=0;stage.dataset.sig='';draw();v.scrollIntoView({block:'nearest',behavior:'smooth'})}}
