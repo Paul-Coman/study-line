@@ -2250,15 +2250,17 @@ function worldMap(u,nx){
 }
 /* Connect the nodes with a stepped pixel path that runs only through the gaps between rows. */
 function drawMapPath(map){
-  const svg=$('.mpath',map);if(!svg)return;const mr=map.getBoundingClientRect(),nodes=[...map.querySelectorAll('.mn')];
-  svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);
+  // Layout offsets, not getBoundingClientRect: those disagree with SVG units when the app is zoomed (text size setting).
+  const svg=$('.mpath',map);if(!svg)return;const nodes=[...map.querySelectorAll('.mn')];
+  const at=el=>{let x=0,y=0,e=el;while(e&&e!==map){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return {x,y,w:el.offsetWidth,h:el.offsetHeight}};
+  const W=map.offsetWidth,H=map.offsetHeight;svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   let out='';
-  for(let i=0;i<nodes.length-1;i++){const a=nodes[i].getBoundingClientRect(),b=nodes[i+1].getBoundingClientRect();
-    const ax=Math.round(a.left+a.width/2-mr.left),ay=Math.round(a.bottom-mr.top+6),bx=Math.round(b.left+b.width/2-mr.left),by=Math.round(b.top-mr.top-(nodes[i+1].closest('.mnode').querySelector('.bub')?40:6)),my=Math.round((ay+by)/2);
-    const lit=!!S.done[nodes[i].dataset.id];
-    out+=`<path data-a="${nodes[i].dataset.id}" class="mseg${lit?' lit':''}" d="M${ax} ${ay}V${my}H${bx}V${by}"/>`}
+  for(let i=0;i<nodes.length-1;i++){const a=at(nodes[i]),b=at(nodes[i+1]),bub=nodes[i+1].closest('.mnode').querySelector('.bub');
+    const ax=Math.round(a.x+a.w/2),ay=Math.round(a.y+a.h+8),bx=Math.round(b.x+b.w/2),by=Math.round(bub?at(bub).y-6:b.y-8),my=Math.round((ay+by)/2);
+    out+=`<path data-a="${nodes[i].dataset.id}" class="mseg${S.done[nodes[i].dataset.id]?' lit':''}" d="M${ax} ${ay}V${my}H${bx}V${by}"/>`}
   svg.innerHTML=out;
 }
+
 function home(){
   const nx=nextLesson(),built=UNITS.flatMap(u=>u.ls),dn=built.filter(x=>S.done[x]).length,lv=levelOf(S.xp),t=S.days[today()]||0;
   const totalStars=built.reduce((a,id)=>a+starsOf(id),0),W=WORLDS[CID]||[];
@@ -2276,7 +2278,7 @@ function home(){
 }
 function mountHome(){
   const nx=nextLesson();
-  document.querySelectorAll('.world .map').forEach(m=>{drawMapPath(m);if(window.ResizeObserver){let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>drawMapPath(m))}).observe(m)}});
+  document.querySelectorAll('.world .map').forEach(m=>{drawMapPath(m);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawMapPath(m));if(window.ResizeObserver){let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>drawMapPath(m))}).observe(m)}});
   document.querySelectorAll('.world').forEach(w=>{
     const u=UNITS[+w.dataset.u-1],card=$('.lvc',w);
     function sel(id){w.querySelectorAll('.mn').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
