@@ -135,7 +135,11 @@ gasl:[['Kadane\'s algorithm','Maximum subarray by dropping the running sum once 
 labelsl:[['Sweep','Scanning sorted positions once while maintaining a small state.']],
 triel:[['Trie','A tree of characters where each root-to-node path spells a prefix.']],
 gridsearchl:[['Word Search II','Finding many dictionary words on one board by walking a trie during DFS.']],
-fenwickl:[['Fenwick tree','Binary indexed tree: prefix sums with O(log n) updates.'],['Segment tree','A tree over array ranges supporting any associative range query.']]
+fenwickl:[['Fenwick tree','Binary indexed tree: prefix sums with O(log n) updates.'],['Segment tree','A tree over array ranges supporting any associative range query.']],
+bitsl:[['Two\'s complement','Signed integer encoding where −x = inv(x) + 1.'],['ushr','Unsigned right shift: fills with zeros instead of the sign bit.']],
+countbitsl:[['Popcount','The number of 1 bits in a value (Integer.bitCount).']],
+primesl:[['Sieve of Eratosthenes','Finds all primes below n by crossing out multiples.'],['Euclid\'s algorithm','gcd(a, b) = gcd(b, a mod b).']],
+overflowl:[['Fast exponentiation','Computing xⁿ with O(log n) multiplies by squaring.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

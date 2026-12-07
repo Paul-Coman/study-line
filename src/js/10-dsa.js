@@ -12,7 +12,7 @@ const UNITS=[
 {n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:['dpintro','coindp','lisdp','dp2d','knapsack','check10']},
 {n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:['greedyl','schedl','gasl','labelsl','check11']},
 {n:12,t:'Tries & advanced structures',k:'Tries, grid backtracking, wildcard search, Fenwick trees',ls:['triel','gridsearchl','fenwickl','check12']},
-{n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:[]},
+{n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:['bitsl','countbitsl','primesl','overflowl','check13']},
 {n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:[]},
 {n:15,t:'System design basics',k:'Scalability, caching, sharding, queues, consistency trade-offs',ls:[]},
 {n:16,t:'Mock interviews',k:'Timed 45-minute problems, the coach as interviewer, feedback',ls:[]}
@@ -898,6 +898,67 @@ quiz:[
 L.check12={t:'Checkpoint: test out of Unit 12',check:true,prob:'worddict',cards:`
 <p>A dictionary that supports "." as a wildcard letter. Solve it with all tests passing and the unit is complete.</p>`};
 
+L.bitsl={t:'Bit tricks',viz:'xorviz',prob:'singlenum',cards:`
+<p>Integers are 32 (Int) or 64 (Long) bits in <b>two's complement</b>: −x = inv(x) + 1. Kotlin spells the operators as words: <code>and or xor inv shl shr ushr</code>.</p>
+<p><b>Tricks worth memorizing:</b><br>
+• <code>x and (x − 1)</code> clears the lowest set bit (power of two check: result is 0).<br>
+• <code>x and -x</code> isolates the lowest set bit (Fenwick trees use it).<br>
+• <code>x xor x = 0</code>, <code>x xor 0 = x</code>, and xor is commutative: pairs cancel.<br>
+• <code>(x shr i) and 1</code> reads bit i; <code>x or (1 shl i)</code> sets it.<br>
+• <code>shr</code> keeps the sign; <code>ushr</code> fills with zeros.</p>
+<p><b>Single number:</b> every value appears twice except one. XOR everything: the pairs cancel and the loner remains. O(n) time, O(1) space, no hash set.</p>
+<p><b>Bitmask as a set:</b> for up to ~20 items, an Int encodes a subset; <code>mask or (1 shl i)</code> adds item i. Useful for DP over subsets.</p>`,
+quiz:[
+{q:'x and (x − 1) == 0 (for x > 0) means:',o:[['x is a power of two',1,'Exactly one bit set.'],['x is even',0,'6 and 5 = 4, not 0.'],['x is zero',0,'x > 0 here.']]},
+{q:'Why does XOR-ing all values find the single number?',o:[['Equal pairs cancel to 0 and XOR order doesn\'t matter',1,'Leaving the unpaired value.'],['XOR sorts the values',0,'XOR combines bits; it doesn\'t reorder.'],['It sums them',0,'XOR is addition without carries, but that\'s not why.']]},
+{q:'−8 shr 1 vs −8 ushr 1 in Kotlin:',o:[['−4 vs a huge positive number',1,'ushr shifts a zero into the sign bit.'],['Both −4',0,'ushr doesn\'t keep the sign.'],['Both 4',0,'shr keeps the sign.']]}
+]};
+
+L.countbitsl={t:'Counting bits with DP',viz:'bitcount',prob:'countbits',cards:`
+<p>Count the 1 bits of every number from 0 to n. Calling <code>Integer.bitCount</code> per number is fine in practice, but interviewers want the O(n) recurrence:</p>
+${K(`r[i] = r[i shr 1] + (i and 1)`)}
+<p>Shifting right drops the last bit; you already know the count for that smaller number, so add back the bit you dropped. An alternative: <code>r[i] = r[i and (i − 1)] + 1</code> (remove the lowest set bit).</p>
+<p>This is DP where the "subproblem" is found by a bit operation. The same thinking powers <b>DP over subsets</b>: iterate masks in increasing order and every subset of a mask is already computed.</p>
+<p><b>Other classics:</b> reverse bits (swap halves with masks), find the missing number (XOR indices with values), Gray code (<code>i xor (i shr 1)</code>).</p>`,
+quiz:[
+{q:'r[13] (13 = 1101) from the recurrence:',o:[['r[6] + 1 = 3',1,'6 = 110 has two bits, plus the dropped 1.'],['r[12] + 1',0,'That\'s not the recurrence.'],['r[6]',0,'You must add the dropped bit.']]},
+{q:'i and (i − 1) does what?',o:[['Clears the lowest set bit of i',1,'So r[i] = r[i and (i − 1)] + 1 also works.'],['Clears the highest bit',0,'The lowest.'],['Returns i − 1',0,'Only sometimes.']]},
+{q:'Gray code sequence uses:',o:[['i xor (i shr 1)',1,'Adjacent codes differ by one bit.'],['i and (i shr 1)',0,'Not Gray code.'],['inv(i)',0,'Flips every bit: neighbours differ in many bits.']]}
+]};
+
+L.primesl={t:'Primes and the sieve',viz:'sieve',prob:'countprimes',cards:`
+<p>Trial division tests one number in O(√n). To find <b>all</b> primes below n, use the <b>Sieve of Eratosthenes</b>: for each prime p, cross out its multiples starting at <b>p²</b> (smaller multiples were crossed out by smaller primes).</p>
+${K(`for (i in 2 until n) {
+    if (composite[i]) continue
+    count++
+    var j = i.toLong() * i          // Long: i * i overflows Int for i > 46,340
+    while (j < n) { composite[j.toInt()] = true; j += i }
+}`)}
+<p>Cost O(n log log n): practically linear. Memory: one boolean per number (a BitSet uses 8× less).</p>
+<p><b>Related tools:</b> smallest-prime-factor sieve (factorize any number ≤ n in O(log n)); <b>gcd</b> by Euclid, <code>gcd(a, b) = gcd(b, a mod b)</code>, O(log min); lcm = a / gcd · b (divide first to avoid overflow).</p>`,
+quiz:[
+{q:'Why start crossing out at p² rather than 2p?',o:[['Smaller multiples were already crossed out by smaller primes',1,'2p by 2, 3p by 3, and so on.'],['To avoid overflow',0,'p² is the overflow risk.'],['It\'s required for correctness',0,'2p works, it just repeats work.']]},
+{q:'lcm(a, b) safely:',o:[['a / gcd(a, b) * b',1,'Divide first so the product doesn\'t overflow.'],['a * b / gcd(a, b)',0,'a * b can overflow.'],['a * b',0,'Only when coprime.']]},
+{q:'Sieve complexity:',o:[['O(n log log n)',1,'Nearly linear.'],['O(n²)',0,'Far better than that.'],['O(√n)',0,'That\'s one trial division.']]}
+]};
+
+L.overflowl={t:'Overflow-safe arithmetic',viz:'powmod',cards:`
+<p>Int tops out at 2³¹ − 1 ≈ 2.1·10⁹; Long at ≈ 9.2·10¹⁸. Kotlin and Java <b>wrap silently</b>: no exception. Interview bugs hide here.</p>
+<p>• <code>(lo + hi) / 2</code> can overflow: use <code>lo + (hi − lo) / 2</code> or <code>(lo + hi) ushr 1</code>.<br>
+• Product of two Ints: convert first, <code>a.toLong() * b</code>, not <code>(a * b).toLong()</code>.<br>
+• Modular arithmetic: reduce after every multiply. With m &lt; 2³¹, <code>a * b % m</code> fits in Long.<br>
+• Negative modulo: Kotlin's <code>%</code> keeps the sign of the dividend (−3 % 7 = −3). Normalize with <code>((x % m) + m) % m</code>, or use <code>mod</code>.<br>
+• <code>Math.addExact</code>/<code>multiplyExact</code> throw on overflow: handy for asserting.</p>
+<p><b>Fast exponentiation:</b> square the base and halve the exponent; multiply into the result when the current bit is 1. O(log n) multiplies even for n = 10¹⁸.</p>`,
+quiz:[
+{q:'−3 % 7 in Kotlin:',o:[['−3',1,'Sign follows the dividend; use mod or add m.'],['4',0,'That\'s (−3).mod(7).'],['3',0,'The sign of the dividend is kept, so it\'s −3.']]},
+{q:'a and b are Ints up to 10⁹. Safe product:',o:[['a.toLong() * b',1,'Widen before multiplying.'],['(a * b).toLong()',0,'Overflows first, then widens.'],['a * b',0,'Overflows Int.']]},
+{q:'Fast modular exponentiation for n = 10¹⁸ needs about:',o:[['60 squarings',1,'log₂(10¹⁸) ≈ 60.'],['10¹⁸ multiplications',0,'That\'s the naive loop.'],['10⁹ steps',0,'Still far too many.']]}
+]};
+
+L.check13={t:'Checkpoint: test out of Unit 13',check:true,prob:'modpow',cards:`
+<p>Compute xⁿ mod m with n up to 10¹⁸, negative bases, and moduli near 2³¹. Solve it with all tests passing and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -1243,11 +1304,52 @@ worddict:{t:'Word dictionary with wildcards',fn:`class WordDictionary {
 }`,s:`<p>Add lowercase words; search a pattern where "." matches any one letter. A match must have the same length.</p>`,
 c:['Words up to 25 letters, at most 3 dots per search in tests','Up to 10⁵ operations'],
 e:[['add bad; add dad; add mad; search pad; search bad; search .ad; search b..','false, true, true, true',''],['add a; search ..; search .','false, true','']],
-h:['Store words in a trie.','A letter follows one child. A dot must try every child.','Recurse on (node, index) and return true as soon as one branch matches with end set.']}
+h:['Store words in a trie.','A letter follows one child. A dot must try every child.','Recurse on (node, index) and return true as soon as one branch matches with end set.']},
+singlenum:{t:'Single number',fn:`fun singleNumber(a: IntArray): Int {
+    TODO()
+}`,s:`<p>Every value appears exactly twice except one, which appears once. Return it.</p>`,
+c:['1 ≤ n ≤ 3·10⁵ (odd)','Target: O(n) time, O(1) extra space'],
+e:[['[2,2,1]','1',''],['[4,1,2,1,2]','4','']],
+h:['A hash set works, but uses O(n) space.','What is x xor x?','XOR all values together.']},
+countbits:{t:'Counting bits',fn:`fun countBits(n: Int): IntArray {
+    TODO()
+}`,s:`<p>Return an array r of size n + 1 where r[i] is the number of 1 bits in i.</p>`,
+c:['0 ≤ n ≤ 10⁶','Target: O(n)'],
+e:[['n = 2','[0,1,1]',''],['n = 5','[0,1,1,2,1,2]','']],
+h:['How does i relate to i shr 1?','i shr 1 has the same bits except the last.','r[i] = r[i shr 1] + (i and 1).']},
+countprimes:{t:'Count primes',fn:`fun countPrimes(n: Int): Int {
+    TODO()
+}`,s:`<p>Return how many primes are strictly less than n.</p>`,
+c:['0 ≤ n ≤ 5·10⁶','Trial division of each number is too slow'],
+e:[['n = 10','4','2, 3, 5, 7'],['n = 0','0','']],
+h:['Mark composites instead of testing primes.','For each prime p, cross out multiples of p.','Start at p · p, and compute it as a Long.']},
+modpow:{t:'Modular power',fn:`fun modPow(x: Long, n: Long, m: Long): Long {
+    TODO()
+}`,s:`<p>Return xⁿ mod m as a value in [0, m). x may be negative.</p>`,
+c:['|x| ≤ 10¹¹, 0 ≤ n ≤ 10¹⁸, 1 ≤ m < 2³¹','Target: O(log n)'],
+e:[['x = 2, n = 10, m = 1000','24','1024 mod 1000'],['x = 7, n = 0, m = 1','0','anything mod 1 is 0']],
+h:['n is far too large to loop.','Square the base and halve the exponent each step.','Normalize x into [0, m) first; with m < 2³¹ every product fits in a Long.']}
 };
 
 
 const FR={
+xorviz(o={}){const a=(o.a||[4,1,2,1,2]).slice(0,8),F=[];let r=0;const b=x=>((x>>>0)&15).toString(2).padStart(4,'0');
+ F.push({rows:[{label:'a',cells:a},{label:'acc',cells:[b(0)]}],note:'Start with 0. XOR each value in.',stat:'acc 0'});
+ a.forEach((v,i)=>{r^=v;F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'bits',cells:[b(v)]},{label:'acc',cells:[b(r)],hi:{0:'ok'}}],note:`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} appeared twice: it cancelled.`:''}`,stat:`acc ${r}`})});
+ F.push({rows:[{label:'single',cells:[r],hi:{0:'ok'}}],note:`Pairs cancelled; ${r} is left.`,stat:'done'});return F},
+bitcount(o={}){const n=Math.max(1,Math.min(15,o.n||12)),r=[0],F=[];const bin=x=>x.toString(2);
+ F.push({rows:[{label:'i',cells:[0]},{label:'bits',cells:[0]}],note:'r[0] = 0.',stat:'i 0'});
+ for(let i=1;i<=n;i++){r[i]=r[i>>1]+(i&1);F.push({rows:[{label:'i',cells:range(i+1,k=>k)},{label:'binary',cells:range(i+1,k=>bin(k))},{label:'bits',cells:r.slice(),hi:{[i]:'act',[i>>1]:'copy'}}],note:`${i} = ${bin(i)}. Drop the last bit → ${i>>1} (${bin(i>>1)}) has ${r[i>>1]}. Add ${i&1}: ${r[i]}.`,stat:`i ${i}`})}
+ return F},
+sieve(o={}){const n=Math.max(10,Math.min(50,o.n||30)),c=new Array(n).fill(false),F=[];c[0]=c[1]=true;
+ const show=(hi,note,stat)=>F.push({rows:range(Math.ceil(n/10),r=>({label:String(r*10),cells:range(Math.min(10,n-r*10),k=>r*10+k),hi:Object.fromEntries(range(Math.min(10,n-r*10),k=>{const v=r*10+k;return [k,hi[v]||(c[v]?'dim':'')]}).filter(x=>x[1]))})),note,stat});
+ show({},`Numbers below ${n}. 0 and 1 aren't prime.`,'primes 0');let k=0;
+ for(let p=2;p<n;p++){if(c[p])continue;k++;if(p*p>=n){continue}const hi={[p]:'ok'};for(let j=p*p;j<n;j+=p){if(!c[j])hi[j]='bad';c[j]=true}show(hi,`${p} is prime. Cross out ${p*p}, ${p*p+p}, … (from ${p}² = ${p*p}).`,`primes ${k}`)}
+ const hi={};for(let p=2;p<n;p++)if(!c[p])hi[p]='ok';show(hi,`Once p² ≥ ${n}, everything left is prime: ${Object.keys(hi).length} primes.`,'done');return F},
+powmod(o={}){const x=o.x??3,n=Math.max(0,Math.min(1000,o.n??13)),m=Math.max(2,Math.min(1000,o.m||1000)),F=[];let b=((x%m)+m)%m,e=n,r=1;
+ F.push({rows:[{label:'n bits',cells:[...n.toString(2)]}],note:`${x}^${n} mod ${m}. n in binary: ${n.toString(2)}.`,stat:'r 1'});
+ while(e>0){const bit=e&1;if(bit)r=r*b%m;F.push({rows:[{label:'e',cells:[e]},{label:'base',cells:[b]},{label:'r',cells:[r],hi:{0:bit?'act':''}}],note:bit?`Low bit is 1: r = r · base mod ${m} = ${r}.`:'Low bit is 0: r unchanged.',stat:`r ${r}`});b=b*b%m;e>>=1}
+ F.push({rows:[{label:'result',cells:[r],hi:{0:'ok'}}],note:`Done in ${n.toString(2).length} rounds instead of ${n} multiplications.`,stat:'done'});return F},
 trieviz(o={}){const ws=String(o.w||'car cart cat dog').split(/[\s,]+/).filter(Boolean).slice(0,5).map(w=>w.slice(0,5)),F=[];let id=0;const root={c:{},id:'r'};const nodes={};
  const draw=(hi,note,stat)=>{const cols=[];const walk=(n,d)=>{for(const ch of Object.keys(n.c).sort()){const x=n.c[ch];(cols[d]=cols[d]||[]).push({id:x.id,b:ch,s:x.end?'end':''});walk(x,d+1)}};walk(root,0);F.push({cols:cols.length?cols:[[{id:'e',b:'∅'}]],hi,note,stat})};
  draw({},'An empty trie: just a root.','0 words');
@@ -1638,6 +1740,10 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+xorviz:{f:[['a','Values (pairs + one single)','4, 1, 2, 1, 2']],rand:()=>{const p=range(3,()=>1+Math.floor(Math.random()*14));const a=[...p,...p,1+Math.floor(Math.random()*14)];return {a:a.sort(()=>Math.random()-.5)}}},
+bitcount:{f:[['n','n (≤ 15)','12']],rand:()=>({n:5+Math.floor(Math.random()*11)})},
+sieve:{f:[['n','n (10 to 50)','30']],rand:()=>({n:10+Math.floor(Math.random()*41)})},
+powmod:{f:[['x','Base','3'],['n','Exponent (≤ 1000)','13'],['m','Modulus (2 to 1000)','1000']],rand:()=>({x:2+Math.floor(Math.random()*20),n:5+Math.floor(Math.random()*200),m:7+Math.floor(Math.random()*900)})},
 trieviz:{f:[['w','Words (up to 5, ≤ 5 letters)','car cart cat dog','words']],rand:()=>{const p=['car','cart','cat','care','dog','do','dot','tea','ten','to','in','inn'];return {w:p.sort(()=>Math.random()-.5).slice(0,4).join(' ')}}},
 fenwickviz:{f:[['a','Values (up to 8)','3, 2, -1, 6, 5, 4, -3, 3']],rand:()=>({a:range(8,()=>Math.floor(Math.random()*19)-9)})},
 jumpviz:{f:[['a','Jump lengths (up to 12)','2, 3, 1, 1, 4']],rand:()=>({a:range(5+Math.floor(Math.random()*6),()=>Math.floor(Math.random()*4))})},
