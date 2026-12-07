@@ -79,6 +79,7 @@ function lessonView(id){
 function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push('answer every quiz question correctly');if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return 'To finish: '+r.join(' and ')+'.'}
 function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
+  if(typeof closeScene==='function')closeScene();
   if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
   closeSheet();xHide();
   const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings|drills|mock|story|drill-[a-z]+)$/);

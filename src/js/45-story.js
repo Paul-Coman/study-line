@@ -70,8 +70,12 @@ function setHero(id){S.hero=id;save();try{localStorage.setItem('sl-hero',id)}cat
 function storySeen(k){return !!(S.story&&S.story[k])}
 function markSeen(k){S.story=S.story||{};S.story[k]=1;save()}
 
+let SCENE_DONE=null;
+/* Close any open scene (route change); resolves whoever is waiting on it. */
+function closeScene(){const el=$('#scene');if(el)el.classList.remove('on');if(SCENE_DONE){const f=SCENE_DONE;SCENE_DONE=null;f(null)}}
 /* Dialogue overlay. lines: [[speaker,text]], banner: small caption. Resolves when closed. */
-function playScene(banner,lines){return new Promise(res=>{
+function playScene(banner,lines){return new Promise(res0=>{
+  closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
   const st=STORY[CID],m=MENTORS[CID],hero=heroOf(),first=hero.name.split(' ')[0];if(!st||!lines||!lines.length)return res();
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   let i=0,typing=null;
@@ -81,7 +85,7 @@ function playScene(banner,lines){return new Promise(res=>{
     if(PREF.mo==='reduce'){p.textContent=t;typing=null}
     else{let k=0;p.textContent='';typing=setInterval(()=>{k+=2;p.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);typing=null}},16)}
     el.querySelector('[data-k=next]').focus()};
-  const finish=()=>{clearInterval(typing);el.classList.remove('on');res()};
+  const finish=()=>{clearInterval(typing);el.classList.remove('on');res(true)};
   el.onclick=e=>{const b=e.target.closest('[data-k]');
     if(b&&b.dataset.k==='skip'){fx('tap');finish();return}
     if(typing){clearInterval(typing);typing=null;const [,raw]=lines[i];$('.sc-bub p',el).textContent=raw.replace(/\{h\}/g,first);return}
@@ -91,7 +95,8 @@ function playScene(banner,lines){return new Promise(res=>{
 })}
 
 /* Hero picker. Resolves with the chosen id. */
-function pickHero(){return new Promise(res=>{
+function pickHero(){return new Promise(res0=>{
+  closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const cur=heroId()||HEROES[0].id;let sel=cur;
   const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">CHOOSE YOUR APPRENTICE</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><p class="motto">“${esc(HEROES.find(h=>h.id===sel).motto)}”</p><div class="row sc-btns"><button class="btn pri px" data-k="go">BEGIN ${PX.play}</button></div></div>`;
@@ -118,8 +123,9 @@ async function storyCheck(delay){
   if(STORY_BUSY||!STORY[CID]||!$('.world'))return;STORY_BUSY=true;
   try{
     if(delay)await new Promise(r=>setTimeout(r,delay));
-    if(!heroId()){await pickHero();placeHeroes()}
-    for(const [k,ban,lines] of dueScenes()){if(!$('.world'))break;await playScene(ban,lines);markSeen(k)}
+    if(!$('.world'))return;
+    if(!heroId()){const h=await pickHero();if(!h)return;placeHeroes()}
+    for(const [k,ban,lines] of dueScenes()){if(!$('.world'))break;const done=await playScene(ban,lines);if(done===null)break;markSeen(k)}
   }finally{STORY_BUSY=false}
 }
 
