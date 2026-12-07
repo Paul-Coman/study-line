@@ -6,7 +6,7 @@ const UNITS=[
 {n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:['stackq','brackets','minstack','queue2','monostack','check4']},
 {n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:['sorting','quickselect','bsearch','rotated','answer','check5']},
 {n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, path problems',ls:['treebasics','treebfs','bst','lca','treedp','check6']},
-{n:7,t:'Heaps & intervals',k:'Top-k, k-way merge, two-heap median, merging intervals, meeting rooms',ls:[]},
+{n:7,t:'Heaps & intervals',k:'Top-k, two-heap median, merging intervals, meeting rooms',ls:['heaps','topk','twoheaps','intervals','check7']},
 {n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:[]},
 {n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:[]},
 {n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:[]},
@@ -499,6 +499,67 @@ quiz:[
 L.check6={t:'Checkpoint: test out of Unit 6',check:true,prob:'maxpathsum',cards:`
 <p>The "two quantities per node" pattern, with negative values and sums beyond Int. Solve it with all tests passing and the unit is complete.</p>`};
 
+L.heaps={t:'Heaps and priority queues',viz:'heapviz',cards:`
+<p>A <b>heap</b> keeps the smallest (min-heap) or largest (max-heap) element at the top, with <b>O(log n)</b> insert and remove-top and <b>O(1)</b> peek. It's stored in a plain array: the children of index i are 2i+1 and 2i+2, and each parent is ≤ its children. Nothing else is sorted.</p>
+${K(`val minHeap = java.util.PriorityQueue<Int>()
+val maxHeap = java.util.PriorityQueue<Int>(compareByDescending { it })
+val byCount = java.util.PriorityQueue<Pair<String, Int>>(compareBy { it.second })`)}
+<p><b>How it stays a heap:</b> <code>add</code> puts the item at the end and <i>sifts it up</i> while it's smaller than its parent; <code>poll</code> moves the last item to the root and <i>sifts it down</i>. Each walks one path: O(log n).</p>
+<p><b>Building from n items</b> with <code>PriorityQueue(list)</code> is O(n) (heapify), not O(n log n).</p>
+<p><b>Use a heap when you repeatedly need "the next smallest/largest"</b> while items keep arriving: top-k, scheduling, k-way merge, Dijkstra, running medians. If you need it once, sorting or quickselect is simpler.</p>`,
+quiz:[
+{q:'Cost of peek, add and poll on a binary heap:',o:[['O(1), O(log n), O(log n)',1,'Only the top is ordered; adds and polls fix one path.'],['O(log n) each',0,'Peek just reads index 0.'],['O(1) each',0,'Adds and polls must restore the heap property.']]},
+{q:'Is a heap\'s array sorted?',o:[['No: only each parent ≤ its children',1,'Iterating a PriorityQueue does not give sorted order.'],['Yes',0,'Only the top is guaranteed.'],['Only for min-heaps',0,'Neither kind is sorted.']]},
+{q:'Kotlin max-heap of Ints:',o:[['PriorityQueue<Int>(compareByDescending { it })',1,'Java\'s PriorityQueue is a min-heap by default; reverse the comparator.'],['PriorityQueue<Int>()',0,'That\'s a min-heap.'],['sortedSetOf<Int>()',0,'A tree set drops duplicates and isn\'t a heap.']]}
+]};
+
+L.topk={t:'Top-k problems',viz:'topkviz',prob:'topk',cards:`
+<p>"The k largest / most frequent / closest" has a standard answer: a <b>min-heap of size k</b>. Push each candidate; if the heap grows past k, poll the smallest. What remains are the k best. <b>O(n log k)</b> time, <b>O(k)</b> memory, and it works on a stream.</p>
+${K(`val heap = PriorityQueue<Map.Entry<Int, Int>>(compareBy { it.value })   // min by count
+for (e in counts.entries) { heap.add(e); if (heap.size > k) heap.poll() }`)}
+<p>It's counter-intuitive: for the k <i>largest</i> you keep a <i>min</i>-heap, because its top is the weakest of your current k: the one to throw out when something better arrives.</p>
+<p><b>Alternatives to mention:</b> sort everything (O(n log n), simplest); quickselect (O(n) average, needs all data in memory); <b>bucket sort by frequency</b> for "top k frequent": counts are at most n, so bucket i holds the values that appear i times; walk buckets from high to low. O(n).</p>`,
+quiz:[
+{q:'For the k largest values, the heap should be a:',o:[['Min-heap of size k: its top is the one to evict',1,'Keep the best k; drop the weakest.'],['Max-heap of size k',0,'Its top is the best one, which you want to keep.'],['Max-heap of all n',0,'Works, but O(n) memory and O(n + k log n).']]},
+{q:'Top k frequent in O(n) time:',o:[['Bucket sort by frequency (frequencies are ≤ n)',1,'Bucket i holds values seen i times; read from the top.'],['A heap',0,'That\'s O(n log k).'],['Sorting by count',0,'O(n log n).']]},
+{q:'The heap approach on a stream of 10⁹ items, k = 50:',o:[['Works in O(k) memory',1,'You never store more than k + 1 items.'],['Needs all 10⁹ items in memory',0,'Only quickselect or sorting would.'],['Doesn\'t work on streams',0,'It\'s the classic streaming answer.']]}
+]};
+
+L.twoheaps={t:'Running median with two heaps',viz:'twoheapviz',prob:'median',cards:`
+<p>Keep the numbers split in two halves: a <b>max-heap</b> with the smaller half and a <b>min-heap</b> with the larger half. Keep them balanced (sizes equal, or the low side one bigger). Then the median is either the low side's top or the average of both tops: <b>O(1)</b> to read, <b>O(log n)</b> to add.</p>
+${K(`fun addNum(x: Int) {
+    low.add(x); high.add(low.poll())            // x passes through low, the largest of low moves up
+    if (high.size > low.size) low.add(high.poll()) // rebalance
+}
+fun findMedian() = if (low.size > high.size) low.peek().toDouble()
+                   else (low.peek().toLong() + high.peek()) / 2.0`)}
+<p><b>The two invariants:</b> every value in low ≤ every value in high; and <code>low.size</code> is equal to or one more than <code>high.size</code>. The "push through low, then move the top" dance keeps both without any if/else on the value.</p>
+<p><b>Overflow:</b> two large Ints summed for the average overflow: convert to Long (or compute <code>a + (b − a) / 2.0</code>).</p>
+<p>Same idea: sliding-window median (with lazy deletion), "IPO" capital problems, scheduling with two priorities.</p>`,
+quiz:[
+{q:'Which heap holds the smaller half?',o:[['A max-heap, so its top is the largest of the small half',1,'That top is next to the median.'],['A min-heap',0,'Its top would be the smallest value overall, far from the median.'],['Either',0,'The orientation matters.']]},
+{q:'Cost of findMedian with two heaps:',o:[['O(1)',1,'Just peek one or both tops.'],['O(log n)',0,'Only adding costs log n.'],['O(n)',0,'That would be sorting each time.']]},
+{q:'Tops are 2147483647 and 2147483647. (a + b) / 2.0 with Ints gives:',o:[['A wrong negative number: a + b overflows before the division',1,'Add as Long.'],['2147483647.0',0,'Only with Long arithmetic.'],['An exception',0,'Kotlin Int overflow is silent.']]}
+]};
+
+L.intervals={t:'Intervals',viz:'mergeviz',prob:'mergeint',cards:`
+<p>Interval problems almost always start the same way: <b>sort by start</b>. After that, overlapping intervals are neighbours, and one pass does the rest.</p>
+${K(`for (cur in iv.sortedBy { it[0] }) {
+    val last = out.lastOrNull()
+    if (last != null && last[1] >= cur[0]) last[1] = maxOf(last[1], cur[1])   // overlap: extend
+    else out.add(cur.copyOf())                                               // gap: start new
+}`)}
+<p><b>Two details that cost points:</b> use <code>maxOf</code> when extending (an interval can be swallowed by an earlier, longer one); and decide whether touching intervals like [1,4] and [4,5] overlap: ask, or follow the statement.</p>
+<p><b>The family:</b> merge intervals; insert an interval; non-overlapping intervals (greedy: sort by <i>end</i>, keep the earliest-ending); interval intersection (two pointers); meeting rooms (how many overlap at once?). For that last one, either a min-heap of end times, or a <b>sweep line</b>: sort all starts and all ends separately and walk them, +1 at a start, −1 at an end.</p>`,
+quiz:[
+{q:'Sorted intervals [1,10], [2,3], [4,5]. Merging [2,3] into [1,10] must give:',o:[['[1,10]: use maxOf for the end',1,'Without maxOf you\'d shrink it to [1,3].'],['[1,3]',0,'That\'s the bug when you just assign cur\'s end.'],['Two intervals',0,'[2,3] is inside [1,10].']]},
+{q:'First step for almost every interval problem:',o:[['Sort by start (or by end for greedy selection)',1,'Then overlaps are adjacent.'],['Build a hash map',0,'Rarely useful here.'],['Use a heap of all intervals',0,'Sorting is simpler; heaps help for "rooms" type counts.']]},
+{q:'Minimum meeting rooms equals:',o:[['The maximum number of meetings happening at the same time',1,'Sweep or heap of end times computes it.'],['The number of meetings',0,'Only if all overlap.'],['The number of merged intervals',0,'That counts busy blocks, not parallel meetings.']]}
+]};
+
+L.check7={t:'Checkpoint: test out of Unit 7',check:true,prob:'rooms',cards:`
+<p>Sorting plus a heap (or a sweep line). Solve it with all tests passing and the unit is complete. Meetings that end exactly when another starts can share a room.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -679,11 +740,65 @@ fun maxPathSum(root: TreeNode?): Long {
 }`,s:`<p>A path is any sequence of nodes connected by edges, each used at most once; it doesn't have to pass through the root and contains at least one node. Return the maximum sum of node values over all paths.</p>`,
 c:['1 ≤ n ≤ 10⁵','−10⁴ ≤ v ≤ 10⁵ (sums exceed Int)','Target: O(n)'],
 e:[['[1,2,3]','6','2 → 1 → 3'],['[-10,9,20,·,·,15,7]','42','15 → 20 → 7']],
-h:['A best path bends at some node. What does it use from that node\'s left and right?','Write a function returning the best downward path from a node, and update a global answer with the best path bending there.','Ignore negative branches: max(0, child). Start the answer at Long.MIN_VALUE, since a path needs at least one node.']}
+h:['A best path bends at some node. What does it use from that node\'s left and right?','Write a function returning the best downward path from a node, and update a global answer with the best path bending there.','Ignore negative branches: max(0, child). Start the answer at Long.MIN_VALUE, since a path needs at least one node.']},
+topk:{t:'Top k frequent elements',fn:`fun topKFrequent(a: IntArray, k: Int): IntArray {
+    TODO()
+}`,s:`<p>Return the k most frequent values, in any order. The answer is guaranteed to be unique.</p>`,
+c:['1 ≤ n ≤ 10⁵','k ≤ number of distinct values','Target: better than O(n log n): O(n log k) or O(n)'],
+e:[['a = [1,1,1,2,2,3], k = 2','[1, 2]',''],['a = [1], k = 1','[1]','']],
+h:['First count each value.','Keep the best k with a min-heap of (value, count): when it grows past k, drop its top.','Or bucket sort: bucket[c] lists values seen c times; read buckets from n down to 1.']},
+median:{t:'Running median',fn:`class MedianFinder {
+    fun addNum(x: Int) {
+        TODO()
+    }
+    fun findMedian(): Double {
+        TODO()
+    }
+}`,s:`<p>Numbers arrive one at a time. Support <code>addNum</code> and <code>findMedian</code> (the middle value, or the average of the two middle values). findMedian is only called after at least one addNum.</p>`,
+c:['Up to 10⁵ adds and 10⁵ median queries','Values span the full Int range','Target: O(log n) add, O(1) median'],
+e:[['add 1, add 2, median, add 3, median','1.5, 2.0','']],
+h:['Keeping a sorted list costs O(n) per insert. What if you only kept the two halves?','A max-heap for the smaller half, a min-heap for the larger half, sizes balanced.','Push into low, move low\'s top to high, rebalance if high got bigger. Average with Long to avoid overflow.']},
+mergeint:{t:'Merge intervals',fn:`fun merge(iv: Array<IntArray>): Array<IntArray> {
+    TODO()
+}`,s:`<p>Each interval is <code>[start, end]</code> with start ≤ end. Merge all overlapping intervals (touching ones like [1,4] and [4,5] overlap) and return the result in any order.</p>`,
+c:['1 ≤ n ≤ 10⁵','Input is not sorted','Target: O(n log n)'],
+e:[['[[1,3],[2,6],[8,10],[15,18]]','[[1,6],[8,10],[15,18]]',''],['[[1,4],[4,5]]','[[1,5]]','touching']],
+h:['What makes overlapping intervals easy to find?','Sort by start. Then each interval can only overlap with the last merged one.','If last.end ≥ cur.start, extend last.end = max(last.end, cur.end); else start a new one.']},
+rooms:{t:'Meeting rooms',fn:`fun minMeetingRooms(iv: Array<IntArray>): Int {
+    TODO()
+}`,s:`<p>Each meeting is <code>[start, end)</code>. Return the minimum number of rooms so that no two meetings in the same room overlap. A meeting ending at t and one starting at t can share a room.</p>`,
+c:['1 ≤ n ≤ 10⁵','0 ≤ start < end ≤ 10⁹','Target: O(n log n)'],
+e:[['[[0,30],[5,10],[15,20]]','2',''],['[[7,10],[2,4]]','1','']],
+h:['The answer is the largest number of meetings running at the same moment.','Sort by start. Keep a min-heap of end times of rooms in use.','For each meeting, if the earliest end ≤ its start, reuse that room (poll). Push its end. The heap size at the end is the answer.']}
 };
 
 
 const FR={
+heapviz(o={}){const xs=(o.a||[5,3,8,1,9,2]).slice(0,10),h=[],F=[];const row=(hi)=>({label:'heap',cells:h.length?h.slice():[null],hi});
+ F.push({rows:[row({})],note:'Min-heap stored in an array: children of i are 2i+1 and 2i+2. Each parent ≤ its children.',stat:'size 0'});
+ for(const x of xs){h.push(x);let i=h.length-1;F.push({rows:[row({[i]:'act'})],note:`add ${x}: place it at the end (index ${i}).`,stat:`size ${h.length}`});
+  while(i>0){const p=(i-1)>>1;if(h[p]<=h[i])break;[h[p],h[i]]=[h[i],h[p]];F.push({rows:[row({[p]:'act',[i]:'copy'})],note:`${h[p]} < its parent ${h[i]}: swap up (sift up).`,stat:`size ${h.length}`});i=p}}
+ const top=h[0];const last=h.pop();if(h.length){h[0]=last;let i=0;F.push({rows:[row({0:'act'})],note:`poll(): take the top ${top}; move the last item ${last} to the root.`,stat:`size ${h.length}`});
+  while(true){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l]<h[m])m=l;if(r<h.length&&h[r]<h[m])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];F.push({rows:[row({[i]:'copy',[m]:'act'})],note:`Sift down: swap with the smaller child (${h[i]}).`,stat:`size ${h.length}`});i=m}}
+ F.push({rows:[row({0:'ok'})],note:`The new top is ${h[0]}, the smallest. Each add and poll walked one root-to-leaf path: O(log n).`,stat:`size ${h.length}`});return F},
+topkviz(o={}){const a=o.a||[1,1,1,2,2,3,4,4,4,4],k=Math.max(1,o.k||2),F=[];const cnt={};for(const x of a)cnt[x]=(cnt[x]||0)+1;const ent=Object.entries(cnt).map(([v,c])=>[+v,c]);
+ F.push({rows:[{label:'value',cells:ent.map(e=>e[0])},{label:'count',cells:ent.map(e=>e[1])}],note:`Counted: ${ent.map(e=>`${e[0]}×${e[1]}`).join(', ')}. Now keep the best ${k} in a min-heap by count.`,stat:''});
+ let h=[];for(const e of ent){h.push(e);h.sort((p,q)=>p[1]-q[1]);let ev=null;if(h.length>k)ev=h.shift();
+  F.push({rows:[{label:'heap',cells:h.map(x=>`${x[0]}×${x[1]}`),hi:{[h.findIndex(x=>x===e)]:'act'}}],note:`push ${e[0]}×${e[1]}.${ev?` Size > ${k}: poll the weakest (${ev[0]}×${ev[1]}).`:''}`,stat:`heap size ${h.length}`})}
+ F.push({rows:[{label:'top k',cells:h.map(x=>x[0]),hi:Object.fromEntries(h.map((_,i)=>[i,'ok']))}],note:`What's left: [${h.map(x=>x[0]).join(', ')}]. O(n log k).`,stat:'done'});return F},
+twoheapviz(o={}){const xs=(o.a||[5,15,1,3,8]).slice(0,10),lo=[],hi=[],F=[];const rows=()=>[{label:'low (max)',cells:lo.length?[...lo].sort((a,b)=>b-a):[null]},{label:'high (min)',cells:hi.length?[...hi].sort((a,b)=>a-b):[null]}];
+ const med=()=>lo.length>hi.length?Math.max(...lo):(Math.max(...lo)+Math.min(...hi))/2;
+ F.push({rows:rows(),note:'Low half in a max-heap, high half in a min-heap. Low may hold one extra.',stat:''});
+ for(const x of xs){lo.push(x);const m=Math.max(...lo);lo.splice(lo.indexOf(m),1);hi.push(m);let note=`add ${x}: into low, then low's largest (${m}) moves to high.`;
+  if(hi.length>lo.length){const n=Math.min(...hi);hi.splice(hi.indexOf(n),1);lo.push(n);note+=` High is bigger now, so its smallest (${n}) moves back to low.`}
+  F.push({rows:rows(),note:note+` Median = ${med()}.`,stat:`median ${med()}`})}
+ return F},
+mergeviz(o={}){const raw=o.iv||[[8,10],[1,3],[2,6],[15,18]],F=[];const iv=raw.slice().sort((a,b)=>a[0]-b[0]),out=[];const fmt=x=>`${x[0]}–${x[1]}`;
+ F.push({rows:[{label:'input',cells:raw.map(fmt)}],note:'Unsorted intervals. Step one: sort by start.',stat:''});
+ F.push({rows:[{label:'sorted',cells:iv.map(fmt)}],note:'Now an interval can only overlap the last merged one.',stat:''});
+ for(let i=0;i<iv.length;i++){const c=iv[i],l=out[out.length-1];if(l&&l[1]>=c[0]){const old=l[1];l[1]=Math.max(l[1],c[1]);F.push({rows:[{label:'sorted',cells:iv.map(fmt),hi:{[i]:'act'}},{label:'merged',cells:out.map(fmt),hi:{[out.length-1]:'ok'}}],note:`${fmt(c)} starts at ${c[0]} ≤ ${old}: overlap. Extend to max(${old}, ${c[1]}) = ${l[1]}.`,stat:`merged ${out.length}`})}
+  else{out.push(c.slice());F.push({rows:[{label:'sorted',cells:iv.map(fmt),hi:{[i]:'act'}},{label:'merged',cells:out.map(fmt),hi:{[out.length-1]:'act'}}],note:l?`${fmt(c)} starts after ${l[1]}: a gap, start a new interval.`:`First interval: start the output.`,stat:`merged ${out.length}`})}}
+ F.push({rows:[{label:'merged',cells:out.map(fmt),hi:Object.fromEntries(out.map((_,i)=>[i,'ok']))}],note:`Done: O(n log n) for the sort, O(n) for the pass.`,stat:'done'});return F},
 traverse(){const T={v:1,l:{v:2,l:{v:4},r:{v:5}},r:{v:3,r:{v:6}}};const order={pre:[],in:[],post:[]};(function go(t){if(!t)return;order.pre.push(t.v);go(t.l);order.in.push(t.v);go(t.r);order.post.push(t.v)})(T);
  const lvl=[1,2,3,4,5,null,6];const F=[];const row=(seq,k,lab)=>[{label:'tree',cells:lvl.map(x=>x??'·')},{label:lab,cells:seq.slice(0,k).concat(k<seq.length?[null]:[]),hi:{[k-1]:'act'}}];
  F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·')}],note:'The tree in level order (· = no child): 1 has children 2 and 3; 2 has 4 and 5; 3 has a right child 6.',stat:''});
@@ -916,6 +1031,9 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+heapviz:{f:[['a','Values to add (up to 10)','5, 3, 8, 1, 9, 2']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*30))})},
+topkviz:{f:[['a','Values','1, 1, 1, 2, 2, 3, 4, 4, 4, 4'],['k','k','2']],rand:()=>({a:range(8+Math.floor(Math.random()*4),()=>1+Math.floor(Math.random()*5)),k:1+Math.floor(Math.random()*3)})},
+twoheapviz:{f:[['a','Stream (up to 10)','5, 15, 1, 3, 8']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*40))})},
 levels:{f:[['a','Tree in level order (−1 = no node)','3, 9, 20, -1, -1, 15, 7']],rand:()=>{const n=5+Math.floor(Math.random()*6);const a=[1+Math.floor(Math.random()*20)];for(let i=1;i<n;i++)a.push(Math.random()<.25?-1:1+Math.floor(Math.random()*20));return {a}}},
 mergesort:{f:[['a','Array (up to 10)','38, 27, 43, 3, 9, 82, 10']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*90))})},
 partition:{f:[['a','Array','3, 2, 1, 5, 6, 4'],['k','k (1 = largest)','2']],rand:()=>{const n=5+Math.floor(Math.random()*4);return {a:range(n,()=>Math.floor(Math.random()*20)),k:1+Math.floor(Math.random()*n)}}},

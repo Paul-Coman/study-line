@@ -110,7 +110,11 @@ treebasics:[['Height','The number of nodes (or edges) on the longest root-to-lea
 treebfs:[['BFS','Breadth-first search: process nodes level by level with a queue.'],['Width','The largest number of nodes on one level; BFS memory is proportional to it.']],
 bst:[['BST property','Everything in the left subtree is smaller, everything in the right subtree larger.'],['Balanced tree','A tree whose height stays O(log n), like a red-black tree (TreeMap).']],
 lca:[['Lowest common ancestor','The deepest node that has both target nodes in its subtree.']],
-treedp:[['Diameter','The longest path between any two nodes of a tree.'],['Global vs returned value','The answer you track for the whole tree versus the partial result you hand to the parent.']]
+treedp:[['Diameter','The longest path between any two nodes of a tree.'],['Global vs returned value','The answer you track for the whole tree versus the partial result you hand to the parent.']],
+heaps:[['Heap','A tree in an array where each parent is ≤ (min-heap) or ≥ (max-heap) its children.'],['Sift up / down','Swapping an element with its parent or child until the heap property holds again.'],['Heapify','Building a heap from n items in O(n).']],
+topk:[['Bucket sort','Grouping items into buckets by a small integer key, then reading buckets in order.']],
+twoheaps:[['Running median','The median of all values seen so far in a stream.']],
+intervals:[['Sweep line','Processing start and end events in sorted order while keeping a running count.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],
