@@ -5033,7 +5033,9 @@ function mountSettings(){
   $('#hap').onchange=e=>{PREF.hap=e.target.checked;savePrefs();fx('ok')};
   $('#mo').onchange=e=>{PREF.mo=e.target.checked?'reduce':'full';savePrefs()};
   $('#exp').onclick=async()=>{const js=backupJSON(),name=`study-line-backup-${today()}.json`,file=new File([js],name,{type:'application/json'});
-    let done=false;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Study Line backup'});done=true}catch(e){if(e&&e.name==='AbortError')return}}
+    let done=false;if(IN_CLAUDE){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:name,data:js});done=true}catch(e){toast('Backup not saved');return}}}
+    if(!done&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Study Line backup'});done=true}catch(e){if(e&&e.name==='AbortError')return}}
+    if(!done&&IN_CLAUDE){toast('Downloads aren\'t available here: use the web app to back up');return}
     if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
     try{localStorage.setItem('sl-lastbackup',String(Date.now()))}catch(e){}$('#bst').firstChild.textContent='Last backup: '+new Date().toLocaleString()+'.';fx('ok');toast('Backup saved')};
   $('#imp').onclick=()=>$('#impf').click();
