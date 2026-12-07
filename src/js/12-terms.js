@@ -108,6 +108,9 @@ rotated:[['Rotation point','The index where the original start of the sorted arr
 answer:[['Monotonic predicate','A yes/no test that flips only once as the input grows: no, no, …, yes, yes.'],['Feasibility check','A fast test of whether a candidate answer works, often greedy and O(n).']]
 },
 sdv:{
+vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],
+powerstates:[['Suspend to RAM','A low-power state where memory stays powered and processes are frozen, for a fast resume.'],['WAIT_FOR_FINISH','The power state waiting for the OEM to complete or cancel; the last one where agents reliably respond.']],
+suspendbundle:[['on_stop','Bundle callback on stop or suspend; should stop middleware threads.'],['Auto-start group','A group the Orchestrator starts and stops automatically with the power state.'],['Registration event stream','A stream telling you when a server or publisher becomes available or unavailable.']],
 authzbasics:[['AuthzPolicy','A bundle\'s declared publisher, subscriber, server and client permissions.'],['Least privilege','Granting exactly what is needed and nothing more.'],['Implicit deny','A denial caused by a system problem or invalid data, rather than a missing rule.']],
 authzpolicy:[['allow_all_channels','Wildcard grant on every channel of a service; only valid with no channel listed.'],['allow_read_all','Elevated grant to discover and read everything, for privileged agents.']],
 vmpolicy:[['VmAuthzPolicy','Per-VM rules (allow_/deny_) gating cross-VM communication; default deny.'],['Defense in depth','Several independent security layers, so one failure isn\'t enough to break in.']],

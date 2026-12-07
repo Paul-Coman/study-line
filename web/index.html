@@ -1442,7 +1442,7 @@ const UNITS=[
 {n:4,t:'Rust for service developers',k:'Ownership and borrowing for Kotlin devs, Result, traits, async/await',ls:['own','result','traits','async','c4']},
 {n:5,t:'Build, run & debug',k:'Lunch targets, Cuttlefish multi-VM, sdv_service_bundle, logcat, tracing',ls:['buildenv','cvd','runbundle','debugsdv','tracesdv','c5']},
 {n:6,t:'Comms authorization & attestation',k:'Authz policy, unit type ACLs, VM identity, DICE, violations',ls:['authzbasics','authzpolicy','vmpolicy','violations','attest','c6']},
-{n:7,t:'Power & suspend',k:'Vehicle Mode and Power Management, suspend/resume in bundles',ls:[]},
+{n:7,t:'Power & suspend',k:'Vehicle Mode and Power Management, suspend/resume in bundles',ls:['vpm','powerstates','suspendbundle','c7']},
 {n:8,t:'Health & QoS',k:'Health Monitor heartbeats, QoS thresholds, scheduling',ls:[]},
 {n:9,t:'SOME/IP & IVI bridging',k:'SOME/IP broker, ISomeIpStack, ISdvGateway, VHAL mapping',ls:[]},
 {n:10,t:'Updates',k:'Service bundle updates, Update Manager, A/B system updates',ls:[]},
@@ -1817,7 +1817,53 @@ quiz:[
 L.c6={t:'Checkpoint: fix the violations',check:true,prob:'authzfix',cards:`
 <p>Real logs from a two-VM setup, three violations. Decide for each one whether it's a bug, and write the exact policy change. When the coach confirms your fixes, the unit is complete.</p>`};
 
+L.vpm={t:'Vehicle mode and power',viz:'vpmflow',cards:`
+<p>The <b>VPM agent</b> (Vehicle Mode and Power Management) controls the SDV power system and relays modes to SDV agents and service bundles. Two different things travel through it:</p>
+<p>• <b>Vehicle state</b>: one value shared by all vehicle software: <code>LOW_POWER</code>, <code>SOFTWARE_UPDATE</code>, <code>PARK</code>, <code>LIFE_ON_BOARD</code>, <code>VEHICLE_ON</code>, <code>TRACTION_ON</code> (plus unspecified). Updates are asynchronous and non-blocking; no state machine is enforced.<br>
+• <b>Power state</b>: unique to each SDV VM, and it moves through a defined sequence (next lesson).</p>
+<p><b>Transitions are blocking.</b> The OEM's power management service sends commands (suspend, shutdown) to the VPM agent; it forwards them to SDV agents, waits for them to finish, then tells the OEM it can proceed. A transition only happens when all SDV agents complete within an OEM-defined timeout. The docs don't give a number: ask your team, and assume it is short.</p>
+<p><b>What a bundle needs:</b> handle transitions without disrupting operation, subscribe to power state notifications, clean up before power-off or suspend, and get the right ACLs on the VPM agent so it can call it and receive notifications. Vehicle state comes from <code>com.android.sdv.vpm.vehicle.VehicleStateChange</code>; power control goes through <code>com.android.sdv.vpm.VpmSystemService</code>.</p>`,
+quiz:[
+{q:'Vehicle state vs power state:',o:[['Vehicle state is shared by all software; power state is per SDV VM',1,'One car, several VMs each powering on and off.'],['Both are per VM',0,'Vehicle state is global.'],['Both are global',0,'Each VM has its own power state.']]},
+{q:'A suspend is requested and one SDV agent is slow to finish. What happens?',o:[['The transition waits, up to the OEM-defined timeout',1,'Transitions are blocking: all agents must complete in time.'],['The VM suspends immediately anyway',0,'The VPM agent waits for agents first.'],['The vehicle state changes to LOW_POWER',0,'Vehicle state and power transitions are separate.']]},
+{q:'Your bundle wants power notifications from the VPM agent. Besides subscribing, it needs:',o:[['ACLs added to the VPM agent',1,'The docs list it as a requirement for RPCs and notifications.'],['Root',0,'Not about root.'],['A system property',0,'Access is via ACLs.']]}
+]};
+
+L.powerstates={t:'The power state sequence',viz:'powerseq',cards:`
+<p>Each SDV VM moves through these power states. The <code>_ENTER</code> → <code>WAIT_FOR_FINISH</code> → <code>_POST_FINISH</code> → <code>_EXIT</code> shape is the same for suspend-to-RAM and power-off:</p>
+<p>• <code>ON</code>: normal operation.<br>
+• <code>SUSPEND_TO_RAM_ENTER</code> / <code>POWER_OFF_ENTER</code>: the change has started. OEM apps can clean up early, but <b>SDV agents shouldn't suspend or power off yet</b>.<br>
+• <code>WAIT_FOR_FINISH</code>: waiting for the OEM to complete or cancel. <b>The last state where you can expect SDV agents to respond.</b><br>
+• <code>SHUTDOWN_CANCELLED</code>: can happen no later than <code>WAIT_FOR_FINISH</code>. Be ready to go back to normal.<br>
+• <code>SUSPEND_TO_RAM_POST_FINISH</code> / <code>POWER_OFF_POST_FINISH</code>: final cleanup, but agents may already be closing connections.<br>
+• <code>SUSPEND_TO_RAM_EXIT</code> / <code>POWER_OFF_EXIT</code>: coming back. Subscribers to power state updates get notified on resume.</p>
+<p><b>The practical rule:</b> do the work that needs other services (flushing data to another bundle, last RPCs) in <code>_ENTER</code> or <code>WAIT_FOR_FINISH</code>. Treat <code>POST_FINISH</code> as "local cleanup only, nobody may answer".</p>`,
+quiz:[
+{q:'Last power state where your bundle can count on other SDV agents responding:',o:[['WAIT_FOR_FINISH',1,'After it, agents may already be closing connections.'],['SUSPEND_TO_RAM_POST_FINISH',0,'Too late: connections may be closing.'],['SUSPEND_TO_RAM_EXIT',0,'That\'s on the way back up.']]},
+{q:'In SUSPEND_TO_RAM_ENTER, an SDV agent should:',o:[['Not suspend yet: the change can still be cancelled',1,'The docs say SDV agents shouldn\'t suspend or power off at this stage.'],['Shut down immediately',0,'Too early.'],['Ignore it',0,'It\'s the time to prepare, just not to stop.']]},
+{q:'SHUTDOWN_CANCELLED can arrive:',o:[['No later than WAIT_FOR_FINISH',1,'After that the change is committed.'],['At any time, even after POWER_OFF_POST_FINISH',0,'Not after WAIT_FOR_FINISH.'],['Never on a real vehicle',0,'It\'s part of the state set.']]}
+]};
+
+L.suspendbundle={t:'Suspend and resume in a bundle',viz:'onstop',cards:`
+<p>The lifecycle manager creates your bundle with <code>new</code>, starts it, and (depending on the orchestration config) calls <code>on_start</code>. On VM stop or suspend it may call <code>on_stop</code>. <b>on_stop should stop the threads for your publishers, subscribers, RPC clients and servers</b>; on resume, <code>on_start</code> recreates them if the orchestration config restarts the bundle.</p>
+<p><b>Auto-start groups</b> follow the power state: they start on <code>ON</code>, <code>POWER_OFF_EXIT</code> and <code>SUSPEND_TO_RAM_EXIT</code>, and move back to <i>created</i> on <code>SUSPEND_TO_RAM_ENTER</code>, <code>WAIT_FOR_FINISH</code> and <code>SUSPEND_TO_RAM_POST_FINISH</code>. Created, not destroyed: the process stays alive, so resume is fast.</p>
+<p><b>Don't rely on the POST_FINISH states to call on_stop</b>; agents may already be closing connections. Configure the transition on the ENTER states or WAIT_FOR_FINISH.</p>
+<p><b>After resume, peers come back at different times.</b> Don't assume a server or publisher is there. Watch it with <code>sdv::mw::clientlib::create_server_registration_event_stream(…)</code>: on <code>Available</code> create the client or subscriber, on <code>Unavailable</code> drop it, on <code>None</code> the stream has ended.</p>`,
+quiz:[
+{q:'What should on_stop do?',o:[['Stop the publisher, subscriber, client and server threads',1,'So nothing runs against a suspending system.'],['Destroy the process',0,'Keeping the process is what makes resume fast.'],['Persist the entire heap',0,'Not what the docs describe.']]},
+{q:'Why do auto-start groups go back to created rather than destroyed on suspend?',o:[['The process stays alive, so it can resume quickly',1,'Not destroying processes lets them resume fast.'],['Destroyed isn\'t a valid state',0,'It is; created is chosen on purpose.'],['To save memory',0,'Created keeps memory; it\'s about speed.']]},
+{q:'After resume, your client\'s server isn\'t back yet. Best approach:',o:[['Watch the server registration event stream and create the client on Available',1,'Peers return at different times.'],['Retry the call in a tight loop',0,'Burns CPU and may still race.'],['Assume it\'s there and unwrap the result',0,'Will panic or fail on Unavailable.']]}
+]};
+
+L.c7={t:'Checkpoint: design for suspend',check:true,prob:'suspendplan',cards:`
+<p>Design how a real bundle behaves across a suspend-to-RAM and resume. When the coach confirms your design, the unit is complete.</p>`};
+
 const P={
+suspendplan:{t:'Suspend and resume a trip logger',lang:'Plain text',fn:`Your design, step by step (power state → what the bundle does):
+`,s:`<p><code>com.acme.trip.Logger</code> subscribes to speed and GPS, keeps the current trip in memory, sends a trip summary to <code>com.acme.cloud.Uploader</code> (an RPC server in another bundle) when a trip ends, and publishes <code>TripStatus</code>. It's in an auto-start group.</p><p>Describe what it does on each relevant power state during a suspend-to-RAM and the following resume, including a cancelled suspend. Say where the in-memory trip goes, when the last RPC may happen, and how it reconnects after resume.</p>`,
+c:['Cover the ENTER, WAIT_FOR_FINISH, POST_FINISH and EXIT states, plus SHUTDOWN_CANCELLED','Say what happens to subscribers, the publisher and the RPC client'],e:[],
+h:['Which is the last state where Uploader can be expected to answer?','What does the lifecycle manager do to an auto-start group on SUSPEND_TO_RAM_ENTER, and what should on_stop stop?','After resume, Uploader may come back later than you. What lets you wait for it?'],
+ref:`Good design: SUSPEND_TO_RAM_ENTER: prepare, don't stop yet (can be cancelled); optionally flush/send a partial trip summary to Uploader now (agents still respond). WAIT_FOR_FINISH: last point to RPC Uploader / persist trip state (local file is fine); auto-start group moves to created, so on_stop runs: stop subscriber/publisher/client/server threads. SHUTDOWN_CANCELLED (no later than WAIT_FOR_FINISH): resume normal operation, restart threads via on_start. POST_FINISH: local cleanup only, no RPCs, don't rely on it to call on_stop. SUSPEND_TO_RAM_EXIT: on_start recreates threads; reload persisted trip; use create_server_registration_event_stream to create the Uploader client on Available (drop on Unavailable); resubscribe; republish TripStatus. Also: process is kept (created, not destroyed) for fast resume; subscribe to power notifications / VPM ACLs. Mark WRONG if RPCs are planned in POST_FINISH or the design destroys the process every suspend without reason.`},
 authzfix:{t:'Fix the authorization violations',lang:'Plain text',fn:`For each violation: bug or expected? Which policy (bundle or VM)? Exact rule:
 1.
 2.
@@ -1936,6 +1982,26 @@ ref:`Correct answer: t1 climate=started, telemetry=started, diag=destroyed (R3 U
 
 
 const FR={
+vpmflow(){const F=[];const row=(hi)=>({label:'flow',cells:['OEM PM','VPM agent','SDV agents','bundles','VPM agent','OEM PM'],hi});
+ F.push({rows:[row({0:'act'})],note:'The OEM\'s power management service decides: suspend.',stat:''});
+ F.push({rows:[row({1:'act'})],note:'The VPM agent receives the command.',stat:''});
+ F.push({rows:[row({2:'act',3:'act'})],note:'It forwards the power state to SDV agents and service bundles, and waits for them to finish.',stat:'blocking'});
+ F.push({rows:[row({2:'ok',3:'ok',4:'act'})],note:'Everyone finished within the OEM-defined timeout.',stat:'blocking'});
+ F.push({rows:[row({5:'ok'})],note:'The VPM agent tells the OEM it can proceed. Vehicle state changes, by contrast, are just broadcast: no waiting.',stat:'done'});return F},
+powerseq(){const S=['ON','SUSPEND_TO_RAM_ENTER','WAIT_FOR_FINISH','SUSPEND_TO_RAM_POST_FINISH','(suspended)','SUSPEND_TO_RAM_EXIT','ON'];const F=[];
+ const notes=['Normal operation.','The suspend has started. Prepare, but SDV agents shouldn\'t suspend yet: it can still be cancelled.','Waiting for the OEM to complete or cancel. Last state where other agents reliably respond: do your last RPCs and persistence here.','Committed. Local cleanup only: connections may already be closing.','RAM stays powered; processes are frozen.','Back. If you subscribed to power state updates, you\'re notified now. Recreate what on_stop stopped.','Running again.'];
+ S.forEach((s,i)=>F.push({rows:[{label:'state',cells:S.map((x,j)=>x.replace('SUSPEND_TO_RAM','STR')),hi:{[i]:i===3?'copy':i===2?'win':'act'}}],note:`${s}: ${notes[i]}`,stat:i>=1&&i<=2?'can still be cancelled (SHUTDOWN_CANCELLED)':''}));return F},
+onstop(){const code=`impl ServiceBundle for TripLogger {
+    fn on_start(&mut self) {
+        // create subscribers, publisher, clients (or watch for them)
+    }
+    fn on_stop(&mut self) {
+        // stop publisher / subscriber / client / server threads
+    }
+}
+// after resume: wait for the server instead of assuming it's there
+let events = sdv::mw::clientlib::create_server_registration_event_stream(uploader);`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({},'Illustrative shape only: the generated names depend on your catalog. The docs describe new, on_start and on_stop.'),fr({1:'act',2:'act'},'on_start: the lifecycle manager calls it after start, and again on resume if the orchestration config restarts the bundle.'),fr({4:'act',5:'act'},'on_stop: on suspend or stop. Stop every middleware thread so nothing runs against a suspending system.'),fr({9:'ok'},'On resume peers return at different times: create the client on Available, drop it on Unavailable.')]},
 authzflow(){const cols=[{t:'Bundle A (core VM)',items:['subscriber: TirePressure / front-left']},{t:'Service Manager',items:['checks A\'s policy','checks VM policies (cross-VM)']},{t:'Bundle B (IVI VM)',items:['publisher: TirePressure / front-left']}];
  const code=`subscriber { message: "com.sdv.TirePressure" topic: "front-left" }`.split('\n');const fr=(hi,note)=>({code,hi,note});
  return [fr({},'A asks to subscribe to TirePressure on front-left. The middleware asks: does A\'s policy declare that?'),fr({0:'ok'},'A\'s generated policy has exactly this rule: least privilege, from its VSIDL.'),fr({0:'act'},'B is in another VM, so the VM-level policies must allow it too. Default cross-VM: denied.'),fr({0:'ok'},'Both gates open: permitted. Remove the rule and it\'s explicitly denied; lose the file and it\'s implicitly denied.')]},
@@ -2255,6 +2321,9 @@ rotated:[['Rotation point','The index where the original start of the sorted arr
 answer:[['Monotonic predicate','A yes/no test that flips only once as the input grows: no, no, …, yes, yes.'],['Feasibility check','A fast test of whether a candidate answer works, often greedy and O(n).']]
 },
 sdv:{
+vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],
+powerstates:[['Suspend to RAM','A low-power state where memory stays powered and processes are frozen, for a fast resume.'],['WAIT_FOR_FINISH','The power state waiting for the OEM to complete or cancel; the last one where agents reliably respond.']],
+suspendbundle:[['on_stop','Bundle callback on stop or suspend; should stop middleware threads.'],['Auto-start group','A group the Orchestrator starts and stops automatically with the power state.'],['Registration event stream','A stream telling you when a server or publisher becomes available or unavailable.']],
 authzbasics:[['AuthzPolicy','A bundle\'s declared publisher, subscriber, server and client permissions.'],['Least privilege','Granting exactly what is needed and nothing more.'],['Implicit deny','A denial caused by a system problem or invalid data, rather than a missing rule.']],
 authzpolicy:[['allow_all_channels','Wildcard grant on every channel of a service; only valid with no channel listed.'],['allow_read_all','Elevated grant to discover and read everything, for privileged agents.']],
 vmpolicy:[['VmAuthzPolicy','Per-VM rules (allow_/deny_) gating cross-VM communication; default deny.'],['Defense in depth','Several independent security layers, so one failure isn\'t enough to break in.']],
