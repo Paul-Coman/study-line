@@ -65,6 +65,6 @@ function mountMock(){
   const ids=UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id));if(!ids.length){$('#prob').innerHTML='<p>Open a level with a problem first.</p>';return}
   let pick;try{pick=sessionStorage.getItem('sl-mock')}catch(e){}if(!ids.includes(pick)){pick=ids[Math.floor(Math.random()*ids.length)];try{sessionStorage.setItem('sl-mock',pick)}catch(e){}}
   const pid=L[pick].prob;S.iv=S.iv||{};S.iv[pid]={start:Date.now(),ph:[]};save();
-  mountProblem($('#prob'),pick,pid);mountInterview($('#prob'),pid);
+  mountProblem($('#prob'),pick,pid);mountInterview($('#prob'),pid);enhanceEditor($('#code'),edLang(pid));
   const lab=$('#prob .plabel');if(lab)lab.textContent='Mock interview · hints cost XP and an interviewer would notice';
 }

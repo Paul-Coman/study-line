@@ -1,0 +1,12 @@
+/* ---------- code editor ---------- */
+.ed{display:flex;align-items:flex-start;border:3px solid var(--edge);border-radius:4px;background:#0f1218;max-height:70vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.ed:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.ed-gut{position:sticky;left:0;z-index:2;flex:none;align-self:stretch;min-height:100%;background:#0b0e14;border-right:2px solid #1d2335;padding:11px 8px 11px 6px;text-align:right;color:#4b5470;font:12px/24.8px "Geist Mono",ui-monospace,monospace;-webkit-user-select:none;user-select:none}
+.ed-gut span{display:block;height:24.8px;min-width:2ch}
+.ed-box{position:relative;flex:1 0 auto;min-width:0}
+.ed-hl,.ed-ta{margin:0;padding:11px 13px;font:16px/24.8px "Geist Mono",ui-monospace,monospace;white-space:pre;tab-size:4;letter-spacing:0;word-spacing:0}
+.ed-hl{position:absolute;left:0;top:0;right:0;color:#e6e9ef;background:none;border:0;border-radius:0;pointer-events:none;overflow:visible}
+.ed-hl i{font-style:normal}
+textarea.code.ed-ta{position:relative;display:block;min-height:0;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;background:transparent;border:0;border-radius:0;box-shadow:none;resize:none;overflow:hidden;outline:none}
+.ed-ta::selection{background:rgba(130,170,255,.35)}
+.t-k{color:#c792ea}.t-s{color:#c3e88d}.t-n{color:#f78c6c}.t-c{color:#6b7393}.t-t{color:#ffcb6b}.t-f{color:#82aaff}

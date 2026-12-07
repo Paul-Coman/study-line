@@ -99,6 +99,7 @@ function mountLesson(id){
   if(l.quiz)mountQuiz($('#quiz'),id);
   if(l.prob)mountProblem($('#prob'),id,l.prob);
   if(l.prob)mountInterview($('#prob'),l.prob);
+  if(l.prob)enhanceEditor($('#code'),edLang(l.prob));
   const plain=document.createElement('div');plain.innerHTML=l.cards;
   mountChat($('#ask'),'ask-'+id,{context:`${COACH}\n\nREFERENCE (lesson "${l.t}"):\n${plain.textContent.replace(/\s+/g,' ').trim()}\n\nStudent question:\n`,placeholder:M.ask});
   bindComplete(id);
