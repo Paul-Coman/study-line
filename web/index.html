@@ -604,6 +604,14 @@ textarea.code.ed-ta{position:relative;display:block;min-height:0;color:transpare
 .mrow.r .ml .stars.sm{justify-content:flex-end}
 .mrow:has(.mn.lock) .ml{color:var(--muted)}
 .mrow:has(.bub){margin-top:36px}
+/* ---------- native feel: no selection, callouts or tap flash on UI ---------- */
+html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+img,svg,a{-webkit-user-drag:none;user-drag:none}
+button,a,.mn,.opt,.cln,.seg,.tg,summary{touch-action:manipulation}
+/* Reading text inside a lesson stays selectable: that's how "Explain" works. */
+.is-lesson #app :is(.part p,.part li,.part td,.part th,.part dd,.part pre,.part code,.vnote,.fb,.hint,.msg,.terms dd,.terms dt),
+textarea,input,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.is-lesson #app :is(button,.opt,.vbtn,.btn) *{-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -1993,8 +2001,9 @@ function route(keepScroll){
   if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
   closeSheet();xHide();
   const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings|drills|mock|drill-[a-z]+)$/);
-  if(sp){useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
+  if(sp){document.body.classList.remove('is-lesson');useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
   const {c,l}=parseHash();useCourse(c);
+  document.body.classList.toggle('is-lesson',!!l);
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
   if(l&&L[l]&&open(l))mountLesson(l);
   if(!l){mountHome();homeUnlock()}
@@ -2761,6 +2770,10 @@ if(IN_CLAUDE){(async()=>{
   try{const db=await claude.use('db');if(!db){setSync('Saved on this device');return}DB=db;attachRemote()}catch(e){setSync('Not synced: saved on this device')}
 })()}
 else{connect();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+/* Native feel: no long-press context menu except where text can be edited or selected. */
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('textarea,input,[contenteditable]')&&!(document.body.classList.contains('is-lesson')&&e.target.closest('.part p,.part li,.part td,.part pre,.part code')))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(!e.target.closest||!e.target.closest('textarea,input'))e.preventDefault()});
 }
 </script>
 </body>
