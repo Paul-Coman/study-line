@@ -225,7 +225,7 @@ textarea.code{font:16px/1.55 "Geist Mono",monospace;min-height:300px;tab-size:4;
 .box.ok{border-color:var(--ok);background:var(--oksoft)}.box.ok em{background:var(--ok);color:var(--onsolid)}
 .box.bad{border-color:var(--bad);background:var(--badsoft);border-style:dashed}.box.bad em{background:var(--bad);color:var(--onsolid)}
 .cl{font:13px/1.6 "Geist Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 0;overflow-x:auto}
-.cl div{padding:0 14px;white-space:pre;border-left:3px solid transparent}
+.cl div{padding:0 14px 0 30px;text-indent:-16px;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid transparent}
 .cl div.act{background:var(--accsoft);border-left-color:var(--acc)}
 .cl div.bad{background:var(--badsoft);border-left-color:var(--bad)}
 .cl div.ok{background:var(--oksoft);border-left-color:var(--ok)}
@@ -615,6 +615,7 @@ button,a,.mn,.opt,.cln,.seg,.tg,summary{touch-action:manipulation}
 .is-lesson #app :is(.part p,.part li,.part td,.part th,.part dd,.part pre,.part code,.vnote,.fb,.hint,.msg,.terms dd,.terms dt),
 textarea,input,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .is-lesson #app :is(button,.opt,.vbtn,.btn) *{-webkit-user-select:none;user-select:none}
+.q>p,.opt span,.fb{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -2767,13 +2768,13 @@ const UNITS=[
 {n:5,t:'Build, run & debug',k:'Lunch targets, Cuttlefish multi-VM, sdv_service_bundle, logcat, tracing',ls:['buildenv','cvd','runbundle','debugsdv','tracesdv','c5']},
 {n:6,t:'Comms authorization & attestation',k:'Authz policy, unit type ACLs, VM identity, DICE, violations',ls:['authzbasics','authzpolicy','vmpolicy','violations','attest','c6']},
 {n:7,t:'Power & suspend',k:'Vehicle Mode and Power Management, suspend/resume in bundles',ls:['vpm','powerstates','suspendbundle','c7']},
-{n:8,t:'Health & QoS',k:'Health Monitor heartbeats, QoS thresholds, scheduling',ls:[]},
-{n:9,t:'SOME/IP & IVI bridging',k:'SOME/IP broker, ISomeIpStack, ISdvGateway, VHAL mapping',ls:[]},
-{n:10,t:'Updates',k:'Service bundle updates, Update Manager, A/B system updates',ls:[]},
-{n:11,t:'Automotive services',k:'Configuration and calibration, diagnostics, user preferences',ls:[]},
-{n:12,t:'Display Safety',k:'HAR, Safety Monitor, DriverUI, chimes, cluster boot',ls:[]},
-{n:13,t:'Telemetry',k:'Telemetry SDK, Rust client, metrics configuration, signal catalogs',ls:[]},
-{n:14,t:'Platform refresher',k:'Soong and Android.bp, stable AIDL, AIDL VHAL, SELinux',ls:[]}
+{n:8,t:'Health & QoS',k:'Health Monitor heartbeats, QoS thresholds, scheduling',ls:['hmbasics','heartbeats','qosmon','c8']},
+{n:9,t:'SOME/IP & IVI bridging',k:'SOME/IP broker, ISomeIpStack, ISdvGateway, VHAL mapping',ls:['someipbasics','someipmap','gatewayl','c9']},
+{n:10,t:'Updates',k:'Service bundle updates, Update Manager, A/B system updates',ls:['bundleupd','umflow','abupd','c10']},
+{n:11,t:'Automotive services',k:'Configuration and calibration, diagnostics, user preferences',ls:['concall','diagmgr','userprefs','c11']},
+{n:12,t:'Display Safety',k:'HAR, Safety Monitor, DriverUI, chimes, cluster boot',ls:['dsarch','dshb','chimesl','c12']},
+{n:13,t:'Telemetry',k:'Telemetry SDK, Rust client, metrics configuration, signal catalogs',ls:['telarch','metricscfg','datasrc','c13']},
+{n:14,t:'Platform refresher',k:'Soong and Android.bp, stable AIDL, AIDL VHAL, SELinux',ls:['soongbp','aidlstable','vhalsel','c14']}
 ];
 
 const L={};
@@ -3182,6 +3183,298 @@ quiz:[
 L.c7={t:'Checkpoint: design for suspend',check:true,prob:'suspendplan',cards:`
 <p>Design how a real bundle behaves across a suspend-to-RAM and resume. When the coach confirms your design, the unit is complete.</p>`};
 
+L.hmbasics={t:'The Health Monitor',viz:'hmflow',cards:`
+<p>Every SDV VM runs a <b>Health Monitor</b> (HM). It watches four things: <b>aliveness heartbeats</b> from bundle instances (and custom OEM agents), the <b>recovery state</b> of instances after crashes, <b>communication QoS</b>, and the aliveness of SDV and OEM <b>agents</b> through Binder <code>linkToDeath</code>.</p>
+<p>From that it publishes a <b>VM health report</b>, <code>VmHealth</code>, with three booleans: <code>all_monitored_service_bundles_healthy</code>, <code>all_service_bundles_alive</code> and <code>qos_violations_detected</code>. The report period comes from the VM-wide <code>HealthMonitorConfiguration</code> (<code>period_ms</code>, 100 ms recommended).</p>
+<p><b>HM observes, it doesn't act.</b> Recovery (restarts) is configured in the Orchestrator; HM just watches it and flags a failed recovery, or the first crash of a bundle with no recovery configured. What to do about an unhealthy VM (diagnostics, restart, a telemetry campaign, pausing an update) is the listener's decision: the docs define no automatic escalation.</p>
+<p><b>Debug:</b> <code>adb shell dumpsys com.google.sdv.ISdvAgent/hm</code> shows the monitors and every bundle's recovery, lifecycle and health state. The <code>HealthMonitorService</code> RPCs (<code>ListUnhealthyMonitoredServiceBundles</code>, <code>ListQosViolations</code>, …) return snapshots: a violation in the report may already have cleared.</p>`,
+quiz:[
+{q:'A bundle keeps missing heartbeats. Who restarts it?',o:[['Nobody because of HM: restarts come from Orchestrator recovery config; HM only reports',1,'HM observes and publishes VmHealth.'],['The Health Monitor',0,'HM doesn\'t act on violations.'],['The VPM agent',0,'Power management is unrelated.']]},
+{q:'all_service_bundles_alive becomes false when:',o:[['An agent crashes or a bundle fails recovery',1,'Liveness, not heartbeat health.'],['A heartbeat is late',0,'That affects all_monitored_service_bundles_healthy.'],['QoS latency is exceeded',0,'That sets qos_violations_detected.']]},
+{q:'ListQosViolations returns nothing, but the last report flagged one. Likely reason:',o:[['RPCs return snapshots; the violation may have cleared',1,'The docs warn about exactly this.'],['The report was wrong',0,'Timing, not error.'],['QoS is disabled',0,'Then the report wouldn\'t flag it.']]}
+]};
+
+L.heartbeats={t:'Heartbeats and their timing',viz:'hbtimeline',cards:`
+<p>A monitored instance publishes <code>ServiceHeartbeat</code> (one required <code>timestamp</code>, from <code>libhealth_api</code>). The topic name doesn't matter: HM finds publications by message type.</p>
+<p>Its <code>HealthConfiguration</code> has four required fields, all in ms:<br>
+• <code>initial_delay_ms</code>: max time from start to the first heartbeat.<br>
+• <code>period_ms</code> (&gt; 0) and <code>num_periods</code> (&gt; 0; 1 or 2 recommended).<br>
+• <code>task_duration_ms</code>: business-logic time before a heartbeat goes out.</p>
+<p><b>Unhealthy when:</b> no first heartbeat within <code>initial_delay_ms</code>; or, later, nothing for <code>period_ms × num_periods + task_duration_ms</code> since the last one.</p>
+<p><b>Where it comes from:</b> add <code>health</code> (and <code>qos</code>) blocks to the instance inside the <code>vm</code> block of your VSIDL; <code>vsidlc</code> generates <code>health.textproto</code> (<code>ServiceBundleHealthConfiguration</code>) and sets <code>health_config_path</code> in the manifest. Omit it to register at runtime through <code>HealthMonitorRegistrationService</code>.</p>
+<p><b>In code:</b> spawn an async heartbeat task from <code>on_start</code>, keep <code>on_start</code> short, and keep beating until <code>on_stop</code> finishes. A heartbeat from a task that isn't tied to real work proves only that the process exists.</p>`,
+quiz:[
+{q:'period 200 ms, num_periods 2, task_duration 50 ms. Max gap before unhealthy:',o:[['450 ms',1,'200 × 2 + 50.'],['400 ms',0,'Add task_duration_ms.'],['250 ms',0,'Multiply the period by num_periods.']]},
+{q:'Where should the heartbeat loop start?',o:[['An async task spawned from on_start',1,'And on_start itself stays short.'],['Inside on_start, blocking',0,'on_start must return quickly.'],['In main() before the runtime starts',0,'The middleware isn\'t up yet.']]},
+{q:'Which topic name must the heartbeat use?',o:[['Any: HM discovers it by message type',1,'ServiceHeartbeat is what matters.'],['"health"',0,'No fixed name.'],['The instance name',0,'No fixed name.']]}
+]};
+
+L.qosmon={t:'QoS monitoring and scheduling',viz:'qospresets',cards:`
+<p><b>QoS monitoring</b> watches a pub/sub stream from the listener's side. <code>QosMonitoringConfiguration</code> has two optional thresholds: <code>qos_period_threshold_ms</code> (max interval between messages) and <code>qos_latency_threshold_ms</code> (max gap between publication and processing). Omit one to disable that check; the docs suggest enforcing both, and ~30 ms is reasonable in-VM under normal load.</p>
+<p>The <b>listener</b> publishes a <code>QosHeartbeat</code> (<code>timestamp</code>, <code>data_timestamp</code>) per received message, so the monitored message must carry its send time. Only the first publisher on a QoS topic counts.</p>
+<p><b>QoS scheduling</b> is separate: CPU priority. The OEM defines presets in <code>/product/etc/lifecycle_config.textproto</code>; your APEX's <code>scheduling_config.textproto</code> (via <code>scheduling_config_path</code>) names one with <code>scheduling_preset_name</code>. Example presets: <code>NORMAL</code> (nice 0), <code>ELEVATED</code> (nice −10), <code>IDLE</code> (nice 19), <code>CUSTOM</code>.</p>
+<p>The Lifecycle Manager applies <b>only the nice value</b>, to the main thread. Per-thread <code>policy</code>/<code>priority</code>/<code>cpu_affinity_ids</code> are metadata; only <b>privileged</b> bundles (<code>is_privileged: true</code>, domain <code>priority_service_bundle</code>, with <code>CAP_SYS_NICE</code>) can apply them themselves via <code>sched_setattr</code>. Note: synchronous Binder calls inherit the caller's priority; one-way calls don't.</p>`,
+quiz:[
+{q:'Your bundle\'s scheduling config sets SCHED_FIFO priority 50 for a worker thread. Unprivileged. What happens?',o:[['Nothing automatic: it\'s metadata; unprivileged bundles can\'t apply it',1,'LM only applies the preset nice value.'],['LM applies SCHED_FIFO',0,'LM applies only the nice value.'],['The bundle fails to start',0,'Not documented.']]},
+{q:'To monitor latency, the monitored message needs:',o:[['A send timestamp, echoed as data_timestamp in QosHeartbeat',1,'Latency = processing time − send time.'],['A sequence number',0,'Not what the docs require.'],['Nothing extra',0,'Latency needs the send time.']]},
+{q:'A one-way Binder call from a high-priority client runs at:',o:[['The service\'s default priority',1,'No priority inheritance for one-way calls.'],['The caller\'s priority',0,'That\'s synchronous calls.'],['Real-time priority',0,'Binder doesn\'t promote one-way calls.']]}
+]};
+
+L.c8={t:'Checkpoint: make a bundle observable',check:true,prob:'healthcfg',cards:`
+<p>Configure health, QoS and scheduling for a real bundle and explain what HM reports in each failure case. When the coach confirms your answer, the unit is complete.</p>`};
+L.someipbasics={t:'SOME/IP in SDV',viz:'someipflow',cards:`
+<p>Most ECUs in a car speak <b>SOME/IP</b> (AUTOSAR Classic and Adaptive). SDV bridges to them so SDV services can call ECU methods and receive ECU events, and ECUs can consume SDV services, with service definitions mapped from <b>ARXML or Franca IDL</b> into VSIDL.</p>
+<p><b>Three parts:</b><br>
+• <b>SOME/IP broker agent:</b> proxies traffic between SDV comms and SOME/IP. It uses archetypes (RPC, data tunnel) and <b>runtime type information</b> (RTTI), because it must translate types it didn't know at compile time.<br>
+• <b>SOME/IP stack:</b> wire protocol and networking behind the AIDL interface <code>ISomeIpStack</code>. It parses SOME/IP framing but forwards payloads as opaque blobs to the broker. Bring your own, or use the reference wrapper around COVESA <b>vsomeip</b> (non-production, <code>sdv_core_cf</code>/<code>sdv_core_arm64</code> only).<br>
+• <b>VSIDL catalog provider:</b> supplies the RTTI and the mappings.</p>
+<p><code>ISomeIpStack</code> covers availability (<code>monitor_service</code>, availability callbacks), RPC (<code>rpc_transact</code> waits, <code>rpc_oneway</code> doesn't) and events (<code>subscribe</code>, <code>publish</code>, notification callbacks). Service discovery parameters (multicast address, port) live in the stack's config, e.g. the vsomeip JSON, and need a network that allows UDP multicast.</p>`,
+quiz:[
+{q:'Why does the broker need RTTI?',o:[['It translates service data whose types aren\'t known at compile time',1,'Types come from the catalog at runtime.'],['For faster serialization',0,'It\'s about flexibility.'],['To authenticate ECUs',0,'Unrelated.']]},
+{q:'Who parses SOME/IP payload contents?',o:[['Not the stack: it forwards payloads as opaque blobs to the broker',1,'The broker translates with RTTI.'],['The stack, fully',0,'It only handles the wire framing.'],['The ECU',0,'We\'re on the SDV side.']]},
+{q:'The reference vsomeip stack is suitable for:',o:[['Development on sdv_core_cf / sdv_core_arm64; it\'s non-production',1,'Bring a production stack.'],['Production on any target',0,'The docs call it non-production.'],['IVI only',0,'It ships to Core targets.']]}
+]};
+
+L.someipmap={t:'Mapping SOME/IP to VSIDL',viz:'someipmapviz',cards:`
+<p>Mappings live in the <code>some_ip_mapping</code> field of a <code>.vsidl</code> entry, next to <code>package</code>, <code>vhal_mapping</code> and <code>service_bundle</code>. Identifiers on each side:</p>
+<p>• SOME/IP service: service ID (uint16), instance ID (uint16), major (uint8) and minor (uint32) version. Methods have a method ID; events have an event ID and an <b>event group</b>.<br>
+• SDV: FQIN (VM, package, service, instance), proto <b>type</b>, <b>topic</b> for pub/sub, <b>channel</b> + method for RPC.</p>
+<p><b>Option 1, <code>sdv_type_mapping</code>:</b> expose an existing SDV type over SOME/IP: give it a service ID and map publications (topic → event ID, group, instance) or RPC methods (procedure → method ID, channel → instance).<br>
+<b>Option 2, <code>someip_service_mapping</code>:</b> bring a raw ECU service into SDV: map its events to SDV topics (with capacity) and its methods to RPC channels, optionally with <code>sd_behavior</code> for version matching.</p>
+<p><b>Edge cases:</b> one SOME/IP event split into several SDV topics (<code>group_event</code> with <code>field_name_mapping</code>); <b>fire-and-forget</b> methods have no SDV RPC equivalent, so they're triggered by publishing to a topic (<code>someip_ff_methods: true</code>). Don't use <code>0</code> as an instance key, and avoid the deprecated <code>interface_type</code>/<code>service_unit_mapping</code> fields.</p>`,
+quiz:[
+{q:'An ECU offers a door-lock service you want to call from SDV. Which mapping?',o:[['someip_service_mapping: bring the raw SOME/IP service into SDV',1,'Option 2 maps ECU services to SDV units.'],['sdv_type_mapping',0,'That exposes an SDV type over SOME/IP.'],['vhal_mapping',0,'That\'s for VHAL.']]},
+{q:'A fire-and-forget SOME/IP method is reached from SDV by:',o:[['Publishing to a mapped topic',1,'F&F has no SDV RPC equivalent.'],['An SDV RPC with no response',0,'Not supported for F&F.'],['A direct ISomeIpStack call from the bundle',0,'Bundles go through the broker.']]},
+{q:'SOME/IP events are subscribed per:',o:[['Event group',1,'Events are grouped for subscription.'],['Method ID',0,'Methods are RPC.'],['Major version',0,'Versions identify the service.']]}
+]};
+
+L.gatewayl={t:'Reaching SDV from IVI',viz:'gatewayflow',cards:`
+<p>Android apps and native services in the <b>IVI VM</b> reach SDV services through the <b>SDV Gateway</b>. Its interface is the AIDL API <code>ISdvGateway</code>; the SDK wraps it as a C API (<code>libsdvgatewayclient</code>) and a Java class, <code>SdvGatewayClient</code> (Java → JNI → C API).</p>
+<p>It supports service discovery, RPC (find/register servers by name) and pub/sub (<code>createPublication</code>, <code>subscribeToPublicationByName</code>), and a data tunnel. A reference <b>VHAL proxy</b> uses the data tunnel to back vehicle properties with SDV data, using VSIDL's <code>vhal_mapping</code>.</p>
+<p><b>Practical rules:</b><br>
+• System and privileged apps only. A privileged app needs a <code>privapp-permissions</code> entry; SDV RPC needs <code>INTERNET</code> and <code>CONNECTIVITY_USE_RESTRICTED_NETWORKS</code> (data-tunnel pub/sub needs none).<br>
+• Native clients: init service with <code>group inet</code>, started after <code>sdv_gateway</code>; SELinux via <code>sdv_gateway_client_domain(...)</code>.<br>
+• RPC traffic uses a dedicated SDV-RPC VLAN; TLS when SDV Boot Mode is <code>LOCKED</code>, insecure when <code>UNLOCKED</code>: don't ship debug assumptions.</p>`,
+quiz:[
+{q:'A third-party Play Store app wants SDV data through the gateway. Allowed?',o:[['No: the gateway is for system and privileged apps',1,'Expose data via an Android API instead.'],['Yes, with INTERNET permission',0,'Not enough: privileged only.'],['Yes, through JNI',0,'Still not privileged.']]},
+{q:'Your native gateway client can\'t reach other VMs. First thing to check:',o:[['Its init service has group inet and starts after sdv_gateway',1,'inet is required for cross-VM traffic.'],['The VHAL config',0,'Unrelated to a native client.'],['SOME/IP mapping',0,'Different subsystem.']]},
+{q:'Gateway RPC is encrypted with TLS when:',o:[['SDV Boot Mode is LOCKED',1,'UNLOCKED uses insecure transport.'],['Always',0,'Not in UNLOCKED mode.'],['Never',0,'LOCKED uses TLS.']]}
+]};
+
+L.c9={t:'Checkpoint: bridge a door ECU',check:true,prob:'someipplan',cards:`
+<p>Bring an ECU's SOME/IP service into SDV and expose it to an IVI app. When the coach confirms your plan, the unit is complete.</p>`};
+L.bundleupd={t:'Updating a service bundle',viz:'apexrules',cards:`
+<p>Bundles are APEX packages, so they can be updated <b>independently of a full system update</b>, through the SDV Update Manager. The update takes effect on <b>reboot</b>.</p>
+<p><b>Pre-installed APEX</b> (recommended): an older version already sits on a read-only partition. The update must: use the same package name (<code>apex_manifest.json</code>), have a <b>higher version code</b> (and the pre-installed one must not be <code>0</code>), and be <b>signed with the same key</b>.</p>
+<p><b>Brand-new APEX</b>: nothing with that name is pre-installed. Its public key must already be in <code>/&lt;partition&gt;/etc/brand_new_apex/</code>, or it's rejected. A bad package is blocked by adding its name to that partition's <code>blocklist.json</code> via a system update. Convert new APEXes to pre-installed ones in later system updates.</p>
+<p><b>Bootstrap APEXes</b> can't be updated this way: only via system updates. And SDV has <b>no tooling to detect breaking interface changes</b>: either update all machines at once, or keep changes compatible (add fields, never repurpose them).</p>`,
+quiz:[
+{q:'Pre-installed v3, you ship v3 again with a fix. Result:',o:[['Rejected: the version code must be higher',1,'Bump to 4 (or higher).'],['Installed after reboot',0,'Same version isn\'t accepted.'],['Installed immediately',0,'Updates also need a reboot.']]},
+{q:'A brand-new APEX installs only if:',o:[['Its public key is pre-installed under etc/brand_new_apex',1,'Otherwise it\'s rejected.'],['It has version code 1',0,'Version isn\'t the gate.'],['adb root is enabled',0,'Not a production path.']]},
+{q:'You change a proto field\'s meaning in an update. SDV will:',o:[['Not detect it: there\'s no compatibility tooling',1,'Keep interfaces backward compatible.'],['Refuse the update',0,'No such check exists.'],['Migrate data',0,'There\'s no automatic migration either.']]}
+]};
+
+L.umflow={t:'The Update Manager flow',viz:'umstates',cards:`
+<p>Each VM has an <b>Update Manager</b>; a system-integrator client supplies payloads and coordinates the whole vehicle. The API is VSIDL, restricted to the authorized client by authz policy.</p>
+<p><b>Flow:</b> <code>Prepare</code> (stage the payload without activating) → <code>Activate</code> (arm it for the next reboot and create a <b>user data checkpoint</b>) → reboot → verification → client calls <code>Commit</code> or <code>Rollback</code>. Status comes via <code>GetStatus</code> or <code>SubscribeToStatusUpdates</code>; progress during <code>PREPARE</code> and <code>ACTIVATE_PRE_REBOOT</code>.</p>
+<p><b>Payloads:</b> <code>SystemUpdatePayload</code> (OTA image path under <code>/data/ota_package</code>, optional offset/size/headers) or <code>ServiceBundleUpdatePayload</code> (repeated <code>apex_path</code>). <code>Suspend</code>/<code>Resume</code> apply to system updates only.</p>
+<p><b>Safety net:</b> if the boot limit is reached with no Commit or Rollback, it <b>rolls back automatically</b>: <code>boot_attempts</code> for bundle updates, the BootControl implementation for system updates (7 on Cuttlefish). A post-reboot rollback needs one more reboot. It's designed to resume its state after crashes.</p>`,
+quiz:[
+{q:'When is the user data checkpoint created?',o:[['On Activate',1,'So a rollback can restore user data.'],['On Prepare',0,'Prepare only stages.'],['On Commit',0,'Too late to protect anything.']]},
+{q:'After reboot, the client never calls Commit. Eventually:',o:[['Automatic rollback when the boot limit is hit',1,'boot_attempts / BootControl limit.'],['The update commits itself',0,'Commit is explicit.'],['Nothing: it stays pending forever',0,'The boot limit triggers rollback.']]},
+{q:'Suspend and Resume work for:',o:[['System updates only',1,'Not for APEX bundle updates.'],['Bundle updates only',0,'The reverse.'],['Both',0,'System updates only.']]}
+]};
+
+L.abupd={t:'A/B system updates',viz:'abslots',cards:`
+<p>SDV uses standard Android <b>A/B (seamless) updates</b>, configured as <b>non-virtual A/B</b>: two full partition sets, one active. An update writes the inactive slot; the next reboot switches.</p>
+${K(`lunch sdv_core_cf-aosp_current-userdebug
+m dist DIST_DIR=dist_output   # target files only
+m ota_from_target_files
+ota_from_target_files \
+    dist_output/sdv_core_cf-target_files-$USER.zip ota.zip
+# incremental:
+ota_from_target_files -i OLD-target_files.zip \
+    NEW-target_files.zip inc.zip`)}
+<p>Install through <code>update_engine</code> (debug builds have <code>update_engine_client</code>; <code>system/update_engine/scripts/update_device.py ota.zip</code>). Success is <code>UPDATE_STATUS_UPDATED_NEED_REBOOT</code> with <code>kSuccess</code>. The bootloader needs a boot control HAL; <code>bootctl</code> tests it on eng/userdebug.</p>
+<p><b>Gotcha:</b> don't run <code>m</code> on the same lunch target while a local Cuttlefish is running: the update can fail or the VM crash on reboot. OEM data partitions have their own A/B flow (<code>/oem_ab</code>).</p>`,
+quiz:[
+{q:'In SDV\'s A/B setup, the update is written to:',o:[['The inactive slot',1,'The running system is untouched.'],['The active slot',0,'That\'s why it\'s called seamless: no.'],['A snapshot (virtual A/B)',0,'SDV uses non-virtual A/B.']]},
+{q:'m dist on SDV produces:',o:[['Target files, not the OTA package',1,'Run ota_from_target_files next.'],['The OTA package',0,'Unlike AOSP, it doesn\'t.'],['Only the system image',0,'It produces target files.']]},
+{q:'update_engine reports UPDATE_STATUS_UPDATED_NEED_REBOOT. Meaning:',o:[['Success: it activates on the next reboot',1,'Then Commit or Rollback.'],['Failure',0,'That\'s the success state.'],['Already active',0,'Needs a reboot first.']]}
+]};
+
+L.c10={t:'Checkpoint: plan a fleet update',check:true,prob:'updateplan',cards:`
+<p>Plan a combined system and bundle update with a safe rollback story. When the coach confirms your plan, the unit is complete.</p>`};
+L.concall={t:'Configuration and calibration',viz:'concalflow',cards:`
+<p><b>Configuration</b> defines what the vehicle is (variants, connections, initial parameters). <b>Calibration</b> fine-tunes parameters within preconfigured ranges (sensor and actuator accuracy). The <b>ConCal</b> service serves both.</p>
+<p>A config is <b>your own protobuf message</b>, identified by a <code>ConfigId</code> = <code>service_fqin</code> + <code>config_name</code> (unique per bundle, ≤ 48 chars, e.g. <code>calibration</code>).</p>
+<p><b>At boot</b> the owning bundle calls <code>RegisterConfigMetadata</code> with the descriptor set, the <b>default</b> config and a <code>config_version</code>. The first registration persists the default; later starts get the persisted value with overrides applied. Then it reads with <code>GetConfig</code> (raw bytes → parse into its proto). It finds the server via a VSIDL client for <code>com.android.sdv.concal.ConCalRegistrationService</code>.</p>
+<p><b>Overrides</b> (<code>ConfigOverride</code>: key/value pairs as textproto or Any) apply <b>atomically</b>, only during the update process and only from services the OEM allows. You can assign, clear, add or rewrite map entries, but not remove individual map keys or list elements. Several ConCal instances can run (e.g. one per ECU); use the closest, and it fetches from the owner if needed.</p>`,
+quiz:[
+{q:'Configuration vs calibration:',o:[['What the vehicle is vs fine-tuning within ranges',1,'Variant vs sensor accuracy.'],['Two names for the same thing',0,'The docs distinguish them.'],['Build-time vs runtime only',0,'Both are served at runtime.']]},
+{q:'Second boot: what does GetConfig return?',o:[['The persisted value with any overrides applied',1,'The default is only persisted on first registration.'],['Always the default',0,'Overrides would be lost.'],['Nothing until re-registered',0,'Registration happens each start, but the persisted value wins.']]},
+{q:'Can a running bundle override another bundle\'s calibration at any time?',o:[['No: overrides come during the update process from OEM-allowed services',1,'Controlled, atomic changes.'],['Yes, with GetConfig',0,'GetConfig only reads.'],['Yes, any service can',0,'Only OEM-allowed services.']]}
+]};
+
+L.diagmgr={t:'Diagnostics',viz:'diagflow',cards:`
+<p>A tester (workshop tool, remote diagnostics) speaks <b>UDS</b> (ISO 14229-1). The OEM's <b>Diagnostics Manager</b> (usually one per ECU or VM) receives requests and delegates them to bundles through vehicle-agnostic services:</p>
+<p>• <code>DataItemService</code>: 0x22 ReadDataByIdentifier / 0x2E WriteDataByIdentifier<br>
+• <code>RoutineControlService</code>: 0x31 · <code>IoControlService</code>: 0x2F · <code>EcuResetService</code>: 0x11<br>
+• <code>SecurityAccessService</code>: 0x27 · <code>AuthenticationService</code>: 0x29 · <code>FileTransferService</code>: 0x34–0x38</p>
+<p><b>Your bundle</b> declares a <code>diagnostics_declaration</code> in its <code>.vsidl</code> (data items with <code>id</code>, <code>message_name</code>, <code>is_writable</code>; routines with start/stop/result; IO controls; events) and serves the matching services. The build generates <code>&lt;BUNDLE&gt;-diag-config.binpb</code>, listed in the APEX prebuilts and referenced by <code>diagnostics_config_path</code> in the manifest; authorization goes in <code>permissions.textproto</code>.</p>
+<p><b>Faults:</b> report diagnostic events via <code>FaultListenerService</code> (modelled on AUTOSAR's Diagnostic Event Manager). <code>DiagnosticsManagerService</code> tells bundles the current session and addresses. The OEM implements the agent itself (a <code>product_specific</code> <code>rust_binary</code>), with <code>libsdv_uds_serde_v1</code> to translate proto ↔ UDS.</p>`,
+quiz:[
+{q:'A tester sends 0x22 with your DID. Your bundle must serve:',o:[['DataItemService, with the DID declared in diagnostics_declaration',1,'0x22 is ReadDataByIdentifier.'],['RoutineControlService',0,'That\'s 0x31.'],['FaultListenerService',0,'That\'s for reporting events.']]},
+{q:'Who implements the UDS-facing Diagnostics Manager agent?',o:[['The OEM, as a product-specific Rust binary',1,'Google provides interfaces and helpers.'],['Each bundle',0,'Bundles serve the mapped services.'],['The tester',0,'The tester is the client.']]},
+{q:'Where is the generated diag config referenced?',o:[['diagnostics_config_path in sdv_service_bundles_manifest.textproto',1,'And the binpb goes in APEX prebuilts.'],['In Android.bp only',0,'The manifest references it.'],['In the VM authz policy',0,'Authz goes in permissions.textproto.']]}
+]};
+
+L.userprefs={t:'User preferences',viz:'prefsflow',cards:`
+<p>User preferences split <b>storing</b> settings (the <b>agent</b>) from <b>enforcing</b> them (your bundle). Three roles:</p>
+<p>• <b>User-controllable service</b> (your bundle, e.g. seat heater): registers its settings with <code>RegisterSettings</code> (group name, version, definitions with constraints) on <code>UserPreferencesRegistryService</code>, and implements <code>UserControllableService.RequestSettingsChange</code>: validate, apply, and return what was <b>actually applied</b> (clamped or rejected values included).<br>
+• <b>Agent:</b> persists settings per user, routes changes, handles user switching (<code>SelectUser</code>) by re-applying each user's state to every registered service.<br>
+• <b>Client/HMI:</b> <code>SubscribeToSettingsChangeAndGetSettings</code> for state, <code>RequestSettingsChange</code> to ask for changes, <code>OnSettingsChange</code> for updates.</p>
+<p><b>Setting kinds:</b> <code>SHARED</code>, <code>PER_USER</code>, <code>PASSTHROUGH</code> (the service stores it; the agent only forwards explicit changes). Users have flags <code>DRIVER</code>/<code>EPHEMERAL</code>; guests get temporary accounts.</p>
+<p><b>Schemas are public API:</b> you may add optional settings with defaults; never remove one or change its meaning, unit, type or default. For a breaking change, add a new setting and dual-write.</p>`,
+quiz:[
+{q:'A user requests 40 °C; your max is 32. RequestSettingsChange returns:',o:[['The applied value, 32 (clamped), or the current value if rejected',1,'Return what actually happened.'],['An error and nothing else',0,'It returns applied values.'],['40, to match the request',0,'That would lie to the HMI.']]},
+{q:'You want to change a setting\'s unit from °C to °F. Correct approach:',o:[['Add a new setting and keep both in sync (dual-write)',1,'Changing units is a breaking change.'],['Change the unit and bump the version',0,'Prohibited by the compatibility rules.'],['Delete the old one',0,'Removing settings is prohibited.']]},
+{q:'Who persists per-user values for PER_USER settings?',o:[['The agent',1,'Bundles enforce; the agent stores.'],['Each bundle',0,'That\'s PASSTHROUGH.'],['The HMI',0,'It only displays and requests.']]}
+]};
+
+L.c11={t:'Checkpoint: a personalized seat heater',check:true,prob:'seatprefs',cards:`
+<p>Combine calibration, user preferences and diagnostics in one bundle design. When the coach confirms it, the unit is complete.</p>`};
+L.dsarch={t:'Display Safety architecture',viz:'dsvms',cards:`
+<p>A digital cluster must show safety and regulatory elements soon after power-on, even if Android isn't up. SDV's <b>Display Safety</b> splits the job across <b>two guest VMs</b>:</p>
+<p>• <b>SDV Media</b> (the rapid boot VM) runs the <b>HAR</b>, the <b>High Availability Renderer</b>: Rust, a platform abstraction layer (graphics, camera, audio, input, vehicle signals, configuration, preferences), rendering with Impeller. It draws what must appear early and every safety/regulatory element, plus placeholders when Android is unavailable. The <b>Safety Monitor</b> also runs here: it watches vehicle state and validates that the right visual information is actually displayed.<br>
+• <b>SDV IVI</b> runs <b>DriverUI</b>, a privileged Android system app (started via <code>ClusterHomeManager</code>/Cluster2) that renders the rest of the cluster: media, calls, maps.</p>
+<p>The two outputs go to <b>separate displays</b> and are <b>composited</b> into one image; HAR controls the transparency of the Android areas. Both are checked against the same design via <b>Automotive Design for Compose</b>.</p>
+<p><b>Honest scope:</b> the toolchain targets ASIL-B goals, but the <b>reference Safety Monitor isn't ASIL-certified</b>: OEMs must customize and certify their own.</p>`,
+quiz:[
+{q:'A seatbelt warning telltale is drawn by:',o:[['HAR in SDV Media',1,'Safety and regulatory elements are excluded from DriverUI.'],['DriverUI',0,'DriverUI excludes safety elements.'],['SurfaceFlinger on IVI',0,'It composes Android output only.']]},
+{q:'Can you ship the reference Safety Monitor as-is for an ASIL-B claim?',o:[['No: it isn\'t ASIL-certified; OEMs must certify their own',1,'The docs are explicit.'],['Yes',0,'The docs say otherwise.'],['Only on QNX',0,'Platform doesn\'t change certification.']]},
+{q:'Why does HAR run in a separate, rapid-boot VM?',o:[['So safety elements appear early and survive Android being unavailable',1,'Isolation and boot speed.'],['To save memory',0,'Not the motivation.'],['Because Rust can\'t run on IVI',0,'Unrelated.']]}
+]};
+
+L.dshb={t:'Heartbeats and fallback',viz:'dsfallback',cards:`
+<p>DriverUI and HAR talk over <b>gRPC</b> (optionally TLS with client certificates); the SDV Gateway Client discovers the channel. RPCs include <code>Heartbeat</code>, <code>DocumentSwitched</code>, <code>DocumentUpdated</code>, <code>DesignTokenUpdate</code>, <code>LocaleUpdate</code>, <code>ChangeVariant</code> (proto: <code>packages/apps/Car/DriverUI/proto/driverui.proto</code>).</p>
+<p><b>The safety mechanism:</b> DriverUI sends periodic heartbeats with a timestamp. While HAR gets valid <code>HeartbeatRequest</code>s, it clears the DriverUI viewport to <b>alpha 0.0</b> so Android shows through. If heartbeats <b>stop</b>, HAR makes those areas <b>opaque and shows placeholders</b>; when they resume, it removes them.</p>
+<p><b>Integration bugs this explains:</b><br>
+• An opaque custom HAR layer over the viewport blocks DriverUI completely.<br>
+• External GL surfaces that leave alpha at <code>0x00</code> punch holes: set opaque pixels to <code>0xFF</code>.<br>
+• <code>dumpsys SurfaceFlinger</code> on IVI won't show the HAR plane: it's another VM.</p>
+<p>Design updates flow too: in dual-VM setups DriverUI fetches the latest Figma document and pushes it to HAR, keeping both in sync.</p>`,
+quiz:[
+{q:'DriverUI freezes and stops sending heartbeats. The driver sees:',o:[['Placeholders: HAR turns DriverUI areas opaque',1,'Safety elements keep rendering from HAR.'],['A frozen last frame forever',0,'HAR covers it.'],['A black cluster',0,'HAR still renders its elements.']]},
+{q:'A map overlay shows holes on the cluster. Likely cause:',o:[['A GL surface leaving alpha at 0x00 where it should be 0xFF',1,'Transparent pixels show what\'s behind.'],['Missing heartbeats',0,'That gives opaque placeholders, not holes.'],['Wrong locale',0,'Unrelated.']]},
+{q:'You look for the HAR layer with dumpsys SurfaceFlinger on IVI. Result:',o:[['Not listed: HAR renders in the SDV Media VM',1,'Different VM, different compositor.'],['Listed as the top layer',0,'Not on IVI.'],['Listed as hidden',0,'It isn\'t there at all.']]}
+]};
+
+L.chimesl={t:'Chimes',viz:'chimeq',cards:`
+<p>Warnings also need sound. The HAR app plays <b>chimes</b> through the <code>Audio</code> crate's <code>AudioManager</code> (create one; it's thread-safe). Assets map to WAV files in a JSON config, or are synthesized by a function.</p>
+<p><b>Which chime plays:</b> (1) a chime fading out keeps top priority until the fade completes; (2) then stream priority; (3) for equal priority, the most recent wins. Each queue has a cap; overflow discards the <b>lowest-priority</b> stream.</p>
+<p><b>API shape:</b> <code>play(AudioDeviceID, AssetID, StreamBehaviors, Option&lt;EventTransmitter&gt;) → StreamController</code>, with <code>pause(timeout)</code> (auto-cancel when it expires, so nothing stays paused forever), <code>resume</code>, <code>stop</code>, volume in <b>millibels</b>, spatialization (Front, RearLeft, …). Every call returns <code>Result&lt;_, AudioError&gt;</code>; nothing is <code>unsafe</code>.</p>
+<p><b>Latency and health:</b> buffers are small (the example's interruption delay is 64–128 ms and production should be lower). A device-blocked check runs when a chime is scheduled: error if a thread has queued streams and consumed no bytes for a second. <b>Safety monitoring of audio isn't part of this design</b>: you must add it.</p>`,
+quiz:[
+{q:'Two equal-priority chimes are requested, A then B. Which plays?',o:[['B, the more recent one',1,'Ties go to the latest request.'],['A, first come first served',0,'Recency wins ties.'],['Both mixed',0,'Priority picks one.']]},
+{q:'Why does pause() take a timeout?',o:[['A paused stream is cancelled when it expires: nothing stays paused forever',1,'Avoids silently lost warnings.'],['To save battery',0,'It\'s about correctness.'],['For fade-in',0,'Unrelated.']]},
+{q:'Is chime playback safety-monitored out of the box?',o:[['No: the design says safety monitoring must be implemented separately',1,'Plan it in your safety case.'],['Yes, by the Safety Monitor',0,'Not for audio per the docs.'],['Yes, by HM',0,'HM monitors bundles, not audio output.']]}
+]};
+
+L.c12={t:'Checkpoint: cluster failure analysis',check:true,prob:'dsfail',cards:`
+<p>Reason through cluster failures across both VMs. When the coach confirms your analysis, the unit is complete.</p>`};
+L.telarch={t:'Telemetry architecture',viz:'telflow',cards:`
+<p>Fleet data is expensive to upload and sensitive, so SDV telemetry processes <b>at the edge</b> and sends only what matters.</p>
+<p>• <b>Telemetry service:</b> an onboard SDV agent that collects from data sources, runs <b>metrics configurations</b>, and produces <b>metrics reports</b>. Several instances can run per vehicle (zones, ECUs), on SDV and IVI.<br>
+• <b>Client</b> (OEM, Rust, <code>libsdv_telemetry_rust_wrapper</code>): adds/removes and activates/deactivates configurations, gets report notifications and fetches reports by UUID. <b>Only one client connection at a time.</b><br>
+• <b>Metrics Configuration Generator (MCG):</b> a cloud service turning JSON into validated protobuf configs, able to infer message types from vehicle signals.<br>
+• <b>Simulator</b> (CLI) and <b>cloud simulation</b>: run a configuration on recorded or synthetic data before it ever reaches a car.</p>
+<p>A <b>campaign</b> is a set of metrics configurations created and updated from the cloud. The docs don't define the upload path: the client gets reports and the OEM ships them however it chooses.</p>`,
+quiz:[
+{q:'Two OEM apps both connect to the same Telemetry service. Problem?',o:[['Yes: only one client connection is supported at a time',1,'Funnel through one client.'],['No, it multiplexes',0,'The docs say one at a time.'],['Only on IVI',0,'It\'s a service-wide limit.']]},
+{q:'Main benefit of edge processing:',o:[['Less data uploaded: only relevant results leave the car',1,'Aggregate on board.'],['Faster CPUs',0,'Unrelated.'],['No configuration needed',0,'Configs define the processing.']]},
+{q:'Before deploying a new configuration to cars you should:',o:[['Run it in the simulator on recorded or synthetic data',1,'Catch mistakes cheaply.'],['Deploy to the whole fleet',0,'Untested configs can flood or miss data.'],['Hand-edit the protobuf',0,'Use MCG to generate and validate.']]}
+]};
+
+L.metricscfg={t:'Metrics configurations',viz:'mcfgviz',cards:`
+<p>A metrics configuration (<code>MetricsConfig</code>) says <b>what to collect, how to process it, and when to report</b>. Its parts:</p>
+<p>• <b>Data sources</b> (unique names): <b>Subscription</b> (default; optional subsampling and initial message) or <b>Getter</b> (on demand). Each source is fetched once per evaluation cycle and cached.<br>
+• <b>Triggers:</b> data (new message), periodic, and <b>conditional</b> (evaluated when a parent fires): value, rising edge, falling edge, on change, with optional <b>glitch filtering</b> (must hold for a minimum time). <b>Lifecycle</b> triggers start, stop (pause) or deactivate collection.<br>
+• <b>Aggregators:</b> mathematical (avg, min, max, sum, std-dev, delta), list (optionally a rolling window), count, passthrough; can reset after being read.<br>
+• <b>Expressions</b> in dot notation: <code>(vehicle_speed.speed_value * 3.6) &gt; 100 &amp;&amp; tire_pressure.warning == false</code>.</p>
+<p><b>Reports</b> are generated on a trigger, on activation, or as a final report when collection pauses or stops. Each carries a UUID, sequence number, timestamp, reason, and the config's UUID and version. They're held in memory until the client fetches them.</p>`,
+quiz:[
+{q:'You want an event when speed crosses 100 km/h upward, not every sample above it. Use:',o:[['A conditional trigger with rising edge',1,'Fires on the transition only.'],['A value condition',0,'Fires on every evaluation while true.'],['A periodic trigger',0,'Not tied to the crossing.']]},
+{q:'Sensor noise makes a condition flicker. Fix:',o:[['Glitch filtering: require it to hold for a minimum duration',1,'Debounces the condition.'],['Increase subsampling to 0',0,'Doesn\'t debounce.'],['A count aggregator',0,'Counts, doesn\'t filter.']]},
+{q:'Collect only while driving:',o:[['Lifecycle start/stop triggers on vehicle state DRIVING / PARKED',1,'The docs\' own example.'],['Deactivate the config manually each trip',0,'Lifecycle triggers do it.'],['A list aggregator',0,'Unrelated to when collection runs.']]}
+]};
+
+L.datasrc={t:'Feeding telemetry',viz:'srcid',cards:`
+<p>Where does the data come from?</p>
+<p>• <b>SDV pub/sub:</b> telemetry can monitor channels defined in VSIDL with <b>no extra work</b>, and fetch the latest message on demand.<br>
+• <b>SDV RPC:</b> your service must expose <code>CreateSubscription</code> (a stream, for <code>SUBSCRIPTION</code>) and/or <code>GetLatestMessage</code> (for <code>ON_DEMAND</code>).<br>
+• <b>Configurable Publisher Registry</b> publishers: apps register with the service: mainly for IVI, where SDV comms isn't available.<br>
+• <b>Built-in memory source</b> (IVI only, <code>"MemoryDataSource"</code>, on demand): <code>/proc/meminfo</code> and per-app memory.</p>
+<p><b>Identify a source</b> with <code>source_identifier</code>: the proto message name, or FQIN + <code>|</code> + unit, e.g. <code>"vm-cdc:com.google.android.sdv.pubsub.SomeService/instance1|tire-pressure"</code>. Options: <code>connection_type</code>, <code>sub_sampling_interval</code> (pub/sub subscription only), <code>fetch_last_message</code>.</p>
+<p><b>Reflection:</b> telemetry needs type metadata. SDV services don't provide it by default: enable runtime config generation of the VSIDL catalog. <code>register_reflection_metadata: true</code> works for tests but is <b>discouraged in production</b> (memory overhead).</p>`,
+quiz:[
+{q:'Your bundle already publishes TirePressure via VSIDL pub/sub. To feed telemetry you must:',o:[['Nothing extra for the channel; make sure type metadata is available',1,'Pub/sub channels are monitored as-is.'],['Implement CreateSubscription',0,'Only needed for RPC sources.'],['Register with the Publisher Registry',0,'That\'s mainly for IVI apps.']]},
+{q:'register_reflection_metadata: true in production is:',o:[['Discouraged: memory overhead; use runtime catalog config generation',1,'Test-only shortcut.'],['Required',0,'There\'s a production alternative.'],['Ignored',0,'It works, at a cost.']]},
+{q:'sub_sampling_interval works for:',o:[['Pub/sub sources with SUBSCRIPTION',1,'Not RPC, not registry publishers.'],['All sources',0,'Only pub/sub subscriptions.'],['ON_DEMAND only',0,'It throttles subscriptions.']]}
+]};
+
+L.c13={t:'Checkpoint: a harsh-braking campaign',check:true,prob:'campaign',cards:`
+<p>Design a metrics configuration end to end. When the coach confirms it, the unit is complete.</p>`};
+L.soongbp={t:'Soong and Android.bp',viz:'bpviz',cards:`
+<p>SDV bundles and agents are ordinary Soong modules. The ones you'll touch most:</p>
+${K(`rust_binary {
+    name: "com.acme.tires.Alerts",
+    srcs: ["src/main.rs"],
+    rustlibs: ["libtokio", "libprotobuf"],
+    product_specific: true,          // installs to /product
+}
+apex { name: "com.acme.tires", binaries: ["com.acme.tires.Alerts"], prebuilts: [...] }`)}
+<p><b>Partition flags:</b> <code>vendor: true</code>, <code>product_specific: true</code>, <code>system_ext_specific: true</code>; nothing means <code>/system</code>. Partition choice drives SELinux labels, which libraries you may link (VNDK/vendor rules) and update paths.</p>
+<p><b>Workflow:</b> <code>m &lt;module&gt;</code> builds one module and its deps; <code>mm</code> builds the current directory; <code>atest</code> runs tests. A test that needs vendor libs or restricted Binder calls fails in the <code>shell</code> SELinux domain: add <code>require_root: true</code> (it then runs as <code>su</code>).</p>
+<p><b>Rust proto libs</b> come from <code>rust_protobuf</code> modules (ConCal's examples use <code>min_sdk_version: "35"</code>). <code>vsidlc</code> generates the middleware glue; you write business logic.</p>`,
+quiz:[
+{q:'Your rust_binary should install to /product. Set:',o:[['product_specific: true',1,'Partition flags pick the install location.'],['vendor: true',0,'That\'s /vendor.'],['Nothing',0,'Default is /system.']]},
+{q:'An atest test fails with an SELinux denial calling a restricted Binder interface. Quick fix for a device test:',o:[['require_root: true so it runs in the su domain',1,'The SDV docs\' own advice.'],['setenforce 0 in the test',0,'Not a build-level fix.'],['Move the test to /vendor',0,'Doesn\'t change the shell domain.']]},
+{q:'m <module> builds:',o:[['That module and its dependencies',1,'Fastest targeted build.'],['The whole tree',0,'That\'s plain m.'],['Only the current directory',0,'That\'s mm.']]}
+]};
+
+L.aidlstable={t:'Stable AIDL',viz:'aidlver',cards:`
+<p>Interfaces crossing partitions or processes that update separately (HALs, agents like <code>ISomeIpStack</code>, <code>ISdvGateway</code>) use <b>stable AIDL</b>: an <code>aidl_interface</code> module with frozen, numbered versions.</p>
+${K(`aidl_interface {
+    name: "vendor.acme.tires",
+    stability: "vintf",              // usable across the system/vendor boundary
+    srcs: ["vendor/acme/tires/*.aidl"],
+    backend: { rust: { enabled: true }, ndk: { enabled: true } },
+    versions_with_info: [ { version: "1", imports: [] } ],
+}`)}
+<p><b>Workflow:</b> edit the current (unfrozen) API → <code>m vendor.acme.tires-update-api</code> refreshes the API dump → <code>m vendor.acme.tires-freeze-api</code> creates the next version under <code>aidl_api/</code>. Frozen versions <b>never change</b>.</p>
+<p><b>Compatible changes only:</b> add methods at the end, add parcelable fields (with defaults), add enum values. Never remove or reorder, never change types. Clients check the remote version (<code>getInterfaceVersion()</code>) before calling newer methods; calling one on an old server returns <code>UNKNOWN_TRANSACTION</code>.</p>`,
+quiz:[
+{q:'You need a new method in a frozen v2 interface. Do:',o:[['Add it to the current API and freeze v3',1,'Frozen versions are immutable.'],['Edit v2 in aidl_api/',0,'Frozen versions never change.'],['Replace an unused method',0,'Reordering/removing breaks compatibility.']]},
+{q:'A new client calls a v3 method on a v2 server. Result:',o:[['UNKNOWN_TRANSACTION: check getInterfaceVersion first',1,'Version-gate new calls.'],['It works',0,'The server doesn\'t have the method.'],['The server crashes',0,'It returns an error.']]},
+{q:'stability: "vintf" means:',o:[['The interface can be used across the system/vendor boundary',1,'Required for HALs.'],['It runs faster',0,'Stability is about compatibility.'],['Only Java backends',0,'Backends are separate.']]}
+]};
+
+L.vhalsel={t:'AIDL VHAL and SELinux',viz:'avcviz',cards:`
+<p><b>AIDL VHAL</b> (<code>android.hardware.automotive.vehicle.IVehicle</code>) exposes vehicle properties: <code>getAllPropConfigs</code>, <code>getValues</code>/<code>setValues</code> (batched, async callbacks), <code>subscribe</code>/<code>unsubscribe</code>. Each property has an ID, <b>areas</b> (seats, doors, wheels), access (READ/WRITE/READ_WRITE) and a <b>change mode</b>: STATIC, ON_CHANGE, CONTINUOUS (with a sample rate). In SDV, a reference <b>VHAL proxy</b> backs properties with SDV data via the gateway's data tunnel and VSIDL <code>vhal_mapping</code>.</p>
+<p><b>SELinux</b> denies by default. A denial looks like:</p>
+${K(`avc: denied { call } for scontext=u:r:my_agent:s0
+     tcontext=u:r:sdv_gateway:s0 tclass=binder permissive=0`)}
+<p>Read it as: <i>who</i> (scontext) tried <i>what</i> (permission, class) on <i>whom</i> (tcontext). Find them with <code>adb logcat | grep avc</code> or <code>adb shell dmesg | grep avc</code>. Fix with the narrowest rule in your domain's <code>.te</code> (or the provided macros, like <code>sdv_gateway_client_domain(...)</code>), label files in <code>file_contexts</code>; <code>audit2allow</code> suggests rules but over-grants. <b>neverallow</b> rules are checked at build time and can't be bypassed. <code>setenforce 0</code> on userdebug only confirms a suspicion.</p>`,
+quiz:[
+{q:'A speed property that updates continuously uses change mode:',o:[['CONTINUOUS, with a sample rate on subscribe',1,'ON_CHANGE is for discrete changes.'],['STATIC',0,'Static values never change.'],['ON_CHANGE',0,'For values that change occasionally.']]},
+{q:'In an avc denial, scontext is:',o:[['The domain that attempted the access',1,'tcontext is the target.'],['The target object',0,'That\'s tcontext.'],['The file path',0,'Paths appear elsewhere.']]},
+{q:'audit2allow output should be:',o:[['A starting point, narrowed before committing',1,'It tends to over-grant.'],['Pasted as-is',0,'Often too broad and may hit neverallow.'],['Ignored',0,'It\'s useful as a hint.']]}
+]};
+
+L.c14={t:'Checkpoint: debug a new agent',check:true,prob:'agentfix',cards:`
+<p>Bring the platform skills together on a broken integration. When the coach confirms your fix plan, the course is complete.</p>`};
+
 const P={
 suspendplan:{t:'Suspend and resume a trip logger',lang:'Plain text',fn:`Your design, step by step (power state → what the bundle does):
 `,s:`<p><code>com.acme.trip.Logger</code> subscribes to speed and GPS, keeps the current trip in memory, sends a trip summary to <code>com.acme.cloud.Uploader</code> (an RPC server in another bundle) when a trip ends, and publishes <code>TripStatus</code>. It's in an auto-start group.</p><p>Describe what it does on each relevant power state during a suspend-to-RAM and the following resume, including a cancelled suspend. Say where the in-memory trip goes, when the last RPC may happen, and how it reconnects after resume.</p>`,
@@ -3301,11 +3594,188 @@ t3: diag-session=ACTIVE         (set by a bundle on another VM)
 t4: power=SHUTDOWN_PREPARE`)}<p>Give the target state (started / created / destroyed) of every instance at each step. Then answer: at t3, diag's start fails with <code>PERMISSION_DENIED</code> and diag has <code>retries: 3</code>. What does the Orchestrator do, and what does Health Monitor see?</p>`,
 c:['States: started, created, destroyed','Apply precedence and the Undefined rule exactly'],e:[],
 h:['At t1, what is diag-session\'s value as far as R3 is concerned? And what happens to an instance with no active rule?','At t2, two rules target the comfort group. Which state wins?','At t4, R1 and R2 are false because power is no longer ON. Which rules are still active? Custom modes are global, so the diag-session set on another VM counts. For the retry question, look up which error class PERMISSION_DENIED is in.'],
-ref:`Correct answer: t1 climate=started, telemetry=started, diag=destroyed (R3 Undefined -> false; no active state -> destroyed). t2 climate=destroyed (R1 start vs R2 destroy -> destroyed wins), telemetry=started, diag=destroyed. t3 climate=destroyed, telemetry=started, diag=started (custom modes are global across VMs). t4 climate=destroyed (no active rule), telemetry=created (R4), diag=started (R3 still true). Retry: PERMISSION_DENIED is permanent -> no retry regardless of retries:3; Health Monitor sees lifecycle (intended) state started and recovery state failed. Verdict CORRECT only if all 12 states and the retry answer are right. If wrong, say which time step(s) contain errors, without giving the right values.`}
+ref:`Correct answer: t1 climate=started, telemetry=started, diag=destroyed (R3 Undefined -> false; no active state -> destroyed). t2 climate=destroyed (R1 start vs R2 destroy -> destroyed wins), telemetry=started, diag=destroyed. t3 climate=destroyed, telemetry=started, diag=started (custom modes are global across VMs). t4 climate=destroyed (no active rule), telemetry=created (R4), diag=started (R3 still true). Retry: PERMISSION_DENIED is permanent -> no retry regardless of retries:3; Health Monitor sees lifecycle (intended) state started and recovery state failed. Verdict CORRECT only if all 12 states and the retry answer are right. If wrong, say which time step(s) contain errors, without giving the right values.`},
+healthcfg:{t:'Configure a brake-wear monitor',lang:'Plain text',fn:`1. HealthConfiguration values (and why):
+
+2. QoS monitoring (which stream, thresholds, who publishes QosHeartbeat):
+
+3. Scheduling preset:
+
+4. What VmHealth shows in each scenario (a, b, c):
+`,s:`<p><code>com.acme.brakes.WearMonitor</code> subscribes to <code>WheelSpeed</code> (published every 20 ms by another bundle), runs a ~30 ms estimation per batch, and publishes a wear estimate every second. Startup loads a model file and takes up to 800 ms.</p><p>Choose its <code>HealthConfiguration</code>, QoS monitoring and scheduling preset. Then say what <code>VmHealth</code> shows when: (a) the estimation loop deadlocks but the process stays up, (b) the bundle crashes and has no recovery configured, (c) <code>WheelSpeed</code> messages arrive 80 ms apart.</p>`,
+c:['Concrete numbers with reasons','Say which VmHealth boolean flips in each scenario'],e:[],
+h:['initial_delay_ms must cover the slow startup. What about task_duration_ms?','A heartbeat task that is independent of the estimation loop would keep beating during a deadlock. Where should the heartbeat come from?','Which side publishes QosHeartbeat: the publisher of WheelSpeed or the listener?'],
+ref:`Good answer: HealthConfiguration e.g. initial_delay_ms ≥ 800 plus margin (~1000–1500), period_ms ~ 1000 (matches its work cycle) or smaller, num_periods 1–2, task_duration_ms ≥ ~30–50 (the estimation time). Key insight: the heartbeat must be tied to the work loop (published after a successful processing iteration), otherwise a deadlock in the loop wouldn't stop heartbeats. QoS: monitor WheelSpeed on the listener side: WearMonitor publishes QosHeartbeat {timestamp, data_timestamp} per received message; WheelSpeed must carry a send timestamp; qos_period_threshold_ms e.g. 30–50 (publish period 20 ms), qos_latency_threshold_ms ~30. Scheduling: NORMAL (non-safety estimation, 1 Hz output) — ELEVATED would need justification; IDLE risks starving 20 ms processing. Scenarios: (a) heartbeats stop → after period×num_periods+task_duration the instance is unhealthy → all_monitored_service_bundles_healthy = false (process alive, so all_service_bundles_alive stays true); if QoS heartbeats also stop, qos_violations_detected may be set. (b) crash without recovery config → violation on first crash → all_service_bundles_alive = false (and it's no longer healthy). (c) 80 ms > period threshold → qos_violations_detected = true. HM doesn't restart anything itself. Mark WRONG if HM is said to restart the bundle, or QoS heartbeats are published by the WheelSpeed publisher.`},
+someipplan:{t:'Bridge the door ECU',lang:'Plain text',fn:`1. Which mapping type, and the key fields (IDs → SDV names):
+
+2. Events and fire-and-forget:
+
+3. Path from the IVI app to the ECU (each hop):
+
+4. Permissions, SELinux, network and security points:
+`,s:`<p>A body ECU offers SOME/IP service <code>0x2100</code> v1.0, instance <code>0x0001</code>: method <code>Lock</code> (ID <code>0x0001</code>, request/response), event <code>DoorState</code> (event <code>0x8001</code>, group 1), and fire-and-forget method <code>Chirp</code> (ID <code>0x0010</code>). A privileged IVI app must show door state and offer a lock button.</p><p>Plan the mapping and the whole path.</p>`,
+c:['Name the mapping option and fields','Handle the fire-and-forget method correctly','Cover IVI permissions and transport security'],e:[],
+h:['Raw ECU service into SDV, or SDV type out to SOME/IP?','Chirp has no response at all. How does SDV trigger a method with no RPC equivalent?','The app is on IVI: which client API, which Android permissions, and what about TLS?'],
+ref:`Good plan: someip_service_mapping (ECU service into SDV) for service 0x2100, version_major 1, version_minor 0, instance 0x0001 (instance key ≠ 0) with sdv_service_unit_parameterization / sdv_topic_parameterization; offered_interface: sdv_unit_type for the RPC, service_unit (channel name) e.g. "door_control_unit", method procedure Lock → method_id 0x0001; offered_event: group_id 1, event_id 0x8001, simple_event with sdv_unit_type, topic e.g. "door-state" with capacity, message_translation_mode REFLECTION. Chirp is fire-and-forget: no SDV RPC equivalent → publication mapping with someip_ff_methods: true and fire_and_forget_method {service_id 0x2100, instance 0x0001, version, method_id 0x0010} under topic_mapping; publishing to that topic triggers it. Path: IVI app → SdvGatewayClient (Java→JNI→C API/ISdvGateway) → SDV comms (RPC over SDV-RPC VLAN / pub-sub) → SOME/IP broker agent (RTTI from VSIDL catalog provider) → ISomeIpStack implementation → network → ECU; events flow back the same way. Points: privileged app with privapp-permissions, INTERNET + CONNECTIVITY_USE_RESTRICTED_NETWORKS for RPC; authz policies for the client on the broker's units; TLS only when Boot Mode LOCKED; stack config SD multicast/UDP; production stack, not the vsomeip reference. Mark WRONG if Chirp is mapped as a normal RPC, or the app talks to ISomeIpStack directly.`},
+updateplan:{t:'Ship a bundle fix safely',lang:'Plain text',fn:`1. Package checks before shipping:
+
+2. Update Manager call sequence and what each does:
+
+3. Verification and Commit/Rollback criteria:
+
+4. Fleet and compatibility risks:
+`,s:`<p><code>com.acme.tires.Alerts</code> is pre-installed at version code 12 on <code>/product</code>. You fixed a bug and also added a new field to its published <code>TireAlert</code> proto. A second bundle on another VM, <code>com.acme.cluster.Display</code>, subscribes to <code>TireAlert</code> and will be updated in the same campaign.</p><p>Plan the update end to end.</p>`,
+c:['Version and signing rules','The full RPC sequence','When to commit vs roll back, and what happens if the client crashes'],e:[],
+h:['What must the new version code and key be, relative to the pre-installed APEX?','Prepare, Activate, reboot, then what? What does Activate create?','Two VMs updated at different times: what if the subscriber sees the new message before (or after) it\'s updated?'],
+ref:`Good plan: same package name in apex_manifest.json; version code > 12 (e.g. 13); signed with the same key pair as the pre-installed APEX; not a bootstrap APEX. Sequence (per VM Update Manager, by the integrator's client): Prepare(ServiceBundleUpdatePayload{apex_path}) → watch status/progress (SubscribeToStatusUpdates/GetStatus) → Activate (arms for next reboot, creates user data checkpoint) → reboot → verification → Commit if health is good (e.g. VmHealth healthy, bundle started, smoke checks), else Rollback (post-reboot rollback needs another reboot). Safety: boot_attempts limit → automatic rollback if neither Commit nor Rollback; Update Manager resumes after crashes. Compatibility: SDV has no tooling to detect breaking changes; adding a new optional proto field is backward compatible (old subscriber ignores unknown field; new subscriber must handle absence); never renumber/repurpose fields; either update all VMs together or ensure compatibility in both orders. Coordinate across VMs via the client (Update Manager is per VM). Mark WRONG if same version code is reused, a different signing key is used, no reboot is mentioned, or Commit is assumed automatic.`},
+seatprefs:{t:'Design the seat heater bundle',lang:'Plain text',fn:`1. ConCal: config name(s), contents, registration and reading:
+
+2. User preferences: settings, kind, constraints, RequestSettingsChange behaviour:
+
+3. Diagnostics: what you expose and how:
+
+4. Driver switch and schema evolution:
+`,s:`<p><code>com.acme.seats.Heater</code> controls heater levels 0–3 for each front seat. The maximum allowed level depends on the vehicle variant (some markets cap it at 2) and the element's resistance varies per car and is measured at the factory. Each driver has their own preferred level per seat. Workshops must read the element temperature and run a self-test.</p><p>Design how the bundle uses ConCal, User Preferences and Diagnostics.</p>`,
+c:['Separate configuration from calibration','Pick SettingKind and constraints','Name the UDS services you serve'],e:[],
+h:['Which value is "what the car is", and which is "fine-tuning within a range"?','A driver chose 3 but this variant allows only 2. Where is that enforced, and what does RequestSettingsChange return?','Reading a temperature and running a self-test map to which UDS services?'],
+ref:`Good design: ConCal: config e.g. "shared"/"variant" (configuration: max_level per market variant) and "calibration" (element resistance / heating curve per car), own proto; at boot RegisterConfigMetadata(config_id{service_fqin, config_name}, descriptor_set, default, config_version) then GetConfig and parse; values changed only via OEM-allowed overrides during update/production process. User preferences: RegisterSettings group e.g. "SEAT_HEATER" version "1.0" with PER_USER int32 settings driver_level and passenger_level (or per seat group), constraints min 0 max 3 step 1 (or the cap reflected; enforcement happens in the bundle anyway); implement UserControllableService.RequestSettingsChange: clamp to variant max from ConCal and return the applied value (e.g. 2 when 3 requested), FactoryReset → defaults then UpdateSettings. Driver switch: agent's SelectUser re-applies the new user's persistent state by calling the bundle. Schema evolution: only add optional settings with defaults; never change meaning/unit/type/default; dual-write for breaking changes. Diagnostics: diagnostics_declaration with DataItem (temperature, is_writable false) served by DataItemService (0x22), Routine self-test (start/stop/result) via RoutineControlService (0x31), optionally FaultListenerService events for heater faults; generated -diag-config.binpb in APEX prebuilts, diagnostics_config_path in manifest, permissions.textproto. Mark WRONG if the per-car resistance is a user preference, the agent is said to enforce limits, or diagnostics are exposed as ad-hoc RPCs without the declaration.`},
+dsfail:{t:'What does the driver see?',lang:'Plain text',fn:`(a)
+
+(b)
+
+(c)
+
+(d)
+`,s:`<p>For each case, say what appears on the cluster, which component is responsible, and how you'd investigate:</p><p>(a) The IVI VM is still booting 2 s after ignition.<br>(b) DriverUI's main thread deadlocks; the process stays alive.<br>(c) After a vendor added a speed-limit overlay rendered by an external GL surface, black squares appear in the map area.<br>(d) A low-fuel chime and a seatbelt chime are requested at the same priority; the seatbelt one was requested later.</p>`,
+c:['Name the VM and component in each case','Give one concrete investigation step each'],e:[],
+h:['Which VM boots fast, and what does HAR show where Android isn\'t ready?','A deadlock stops which periodic message?','Black or see-through squares: what does alpha 0x00 mean in a composited layer? For (d), how are equal priorities resolved?'],
+ref:`(a) HAR in SDV Media (rapid boot VM) renders early/safety/regulatory elements and placeholders in DriverUI areas because no heartbeats yet; DriverUI area becomes transparent once heartbeats start. Investigate: HAR logs/tracing on Media VM, IVI boot timing, whether DriverUI (privileged cluster app via ClusterHomeManager) started. (b) Heartbeats stop → HAR makes DriverUI areas opaque with placeholders; safety elements unaffected (HAR). Investigate: DriverUI ANR/traces on IVI, gRPC Heartbeat timestamps, HAR logs showing heartbeat loss. (c) External GL surface writes alpha 0x00 for opaque pixels → holes through which the layer behind shows (appears black/see-through); fix: set alpha 0xFF for opaque pixels; also check no opaque custom HAR layer over viewport (that would block everything instead). Note dumpsys SurfaceFlinger on IVI won't show the HAR plane. (d) Same priority → most recent wins: seatbelt plays (unless the other is in fade-out, which keeps priority until done); queue cap discards lowest priority on overflow; audio safety monitoring must be added separately. Mark WRONG if DriverUI is said to render safety telltales, or if (b) results in a frozen/black cluster with no placeholders.`},
+campaign:{t:'Detect harsh braking',lang:'Plain text',fn:`1. Data sources (identifier, connection type, subsampling):
+
+2. Triggers (lifecycle, conditional, glitch filter):
+
+3. Aggregators and the report contents:
+
+4. Validation and rollout:
+`,s:`<p>Product wants to know how often drivers brake harshly: deceleration stronger than 6 m/s² for at least 200 ms, only while driving, with the speed before braking and the GPS area. A <code>com.acme.dyn.Motion</code> bundle publishes <code>Acceleration</code> at 100 Hz over SDV pub/sub; vehicle state is available as a topic. They want one report per trip, plus an immediate report for very hard braking (&gt; 9 m/s²).</p><p>Design the metrics configuration.</p>`,
+c:['Name every trigger type you use','Say how noise and data volume are controlled','Explain how you\'d test it before deploying'],e:[],
+h:['100 Hz is a lot. What limits the rate, and does it risk missing a 200 ms event?','"At least 200 ms" is a hold duration. Which feature is that? And "one report per trip"?','What must the Motion bundle provide so telemetry understands Acceleration?'],
+ref:`Good design: sources: Acceleration via SDV pub/sub SUBSCRIPTION, source_identifier = proto message name or "vm:pkg.Service/instance|topic"; optional sub_sampling_interval e.g. 20–50 ms (keeps ≥4 samples per 200 ms window; don't subsample so much you miss events); vehicle state topic; speed source (SUBSCRIPTION or ON_DEMAND/fetch_last_message); GPS on demand. Ensure reflection/type metadata: runtime VSIDL catalog config generation (not register_reflection_metadata in production). Triggers: lifecycle start when vehicle_state → DRIVING, stop when → PARKED (final report generated on stop = one per trip); data trigger on Acceleration; conditional trigger with value/rising-edge on decel > 6 (e.g. acceleration.longitudinal < -6) with glitch filter 200 ms; second conditional (rising edge) for > 9 generating an immediate report. Aggregators: count of harsh events, max decel, list (bounded rolling window) of event snapshots with speed-before and coarse GPS (privacy: round/truncate location), passthrough as needed; reset after report. Reports include UUID, seq, reason, config UUID/version. Validation: author JSON in MCG (validates, infers types), run telemetry simulator/cloud simulation with recorded drives, then staged rollout; only one telemetry client connection, so integrate via the OEM client; activate via client API, deactivate_metrics_config to stop. Mark WRONG if there's no debounce/hold duration, if every sample is uploaded raw, or lifecycle per-trip reporting is missing.`},
+agentfix:{t:'Why won\'t the tire agent work?',lang:'Plain text',fn:`1. Problem 1 (cause and fix):
+
+2. Problem 2:
+
+3. Problem 3:
+
+4. Problem 4:
+`,s:`<p>A colleague added a native IVI service that reads tire data from SDV through the gateway and serves it to apps via a new stable AIDL interface <code>vendor.acme.tires</code> (frozen at v1). They report:</p><p>1. The device test, run with <code>atest</code>, fails with an avc denial calling the gateway.<br>2. In the running build: <code>avc: denied { call } for scontext=u:r:acme_tires:s0 tcontext=u:r:sdv_gateway:s0 tclass=binder</code>.<br>3. Cross-VM calls time out even after fixing (2).<br>4. They added a method to <code>vendor.acme.tires</code> by editing <code>aidl_api/vendor.acme.tires/1/</code>, and old clients now crash.</p><p>Explain each cause and the fix.</p>`,
+c:['One cause and one concrete fix per problem','No blanket permissive mode as a fix'],e:[],
+h:['Which SELinux domain do atest device tests run in, and what does the SDV doc suggest?','The gateway docs give a macro for client domains. And for the init service?','Frozen versions are immutable. What\'s the right way to add a method, and how do clients avoid calling it on old servers?'],
+ref:`(1) atest runs the test in the shell domain, which can't call arbitrary Binder interfaces or use vendor libs → add require_root: true to the test module (runs as su), or test differently; don't setenforce 0. (2) The service's domain acme_tires lacks gateway client permissions → in its .te use init_daemon_domain(acme_tires) and sdv_gateway_client_domain(acme_tires) (narrow, provided macros) rather than audit2allow blanket rules; label the binary in file_contexts. (3) Native gateway client init service must have group inet (required for communication between SDV VMs) and start after sdv_gateway (e.g. class core, user vendor_gateway_client, disabled/oneshot per docs pattern); also check authz policies on the SDV side and TLS/boot mode consistency. (4) Never edit frozen versions: revert v1, add the method to the current API, run m vendor.acme.tires-update-api then -freeze-api to create v2; add methods only at the end; clients check getInterfaceVersion() and avoid calling new methods on v1 servers (UNKNOWN_TRANSACTION). Mark WRONG if permissive mode is the fix for (1)/(2) or editing the frozen dump is accepted.`}
 };
 
 
 const FR={
+hmflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('b1','Bundle A','heartbeats'),B('b2','Bundle B','QoS heartbeats'),B('ag','Agents','linkToDeath')],[B('or','Orchestrator','recovery state')],[B('hm','Health Monitor','per VM')],[B('vh','VmHealth','3 booleans'),B('ls','Listener','OEM decides')]];
+ return [{cols,hi:{b1:'act',b2:'act',ag:'act'},note:'Inputs: aliveness heartbeats, QoS heartbeats, and agent deaths via Binder.',stat:'inputs'},
+ {cols,hi:{or:'act'},note:'Recovery state of crashed instances comes from the Orchestrator\'s recovery configuration. HM watches; it doesn\'t restart.',stat:'recovery'},
+ {cols,hi:{hm:'act'},note:'HM evaluates everything once per report period (100 ms recommended).',stat:'evaluate'},
+ {cols,hi:{vh:'ok'},tags:{vh:'published'},note:'It publishes VmHealth: healthy? alive? QoS violations?',stat:'report'},
+ {cols,hi:{ls:'ok'},note:'The listener chooses the action: diagnostics, VM restart, telemetry, pause an update. No automatic escalation is defined.',stat:'act'}]},
+hbtimeline(){const init=300,per=100,np=2,td=50,F=[];const lim=per*np+td;
+ const beats=[200,300,400,500,1100];const N=13;const cells=range(N,k=>k*100);
+ const hi=(bad,upTo)=>{const h={};beats.filter(b=>b<=upTo).forEach(b=>h[b/100]='ok');if(bad!=null)h[bad]='bad';return h};
+ F.push({rows:[{label:'ms',cells}],note:`initial_delay ${init} ms; after that the limit is ${per} × ${np} + ${td} = ${lim} ms since the last heartbeat.`,stat:`limit ${lim}`});
+ F.push({rows:[{label:'ms',cells,hi:Object.assign(hi(null,200),{3:'copy'})}],note:`First heartbeat at 200 ms, within the ${init} ms initial delay.`,stat:'start'});
+ F.push({rows:[{label:'ms',cells,hi:hi(null,500)}],note:'Regular heartbeats every 100 ms.',stat:'healthy'});
+ F.push({rows:[{label:'ms',cells,hi:hi(7,500)}],note:`Then silence. At 500 + ${lim} = ${500+lim} ms the instance becomes unhealthy (marked in the 700 slot).`,stat:'unhealthy'});
+ F.push({rows:[{label:'ms',cells,hi:hi(null,1100)}],note:'A heartbeat at 1100 ms: healthy again in the next report.',stat:'recovered'});return F},
+qospresets(){const code=['# /product/etc/lifecycle_config.textproto (OEM)','NORMAL    SCHED_OTHER  nice   0   most services','ELEVATED  SCHED_OTHER  nice -10   core infrastructure','IDLE      SCHED_OTHER  nice  19   background analytics','','# scheduling_config.textproto (your APEX)','scheduling_preset_name: "ELEVATED"'];
+ return [{code,hi:{0:'act'},note:'The OEM defines presets in the product partition.'},
+ {code,hi:{1:'act',2:'act',3:'act'},note:'Each preset is a nice value for the main thread. Lower nice = more CPU share.'},
+ {code,hi:{6:'act'},note:'Your bundle only names a preset. The OEM can downgrade it before signing the APEX.'},
+ {code,hi:{6:'ok'},note:'The Lifecycle Manager applies the nice value with setpriority before the SELinux transition. Thread-level settings are metadata unless the bundle is privileged.'}]},
+someipflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('sb','Service bundle','SDV comms')],[B('br','SOME/IP broker','RTTI')],[B('st','ISomeIpStack','wire protocol')],[B('ecu','ECU','AUTOSAR')]];
+ return [{cols,hi:{sb:'act'},note:'A bundle calls an RPC or subscribes to a topic like any SDV service.',stat:'SDV side'},
+ {cols,hi:{br:'act'},tags:{br:'catalog'},note:'The broker looks up the mapping and types from the VSIDL catalog provider and translates proto ↔ SOME/IP.',stat:'translate'},
+ {cols,hi:{st:'act'},note:'The stack handles discovery and framing. Payloads stay opaque blobs here.',stat:'transport'},
+ {cols,hi:{ecu:'ok'},note:'The ECU sees a normal SOME/IP client. Events flow back the same way.',stat:'ECU'}]},
+someipmapviz(){const code=['someip_service_mapping {','  someip_service_id: 0x1001  version_major: 1','  instance { instance_id: 1','    sdv_service_unit_parameterization { key: "unit" value: "speed_sensor_unit" }','    sdv_topic_parameterization { key: "t" value { topic: "speed-topic" capacity: 10 } } }','  instance_impl { offered_event {','    group_id: 1  event_id: 0x8001','    simple_event { service_unit: "unit"  topic: "t" } } }','}'];
+ return [{code,hi:{1:'act'},note:'The ECU\'s service ID and major version.'},
+ {code,hi:{2:'act',3:'act',4:'act'},note:'Per instance ID, name the SDV service unit and topic (with queue capacity). Keys are referenced below.'},
+ {code,hi:{6:'act'},note:'The SOME/IP event and its event group.'},
+ {code,hi:{7:'ok'},note:'…become an SDV publication on "speed-topic". Field and type details are simplified here; see the AOSP page for full syntax.'}]},
+gatewayflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('app','Privileged app','SdvGatewayClient')],[B('jni','JNI → C API','libsdvgatewayclient')],[B('gw','SDV Gateway','ISdvGateway')],[B('svc','SDV service','other VM')]];
+ return [{cols,hi:{app:'act'},note:'A privileged IVI app uses the Java client.',stat:'app'},
+ {cols,hi:{jni:'act'},note:'Calls go through JNI to the C API. Native services (like a VHAL) can use the C API or ISdvGateway directly.',stat:'native'},
+ {cols,hi:{gw:'act'},tags:{gw:'TLS if LOCKED'},note:'The gateway does discovery, RPC and pub/sub. RPC uses the SDV-RPC VLAN.',stat:'gateway'},
+ {cols,hi:{svc:'ok'},note:'The SDV service answers. Authorization policies still apply on the SDV side.',stat:'service'}]},
+apexrules(){const code=['apex_manifest.json  name: "com.acme.tires.Alerts"   (same)','version: 13   > pre-installed 12   (pre-installed ≠ 0)','signing key: same pair as pre-installed','','brand-new APEX?  key in /<part>/etc/brand_new_apex/','blocked?        name in blocklist.json','','takes effect: after reboot'];
+ return [{code,hi:{0:'act'},note:'The package name must match the pre-installed APEX.'},{code,hi:{1:'act'},note:'Version code must go up.'},{code,hi:{2:'act'},note:'Same key pair, or it\'s rejected.'},{code,hi:{4:'act',5:'act'},note:'Brand-new packages need a pre-installed public key, and can be blocklisted by a system update.'},{code,hi:{7:'ok'},note:'Nothing changes until reboot.'}]},
+umstates(){const S=['READY','PREPARE','ACTIVATE','reboot','verify','COMMIT'];const row=hi=>({label:'state',cells:S,hi});
+ return [{rows:[row({0:'act'})],note:'Idle. The integrator\'s client has a payload.',stat:''},
+ {rows:[row({1:'act'})],note:'Prepare: stage the payload. Nothing is active yet. Rollback here just cancels.',stat:'Prepare'},
+ {rows:[row({2:'act'})],note:'Activate: arm for the next boot and create a user data checkpoint.',stat:'Activate'},
+ {rows:[row({3:'act'})],note:'Reboot into the new version. A boot counter starts.',stat:'boot'},
+ {rows:[row({4:'act'})],note:'Verify: health, smoke tests. The client decides.',stat:'verify'},
+ {rows:[row({5:'ok'})],note:'Commit makes it permanent. Rollback (or hitting the boot limit) restores the previous state; a post-reboot rollback needs one more reboot.',stat:'Commit'}]},
+abslots(){const row=(a,b)=>[{label:'slot A',cells:[a]},{label:'slot B',cells:[b]}];
+ return [{rows:row('active v1','v1'),note:'Two full partition sets. A is running.',stat:''},
+ {rows:row('active v1','writing v2…').map((r,i)=>i?Object.assign(r,{hi:{0:'act'}}):r),note:'update_engine writes v2 into the inactive slot B while the car keeps running.',stat:'install'},
+ {rows:row('v1','v2 (next boot)').map((r,i)=>i?Object.assign(r,{hi:{0:'copy'}}):r),note:'UPDATED_NEED_REBOOT: slot B is marked for the next boot.',stat:'armed'},
+ {rows:row('v1 (fallback)','active v2').map((r,i)=>i?Object.assign(r,{hi:{0:'ok'}}):r),note:'Reboot switches slots. If B fails to boot enough times, the bootloader falls back to A.',stat:'switched'}]},
+concalflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('b','Your bundle','owns the config')],[B('c','ConCal server','closest instance')],[B('p','Persisted value','+ overrides')]];
+ return [{cols,hi:{b:'act',c:'act'},tags:{c:'RegisterConfigMetadata'},note:'At boot: register the descriptor, default and version.',stat:'register'},
+ {cols,hi:{p:'act'},note:'First boot persists the default. Later boots keep the persisted value.',stat:'persist'},
+ {cols,hi:{b:'ok'},tags:{b:'GetConfig'},note:'Read raw bytes and parse into your proto.',stat:'read'},
+ {cols,hi:{p:'copy'},tags:{p:'ConfigOverride'},note:'During an update, OEM-allowed services apply overrides atomically. Next read sees them.',stat:'override'}]},
+diagflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('t','Tester','UDS')],[B('dm','Diagnostics Manager','OEM agent')],[B('svc','DataItemService','0x22 / 0x2E'),B('rc','RoutineControl','0x31')],[B('b','Your bundle','declared IDs')]];
+ return [{cols,hi:{t:'act'},note:'The tester sends 0x22 ReadDataByIdentifier with a DID.',stat:'request'},
+ {cols,hi:{dm:'act'},note:'The OEM\'s Diagnostics Manager decodes UDS (helped by libsdv_uds_serde_v1) and finds the owner of that ID.',stat:'route'},
+ {cols,hi:{svc:'act'},note:'It calls DataItemService on the bundle that declared the data item.',stat:'delegate'},
+ {cols,hi:{b:'ok'},note:'The bundle answers in proto; the manager encodes the UDS response.',stat:'answer'}]},
+prefsflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('h','HMI client')],[B('a','Prefs agent','stores per user')],[B('s','Seat bundle','enforces')]];
+ return [{cols,hi:{h:'act'},tags:{h:'RequestSettingsChange'},note:'The driver asks for level 3.',stat:'request'},
+ {cols,hi:{a:'act'},note:'The agent routes it to the service that registered that group.',stat:'route'},
+ {cols,hi:{s:'act'},tags:{s:'clamp to 2'},note:'The bundle validates against its limits and applies 2. It returns the applied value.',stat:'apply'},
+ {cols,hi:{a:'ok',h:'ok'},tags:{h:'OnSettingsChange'},note:'The agent persists 2 for this user and notifies subscribers. The HMI shows what really happened.',stat:'notify'}]},
+dsvms(){const B=(id,b,s)=>({id,b,s});const cols=[[B('har','HAR','SDV Media'),B('sm','Safety Monitor','SDV Media')],[B('comp','Composited','one image')],[B('dui','DriverUI','SDV IVI')]];
+ return [{cols,hi:{har:'act'},note:'The rapid boot VM starts first: HAR draws safety and regulatory elements.',stat:'boot'},
+ {cols,hi:{sm:'act'},note:'The Safety Monitor checks that what\'s shown matches vehicle state. Reference version: not ASIL-certified.',stat:'monitor'},
+ {cols,hi:{dui:'act'},note:'Later, Android in the IVI VM starts DriverUI for maps, media and calls.',stat:'IVI'},
+ {cols,hi:{comp:'ok'},note:'Two displays, composited as one. HAR controls where Android is visible.',stat:'compose'}]},
+dsfallback(){const row=(hb,area)=>[{label:'heartbeat',cells:hb},{label:'DriverUI area',cells:[area]}];
+ return [{rows:row(['✓','✓','✓']).map((r,i)=>i?Object.assign(r,{hi:{0:'ok'}}):Object.assign(r,{hi:{0:'ok',1:'ok',2:'ok'}})),note:'Valid heartbeats: HAR clears the viewport to alpha 0. Android shows through.',stat:'transparent'},
+ {rows:row(['✓','✓','✗']).map((r,i)=>i?r:Object.assign(r,{hi:{2:'bad'}})),note:'A heartbeat is missed.',stat:'missing'},
+ {rows:row(['✓','✗','✗']).map((r,i)=>i?Object.assign(r,{cells:['opaque + placeholder'],hi:{0:'bad'}}):Object.assign(r,{hi:{1:'bad',2:'bad'}})),note:'Heartbeats stopped: HAR makes DriverUI areas opaque and draws placeholders.',stat:'fallback'},
+ {rows:row(['✗','✓','✓']).map((r,i)=>i?Object.assign(r,{cells:['transparent'],hi:{0:'ok'}}):Object.assign(r,{hi:{1:'ok',2:'ok'}})),note:'Heartbeats resume: placeholders removed, Android visible again.',stat:'recovered'}]},
+chimeq(){const row=(q,hi)=>[{label:'queue',cells:q,hi}];
+ return [{rows:row(['fuel·P2']),note:'Low-fuel chime queued at priority 2.',stat:''},
+ {rows:row(['fuel·P2','belt·P2'],{1:'act'}),note:'Seatbelt chime, same priority, requested later: it wins the tie.',stat:'recency'},
+ {rows:row(['door·P3','fuel·P2','belt·P2'],{0:'act'}),note:'A higher-priority chime arrives and plays first.',stat:'priority'},
+ {rows:row(['door·P3','belt·P2','fuel·P2→dropped'],{2:'bad'}),note:'Queue cap reached: the lowest-priority stream is discarded.',stat:'cap'}]},
+telflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('src','Data sources','pub/sub, RPC, registry')],[B('ts','Telemetry service','edge processing')],[B('cl','OEM client','one connection')],[B('cloud','Cloud','MCG, simulation')]];
+ return [{cols,hi:{cloud:'act'},note:'Configs are authored in JSON, validated by MCG, and simulated.',stat:'author'},
+ {cols,hi:{cl:'act',ts:'act'},note:'The OEM client adds and activates them on the vehicle.',stat:'activate'},
+ {cols,hi:{src:'act',ts:'act'},note:'The service collects from sources, evaluates triggers and aggregates on board.',stat:'process'},
+ {cols,hi:{cl:'ok'},tags:{cl:'report ready'},note:'Reports wait in memory; the client is notified and fetches them by UUID.',stat:'report'},
+ {cols,hi:{cloud:'ok'},note:'The OEM ships reports upstream with its own mechanism: much less data than raw signals.',stat:'upload'}]},
+mcfgviz(){const code=['source accel:  SUBSCRIPTION  sub_sampling 20 ms','source state:  SUBSCRIPTION','start trigger: state.value == DRIVING   (on change)','stop trigger:  state.value == PARKED    → final report','cond trigger:  accel.x < -6   glitch filter 200 ms','  aggregate:   count += 1, max(-accel.x)','cond trigger:  accel.x < -9   rising edge → report now'];
+ return [{code,hi:{0:'act',1:'act'},note:'Sources: subscribe, with subsampling to bound the rate.'},
+ {code,hi:{2:'act',3:'act'},note:'Lifecycle triggers: collect only while driving. Stopping produces a final report: one per trip.'},
+ {code,hi:{4:'act',5:'act'},note:'A conditional trigger with a glitch filter: deceleration must hold for 200 ms.'},
+ {code,hi:{6:'ok'},note:'A second condition reports immediately for very hard braking. (Simplified notation, not literal MCG JSON.)'}]},
+srcid(){const code=['"vm-cdc:com.google.android.sdv.pubsub.SomeService/instance1|tire-pressure"','  vm-cdc                                   VM name','  com.google.android.sdv.pubsub            package','  SomeService/instance1                    service / instance','  |tire-pressure                           service unit'];
+ return code.slice(1).map((_,i)=>({code,hi:{0:'copy',[i+1]:'act'},note:['The VM that hosts the service.','The VSIDL package.','Service and instance: together with VM and package, the FQIN.','After the pipe: the unit (topic or channel) to read.'][i]}))},
+bpviz(){const code=['rust_binary {','  name: "com.acme.tires.Alerts",','  srcs: ["src/main.rs"],','  rustlibs: ["libtokio", "libprotobuf"],','  product_specific: true,','}'];
+ return [{code,hi:{0:'act'},note:'A Rust executable module.'},{code,hi:{1:'act'},note:'The module name: what you pass to m.'},{code,hi:{3:'act'},note:'Rust library dependencies, also Soong modules.'},{code,hi:{4:'ok'},note:'Install to /product. This also affects SELinux labels and update paths.'}]},
+aidlver(){const row=(c,hi)=>[{label:'versions',cells:c,hi}];
+ return [{rows:row(['v1 frozen','current']),note:'v1 is frozen in aidl_api/. You edit the current API.',stat:''},
+ {rows:row(['v1 frozen','current + getPressureAll()'],{1:'act'}),note:'Add a method at the end. update-api refreshes the dump.',stat:'edit'},
+ {rows:row(['v1 frozen','v2 frozen','current'],{1:'ok'}),note:'freeze-api creates v2. v1 stays exactly as it was.',stat:'freeze'},
+ {rows:row(['v1 server','v2 client'],{0:'bad'}),note:'A v2 client must check getInterfaceVersion(): on a v1 server, the new method returns UNKNOWN_TRANSACTION.',stat:'compat'}]},
+avcviz(){const code=['avc: denied { call }','  scontext=u:r:my_agent:s0','  tcontext=u:r:sdv_gateway:s0','  tclass=binder  permissive=0'];
+ return [{code,hi:{0:'act'},note:'What was denied: the call permission.'},{code,hi:{1:'act'},note:'Who tried: the my_agent domain.'},{code,hi:{2:'act'},note:'On whom: the sdv_gateway domain.'},{code,hi:{3:'act'},note:'Object class binder; enforcing mode. Fix with the narrowest rule or macro for my_agent.'}]},
 vpmflow(){const F=[];const row=(hi)=>({label:'flow',cells:['OEM PM','VPM agent','SDV agents','bundles','VPM agent','OEM PM'],hi});
  F.push({rows:[row({0:'act'})],note:'The OEM\'s power management service decides: suspend.',stat:''});
  F.push({rows:[row({1:'act'})],note:'The VPM agent receives the command.',stat:''});
@@ -3814,7 +4284,28 @@ recovery:[
 ['Binder death notification','A callback (linkToDeath) that fires when the process on the other side of a Binder connection dies.'],
 ['Health Monitor','The agent tracking instance health. It receives each instance\'s intended state and recovery state from the Orchestrator.']],
 c3:[
-['Timeline evaluation','Re-run every rule after each mode change, apply precedence, and apply "no rule means destroyed".']]
+['Timeline evaluation','Re-run every rule after each mode change, apply precedence, and apply "no rule means destroyed".']],
+hmbasics:[['VmHealth','The per-VM report: all monitored bundles healthy, all alive, QoS violations detected.'],['linkToDeath','Binder notification when the remote process dies.']],
+heartbeats:[['ServiceHeartbeat','The aliveness message an instance publishes, with a timestamp.'],['HealthConfiguration','initial_delay_ms, period_ms, num_periods, task_duration_ms.']],
+qosmon:[['QosHeartbeat','Published by a listener per received message, with its own and the data\'s timestamps.'],['Nice value','Linux CPU weight for SCHED_OTHER: −20 (most) to 19 (least).']],
+someipbasics:[['SOME/IP','Scalable service-Oriented MiddlewarE over IP: the AUTOSAR service protocol.'],['vsomeip','COVESA\'s open-source SOME/IP implementation.']],
+someipmap:[['Event group','A set of SOME/IP events subscribed to together.'],['Fire and forget','A SOME/IP method call with no response.']],
+gatewayl:[['ISdvGateway','The AIDL API IVI clients use to reach SDV services.'],['Data tunnel','Gateway pub/sub path, used by the reference VHAL proxy.']],
+bundleupd:[['Pre-installed APEX','An APEX with an older version on a read-only partition; updates must match name and key.'],['Bootstrap APEX','Needed early in boot; only updatable through system updates.']],
+umflow:[['User data checkpoint','A restore point for /data taken on Activate, used by rollback.'],['boot_attempts','How many boots a bundle update gets before automatic rollback.']],
+abupd:[['A/B update','Writing the inactive partition slot and switching on reboot.'],['Target files','The build output zip that OTA packages are generated from.']],
+concall:[['ConfigId','service_fqin plus config_name: the key of a configuration.'],['ConfigOverride','Atomic key/value changes applied to a config by an allowed service.']],
+diagmgr:[['UDS','Unified Diagnostic Services, ISO 14229: the tester protocol.'],['DID','Data identifier read or written with UDS 0x22 / 0x2E.']],
+userprefs:[['SettingKind','SHARED, PER_USER or PASSTHROUGH: who owns and stores the value.'],['Dual-write','Keeping an old and a new setting in sync during a breaking change.']],
+dsarch:[['HAR','High Availability Renderer: the Rust renderer for early and safety-relevant cluster content.'],['DriverUI','The Android app rendering the non-safety cluster content in the IVI VM.']],
+dshb:[['Placeholder','What HAR draws over DriverUI areas when heartbeats stop.'],['Alpha','Pixel opacity; 0x00 is fully transparent, 0xFF fully opaque.']],
+chimesl:[['Millibel','A hundredth of a decibel; the unit for chime volume.']],
+telarch:[['Metrics configuration','What to collect, how to process it, and when to report: a MetricsConfig proto.'],['MCG','Metrics Configuration Generator: JSON to validated protobuf configs.']],
+metricscfg:[['Glitch filtering','Requiring a condition to hold for a minimum time before it fires.'],['Rising edge','A condition changing from false to true.']],
+datasrc:[['source_identifier','Message name or FQIN|unit naming a telemetry data source.'],['Reflection metadata','Runtime type information telemetry needs to read messages.']],
+soongbp:[['Soong','Android\'s build system, driven by Android.bp files.'],['require_root','Test module flag that runs a device test as root (su domain).']],
+aidlstable:[['Frozen version','A numbered, immutable snapshot of a stable AIDL interface.'],['UNKNOWN_TRANSACTION','Binder error when calling a method the server doesn\'t implement.']],
+vhalsel:[['Change mode','STATIC, ON_CHANGE or CONTINUOUS: how a VHAL property updates.'],['avc denial','An SELinux log line: scontext tried a permission on tcontext.']]
 }
 };
 function termsHTML(list){return `<details class="terms"><summary><span>Key terms</span><small>${list.length} explained · tip: select any text to ask about it</small></summary><dl>${list.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}

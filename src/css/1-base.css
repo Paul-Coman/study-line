@@ -206,7 +206,7 @@ textarea.code{font:16px/1.55 "Geist Mono",monospace;min-height:300px;tab-size:4;
 .box.ok{border-color:var(--ok);background:var(--oksoft)}.box.ok em{background:var(--ok);color:var(--onsolid)}
 .box.bad{border-color:var(--bad);background:var(--badsoft);border-style:dashed}.box.bad em{background:var(--bad);color:var(--onsolid)}
 .cl{font:13px/1.6 "Geist Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 0;overflow-x:auto}
-.cl div{padding:0 14px;white-space:pre;border-left:3px solid transparent}
+.cl div{padding:0 14px 0 30px;text-indent:-16px;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid transparent}
 .cl div.act{background:var(--accsoft);border-left-color:var(--acc)}
 .cl div.bad{background:var(--badsoft);border-left-color:var(--bad)}
 .cl div.ok{background:var(--oksoft);border-left-color:var(--ok)}

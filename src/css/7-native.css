@@ -6,3 +6,4 @@ button,a,.mn,.opt,.cln,.seg,.tg,summary{touch-action:manipulation}
 .is-lesson #app :is(.part p,.part li,.part td,.part th,.part dd,.part pre,.part code,.vnote,.fb,.hint,.msg,.terms dd,.terms dt),
 textarea,input,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .is-lesson #app :is(button,.opt,.vbtn,.btn) *{-webkit-user-select:none;user-select:none}
+.q>p,.opt span,.fb{overflow-wrap:anywhere}

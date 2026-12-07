@@ -277,7 +277,28 @@ recovery:[
 ['Binder death notification','A callback (linkToDeath) that fires when the process on the other side of a Binder connection dies.'],
 ['Health Monitor','The agent tracking instance health. It receives each instance\'s intended state and recovery state from the Orchestrator.']],
 c3:[
-['Timeline evaluation','Re-run every rule after each mode change, apply precedence, and apply "no rule means destroyed".']]
+['Timeline evaluation','Re-run every rule after each mode change, apply precedence, and apply "no rule means destroyed".']],
+hmbasics:[['VmHealth','The per-VM report: all monitored bundles healthy, all alive, QoS violations detected.'],['linkToDeath','Binder notification when the remote process dies.']],
+heartbeats:[['ServiceHeartbeat','The aliveness message an instance publishes, with a timestamp.'],['HealthConfiguration','initial_delay_ms, period_ms, num_periods, task_duration_ms.']],
+qosmon:[['QosHeartbeat','Published by a listener per received message, with its own and the data\'s timestamps.'],['Nice value','Linux CPU weight for SCHED_OTHER: −20 (most) to 19 (least).']],
+someipbasics:[['SOME/IP','Scalable service-Oriented MiddlewarE over IP: the AUTOSAR service protocol.'],['vsomeip','COVESA\'s open-source SOME/IP implementation.']],
+someipmap:[['Event group','A set of SOME/IP events subscribed to together.'],['Fire and forget','A SOME/IP method call with no response.']],
+gatewayl:[['ISdvGateway','The AIDL API IVI clients use to reach SDV services.'],['Data tunnel','Gateway pub/sub path, used by the reference VHAL proxy.']],
+bundleupd:[['Pre-installed APEX','An APEX with an older version on a read-only partition; updates must match name and key.'],['Bootstrap APEX','Needed early in boot; only updatable through system updates.']],
+umflow:[['User data checkpoint','A restore point for /data taken on Activate, used by rollback.'],['boot_attempts','How many boots a bundle update gets before automatic rollback.']],
+abupd:[['A/B update','Writing the inactive partition slot and switching on reboot.'],['Target files','The build output zip that OTA packages are generated from.']],
+concall:[['ConfigId','service_fqin plus config_name: the key of a configuration.'],['ConfigOverride','Atomic key/value changes applied to a config by an allowed service.']],
+diagmgr:[['UDS','Unified Diagnostic Services, ISO 14229: the tester protocol.'],['DID','Data identifier read or written with UDS 0x22 / 0x2E.']],
+userprefs:[['SettingKind','SHARED, PER_USER or PASSTHROUGH: who owns and stores the value.'],['Dual-write','Keeping an old and a new setting in sync during a breaking change.']],
+dsarch:[['HAR','High Availability Renderer: the Rust renderer for early and safety-relevant cluster content.'],['DriverUI','The Android app rendering the non-safety cluster content in the IVI VM.']],
+dshb:[['Placeholder','What HAR draws over DriverUI areas when heartbeats stop.'],['Alpha','Pixel opacity; 0x00 is fully transparent, 0xFF fully opaque.']],
+chimesl:[['Millibel','A hundredth of a decibel; the unit for chime volume.']],
+telarch:[['Metrics configuration','What to collect, how to process it, and when to report: a MetricsConfig proto.'],['MCG','Metrics Configuration Generator: JSON to validated protobuf configs.']],
+metricscfg:[['Glitch filtering','Requiring a condition to hold for a minimum time before it fires.'],['Rising edge','A condition changing from false to true.']],
+datasrc:[['source_identifier','Message name or FQIN|unit naming a telemetry data source.'],['Reflection metadata','Runtime type information telemetry needs to read messages.']],
+soongbp:[['Soong','Android\'s build system, driven by Android.bp files.'],['require_root','Test module flag that runs a device test as root (su domain).']],
+aidlstable:[['Frozen version','A numbered, immutable snapshot of a stable AIDL interface.'],['UNKNOWN_TRANSACTION','Binder error when calling a method the server doesn\'t implement.']],
+vhalsel:[['Change mode','STATIC, ON_CHANGE or CONTINUOUS: how a VHAL property updates.'],['avc denial','An SELinux log line: scontext tried a permission on tcontext.']]
 }
 };
 function termsHTML(list){return `<details class="terms"><summary><span>Key terms</span><small>${list.length} explained · tip: select any text to ask about it</small></summary><dl>${list.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
