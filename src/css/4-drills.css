@@ -23,3 +23,4 @@
 .back:hover{background:color-mix(in srgb,var(--soft) 80%,var(--acc))}
 .back:active{transform:translateY(4px);box-shadow:none}
 .back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt>span:last-child,.fb,.cln code{min-width:0;overflow-wrap:break-word}

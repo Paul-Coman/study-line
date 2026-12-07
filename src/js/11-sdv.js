@@ -3,7 +3,7 @@ const UNITS=[
 {n:1,t:'SDV foundations',k:'Execution profiles, service bundles, packages, topics and channels',ls:['arch','bundles','comms','c1']},
 {n:2,t:'VSIDL & catalogs',k:'Protobuf types, architecture.vsidl, vsidlc, generated code, deploy loop',ls:['catalog','vsidl','codegen','c2']},
 {n:3,t:'Orchestration & lifecycle',k:'Modes and conditions, state precedence, groups, retries, Lifecycle Manager',ls:['modes','prec','recovery','c3']},
-{n:4,t:'Rust for service developers',k:'Ownership and borrowing for Kotlin devs, Result, traits, async/await',ls:[]},
+{n:4,t:'Rust for service developers',k:'Ownership and borrowing for Kotlin devs, Result, traits, async/await',ls:['own','result','traits','async','c4']},
 {n:5,t:'Build, run & debug',k:'Lunch targets, Cuttlefish multi-VM, sdv_service_bundle, logcat, tracing',ls:[]},
 {n:6,t:'Comms authorization & attestation',k:'Authz policy, unit type ACLs, VM identity, DICE, violations',ls:[]},
 {n:7,t:'Power & suspend',k:'Vehicle Mode and Power Management, suspend/resume in bundles',ls:[]},
@@ -169,7 +169,80 @@ L.c3={t:'Checkpoint: predict the Orchestrator',check:true,prob:'predict'};
 L.c3.cards=`<p>No code this time. Run the Orchestrator in your head through a mode timeline, the way you would when debugging a bundle that "randomly" stops. When the coach confirms every state, the unit is complete.</p>`;
 
 /* ---------- exercises ---------- */
+L.own={t:'Ownership and borrowing for Kotlin devs',viz:'own',cards:`
+<p>In Kotlin every object is a shared reference and the GC frees it later. Rust has no GC. Instead, <b>every value has exactly one owner</b>, and the value is freed (<i>dropped</i>) when its owner goes out of scope. Think of it as <code>use { }</code> / <code>close()</code> applied to everything, automatically.</p>
+<p><b>Move.</b> <code>let b = a;</code> moves a heap value (a <code>String</code>, a <code>Vec</code>, your message struct) into b. After that, <code>a</code> is unusable: the compiler stops you (error E0382). Small plain values (<code>i32</code>, <code>bool</code>, <code>char</code>, <code>f64</code>) are <code>Copy</code>, so they are copied instead.</p>
+<p><b>Borrow.</b> Pass <code>&amp;x</code> to lend read access, <code>&amp;mut x</code> to lend write access. The rule: <b>many readers or one writer, never both at once</b>, and a borrow can't outlive the owner. That rule is checked at compile time and is why Rust has no data races.</p>
+<p><b>Mapping from Kotlin:</b> <code>String</code> (owned) vs <code>&amp;str</code> (borrowed slice); <code>Vec&lt;T&gt;</code> ≈ <code>ArrayList</code>, <code>&amp;[T]</code> = a borrowed view of one; <code>.clone()</code> is an explicit, visible copy. Shared ownership like a Kotlin reference is <code>Rc&lt;T&gt;</code> (one thread) or <code>Arc&lt;T&gt;</code> (threads), plus <code>Mutex</code> if it must change.</p>`,
+quiz:[
+{q:'let v2 = v1; where v1 is a Vec<i32>. Then you use v1. Result?',o:[['Compile error: v1 was moved',1,'Ownership moved to v2. Clone if you really need two copies.'],['Both point to the same Vec, like Kotlin',0,'That is shared references. Rust moves the owner instead.'],['v1 is an empty Vec now',0,'It\'s not emptied; it\'s unusable.']]},
+{q:'You hold let r = &x; and use r later. In between you call change(&mut x). Result?',o:[['Compile error: x is borrowed immutably while you borrow it mutably',1,'Many readers or one writer, never both while the reader is still used.'],['It works; r sees the new value',0,'That is the data race Rust rules out.'],['A runtime panic',0,'It never gets to run: the borrow checker rejects it.']]},
+{q:'let y = x; where x: i32. Can you still use x?',o:[['Yes: i32 is Copy',1,'Plain numbers, bool and char are copied, not moved.'],['No: x was moved',0,'Only non-Copy types move.'],['Only if you write x.clone()',0,'Not needed for Copy types.']]},
+{q:'Several async tasks need to read the same config. Idiomatic type?',o:[['Arc<Config>',1,'Shared, thread-safe ownership with a reference count. Add a Mutex or RwLock only if it changes.'],['&\'static mut Config',0,'A mutable static is unsafe to share.'],['Clone the whole config into every task',0,'Works, but wasteful; Arc shares one copy.']]}
+]};
+
+L.result={t:'Option, Result and the ? operator',viz:'result',cards:`
+<p><b>No null.</b> A value that may be absent is <code>Option&lt;T&gt;</code>: <code>Some(x)</code> or <code>None</code>. Kotlin's <code>T?</code> maps over directly: <code>x?.let { }</code> ≈ <code>if let Some(v) = x { }</code>, <code>x ?: d</code> ≈ <code>x.unwrap_or(d)</code>, <code>x?.length</code> ≈ <code>x.map(|s| s.len())</code>.</p>
+<p><b>No exceptions.</b> A call that can fail returns <code>Result&lt;T, E&gt;</code>: <code>Ok(v)</code> or <code>Err(e)</code>. <code>match</code> on it, or put <b><code>?</code></b> after the call: on <code>Err</code> it returns early from your function with that error (converted with <code>From</code>); on <code>Ok</code> it unwraps the value. It only works inside a function that itself returns a compatible <code>Result</code> or <code>Option</code>.</p>
+<p><b><code>unwrap()</code> and <code>expect("…")</code> panic on failure.</b> The SDV docs' generated sample calls <code>publisher.publish(&amp;message).unwrap()</code>; that's fine for a sample. In a bundle that runs for hours, decide per call: log and continue, retry, or return the error. Depending on the build's panic strategy and where it happens, a panic either aborts the process (the Lifecycle Manager reports the crash) or, inside an async task, just ends that task, leaving a silently dead publisher. Neither is a plan.</p>
+<p><code>match</code> must be exhaustive. <code>let Some(v) = opt else { return; };</code> is the early-return idiom.</p>`,
+quiz:[
+{q:'let n: u32 = raw.parse()?; and raw is "abc". What happens?',o:[['The function returns Err(the parse error) right there',1,'? propagates the error to the caller.'],['n becomes 0',0,'Rust has no silent defaults.'],['The program panics',0,'That would be unwrap(), not ?.']]},
+{q:'Kotlin name?.length ?: 0 in Rust, with name: Option<String>:',o:[['name.as_ref().map(|s| s.len()).unwrap_or(0)',1,'map transforms Some, unwrap_or supplies the default. as_ref avoids moving the String.'],['name.len() ?: 0',0,'There is no Elvis operator, and Option has no len.'],['name.unwrap().len()',0,'That panics on None.']]},
+{q:'Where can you use the ? operator?',o:[['In a function that returns a compatible Result or Option',1,'It needs somewhere to return the error to. main can return Result too.'],['Anywhere',0,'Not in a function returning (), for example.'],['Only inside async functions',0,'It works in any function with the right return type.']]}
+]};
+
+L.traits={t:'Traits, generics and derive',viz:'traits',cards:`
+<p>A <b>trait</b> is Rust's interface: method signatures, optionally with default bodies. You write <code>impl SeatHeater for DriverSeat { … }</code>, separately from the struct.</p>
+<p><b>Two ways to use one:</b> <code>fn warm(h: &amp;mut impl SeatHeater)</code> (or a generic <code>&lt;T: SeatHeater&gt;</code>) is compiled once per concrete type: static dispatch, inlined, zero cost. <code>&amp;mut dyn SeatHeater</code> or <code>Box&lt;dyn SeatHeater&gt;</code> goes through a vtable at runtime, like a Kotlin interface call; use it for heterogeneous collections.</p>
+<p><b>derive</b> is the data-class shortcut: <code>#[derive(Debug, Clone, Default, PartialEq)]</code> gives you printing, explicit copies, a default value and <code>==</code>. Generated SDV message types come with <code>Default</code>, which is why the docs' sample builds messages with <code>TirePressureRange::default()</code>.</p>
+<p><b>In SDV:</b> vsidlc generates traits for your RPC servers in <code>lib.rs</code>; you implement them in <code>main.rs</code>. Publishers, subscribers and clients are called through generated functions in <code>service_bundle.rs</code>. Look for the <code>TODO</code> comments.</p>`,
+quiz:[
+{q:'The Rust equivalent of a Kotlin data class\'s equals, toString and copy:',o:[['#[derive(PartialEq, Debug, Clone)]',1,'derive generates those impls for you.'],['impl Object for MyType',0,'There is no Object base class in Rust.'],['A trait called Data',0,'There is no such trait.']]},
+{q:'fn f(x: &impl Display) vs fn g(x: &dyn Display):',o:[['f is monomorphized (static dispatch); g uses a vtable (dynamic dispatch)',1,'impl Trait in argument position is a generic; dyn is a trait object.'],['They compile to the same code',0,'dyn adds an indirect call through a vtable.'],['g is faster',0,'Static dispatch can inline; dynamic can\'t.']]},
+{q:'How do you implement an SDV RPC server in Rust?',o:[['Implement the trait vsidlc generated in lib.rs, in main.rs',1,'That is the documented path; publishers and clients go through service_bundle.rs.'],['Subclass the C++ ServiceBundle base class',0,'That is the C++ path, without codegen.'],['Write an AIDL Stub class',0,'SDV services are declared in VSIDL, not AIDL.']]}
+]};
+
+L.async={t:'async/await in service bundles',viz:'asyncrt',cards:`
+<p>An <code>async fn</code> returns a <b>Future</b>: a paused computation. <b>Nothing runs until it is awaited</b> (or spawned) and polled by an executor. That's stricter than Kotlin, where <code>launch { }</code> starts right away; in Rust, forgetting <code>.await</code> just builds a future and drops it (the compiler warns).</p>
+<p><code>.await</code> suspends the task without blocking the thread, so one worker thread can juggle many tasks. That only works if nobody <b>blocks</b> the thread: <code>std::thread::sleep</code>, blocking file or socket IO, or 200 ms of number crunching in an async function stall every task scheduled on that worker.</p>
+<p><b>What the SDV docs recommend:</b> Tokio for services with genuinely concurrent work, with worker threads matched to the CPU cores, and fewer of them when several services share a VM. For mostly sequential services, a lighter single-threaded executor. Never block worker threads with long or synchronous work; move it off with <code>spawn_blocking</code>.</p>
+<p><b>Two Tokio rules that cause most compile errors:</b> <code>tokio::spawn</code> needs a future that is <code>Send + 'static</code> (it owns its data, like a Kotlin coroutine that captures values, not stack references). And don't hold a <code>std::sync::Mutex</code> guard across an <code>.await</code>: drop it first, or use <code>tokio::sync::Mutex</code>.</p>
+<p>The generated publisher sample is the pattern to copy: <code>loop { sleep(Duration::from_secs(1)).await; … publisher.publish(&amp;message) }</code>, with Tokio's async <code>sleep</code>, never the thread one.</p>`,
+quiz:[
+{q:'You call let f = refresh(); (an async fn) and never .await or spawn it. What runs?',o:[['Nothing: Rust futures are lazy',1,'The future is built and dropped. The compiler warns about an unused future.'],['refresh runs in the background',0,'That is Kotlin launch semantics.'],['refresh runs synchronously',0,'It doesn\'t run at all.']]},
+{q:'std::thread::sleep(Duration::from_secs(1)) inside an async fn on a Tokio worker:',o:[['Blocks that worker thread, stalling every task on it',1,'Use tokio::time::sleep(…).await.'],['Suspends only this task',0,'That is what the async sleep does.'],['Fails to compile',0,'It compiles; that\'s the trap.']]},
+{q:'A handler must run 200 ms of CPU-heavy math. Per the SDV docs:',o:[['Move it to spawn_blocking so worker threads stay free',1,'Blocking or long synchronous work goes to the separate blocking pool.'],['Mark the function async',0,'async doesn\'t make CPU work non-blocking.'],['Add more Tokio worker threads',0,'That hides the problem and fights other services on the VM for CPU.']]},
+{q:'A service mostly does one thing after another. Which executor do the SDV docs suggest?',o:[['A single-threaded executor',1,'Lighter than a multi-threaded runtime when there\'s little real concurrency.'],['Tokio with one worker per core',0,'That is for inherently concurrent services.'],['No executor: call the futures directly',0,'Futures need an executor to run.']]}
+]};
+
+L.c4={t:'Checkpoint: review a bundle\'s main.rs',check:true,prob:'rustreview',cards:`
+<p>A code review, the way it happens on the job: a handler that compiles (or nearly), runs on a Tokio worker, and will hurt in production. Find the problems and say how you'd fix each one. When the coach confirms your review, the unit is complete.</p>`};
+
 const P={
+rustreview:{t:'Review the pressure handler',lang:'Plain text',fn:`Problems and fixes:
+1.
+2.
+3.
+4.
+5.
+`,s:`<p>This handler runs as a task on a multi-threaded Tokio runtime inside a service bundle. Every published alert must be computed from the latest readings. API names are illustrative: your generated ones depend on the catalog.</p>${K(`static CACHE: std::sync::Mutex<Vec<u32>> = Mutex::new(Vec::new());
+
+async fn handle_pressure(sub: Subscriber<TirePressure>, out: Publisher<TireAlert>) {
+    loop {
+        let msg = sub.next().await.unwrap();
+        let mut cache = CACHE.lock().unwrap();
+        cache.push(msg.kpa);
+        let avg = expensive_stats(&cache);      // CPU-heavy, about 200 ms
+        save_to_disk(&cache).await;
+        std::thread::sleep(Duration::from_millis(50));
+        let alert = TireAlert { kpa: avg, ..Default::default() };
+        out.publish(&alert.clone()).unwrap();
+    }
+}`)}<p>List each problem and its fix, one per line.</p>`,
+c:['Find at least five real problems','Give a concrete fix for each'],e:[],
+h:['Which lines would block the worker thread? There are two kinds of blocking here.','What is held while the task is suspended at .await? Would this future even be accepted by tokio::spawn?','Which calls turn a transient failure into a dead task or process? And is any work done for nothing?'],
+ref:`Expected problems (need at least 5 with correct fixes): (1) std::thread::sleep blocks the Tokio worker -> tokio::time::sleep(..).await (or remove). (2) The std::sync::Mutex guard "cache" is held across save_to_disk(..).await: the future is not Send (tokio::spawn rejects it) and it blocks other tasks / risks deadlock -> copy what you need and drop the guard before awaiting, or use tokio::sync::Mutex. (3) expensive_stats is ~200 ms of CPU on a worker thread -> tokio::task::spawn_blocking (per SDV docs: don't block workers). (4) unwrap() on sub.next() and publish(): a transient error panics, killing the task (or aborting the process) -> match/if let, log, continue or retry. (5) alert.clone() is pointless: publish takes a reference. Also acceptable: (6) CACHE grows without bound -> ring buffer / cap / keep a running stat; (7) saving to disk on every message is heavy -> batch or throttle; (8) a global static Mutex instead of state owned by the task. Mark WRONG if a claimed problem is false (e.g. saying ".await on sub.next() blocks the thread").`},
 design:{t:'Design the climate domain',lang:'Plain text',fn:`Packages:
 -
 
@@ -241,6 +314,58 @@ ref:`Correct answer: t1 climate=started, telemetry=started, diag=destroyed (R3 U
 
 
 const FR={
+own(){const code=`fn main() {
+    let a = String::from("tire");
+    let b = a;
+    // println!("{a}");   // error[E0382]: borrow of moved value: \`a\`
+    let n = len_of(&b);
+    let mut c = b.clone();
+    c.push_str("-fl");
+    println!("{b} {c} {n}");
+}
+fn len_of(s: &str) -> usize { s.len() }`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({1:'act'},'a owns a heap String "tire". One owner, no GC.'),fr({2:'act'},'let b = a moves ownership to b. No copy of the heap data happens; a is now invalid.'),fr({3:'bad'},'Using a after the move is a compile error (E0382), not a runtime bug.'),fr({4:'act',9:'act'},'&b lends read access. &String coerces to &str. len_of borrows, so b still owns the String afterwards.'),fr({5:'act'},'clone() makes a second, independent heap String. Explicit, so the cost is visible.'),fr({6:'act'},'Changing c needs let mut. b is untouched.'),fr({7:'ok'},'b, c and n are all valid here. Prints: tire tire-fl 4'),fr({8:'ok'},'Scope ends: c is dropped, then b, in reverse order. a was moved, so nothing is freed twice.')]},
+result(){const code=`fn read_limit(raw: &str) -> Result<u32, std::num::ParseIntError> {
+    let v: u32 = raw.trim().parse()?;
+    Ok(v.min(400))
+}
+fn apply(raw: &str) {
+    match read_limit(raw) {
+        Ok(kpa) => info!("limit {kpa} kPa"),
+        Err(e) => warn!("bad limit {raw:?}: {e}; keeping the old one"),
+    }
+}`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'act'},'The signature says it: this can fail with a ParseIntError. No hidden exceptions.'),fr({1:'ok'},'raw = "350": parse gives Ok(350), and ? unwraps it to 350.'),fr({2:'ok'},'Ok(350): the function returns success.'),fr({1:'bad'},'raw = "abc": parse gives Err. ? returns that Err from read_limit immediately. Line 3 never runs.'),fr({5:'act',6:'ok',7:'bad'},'The caller must handle both cases: match is exhaustive. Here an Err is logged and the old limit stays, instead of crashing the bundle.')]},
+traits(){const code=`trait SeatHeater {
+    fn set_level(&mut self, level: u8) -> Result<(), String>;
+    fn off(&mut self) -> Result<(), String> { self.set_level(0) }
+}
+#[derive(Debug, Default)]
+struct DriverSeat { level: u8 }
+impl SeatHeater for DriverSeat {
+    fn set_level(&mut self, level: u8) -> Result<(), String> {
+        if level > 3 { return Err(format!("level {level} > 3")); }
+        self.level = level; Ok(())
+    }
+}
+fn warm(h: &mut impl SeatHeater) { let _ = h.set_level(2); }`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'act',1:'act'},'A trait declares what implementers must provide, like a Kotlin interface.'),fr({2:'act'},'A default method, built on the required one.'),fr({4:'act',5:'act'},'derive(Debug, Default) gives {:?} printing and DriverSeat::default() with level 0.'),fr({6:'act',7:'act',8:'act',9:'act'},'The implementation lives in its own impl block. Returning Err instead of throwing.'),fr({12:'ok'},'impl SeatHeater: static dispatch. The compiler makes a version of warm for each concrete type.')]},
+asyncrt(){const good=`async fn handle_tire_pressure_range_unique_publisher(
+    publisher: sdv::mw::Publisher<TirePressureRange>) {
+    loop {
+        sleep(Duration::from_secs(1)).await;
+        let message = TirePressureRange::default();
+        info!("Publishing {message:?}");
+        publisher.publish(&message).unwrap();
+    }
+}`.split('\n'),bad=`async fn handler(publisher: sdv::mw::Publisher<TirePressureRange>) {
+    loop {
+        std::thread::sleep(Duration::from_secs(1));
+        let message = crunch_numbers();     // 200 ms of CPU
+        publisher.publish(&message).unwrap();
+    }
+}`.split('\n');const fr=(code,hi,note)=>({code,hi,note});
+ return [fr(good,{0:'act',1:'act'},'The generated sample from the SDV docs: an async publisher handler.'),fr(good,{3:'ok'},'sleep(…).await suspends this task. The worker thread is free to run other tasks for that second.'),fr(good,{4:'act'},'Generated messages implement Default.'),fr(good,{6:'act'},'publish takes a reference. unwrap is fine in a sample; production code decides what a failure means.'),fr(bad,{2:'bad'},'std::thread::sleep blocks the whole worker thread. Every task scheduled on it waits too.'),fr(bad,{3:'bad'},'Long CPU work on a worker has the same effect. The docs say: move it to spawn_blocking.'),fr(bad,{2:'bad',3:'bad'},'Rule of thumb: inside async code, anything that takes time must either .await or be handed to spawn_blocking.')]},
 profiles(){const cols=[[B('core','SDV Core','headless · no JVM'),B('media','SDV Media','cluster graphics · HAR · Safety Monitor'),B('ivi','SDV IVI','infotainment · DriverUI')],[B('comms','SDV Comms','vsock / Ethernet'),B('gw','ISdvGateway','IVI VHAL bridge')],[B('someip','SOME/IP broker','ISomeIpStack'),B('ecu','External ECUs','AUTOSAR · vsomeip')]];
  const fr=(on,note,tags={})=>({cols,hi:Object.fromEntries(cols.flat().map(x=>[x.id,on.includes(x.id)?'act':'dim'])),tags,note});
  return [fr(['core','media','ivi'],'One SoC, several SDV VMs on a VirtIO hypervisor (or bare metal). Each VM runs one execution profile.'),

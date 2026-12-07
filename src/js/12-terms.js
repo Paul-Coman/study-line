@@ -80,6 +80,28 @@ rolling:[
 ['Modulus','Keeping numbers small by taking them mod M. Use Long, and fix negatives with ((x % M) + M) % M.']]
 },
 sdv:{
+own:[
+['Ownership','Every value has one owner; when the owner goes out of scope the value is dropped (freed).'],
+['Move','Transferring ownership: after let b = a, a can no longer be used.'],
+['Borrow','A temporary reference: &x to read, &mut x to write. Many readers or one writer.'],
+['Copy type','A small value (integers, bool, char) that is copied instead of moved.'],
+['Arc','Atomically reference-counted shared ownership, safe across threads.']],
+result:[
+['Option','Some(value) or None: Rust\'s replacement for nullable types.'],
+['Result','Ok(value) or Err(error): Rust\'s replacement for exceptions.'],
+['? operator','Unwraps Ok/Some, or returns the Err/None from the current function.'],
+['Panic','An unrecoverable failure (unwrap on Err, index out of bounds). Ends the thread or task, or aborts the process.']],
+traits:[
+['Trait','A set of methods a type promises to implement; Rust\'s interface.'],
+['Static dispatch','The compiler generates a version per concrete type (generics, impl Trait). No runtime lookup.'],
+['Dynamic dispatch','Calls through a vtable at runtime (dyn Trait), like a Kotlin interface call.'],
+['derive','An attribute that generates standard impls such as Debug, Clone, Default, PartialEq.']],
+async:[
+['Future','A value representing a computation that hasn\'t finished; it runs only when polled by an executor.'],
+['Executor / runtime','The scheduler that polls futures. Tokio is the common multi-threaded one.'],
+['Worker thread','A runtime thread that runs async tasks. Blocking it stalls every task on it.'],
+['spawn_blocking','Runs blocking or CPU-heavy work on a separate thread pool so workers stay free.'],
+['Send + \'static','What tokio::spawn needs: the future can move between threads and owns all its data.']],
 arch:[
 ['SDV','Software-defined vehicle: a car whose features are mostly delivered and updated as software, on central computers rather than many fixed-function ECUs.'],
 ['AAOS','Android Automotive OS: Android built into the car itself (not phone projection). The IVI system you already know.'],
