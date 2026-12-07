@@ -11,7 +11,7 @@ const UNITS=[
 {n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:['recursion','subsetsl','permutl','pruning','check9']},
 {n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:['dpintro','coindp','lisdp','dp2d','knapsack','check10']},
 {n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:['greedyl','schedl','gasl','labelsl','check11']},
-{n:12,t:'Tries & advanced structures',k:'Tries, word search, LRU/LFU design, iterators',ls:[]},
+{n:12,t:'Tries & advanced structures',k:'Tries, grid backtracking, wildcard search, Fenwick trees',ls:['triel','gridsearchl','fenwickl','check12']},
 {n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:[]},
 {n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:[]},
 {n:15,t:'System design basics',k:'Scalability, caching, sharding, queues, consistency trade-offs',ls:[]},
@@ -847,6 +847,57 @@ quiz:[
 L.check11={t:'Checkpoint: test out of Unit 11',check:true,prob:'labels',cards:`
 <p>Split the string into the most parts where no letter crosses a boundary. Solve it with all tests passing and the unit is complete.</p>`};
 
+L.triel={t:'Tries',viz:'trieviz',prob:'trie',cards:`
+<p>A <b>trie</b> (prefix tree) stores strings character by character. Each node has up to 26 children and an <code>end</code> flag marking that a word finishes there. Words with a shared prefix share a path.</p>
+${K(`class Node { val next = arrayOfNulls<Node>(26); var end = false }
+fun insert(w: String) {
+    var n = root
+    for (ch in w) { val i = ch - 'a'; n = n.next[i] ?: Node().also { n.next[i] = it } }
+    n.end = true
+}`)}
+<p><b>Cost:</b> insert, search and prefix check are O(L) for a word of length L, independent of how many words are stored. A hash set can also check whole words in O(L), but it can't answer "any word starting with <i>pre</i>?" without scanning.</p>
+<p><b>Use it for:</b> autocomplete, prefix counting, word games on a grid (search all dictionary words at once), wildcard matching, and XOR-maximization (a binary trie over bits).</p>
+<p>Memory trade-off: 26 pointers per node is wasteful for sparse alphabets; a <code>HashMap&lt;Char, Node&gt;</code> per node saves memory at some speed cost.</p>`,
+quiz:[
+{q:'search("app") after inserting only "apple" returns:',o:[['false: the path exists but no word ends at that node',1,'That\'s why the end flag exists.'],['true',0,'That\'s startsWith.'],['An exception',0,'The path is there.']]},
+{q:'Trie search cost for a word of length L:',o:[['O(L), regardless of word count',1,'One step per character.'],['O(log n)',0,'No comparisons between words.'],['O(n · L)',0,'That\'s scanning a list.']]},
+{q:'What can a trie do that a HashSet<String> can\'t do efficiently?',o:[['Answer prefix queries',1,'"Any word starting with ca?"'],['Check membership',0,'Both do that.'],['Store strings',0,'Both store strings.']]}
+]};
+
+L.gridsearchl={t:'Backtracking on grids',viz:'gridsearch',prob:'wordsearch',cards:`
+<p><b>Word search:</b> does a word exist as a path of adjacent cells (no reuse)? It's DFS with backtracking: mark the cell, try four neighbours, <b>unmark</b> on the way back.</p>
+${K(`fun go(k: Int, r: Int, c: Int): Boolean {
+    if (k == word.length) return true
+    if (r !in 0 until rows || c !in 0 until cols || used[r][c] || board[r][c] != word[k]) return false
+    used[r][c] = true
+    val ok = go(k+1, r+1, c) || go(k+1, r-1, c) || go(k+1, r, c+1) || go(k+1, r, c-1)
+    used[r][c] = false
+    return ok
+}`)}
+<p>Worst case O(R·C·3ᴸ): each step has at most 3 new directions. <b>Cheap pruning that matters:</b> if the board doesn't contain enough of each letter, return false before searching; search from the rarer end of the word (reverse it if the last letter is rarer).</p>
+<p><b>Many words at once</b> (Word Search II): put the dictionary in a trie and walk the trie while you DFS the board. One DFS serves every word.</p>`,
+quiz:[
+{q:'Why unmark used[r][c] after exploring?',o:[['Other paths may legitimately use that cell',1,'Marks are per-path, not global.'],['To save memory',0,'Correctness.'],['It\'s optional',0,'Without it, valid paths are missed.']]},
+{q:'The board has one B but the word needs two. Best move:',o:[['Return false immediately from a letter count',1,'Skips an exponential search.'],['Run the DFS anyway',0,'Wasteful and can time out.'],['Sort the board',0,'Not meaningful.']]},
+{q:'Searching for 1,000 words on one board, use:',o:[['A trie of all words, walked during one DFS',1,'Word Search II.'],['1,000 separate DFS runs',0,'Correct but slow.'],['Binary search',0,'Not applicable.']]}
+]};
+
+L.fenwickl={t:'Range sums with updates',viz:'fenwickviz',prob:'fenwick',cards:`
+<p>Prefix sums answer range sums in O(1) but an update costs O(n). Plain arrays update in O(1) but sum in O(n). A <b>Fenwick tree</b> (binary indexed tree) does <b>both in O(log n)</b>.</p>
+<p>Index i (1-based) stores the sum of a block ending at i whose length is i's lowest set bit, <code>i and -i</code>. Querying walks down by removing that bit; updating walks up by adding it.</p>
+${K(`fun add(i: Int, d: Long) { var j = i + 1; while (j <= n) { tree[j] += d; j += j and -j } }
+fun prefix(i: Int): Long { var j = i; var s = 0L; while (j > 0) { s += tree[j]; j -= j and -j }; return s }
+fun sumRange(l: Int, r: Int) = prefix(r + 1) - prefix(l)`)}
+<p><b>Segment trees</b> generalize this: any associative operation (min, max, gcd), range updates with lazy propagation. More code, more power. In interviews, a Fenwick tree for sums is usually enough, and knowing why a plain prefix array fails is the key insight.</p>`,
+quiz:[
+{q:'j and -j gives:',o:[['The lowest set bit of j',1,'Two\'s complement trick.'],['The highest set bit',0,'That\'s Integer.highestOneBit.'],['j with bits flipped',0,'That\'s inv().']]},
+{q:'Update and query costs in a Fenwick tree:',o:[['Both O(log n)',1,'One bit per step.'],['O(1) and O(n)',0,'That\'s a plain array.'],['O(n) and O(1)',0,'That\'s a prefix-sum array.']]},
+{q:'You need range minimum with updates. Use:',o:[['A segment tree',1,'Min isn\'t invertible, so Fenwick\'s prefix trick fails.'],['A Fenwick tree',0,'Works for sums, not for min over arbitrary ranges.'],['A prefix array',0,'Updates are O(n).']]}
+]};
+
+L.check12={t:'Checkpoint: test out of Unit 12',check:true,prob:'worddict',cards:`
+<p>A dictionary that supports "." as a wildcard letter. Solve it with all tests passing and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -1164,11 +1215,63 @@ labels:{t:'Partition labels',fn:`fun partitionLabels(s: String): List<Int> {
 }`,s:`<p>Split s (lowercase letters) into as many parts as possible so each letter appears in at most one part. Return the part sizes in order.</p>`,
 c:['1 ≤ |s| ≤ 5·10⁵','Target: O(n)'],
 e:[['"ababcbacadefegdehijhklij"','[9,7,8]',''],['"eccbbbbdec"','[10]','']],
-h:['A part must include every occurrence of each letter it contains.','Precompute each letter\'s last index.','Extend the end while scanning; cut when i reaches it.']}
+h:['A part must include every occurrence of each letter it contains.','Precompute each letter\'s last index.','Extend the end while scanning; cut when i reaches it.']},
+trie:{t:'Implement a trie',fn:`class Trie {
+    fun insert(word: String) { TODO() }
+    fun search(word: String): Boolean { TODO() }
+    fun startsWith(prefix: String): Boolean { TODO() }
+}`,s:`<p>Implement a prefix tree for lowercase words: insert, exact-word search, and "is any stored word prefixed by this?".</p>`,
+c:['Words: 1 to 2000 lowercase letters','Up to 2·10⁵ operations; O(length) each'],
+e:[['insert apple; search apple; search app; startsWith app; insert app; search app','true, false, true, true',''],['insert hello; search hell; startsWith hell','false, true','']],
+h:['Each node needs children for 26 letters and a flag.','Insert walks and creates nodes; mark the last node as a word end.','search needs the end flag; startsWith only needs the path to exist.']},
+wordsearch:{t:'Word search',fn:`fun exist(board: Array<String>, word: String): Boolean {
+    TODO()
+}`,s:`<p>Return whether word can be traced on the board through horizontally or vertically adjacent cells, using each cell at most once.</p>`,
+c:['1 ≤ rows, cols ≤ 6, 1 ≤ |word| ≤ 15','Adversarial boards need pruning'],
+e:[['["ABCE","SFCS","ADEE"], "ABCCED"','true',''],['same board, "ABCB"','false','B can\'t be reused']],
+h:['Try every cell as a start and DFS.','Mark a cell while it\'s on the current path, and unmark when backing out.','Before searching, check the board has enough of each letter.']},
+fenwick:{t:'Range sum with updates',fn:`class NumArray(a: IntArray) {
+    fun update(i: Int, v: Int) { TODO() }
+    fun sumRange(l: Int, r: Int): Int { TODO() }
+}`,s:`<p><code>update(i, v)</code> sets a[i] = v. <code>sumRange(l, r)</code> returns a[l] + … + a[r] (inclusive).</p>`,
+c:['1 ≤ n ≤ 10⁵, |a[i]| ≤ 1000','Up to 10⁵ operations: O(log n) each'],
+e:[['a = [1,3,5]; sum 0 2; update 1 2; sum 0 2','9, 8',''],['a = [-4]; sum 0 0; update 0 7; sum 0 0','-4, 7','']],
+h:['A prefix-sum array makes updates O(n). A plain array makes sums O(n).','A Fenwick tree stores block sums sized by the lowest set bit.','Keep the original values so update can compute the difference to add.']},
+worddict:{t:'Word dictionary with wildcards',fn:`class WordDictionary {
+    fun addWord(word: String) { TODO() }
+    fun search(word: String): Boolean { TODO() }
+}`,s:`<p>Add lowercase words; search a pattern where "." matches any one letter. A match must have the same length.</p>`,
+c:['Words up to 25 letters, at most 3 dots per search in tests','Up to 10⁵ operations'],
+e:[['add bad; add dad; add mad; search pad; search bad; search .ad; search b..','false, true, true, true',''],['add a; search ..; search .','false, true','']],
+h:['Store words in a trie.','A letter follows one child. A dot must try every child.','Recurse on (node, index) and return true as soon as one branch matches with end set.']}
 };
 
 
 const FR={
+trieviz(o={}){const ws=String(o.w||'car cart cat dog').split(/[\s,]+/).filter(Boolean).slice(0,5).map(w=>w.slice(0,5)),F=[];let id=0;const root={c:{},id:'r'};const nodes={};
+ const draw=(hi,note,stat)=>{const cols=[];const walk=(n,d)=>{for(const ch of Object.keys(n.c).sort()){const x=n.c[ch];(cols[d]=cols[d]||[]).push({id:x.id,b:ch,s:x.end?'end':''});walk(x,d+1)}};walk(root,0);F.push({cols:cols.length?cols:[[{id:'e',b:'∅'}]],hi,note,stat})};
+ draw({},'An empty trie: just a root.','0 words');
+ ws.forEach((w,k)=>{let n=root;const hi={};let made=0;for(const ch of w){if(!n.c[ch]){n.c[ch]={c:{},id:'n'+(id++)};made++}n=n.c[ch];hi[n.id]='act'}n.end=true;
+  draw(hi,`insert "${w}": ${made?`${made} new node${made>1?'s':''}`:'path already existed'}${w.length-made>0&&made?`, ${w.length-made} shared`:''}. Mark the last node as a word end.`,`${k+1} words`)});
+ const q=ws[0].slice(0,Math.max(1,ws[0].length-1));let n=root;const hi={};for(const ch of q){n=n.c[ch];hi[n.id]='copy'}
+ draw(hi,`search "${q}": path exists${n.end?' and ends a word: true':', but no end flag: false. startsWith would be true.'}`,'query');return F},
+gridsearch(){const b=['ABCE','SFCS','ADEE'],w='ABCCED',F=[],u=b.map(r=>[...r].map(()=>false));const flat=()=>b.join('').split('');
+ const show=(hi,note,stat)=>F.push({rows:b.map((r,i)=>({label:'',cells:[...r],hi:Object.fromEntries([...r].map((_,j)=>[j,hi[i*4+j]||(u[i][j]?'ok':'')]).filter(x=>x[1]))})),note,stat});
+ show({},`Find "${w}". Try each cell as a start.`,'k 0');
+ const go=(k,r,c)=>{if(k===w.length)return true;if(r<0||c<0||r>=3||c>=4)return false;if(u[r][c]){show({[r*4+c]:'dim'},`(${r},${c}) is already on the path.`,`k ${k}`);return false}
+  if(b[r][c]!==w[k]){if(F.length<40)show({[r*4+c]:'bad'},`(${r},${c}) is '${b[r][c]}', need '${w[k]}'.`,`k ${k}`);return false}
+  u[r][c]=true;show({[r*4+c]:'act'},`'${w[k]}' matches at (${r},${c}). Go deeper.`,`k ${k+1}`);
+  const ok=go(k+1,r+1,c)||go(k+1,r-1,c)||go(k+1,r,c+1)||go(k+1,r,c-1);if(!ok){u[r][c]=false;show({[r*4+c]:'copy'},`Dead end: unmark (${r},${c}) and back up.`,`k ${k}`)}return ok};
+ go(0,0,0);show({},`Found "${w}". The highlighted cells are the path.`,'true');return F},
+fenwickviz(o={}){const a=(o.a||[3,2,-1,6,5,4,-3,3]).slice(0,8),n=a.length,t=new Array(n+1).fill(0),F=[];
+ for(let i=0;i<n;i++)for(let j=i+1;j<=n;j+=j&-j)t[j]+=a[i];
+ const rows=(hi={},th={})=>[{label:'a',cells:a,hi},{label:'tree',cells:t.slice(1),hi:th,ptr:Object.fromEntries(range(n,i=>[i,'len '+((i+1)&-(i+1))]))}];
+ F.push({rows:rows(),note:'tree[i] holds the sum of a block ending at i; block length = lowest set bit of i (1-based).',stat:'built'});
+ const q=Math.min(n,6);let j=q,s=0;const th={};
+ while(j>0){s+=t[j];th[j-1]='act';const hi={};for(let k=j-(j&-j);k<j;k++)hi[k]='copy';F.push({rows:rows(hi,Object.assign({},th)),note:`prefix(${q}): add tree[${j}] = ${t[j]} (covers a[${j-(j&-j)}..${j-1}]). Then remove the lowest bit: ${j} → ${j-(j&-j)}.`,stat:`sum ${s}`});j-=j&-j}
+ F.push({rows:rows(Object.fromEntries(range(q,i=>[i,'ok']))),note:`Sum of the first ${q} = ${s} in ${Object.keys(th).length} steps.`,stat:`sum ${s}`});
+ const ui=1,d=5;a[ui]+=d;const uh={};for(let k=ui+1;k<=n;k+=k&-k){t[k]+=d;uh[k-1]='act'}
+ F.push({rows:rows({[ui]:'act'},uh),note:`update a[${ui}] += ${d}: walk up adding the lowest bit, touching only ${Object.keys(uh).length} cells.`,stat:'updated'});return F},
 jumpviz(o={}){const a=(o.a||[2,3,1,1,4]).slice(0,12),F=[];let far=0;
  for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,stat:'false'});return F}
   const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,stat:`far ${nf}`});far=nf}
@@ -1535,6 +1638,8 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+trieviz:{f:[['w','Words (up to 5, ≤ 5 letters)','car cart cat dog','words']],rand:()=>{const p=['car','cart','cat','care','dog','do','dot','tea','ten','to','in','inn'];return {w:p.sort(()=>Math.random()-.5).slice(0,4).join(' ')}}},
+fenwickviz:{f:[['a','Values (up to 8)','3, 2, -1, 6, 5, 4, -3, 3']],rand:()=>({a:range(8,()=>Math.floor(Math.random()*19)-9)})},
 jumpviz:{f:[['a','Jump lengths (up to 12)','2, 3, 1, 1, 4']],rand:()=>({a:range(5+Math.floor(Math.random()*6),()=>Math.floor(Math.random()*4))})},
 gasviz:{f:[['g','Gas (up to 10)','1, 2, 3, 4, 5','nums'],['c','Cost (same count)','3, 4, 5, 1, 2','nums']],rand:()=>{const n=4+Math.floor(Math.random()*5);return {g:range(n,()=>1+Math.floor(Math.random()*6)),c:range(n,()=>1+Math.floor(Math.random()*6))}}},
 labelsviz:{f:[['s','Letters (≤ 12)','abacdcdeffe','word']],rand:()=>({s:range(8+Math.floor(Math.random()*5),()=>'abcdef'[Math.floor(Math.random()*6)]).join('')})},

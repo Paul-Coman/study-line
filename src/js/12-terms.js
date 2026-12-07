@@ -132,7 +132,10 @@ knapsack:[['Pseudo-polynomial','Polynomial in a numeric value (like a target sum
 greedyl:[['Greedy algorithm','Takes the locally best choice at each step and never undoes it.'],['Exchange argument','A proof that swapping an optimal solution\'s choice for the greedy one doesn\'t make it worse.']],
 schedl:[['Activity selection','Choosing the most non-overlapping intervals: sort by end time.']],
 gasl:[['Kadane\'s algorithm','Maximum subarray by dropping the running sum once it turns negative.']],
-labelsl:[['Sweep','Scanning sorted positions once while maintaining a small state.']]
+labelsl:[['Sweep','Scanning sorted positions once while maintaining a small state.']],
+triel:[['Trie','A tree of characters where each root-to-node path spells a prefix.']],
+gridsearchl:[['Word Search II','Finding many dictionary words on one board by walking a trie during DFS.']],
+fenwickl:[['Fenwick tree','Binary indexed tree: prefix sums with O(log n) updates.'],['Segment tree','A tree over array ranges supporting any associative range query.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

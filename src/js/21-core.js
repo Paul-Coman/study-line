@@ -128,7 +128,7 @@ function mountViz(el,id){
   const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
   const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const again='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-  const vin=spec?`<details class="vin"><summary>Try your own input</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph,ty])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'||ty==='word'?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">Run it</button><button type="button" class="btn" data-rand>Random</button></div></form></details>`:'';
+  const vin=spec?`<details class="vin"><summary>Try your own input</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph,ty])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'||ty?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">Run it</button><button type="button" class="btn" data-rand>Random</button></div></form></details>`:'';
   el.innerHTML=`${vin}<div class="viz" tabindex="0" aria-label="Step-by-step visual. Use the left and right arrow keys."><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="Previous step">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
   const v=$('.viz',el),stage=$('.stage',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);
   function draw(){const f=Fr[i],last=i===Fr.length-1;
@@ -148,6 +148,7 @@ function mountViz(el,id){
     $('[data-rand]',form).onclick=()=>{fill(spec.rand());form.requestSubmit()};
     form.onsubmit=e=>{e.preventDefault();const o={};
       for(const [k,lab,,ty] of spec.f){const raw=form.elements[k].value.trim();
+        if(ty==='words'){if(!/^[a-z]{1,5}([\s,]+[a-z]{1,5}){0,4}$/.test(raw))return fail(lab+': 1 to 5 words of 1 to 5 lowercase letters.');o[k]=raw;continue}
         if(ty==='word'){if(!/^[a-z]{1,12}$/.test(raw))return fail(lab+': use 1 to 12 lowercase letters.');o[k]=raw;continue}
         if(ty==='brk'){if(!/^[()\[\]{}]{1,16}$/.test(raw))return fail(lab+': 1 to 16 characters, only ()[]{}.');o[k]=raw;continue}
         if(ty==='nums'){const nums=raw.split(/[\s,;]+/).filter(Boolean).map(Number);if(!nums.length||nums.length>10||nums.some(x=>!Number.isInteger(x)||Math.abs(x)>999))return fail(lab+': 1 to 10 whole numbers between −999 and 999.');o[k]=nums;continue}
