@@ -166,6 +166,8 @@ function mountViz(el,id){
       if(vz==='coindp'&&(o.c.some(x=>x<1||x>14)||o.n<1||o.n>14))return fail('Coins between 1 and 14, amount between 1 and 14.');
       if(vz==='knapdp'&&(o.a.length>6||o.a.some(x=>x<1||x>20)))return fail('Up to 6 values, each between 1 and 20.');
       if(vz==='lisdp'&&o.a.length>10)return fail('Use at most 10 values.');
+      if(vz==='jumpviz'&&o.a.some(x=>x<0||x>9))return fail('Jump lengths between 0 and 9.');
+      if(vz==='gasviz'&&(o.g.length!==o.c.length||o.g.length<2||[...o.g,...o.c].some(x=>x<0||x>99)))return fail('Gas and cost need the same count (2 to 10), values 0 to 99.');
       if(vz==='choosetree'&&o.a.length>4)return fail('Use at most 4 elements (2⁴ = 16 subsets already).');
       if(vz==='calltree'&&(o.n<1||o.n>4096))return fail('n between 1 and 4096.');
       if(vz==='floyd'&&(o.p<-1||o.p>=o.a.length))return fail(`Tail index must be −1 (no cycle) or between 0 and ${o.a.length-1}.`);

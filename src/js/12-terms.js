@@ -128,7 +128,11 @@ dpintro:[['Overlapping subproblems','The same smaller question is asked many tim
 coindp:[['Unbounded knapsack','Each item may be used any number of times.']],
 lisdp:[['Subsequence','Elements kept in order, not necessarily adjacent.'],['Patience sorting','The tails-array technique for LIS in O(n log n).']],
 dp2d:[['Edit distance','Minimum inserts, deletes and replaces to turn one string into another (Levenshtein).']],
-knapsack:[['Pseudo-polynomial','Polynomial in a numeric value (like a target sum), not in the input\'s size in bits.']]
+knapsack:[['Pseudo-polynomial','Polynomial in a numeric value (like a target sum), not in the input\'s size in bits.']],
+greedyl:[['Greedy algorithm','Takes the locally best choice at each step and never undoes it.'],['Exchange argument','A proof that swapping an optimal solution\'s choice for the greedy one doesn\'t make it worse.']],
+schedl:[['Activity selection','Choosing the most non-overlapping intervals: sort by end time.']],
+gasl:[['Kadane\'s algorithm','Maximum subarray by dropping the running sum once it turns negative.']],
+labelsl:[['Sweep','Scanning sorted positions once while maintaining a small state.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

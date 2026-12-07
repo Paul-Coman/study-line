@@ -10,7 +10,7 @@ const UNITS=[
 {n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:['graphs','grids','topo','unionfind','dijkstra','check8']},
 {n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:['recursion','subsetsl','permutl','pruning','check9']},
 {n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:['dpintro','coindp','lisdp','dp2d','knapsack','check10']},
-{n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:[]},
+{n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:['greedyl','schedl','gasl','labelsl','check11']},
 {n:12,t:'Tries & advanced structures',k:'Tries, word search, LRU/LFU design, iterators',ls:[]},
 {n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:[]},
 {n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:[]},
@@ -785,6 +785,68 @@ quiz:[
 L.check10={t:'Checkpoint: test out of Unit 10',check:true,prob:'partition',cards:`
 <p>Can the array be split into two parts with equal sums? Brute force is 2²⁰⁰. Solve it with all tests passing and the unit is complete.</p>`};
 
+L.greedyl={t:'When greedy works',viz:'jumpviz',prob:'canjump',cards:`
+<p>A greedy algorithm makes the locally best choice at each step and never revisits it. It's fast and short, and <b>often wrong</b>. The skill is knowing when it's safe.</p>
+<p><b>Jump game:</b> track the farthest index reachable so far. If you ever stand on an index beyond it, you're stuck. One pass, O(1) space.</p>
+${K(`var far = 0
+for (i in a.indices) { if (i > far) return false; far = maxOf(far, i + a[i]) }
+return true`)}
+<p><b>How to justify greedy (exchange argument):</b> take any optimal solution, show you can swap its first choice for the greedy choice without making it worse, then repeat. If you can't make that argument, suspect a counterexample, and try small cases. Coin change with [1,3,4] is the standard example where greedy fails.</p>
+<p>In interviews, say it out loud: "Greedy works here because…". If you can't finish the sentence, reach for DP.</p>`,
+quiz:[
+{q:'Jump game greedy state:',o:[['The farthest index reachable so far',1,'If i passes it, you\'re stuck.'],['The number of jumps',0,'That\'s jump game II.'],['A DP table of booleans',0,'Works, but O(n²).']]},
+{q:'An exchange argument shows that:',o:[['Swapping an optimal solution\'s choice for the greedy one never makes it worse',1,'So greedy is optimal.'],['Greedy is always fast',0,'Speed isn\'t correctness.'],['Two greedy runs agree',0,'Irrelevant.']]},
+{q:'You can\'t justify the greedy choice. Best move:',o:[['Test small counterexamples, then fall back to DP',1,'Greedy without proof is a gamble.'],['Submit and hope',0,'Interviewers notice.'],['Sort the input',0,'Sorting doesn\'t make greedy correct.']]}
+]};
+
+L.schedl={t:'Interval scheduling',viz:'schedviz',prob:'eraseoverlap',cards:`
+<p><b>Activity selection:</b> keep as many non-overlapping intervals as possible (equivalently, remove as few as possible).</p>
+<p><b>Greedy:</b> sort by <b>end time</b>; take each interval that starts at or after the last kept end.</p>
+${K(`val s = iv.sortedBy { it[1] }
+var keep = 0; var end = Long.MIN_VALUE
+for (v in s) if (v[0] >= end) { keep++; end = v[1].toLong() }
+return iv.size - keep`)}
+<p><b>Why end time?</b> The interval that finishes first leaves the most room for everything else. Exchange argument: any optimal schedule's first interval can be swapped for the earliest-ending one without conflicts.</p>
+<p><b>Traps:</b> sorting by start fails ([1,100] starts first and blocks everything); sorting by length fails too. Whether touching endpoints ([1,2],[2,3]) overlap depends on the problem: read it.</p>`,
+quiz:[
+{q:'Sort intervals by what for maximum non-overlapping?',o:[['End time',1,'Earliest finish leaves the most room.'],['Start time',0,'A long early interval blocks everything.'],['Length',0,'A short interval can still conflict with two.']]},
+{q:'Minimum removals equals:',o:[['n − maximum kept non-overlapping intervals',1,'Same greedy, different answer form.'],['Number of overlapping pairs',0,'One interval can overlap many.'],['n − 1',0,'Many intervals can coexist without overlap.']]},
+{q:'Why start end at Long.MIN_VALUE rather than 0?',o:[['Intervals may have negative coordinates',1,'0 would wrongly reject them.'],['For speed',0,'Correctness.'],['It must be a Long',0,'The point is the minimum value.']]}
+]};
+
+L.gasl={t:'Running balance: gas station',viz:'gasviz',prob:'gas',cards:`
+<p>Circular route; station i gives <code>gas[i]</code> and the next leg costs <code>cost[i]</code>. Find the start that completes the loop, or −1.</p>
+<p><b>Two facts make it O(n):</b><br>
+1. If total gas ≥ total cost, some start works (and the answer is unique here).<br>
+2. If you start at s and run dry before reaching j, <b>no station between s and j works either</b>: each arrived there with ≥ 0 fuel, and still failed. So jump the start to j + 1.</p>
+${K(`for (i in gas.indices) {
+    val d = gas[i] - cost[i]; total += d; tank += d
+    if (tank < 0) { start = i + 1; tank = 0 }
+}
+return if (total < 0) -1 else start`)}
+<p>Same "reset when the running sum goes negative" shape as Kadane's maximum subarray. Recognizing that pattern is half the battle.</p>`,
+quiz:[
+{q:'The tank goes negative at station j (started at s). Next start:',o:[['j + 1',1,'Nothing in s..j can work.'],['s + 1',0,'Correct but O(n²).'],['0',0,'Already failed.']]},
+{q:'If total gas < total cost:',o:[['No start works: return −1',1,'You can\'t create fuel.'],['Start at the biggest station',0,'Still not enough fuel overall.'],['Start at 0',0,'Every start fails without enough total fuel.']]},
+{q:'Which classic algorithm has the same reset-on-negative shape?',o:[['Kadane\'s maximum subarray',1,'Drop a prefix once it\'s negative.'],['Dijkstra',0,'Different idea.'],['Binary search',0,'No sorted search space here.']]}
+]};
+
+L.labelsl={t:'Greedy with lookahead',viz:'labelsviz',cards:`
+<p>Some greedy algorithms need a quick precomputation first. <b>Partition labels:</b> split a string into as many parts as possible so each letter appears in only one part.</p>
+<p>1. Record the <b>last index</b> of every letter.<br>
+2. Scan, extending the current part's end to <code>max(end, last[c])</code>.<br>
+3. When <code>i == end</code>, every letter seen has finished: cut here.</p>
+<p>It's interval merging in disguise: each letter spans [first, last], and parts are the merged groups. Many "greedy" problems are really sort + sweep, or precompute + sweep.</p>
+<p><b>Other greedy patterns worth knowing:</b> Huffman coding (merge the two smallest with a heap), task scheduler (most frequent task first, count idle slots), and minimum platforms / meeting rooms (sweep sorted start and end times).</p>`,
+quiz:[
+{q:'When can you close the current part?',o:[['When i equals the furthest last-occurrence seen in this part',1,'All its letters are done.'],['When a letter repeats',0,'Then it must stay in the part.'],['Every 26 characters',0,'Part size depends on letter spans.']]},
+{q:'Partition labels is closest to:',o:[['Merging intervals [first, last] of each letter',1,'Same structure.'],['Edit distance',0,'Unrelated.'],['Binary search',0,'Nothing is being searched by halving.']]},
+{q:'Time complexity:',o:[['O(n): two passes',1,'Last positions, then the sweep.'],['O(n log n)',0,'No sort needed.'],['O(26ⁿ)',0,'Nothing is enumerated; it\'s a scan.']]}
+]};
+
+L.check11={t:'Checkpoint: test out of Unit 11',check:true,prob:'labels',cards:`
+<p>Split the string into the most parts where no letter crosses a boundary. Solve it with all tests passing and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -1078,11 +1140,57 @@ partition:{t:'Partition equal subset sum',fn:`fun canPartition(a: IntArray): Boo
 }`,s:`<p>Can the array be split into two subsets with equal sums? Each element goes in exactly one subset.</p>`,
 c:['1 ≤ n ≤ 200, 1 ≤ a[i] ≤ 100','Target: O(n × sum)'],
 e:[['[1,5,11,5]','true','[1,5,5] and [11]'],['[1,2,3,5]','false','']],
-h:['If the total is odd, the answer is false. Otherwise, the target is total / 2.','This is subset sum: can some items reach the target?','Boolean array over sums; for each item loop the sum downward so it\'s used once.']}
+h:['If the total is odd, the answer is false. Otherwise, the target is total / 2.','This is subset sum: can some items reach the target?','Boolean array over sums; for each item loop the sum downward so it\'s used once.']},
+canjump:{t:'Jump game',fn:`fun canJump(a: IntArray): Boolean {
+    TODO()
+}`,s:`<p>You start at index 0; <code>a[i]</code> is the maximum jump length from i. Can you reach the last index?</p>`,
+c:['1 ≤ n ≤ 10⁵, 0 ≤ a[i] ≤ 10⁵','Target: O(n), O(1) space'],
+e:[['[2,3,1,1,4]','true','0 → 1 → 4'],['[3,2,1,0,4]','false','every path lands on the 0']],
+h:['You don\'t need the path, only whether it exists.','Track the farthest index you can reach.','If the current index is beyond that, you\'re stuck.']},
+eraseoverlap:{t:'Non-overlapping intervals',fn:`fun eraseOverlapIntervals(iv: Array<IntArray>): Int {
+    TODO()
+}`,s:`<p>Return the minimum number of intervals to remove so the rest don't overlap. Touching endpoints ([1,2] and [2,3]) don't overlap.</p>`,
+c:['1 ≤ n ≤ 10⁵','Target: O(n log n)'],
+e:[['[[1,2],[2,3],[3,4],[1,3]]','1','remove [1,3]'],['[[1,2],[1,2],[1,2]]','2','']],
+h:['Flip it: keep as many as possible.','Which interval should you keep first?','Sort by end; keep any interval starting at or after the last kept end.']},
+gas:{t:'Gas station',fn:`fun canCompleteCircuit(gas: IntArray, cost: IntArray): Int {
+    TODO()
+}`,s:`<p>Stations on a loop. At i you get <code>gas[i]</code>; driving to i + 1 costs <code>cost[i]</code>. Return the start index that completes the loop with an empty starting tank, or −1. The answer is unique if it exists.</p>`,
+c:['1 ≤ n ≤ 10⁵','Target: O(n); trying every start times out'],
+e:[['gas [1,2,3,4,5], cost [3,4,5,1,2]','3',''],['gas [2,3,4], cost [3,4,3]','-1','']],
+h:['When is it impossible no matter where you start?','If you run dry between s and j, could any station in between work?','Reset the start to i + 1 whenever the tank goes negative; check the total at the end.']},
+labels:{t:'Partition labels',fn:`fun partitionLabels(s: String): List<Int> {
+    TODO()
+}`,s:`<p>Split s (lowercase letters) into as many parts as possible so each letter appears in at most one part. Return the part sizes in order.</p>`,
+c:['1 ≤ |s| ≤ 5·10⁵','Target: O(n)'],
+e:[['"ababcbacadefegdehijhklij"','[9,7,8]',''],['"eccbbbbdec"','[10]','']],
+h:['A part must include every occurrence of each letter it contains.','Precompute each letter\'s last index.','Extend the end while scanning; cut when i reaches it.']}
 };
 
 
 const FR={
+jumpviz(o={}){const a=(o.a||[2,3,1,1,4]).slice(0,12),F=[];let far=0;
+ for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,stat:'false'});return F}
+  const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,stat:`far ${nf}`});far=nf}
+ F.push({rows:[{label:'a',cells:a,hi:{[a.length-1]:'ok'}}],note:'Every index was reachable: true.',stat:'true'});return F},
+schedviz(){const iv=[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11]],F=[];const s=iv.slice().sort((p,q)=>p[1]-q[1]);let end=-Infinity;const kept=[];
+ const lab=s.map(v=>`${v[0]}–${v[1]}`);F.push({rows:[{label:'by end',cells:lab}],note:'Sorted by end time. Earliest finish leaves the most room.',stat:'kept 0'});
+ const st={};s.forEach((v,i)=>{const ok=v[0]>=end;if(ok){kept.push(v);end=v[1]}st[i]=ok?'ok':'bad';
+  F.push({rows:[{label:'by end',cells:lab,hi:Object.assign({},st,{[i]:ok?'act':'bad'})}],note:ok?`${lab[i]} starts at ${v[0]} ≥ ${kept.length>1?kept[kept.length-2][1]:'−∞'}: keep it. End = ${end}.`:`${lab[i]} starts at ${v[0]} < ${end}: overlaps. Remove.`,stat:`kept ${kept.length}`})});
+ F.push({rows:[{label:'kept',cells:kept.map(v=>`${v[0]}–${v[1]}`),hi:Object.fromEntries(kept.map((_,i)=>[i,'ok']))}],note:`Kept ${kept.length}, removed ${iv.length-kept.length}.`,stat:'done'});return F},
+gasviz(o={}){const g=(o.g||[1,2,3,4,5]).slice(0,10),c=(o.c||[3,4,5,1,2]).slice(0,g.length),F=[];let tot=0,tank=0,st=0;
+ const rows=(hi)=>[{label:'gas',cells:g},{label:'cost',cells:c},{label:'net',cells:g.map((x,i)=>x-c[i]),hi}];
+ F.push({rows:rows({}),note:'net = gas − cost for each leg.',stat:'start 0'});
+ for(let i=0;i<g.length;i++){const d=g[i]-c[i];tot+=d;tank+=d;const neg=tank<0;
+  F.push({rows:rows({[i]:neg?'bad':'act',[st]:'copy'}),note:neg?`Tank ${tank} < 0 at ${i}. No start in ${st}..${i} works: move the start to ${i+1}.`:`Tank ${tank} after station ${i}.`,stat:`start ${neg?i+1:st}`});if(neg){st=i+1;tank=0}}
+ F.push({rows:rows(tot<0?{}:{[st]:'ok'}),note:tot<0?`Total ${tot} < 0: impossible, −1.`:`Total ${tot} ≥ 0: start at ${st}.`,stat:'done'});return F},
+labelsviz(o={}){const s=String(o.s||'ababcbacadefegdehijhklij').slice(0,24),F=[],last={};[...s].forEach((ch,i)=>last[ch]=i);let st=0,end=0;const parts=[],cut={};
+ F.push({rows:[{label:'s',cells:[...s]}],note:'First pass: remember the last index of every letter.',stat:'parts 0'});
+ for(let i=0;i<s.length;i++){end=Math.max(end,last[s[i]]);const done=i===end;
+  const hi=Object.assign({},cut);for(let j=st;j<=i;j++)hi[j]='act';if(end>i)hi[end]='copy';
+  F.push({rows:[{label:'s',cells:[...s],hi}],note:done?`i = ${i} reaches the end: cut a part of ${end-st+1}.`:`'${s[i]}' last appears at ${last[s[i]]}. Part must reach ${end}.`,stat:`parts ${parts.length+(done?1:0)}`});
+  if(done){parts.push(end-st+1);for(let j=st;j<=i;j++)cut[j]=parts.length%2?'ok':'dim';st=i+1}}
+ F.push({rows:[{label:'sizes',cells:parts}],note:`Parts: ${parts.join(', ')}.`,stat:'done'});return F},
 robdp(o={}){const a=(o.a||[2,7,9,3,1]).slice(0,10),F=[],d=[];
  F.push({rows:[{label:'a',cells:a},{label:'best',cells:a.map(()=>null)}],note:'best[i] = most money from houses 0..i.',stat:'start'});
  a.forEach((v,i)=>{const skip=i?d[i-1]:0,take=(i>1?d[i-2]:0)+v;d.push(Math.max(skip,take));
@@ -1427,6 +1535,9 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+jumpviz:{f:[['a','Jump lengths (up to 12)','2, 3, 1, 1, 4']],rand:()=>({a:range(5+Math.floor(Math.random()*6),()=>Math.floor(Math.random()*4))})},
+gasviz:{f:[['g','Gas (up to 10)','1, 2, 3, 4, 5','nums'],['c','Cost (same count)','3, 4, 5, 1, 2','nums']],rand:()=>{const n=4+Math.floor(Math.random()*5);return {g:range(n,()=>1+Math.floor(Math.random()*6)),c:range(n,()=>1+Math.floor(Math.random()*6))}}},
+labelsviz:{f:[['s','Letters (≤ 12)','abacdcdeffe','word']],rand:()=>({s:range(8+Math.floor(Math.random()*5),()=>'abcdef'[Math.floor(Math.random()*6)]).join('')})},
 robdp:{f:[['a','House values (up to 10)','2, 7, 9, 3, 1']],rand:()=>({a:range(4+Math.floor(Math.random()*6),()=>Math.floor(Math.random()*20))})},
 coindp:{f:[['c','Coins (up to 5)','1, 3, 4','nums'],['n','Amount (≤ 14)','6']],rand:()=>({c:[1+Math.floor(Math.random()*3),3+Math.floor(Math.random()*4)],n:5+Math.floor(Math.random()*10)})},
 lisdp:{f:[['a','Values (up to 10)','10, 9, 2, 5, 3, 7, 101, 18']],rand:()=>({a:range(6+Math.floor(Math.random()*5),()=>Math.floor(Math.random()*50))})},
