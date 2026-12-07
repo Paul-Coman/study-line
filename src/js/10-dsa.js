@@ -7,7 +7,7 @@ const UNITS=[
 {n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:['sorting','quickselect','bsearch','rotated','answer','check5']},
 {n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, path problems',ls:['treebasics','treebfs','bst','lca','treedp','check6']},
 {n:7,t:'Heaps & intervals',k:'Top-k, two-heap median, merging intervals, meeting rooms',ls:['heaps','topk','twoheaps','intervals','check7']},
-{n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:[]},
+{n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:['graphs','grids','topo','unionfind','dijkstra','check8']},
 {n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:[]},
 {n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:[]},
 {n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:[]},
@@ -560,6 +560,96 @@ quiz:[
 L.check7={t:'Checkpoint: test out of Unit 7',check:true,prob:'rooms',cards:`
 <p>Sorting plus a heap (or a sweep line). Solve it with all tests passing and the unit is complete. Meetings that end exactly when another starts can share a room.</p>`};
 
+L.graphs={t:'Graphs: representation and traversal',viz:'graphbfs',cards:`
+<p>A graph is nodes plus edges. Interview graphs usually arrive as an <b>edge list</b> (<code>[[0,1],[1,2]]</code>) or a grid; turn them into an <b>adjacency list</b> first:</p>
+${K(`val g = Array(n) { ArrayList<Int>() }
+for ((a, b) in edges) { g[a].add(b); g[b].add(a) }   // undirected: both ways`)}
+<p>Adjacency list: O(V + E) memory, iterate neighbours fast. An adjacency matrix (<code>Array(n) { BooleanArray(n) }</code>) costs O(V²): only for small, dense graphs or "is there an edge?" in O(1).</p>
+<p><b>BFS</b> (queue) visits nodes in order of distance: it finds <b>shortest paths in unweighted graphs</b>. <b>DFS</b> (stack or recursion) goes deep first: connectivity, cycle detection, topological order, backtracking. Both are <b>O(V + E)</b>, and both need a <b>visited</b> set, or cycles make them loop forever.</p>
+<p><b>Mark visited when you enqueue, not when you dequeue.</b> Otherwise the same node can be queued many times. On huge graphs, recursive DFS can overflow the stack: an explicit stack or BFS avoids it.</p>`,
+quiz:[
+{q:'Shortest path (fewest edges) in an unweighted graph:',o:[['BFS',1,'It reaches nodes in order of distance.'],['DFS',0,'DFS finds a path, not the shortest.'],['Dijkstra',0,'Works, but BFS is simpler and O(V + E) with unit weights.']]},
+{q:'Why mark nodes visited when enqueuing rather than when dequeuing?',o:[['Otherwise a node can be added to the queue many times',1,'Correct either way, but much slower in dense graphs.'],['To make DFS work',0,'This is about BFS queues.'],['It doesn\'t matter',0,'It can blow up the queue.']]},
+{q:'Memory of an adjacency list:',o:[['O(V + E)',1,'One list per node, one entry per edge end.'],['O(V²)',0,'That\'s a matrix.'],['O(E²)',0,'Each edge is stored once or twice, never squared.']]}
+]};
+
+L.grids={t:'Grids as graphs',viz:'floodfill',prob:'islands',cards:`
+<p>A 2D grid is a graph in disguise: each cell is a node, edges go to the 4 neighbours (sometimes 8). You don't build an adjacency list: compute neighbours on the fly.</p>
+${K(`for ((dr, dc) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+    val nr = r + dr; val nc = c + dc
+    if (nr in 0 until rows && nc in 0 until cols && …) { … }
+}`)}
+<p><b>Counting connected regions</b> (islands, rooms, blobs): scan every cell; when you find unvisited land, count one region and flood-fill it (BFS or DFS) to mark all of it. Each cell is visited once: <b>O(rows × cols)</b>.</p>
+<p><b>The depth trap:</b> recursive flood fill on a 600×600 all-land grid recurses 360,000 levels deep and crashes with StackOverflowError on a normal JVM stack. Use a queue (BFS) or an explicit stack. Mention it before the interviewer does.</p>
+<p><b>Variants:</b> multi-source BFS (start the queue with all sources: "rotting oranges", "distance to nearest gate"), shortest path in a maze (BFS with distance per cell), and modifying the grid in place as the visited marker when allowed.</p>`,
+quiz:[
+{q:'Time to count islands in an R × C grid:',o:[['O(R × C)',1,'Every cell is visited a constant number of times.'],['O((R × C)²)',0,'Only if you re-flood for every cell.'],['O(R + C)',0,'You must look at every cell.']]},
+{q:'Recursive DFS on a 600×600 grid full of land:',o:[['Can overflow the stack: the recursion can go 360,000 deep',1,'Use BFS or an explicit stack.'],['Is fine: grids are small',0,'Depth equals the island size in the worst case.'],['Is O(n²) time',0,'Time is fine; stack depth is the issue.']]},
+{q:'"Distance from every cell to the nearest exit" with many exits:',o:[['Multi-source BFS: put all exits in the queue first',1,'One pass gives every distance.'],['BFS from every cell',0,'O((R·C)²).'],['DFS',0,'DFS doesn\'t give shortest distances.']]}
+]};
+
+L.topo={t:'Topological order and cycles',viz:'kahn',prob:'courses',cards:`
+<p>In a directed graph of dependencies ("b needs a first"), a <b>topological order</b> lists every node after all of its prerequisites. It exists exactly when the graph has <b>no cycle</b>.</p>
+<p><b>Kahn's algorithm</b> (BFS on in-degrees):</p>
+${K(`for ((course, pre) in prereq) { g[pre].add(course); indeg[course]++ }
+val q = ArrayDeque<Int>(); for (i in 0 until n) if (indeg[i] == 0) q.addLast(i)
+var done = 0
+while (q.isNotEmpty()) {
+    val v = q.removeFirst(); done++                 // v can be taken now
+    for (w in g[v]) if (--indeg[w] == 0) q.addLast(w)
+}
+return done == n                                    // leftovers sit on a cycle`)}
+<p>Nodes with no remaining prerequisites are ready; taking one removes its outgoing edges. If some nodes never reach in-degree 0, they're stuck in a cycle.</p>
+<p><b>Alternative:</b> DFS with three colours (unvisited, in progress, done): meeting an in-progress node means a cycle; the reverse post-order is a topological order. It's elegant but recursive: deep chains need care.</p>
+<p><b>Watch the edge direction.</b> [course, prereq] means an edge prereq → course. Getting it backwards still "works" on symmetric examples and fails elsewhere.</p>`,
+quiz:[
+{q:'Kahn\'s algorithm finishes with done < n. This means:',o:[['There is a cycle',1,'Nodes on a cycle never reach in-degree 0.'],['The graph is disconnected',0,'Disconnected DAGs still finish with done == n.'],['There\'s a bug',0,'It\'s the cycle signal.']]},
+{q:'Which nodes go in the queue first?',o:[['Those with in-degree 0 (no prerequisites)',1,'They can be done right away.'],['Those with out-degree 0',0,'Those are the last ones.'],['Node 0',0,'Any in-degree-0 node.']]},
+{q:'In DFS cycle detection, a cycle is found when you reach a node that is:',o:[['In progress (on the current DFS path)',1,'A back edge.'],['Already done',0,'That\'s a cross edge: no cycle.'],['Unvisited',0,'That\'s just exploration.']]}
+]};
+
+L.unionfind={t:'Union-find',viz:'ufviz',prob:'components',cards:`
+<p>Union-find (disjoint set union) answers "are a and b connected?" while edges keep arriving. Each set is a tree; <code>find(x)</code> walks to the root, <code>union(a, b)</code> links two roots.</p>
+${K(`val parent = IntArray(n) { it }
+fun find(x: Int): Int {
+    var a = x
+    while (parent[a] != a) { parent[a] = parent[parent[a]]; a = parent[a] }   // path halving
+    return a
+}
+fun union(a: Int, b: Int): Boolean {
+    val ra = find(a); val rb = find(b); if (ra == rb) return false
+    if (rank[ra] < rank[rb]) parent[ra] = rb else if (rank[ra] > rank[rb]) parent[rb] = ra else { parent[rb] = ra; rank[ra]++ }
+    return true
+}`)}
+<p><b>The two optimizations matter:</b> without them, a long chain makes <code>find</code> O(n). With <b>path compression</b> and <b>union by rank</b>, every operation is effectively O(1) (inverse Ackermann).</p>
+<p><b>Use it for:</b> counting components as edges arrive, detecting a cycle in an undirected graph (union returns false), Kruskal's minimum spanning tree, "accounts merge", "redundant connection". For one-shot connectivity on a fixed graph, BFS/DFS is just as good.</p>`,
+quiz:[
+{q:'union(a, b) finds both already have the same root. In an undirected graph this edge:',o:[['Closes a cycle',1,'a and b were already connected.'],['Merges two components',0,'They\'re the same component.'],['Is invalid',0,'It\'s a normal edge.']]},
+{q:'Without path compression or union by rank, a path of n nodes makes find:',o:[['O(n) per call',1,'The tree degenerates into a chain.'],['O(1)',0,'Only with the optimizations (effectively).'],['O(log n)',0,'Union by rank alone gives that.']]},
+{q:'Counting connected components as edges arrive one at a time. Best fit:',o:[['Union-find: count starts at n, decrement on each successful union',1,'O(α(n)) per edge.'],['Re-run BFS after every edge',0,'O(E·(V + E)).'],['Topological sort',0,'That\'s for directed dependencies.']]}
+]};
+
+L.dijkstra={t:'Weighted shortest paths',viz:'dijkviz',prob:'netdelay',cards:`
+<p>With weighted edges, BFS no longer gives shortest paths: two cheap edges can beat one expensive one. <b>Dijkstra</b> (non-negative weights) always expands the closest unfinished node, using a min-heap:</p>
+${K(`dist[src] = 0; pq.add(0L to src)
+while (pq.isNotEmpty()) {
+    val (d, v) = pq.poll()
+    if (d > dist[v]) continue                 // stale entry: skip
+    for ((w, cost) in g[v]) if (d + cost < dist[w]) { dist[w] = d + cost; pq.add(dist[w] to w) }
+}`)}
+<p><b>O((V + E) log V)</b>. The "stale entry" check replaces decrease-key: you just push a new pair and ignore outdated ones when they come out.</p>
+<p><b>Limits:</b> negative edge weights break it (use Bellman-Ford, O(V·E)); all weights 0 or 1 allow a deque ("0-1 BFS"); all weights equal means plain BFS. Distances can exceed Int: use Long.</p>
+<p><b>Spot the disguise:</b> "minimum effort path" (cost = max edge on the path, not the sum) is still Dijkstra: the cost only grows along a path, which is all Dijkstra needs.</p>`,
+quiz:[
+{q:'Why can\'t plain BFS solve weighted shortest paths?',o:[['Fewest edges isn\'t cheapest: two light edges can beat one heavy edge',1,'BFS ignores weights.'],['BFS can\'t handle cycles',0,'It handles cycles with a visited set.'],['BFS is too slow',0,'It\'s fast; it\'s just answering a different question.']]},
+{q:'What does "if (d > dist[v]) continue" do?',o:[['Skips outdated heap entries for nodes already improved',1,'Lazy deletion instead of decrease-key.'],['Detects negative cycles',0,'Dijkstra can\'t handle those at all.'],['Stops the search early',0,'It only skips one entry.']]},
+{q:'Some edges have negative weights. Use:',o:[['Bellman-Ford',1,'Dijkstra\'s greedy step assumes costs never decrease.'],['Dijkstra with Long',0,'The type doesn\'t fix negative weights.'],['BFS',0,'Ignores weights entirely.']]}
+]};
+
+L.check8={t:'Checkpoint: test out of Unit 8',check:true,prob:'effort',cards:`
+<p>A grid, a twist on path cost, and a priority queue. Solve it with all tests passing and the unit is complete.</p>
+<p>The cost of a route is its <i>largest</i> single step, not the sum. Does that still let you finalize the cheapest cell first?</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -769,11 +859,74 @@ rooms:{t:'Meeting rooms',fn:`fun minMeetingRooms(iv: Array<IntArray>): Int {
 }`,s:`<p>Each meeting is <code>[start, end)</code>. Return the minimum number of rooms so that no two meetings in the same room overlap. A meeting ending at t and one starting at t can share a room.</p>`,
 c:['1 ≤ n ≤ 10⁵','0 ≤ start < end ≤ 10⁹','Target: O(n log n)'],
 e:[['[[0,30],[5,10],[15,20]]','2',''],['[[7,10],[2,4]]','1','']],
-h:['The answer is the largest number of meetings running at the same moment.','Sort by start. Keep a min-heap of end times of rooms in use.','For each meeting, if the earliest end ≤ its start, reuse that room (poll). Push its end. The heap size at the end is the answer.']}
+h:['The answer is the largest number of meetings running at the same moment.','Sort by start. Keep a min-heap of end times of rooms in use.','For each meeting, if the earliest end ≤ its start, reuse that room (poll). Push its end. The heap size at the end is the answer.']},
+islands:{t:'Number of islands',fn:`fun numIslands(grid: Array<String>): Int {
+    TODO()
+}`,s:`<p>Each string is a row of '1' (land) and '0' (water). An island is a group of land cells connected horizontally or vertically. Return the number of islands.</p>`,
+c:['1 ≤ rows, cols ≤ 600','Target: O(rows × cols)','Large inputs make deep recursion overflow: prefer a queue'],
+e:[['["11110","11010","11000","00000"]','1',''],['["11000","11000","00100","00011"]','3','']],
+h:['Scan every cell. What should happen when you find land you haven\'t seen?','Count one island, then visit all land connected to it so you don\'t count it again.','BFS with a queue of cells and a visited array. Check bounds before reading neighbours.']},
+courses:{t:'Course schedule',fn:`fun canFinish(n: Int, prereq: Array<IntArray>): Boolean {
+    TODO()
+}`,s:`<p>Courses are 0..n−1. <code>[a, b]</code> means you must take b before a. Return true if you can finish all courses.</p>`,
+c:['1 ≤ n ≤ 10⁵, up to 2·10⁵ pairs','Target: O(n + pairs)','Long chains make recursive DFS overflow'],
+e:[['n = 2, [[1,0]]','true',''],['n = 2, [[1,0],[0,1]]','false','cycle']],
+h:['When is it impossible to finish?','Exactly when the prerequisite graph has a cycle.','Kahn\'s algorithm: count in-degrees, start from courses with none, and check whether you processed all n.']},
+components:{t:'Connected components',fn:`fun countComponents(n: Int, edges: Array<IntArray>): Int {
+    TODO()
+}`,s:`<p>Nodes are 0..n−1 and edges are undirected (duplicates and self loops possible). Return the number of connected components.</p>`,
+c:['1 ≤ n ≤ 2·10⁵, up to 2·10⁵ edges','Target: near O(n + edges)'],
+e:[['n = 5, [[0,1],[1,2],[3,4]]','2',''],['n = 5, [[0,1],[1,2],[2,3],[3,4]]','1','']],
+h:['Start with n components. What does each edge do?','An edge between two different components merges them: one fewer.','Union-find with path compression (and union by rank) keeps each operation nearly O(1).']},
+netdelay:{t:'Network delay time',fn:`fun networkDelayTime(times: Array<IntArray>, n: Int, k: Int): Long {
+    TODO()
+}`,s:`<p>Nodes are 1..n. <code>times[i] = [u, v, w]</code> is a directed edge taking w time. A signal starts at k. Return the time until all nodes have received it, or −1 if some never do.</p>`,
+c:['1 ≤ n ≤ 2·10⁴, up to 2·10⁵ edges','1 ≤ w ≤ 10⁶ (totals exceed Int)','Target: O(E log V)'],
+e:[['[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2','2',''],['[[1,2,1]], n=2, k=2','-1','node 1 is unreachable']],
+h:['The answer is the largest shortest-path distance from k.','Weighted, non-negative: Dijkstra with a min-heap of (distance, node).','Skip heap entries whose distance is worse than the best known. Use Long distances. Any node left at infinity means −1.']},
+effort:{t:'Path with minimum effort',fn:`fun minimumEffortPath(h: Array<IntArray>): Int {
+    TODO()
+}`,s:`<p>Walk from the top-left to the bottom-right cell, moving up, down, left or right. A route's effort is the <i>largest</i> absolute height difference between two consecutive cells on it. Return the minimum effort.</p>`,
+c:['1 ≤ rows, cols ≤ 300','1 ≤ h ≤ 10⁶','Target: O(R·C log(R·C))'],
+e:[['[[1,2,2],[3,8,2],[5,3,5]]','2',''],['[[1,2,3],[3,8,4],[5,3,5]]','1','']],
+h:['Brute force over paths is exponential. Is there an order in which cells become "settled"?','Dijkstra works when a path\'s cost never decreases as it grows. Here cost = max(cost so far, step).','Min-heap of (effort, cell). Pop the smallest, relax neighbours with max(effort, |Δh|), stop at the target. (Binary search + BFS also works.)']}
 };
 
 
 const FR={
+graphbfs(){const n=7,E=[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5],[5,6],[2,6]];const g=range(n,()=>[]);for(const [a,b] of E){g[a].push(b);g[b].push(a)}const F=[],dist=range(n,()=>null),q=[0];dist[0]=0;
+ const rows=(hi={})=>[{label:'node',cells:range(n,i=>i),hi},{label:'dist',cells:dist.map(d=>d??'·')},{label:'queue',cells:q.length?q.slice():[null]}];
+ F.push({rows:rows({0:'act'}),note:`Edges: ${E.map(e=>e.join('–')).join(', ')}. BFS from 0: mark visited when enqueuing.`,stat:''});
+ while(q.length){const v=q.shift();const added=[];for(const w of g[v])if(dist[w]==null){dist[w]=dist[v]+1;q.push(w);added.push(w)}
+  F.push({rows:rows({[v]:'ok',...Object.fromEntries(added.map(w=>[w,'act']))}),note:`Dequeue ${v} (distance ${dist[v]}). ${added.length?`New neighbours ${added.join(', ')} get distance ${dist[v]+1}.`:'No unvisited neighbours.'}`,stat:`queue ${q.length}`})}
+ F.push({rows:rows(Object.fromEntries(range(n,i=>[i,'ok']))),note:'Every node got its distance in fewest edges. O(V + E).',stat:'done'});return F},
+floodfill(o={}){const G=(o.g||['11000','11000','00100','00011']).map(r=>r.split(''));const R=G.length,C=G[0].length,F=[],seen=G.map(r=>r.map(()=>0));let count=0;
+ const cells=()=>G.flat();const hi=(extra={})=>{const h={};G.forEach((r,i)=>r.forEach((c,j)=>{const k=i*C+j;if(c==='0')h[k]='dim';else if(seen[i][j])h[k]='ok'}));return Object.assign(h,extra)};
+ F.push({rows:[{label:`${R}×${C}`,cells:cells(),hi:hi()}],note:'Rows laid out end to end. Scan every cell; unvisited land starts a new island.',stat:'islands 0'});
+ for(let i=0;i<R;i++)for(let j=0;j<C;j++)if(G[i][j]==='1'&&!seen[i][j]){count++;const q=[[i,j]];seen[i][j]=1;const got=[i*C+j];
+  while(q.length){const [r,c]=q.shift();for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<R&&nc>=0&&nc<C&&!seen[nr][nc]&&G[nr][nc]==='1'){seen[nr][nc]=1;q.push([nr,nc]);got.push(nr*C+nc)}}}
+  F.push({rows:[{label:`${R}×${C}`,cells:cells(),hi:hi(Object.fromEntries(got.map(k=>[k,'act'])))}],note:`Land at row ${i}, col ${j}: island #${count}. BFS marks its ${got.length} cell(s).`,stat:`islands ${count}`})}
+ F.push({rows:[{label:`${R}×${C}`,cells:cells(),hi:hi()}],note:`${count} island(s). Every cell was looked at once.`,stat:`islands ${count}`});return F},
+kahn(){const n=6,P=[[1,0],[2,0],[3,1],[3,2],[4,3],[5,4]];const g=range(n,()=>[]),ind=range(n,()=>0);for(const [c,p] of P){g[p].push(c);ind[c]++}const F=[],q=[],order=[];
+ const rows=(hi={})=>[{label:'course',cells:range(n,i=>i),hi},{label:'in-degree',cells:ind.slice()},{label:'order',cells:order.length?order.slice():[null]}];
+ for(let i=0;i<n;i++)if(ind[i]===0)q.push(i);
+ F.push({rows:rows(Object.fromEntries(q.map(i=>[i,'act']))),note:`Prereqs: ${P.map(([c,p])=>`${p}→${c}`).join(', ')}. Courses with in-degree 0 can start: ${q.join(', ')}.`,stat:''});
+ while(q.length){const v=q.shift();order.push(v);const freed=[];for(const w of g[v]){ind[w]--;if(ind[w]===0){q.push(w);freed.push(w)}}
+  F.push({rows:rows({[v]:'ok',...Object.fromEntries(freed.map(w=>[w,'act']))}),note:`Take ${v}. Its dependents lose one prerequisite.${freed.length?` Now ready: ${freed.join(', ')}.`:''}`,stat:`done ${order.length}/${n}`})}
+ F.push({rows:rows(),note:`All ${n} courses ordered: ${order.join(' → ')}. With a cycle, some in-degrees would never reach 0.`,stat:'no cycle'});return F},
+ufviz(){const n=8,parent=range(n,i=>i),E=[[0,1],[2,3],[1,3],[4,5],[6,7],[5,7],[0,2]];let comps=n;const F=[];
+ const find=x=>{while(parent[x]!==x)x=parent[x];return x};
+ F.push({rows:[{label:'node',cells:range(n,i=>i)},{label:'parent',cells:parent.slice()}],note:'Every node starts as its own root: 8 components.',stat:`components ${comps}`});
+ for(const [a,b] of E){const ra=find(a),rb=find(b);if(ra===rb){F.push({rows:[{label:'node',cells:range(n,i=>i),hi:{[a]:'copy',[b]:'copy'}},{label:'parent',cells:parent.slice()}],note:`union(${a}, ${b}): same root ${ra}. Already connected: this edge would close a cycle.`,stat:`components ${comps}`});continue}
+  parent[rb]=ra;comps--;F.push({rows:[{label:'node',cells:range(n,i=>i),hi:{[a]:'act',[b]:'act'}},{label:'parent',cells:parent.slice(),hi:{[rb]:'ok'}}],note:`union(${a}, ${b}): roots ${ra} and ${rb} differ. Point ${rb} at ${ra}. One fewer component.`,stat:`components ${comps}`})}
+ F.push({rows:[{label:'node',cells:range(n,i=>i)},{label:'root',cells:range(n,i=>find(i))}],note:`${comps} components. Real code adds path compression and union by rank so finds stay near O(1).`,stat:`components ${comps}`});return F},
+dijkviz(){const n=5,E=[[0,1,4],[0,2,1],[2,1,2],[1,3,1],[2,3,5],[3,4,3]];const g=range(n,()=>[]);for(const [a,b,w] of E)g[a].push([b,w]);const d=range(n,()=>Infinity),done=range(n,()=>false);d[0]=0;const F=[];
+ const rows=(hi={})=>[{label:'node',cells:range(n,i=>i),hi},{label:'dist',cells:d.map(x=>x===Infinity?'∞':x)}];
+ F.push({rows:rows({0:'act'}),note:`Edges: ${E.map(([a,b,w])=>`${a}→${b} (${w})`).join(', ')}. Start at 0.`,stat:''});
+ for(let it=0;it<n;it++){let v=-1;for(let i=0;i<n;i++)if(!done[i]&&d[i]<Infinity&&(v<0||d[i]<d[v]))v=i;if(v<0)break;done[v]=true;const imp=[];
+  for(const [w,c] of g[v])if(d[v]+c<d[w]){d[w]=d[v]+c;imp.push(`${w}→${d[w]}`)}
+  F.push({rows:rows({...Object.fromEntries(range(n,i=>[i,done[i]?'ok':''])),[v]:'act'}),note:`Pop the closest unfinished node: ${v} (distance ${d[v]}). It's final now.${imp.length?` Improved: ${imp.join(', ')}.`:''}`,stat:`finished ${done.filter(Boolean).length}`})}
+ F.push({rows:rows(Object.fromEntries(range(n,i=>[i,'ok']))),note:'Note 0→2→1 (cost 3) beat the direct 0→1 (cost 4): fewest edges isn\'t cheapest.',stat:'done'});return F},
 heapviz(o={}){const xs=(o.a||[5,3,8,1,9,2]).slice(0,10),h=[],F=[];const row=(hi)=>({label:'heap',cells:h.length?h.slice():[null],hi});
  F.push({rows:[row({})],note:'Min-heap stored in an array: children of i are 2i+1 and 2i+2. Each parent ≤ its children.',stat:'size 0'});
  for(const x of xs){h.push(x);let i=h.length-1;F.push({rows:[row({[i]:'act'})],note:`add ${x}: place it at the end (index ${i}).`,stat:`size ${h.length}`});

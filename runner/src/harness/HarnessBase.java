@@ -51,6 +51,7 @@ public abstract class HarnessBase {
             return "[" + a[0] + ", " + a[1] + ", " + a[2] + ", … " + a[a.length - 1] + "] (n=" + a.length + ")";
         }
         if (o instanceof Integer[] t) return TreeHarness.showLvl(t);
+        if (o instanceof int[][] g) { String d = Arrays.deepToString(g); return d.length() <= 80 ? d : g.length + " rows"; }
         if (o instanceof String[] w) {
             if (w.length <= 12) return Arrays.toString(w);
             return "[" + w[0] + ", " + w[1] + ", … " + w[w.length - 1] + "] (n=" + w.length + ")";

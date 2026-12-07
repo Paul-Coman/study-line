@@ -114,7 +114,12 @@ treedp:[['Diameter','The longest path between any two nodes of a tree.'],['Globa
 heaps:[['Heap','A tree in an array where each parent is ≤ (min-heap) or ≥ (max-heap) its children.'],['Sift up / down','Swapping an element with its parent or child until the heap property holds again.'],['Heapify','Building a heap from n items in O(n).']],
 topk:[['Bucket sort','Grouping items into buckets by a small integer key, then reading buckets in order.']],
 twoheaps:[['Running median','The median of all values seen so far in a stream.']],
-intervals:[['Sweep line','Processing start and end events in sorted order while keeping a running count.']]
+intervals:[['Sweep line','Processing start and end events in sorted order while keeping a running count.']],
+graphs:[['Adjacency list','For each node, the list of its neighbours. O(V + E) memory.'],['Visited set','The nodes already discovered, so cycles don\'t cause infinite loops.']],
+grids:[['Flood fill','Visiting every cell connected to a starting cell.'],['Multi-source BFS','BFS that starts with several sources in the queue at once.']],
+topo:[['Topological order','An order where every node comes after all its prerequisites.'],['In-degree','The number of edges pointing into a node.'],['DAG','Directed acyclic graph: directed edges, no cycles.']],
+unionfind:[['Disjoint set union','A structure tracking which elements are in the same set, with find and union.'],['Path compression','Pointing nodes closer to their root during find, flattening the tree.']],
+dijkstra:[['Relaxation','Updating a node\'s best distance when a shorter route through a neighbour is found.'],['Lazy deletion','Leaving outdated heap entries in place and skipping them when popped.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],
