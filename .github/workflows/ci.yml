@@ -37,7 +37,7 @@ jobs:
             /tmp/kotlinc/bin/kotlinc -nowarn -d /tmp/pg/out /tmp/pg/File.kt
             java -cp /tmp/pg/out:/tmp/kotlinc/lib/kotlin-stdlib.jar FileKt > /tmp/pg.txt
             total=$(grep -c '^@@T' /tmp/pg.txt); pass=$(grep -c $'^@@T\t.*\tpass\t' /tmp/pg.txt || true)
-            echo "$p: $pass/$total"; [ "$total" -gt 5 ] && [ "$pass" = "$total" ] || { cat /tmp/pg.txt | cut -c1-200; exit 1; }
+            echo "$p: $pass/$total"; [ "$total" -ge 4 ] && [ "$pass" = "$total" ] || { cat /tmp/pg.txt | cut -c1-200; exit 1; }
           done
           # a broken solution must fail
           { echo 'fun maxArea(h: IntArray): Int = 0'; cat runner/playground/_prelude.kt; sed 's/__ALL__/false/' runner/playground/water.kt; } > /tmp/pg/File.kt

@@ -435,8 +435,7 @@ textarea.code{border:3px solid var(--edge)}
 .wnum{font-size:8px;color:var(--muted);margin:0 0 8px}.world h2{font-size:14px;margin:0 0 8px;color:var(--acc)}
 .world.clear h2{color:var(--ok)}.world .topics{font-size:13px;margin:0 0 10px}
 .map{position:relative;background:#18294a;background-image:linear-gradient(rgba(255,255,255,.045) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.045) 2px,transparent 2px);background-size:24px 24px}
-.md{position:absolute;width:8px;height:8px;background:#55618f}.md.lit{background:var(--ok)}
-.mn{position:absolute;display:grid;place-items:center;padding:0;border:4px solid var(--edge);border-radius:6px;box-shadow:0 5px 0 var(--edge);cursor:pointer;background:#46506f;color:#a8b1d6;transition:transform .08s}
+.mn{position:relative;display:grid;place-items:center;padding:0;border:4px solid var(--edge);border-radius:6px;box-shadow:0 5px 0 var(--edge);cursor:pointer;background:#46506f;color:#a8b1d6;transition:transform .08s}
 .mn svg{width:46%;height:46%}.mn.boss svg{width:52%}
 .mn.done{background:var(--ok);color:#06331d}
 .mn.cur{background:var(--acc);color:var(--onacc)}
@@ -444,14 +443,11 @@ textarea.code{border:3px solid var(--edge)}
 .mn.boss{background:#ff5d73;color:#3d0010}.mn.boss.lock{background:#6b3a4c;color:#c58a9b}.mn.boss.done{background:var(--ok);color:#06331d}
 .mn.sel{outline:3px solid #fff;outline-offset:3px}
 .mn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
-.bub{position:absolute;z-index:2;width:72px;text-align:center;background:#fff;color:#141a33;font-size:8px;padding:6px 0;border:3px solid var(--edge);white-space:nowrap;pointer-events:none}
-.ml{position:absolute;max-width:calc(50% - 52px);font-size:12.5px;line-height:1.35;color:var(--ink);pointer-events:none}
-.ml b{display:block;font-size:8px;color:var(--muted);margin-bottom:5px;font-weight:400}
+.bub{position:absolute;left:50%;top:-40px;margin-left:-36px;z-index:2;width:72px;text-align:center;background:#fff;color:#141a33;font-size:8px;padding:6px 0;border:3px solid var(--edge);white-space:nowrap;pointer-events:none}
 .stars{display:inline-flex;gap:3px;vertical-align:middle}
 .stars i{display:inline-block;width:14px;height:14px;color:#4a5280}.stars i.on{color:var(--acc)}
 .stars i svg{width:100%;height:100%;display:block}
 .stars.sm{display:flex;margin-top:5px}.stars.sm i{width:11px;height:11px}
-.ml[style*="text-align:right"] .stars.sm{justify-content:flex-end}
 @media (prefers-reduced-motion:no-preference){.mn.cur{animation:hop 1s steps(2) infinite}.bub{animation:hop 1s steps(2) infinite}}
 @keyframes hop{50%{transform:translateY(-5px)}}
 .lvc{border-top:3px solid var(--edge);background:var(--soft);padding:14px 16px}
@@ -486,7 +482,7 @@ textarea.code{border:3px solid var(--edge)}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .opt.good{animation:okpop .3s steps(3)}
 @keyframes okpop{50%{transform:scale(1.03)}}
-.md.pop{animation:dotpop .25s steps(3)}
+
 @keyframes dotpop{50%{transform:scale(1.8)}}
 .mn.unlocking{background:#46506f!important;color:#a8b1d6!important;animation:none!important}
 .mn.unlocked{animation:unl .5s steps(5)!important}
@@ -589,6 +585,25 @@ details.mk summary{display:block}
 textarea.code.ed-ta{position:relative;display:block;min-height:0;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;background:transparent;border:0;border-radius:0;box-shadow:none;resize:none;overflow:hidden;outline:none}
 .ed-ta::selection{background:rgba(130,170,255,.35)}
 .t-k{color:#c792ea}.t-s{color:#c3e88d}.t-n{color:#f78c6c}.t-c{color:#6b7393}.t-t{color:#ffcb6b}.t-f{color:#82aaff}
+/* ---------- world map: rows with a stepped pixel path in the gaps ---------- */
+.map{padding:44px 14px 30px;display:flex;flex-direction:column;gap:46px}
+.mpath{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.mseg{fill:none;stroke:#55618f;stroke-width:6;stroke-dasharray:6 6}
+.mseg.lit{stroke:var(--ok)}
+@media (prefers-reduced-motion:no-preference){.mseg.draw{stroke-dasharray:6 6;animation:segdraw .9s steps(9) both}}
+@keyframes segdraw{from{stroke:#55618f}to{stroke:var(--ok)}}
+.mrow{position:relative;z-index:1;display:flex;align-items:center;gap:16px;padding:0 4%}
+.mrow.r{flex-direction:row-reverse}
+.mnode{position:relative;flex:none}
+.mn{width:60px;height:60px}
+.mrow.boss .mn{width:72px;height:72px}
+.ml{flex:1;min-width:0;font-size:14px;line-height:1.35;color:var(--ink)}
+.mrow.r .ml{text-align:right}
+.ml b{display:block;font-size:9px;color:var(--muted);margin-bottom:6px;font-weight:400}
+.ml .stars.sm{display:flex;margin-top:6px}
+.mrow.r .ml .stars.sm{justify-content:flex-end}
+.mrow:has(.mn.lock) .ml{color:var(--muted)}
+.mrow:has(.bub){margin-top:36px}
 </style>
 </head>
 <body>
@@ -2227,17 +2242,22 @@ function stats(){
   $('#stats').innerHTML=`<span class="pill lvp" title="Player level ${lv.L}: ${lv.rest} of ${lv.need} XP to the next level"><b class="px">LV ${lv.L}</b><span class="xpm" aria-hidden="true"><i style="width:${Math.round(lv.rest/lv.need*100)}%"></i></span></span><span class="pill streak" title="Day streak">${PX.flame}<b class="px">${streak()}</b></span><span class="pill quest${t>=GOAL?' done':''}" title="Daily quest: ${GOAL} XP"><b class="px">${Math.min(t,999)}</b><span class="sub px">/${GOAL}</span></span>`;
 }
 function worldMap(u,nx){
-  const n=u.ls.length,ROW=140,TOP=40,xs=[50,78,50,22];
-  const pos=u.ls.map((id,i)=>({id,x:xs[i%4],y:TOP+i*ROW,boss:!!L[id].check}));
   let h='';
-  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];for(const t of [.22,.4,.58,.76]){const x=a.x+(b.x-a.x)*t,y=a.y+30+(b.y-a.y)*t;const lit=S.done[a.id];h+=`<i data-a="${a.id}" class="md${lit?' lit':''}" style="left:calc(${x}% - 4px);top:${y-4}px"></i>`}}
-  pos.forEach((p,i)=>{const id=p.id,d=S.done[id],o=open(id),nxt=id===nx;
-    const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:p.boss?PX.crown:nxt?PX.play:o?PX.play:PX.lock,sz=p.boss?72:60;
-    const side=p.x>=60?`right:calc(${100-p.x}% + ${sz/2+12}px);text-align:right`:`left:calc(${p.x}% + ${sz/2+12}px)`;
-    h+=`<button type="button" class="mn ${st}${p.boss?' boss':''}" data-id="${id}" style="left:calc(${p.x}% - ${sz/2}px);top:${p.y+30-sz/2}px;width:${sz}px;height:${sz}px" aria-label="${esc((p.boss?'Boss: ':'Level '+(i+1)+': ')+L[id].t)}">${ic}</button>`;
-    if(nxt)h+=`<span class="bub px" style="left:calc(${p.x}% - 36px);top:${p.y+30-sz/2-34}px">${p.boss?'FIGHT!':'START!'}</span>`;
-    h+=`<span class="ml" style="${side};top:${p.y+12}px"><b class="px">${p.boss?'BOSS':'LV '+(i+1)}</b>${esc(L[id].t.replace(/^Checkpoint: /,''))}${d?starRow(starsOf(id),'sm'):''}</span>`});
-  return `<div class="map" style="height:${TOP+(n-1)*ROW+92}px">${h}</div>`;
+  u.ls.forEach((id,i)=>{const d=S.done[id],o=open(id),nxt=id===nx,boss=!!L[id].check;
+    const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:boss?PX.crown:o?PX.play:PX.lock;
+    h+=`<div class="mrow ${i%2?'r':'l'}${boss?' boss':''}"><div class="mnode">${nxt?`<span class="bub px">${boss?'FIGHT!':'START!'}</span>`:''}<button type="button" class="mn ${st}${boss?' boss':''}" data-id="${id}" aria-label="${esc((boss?'Boss: ':'Level '+(i+1)+': ')+L[id].t)}">${ic}</button></div><div class="ml"><b class="px">${boss?'BOSS':'LV '+(i+1)}</b><span>${esc(L[id].t.replace(/^Checkpoint: /,''))}</span>${d?starRow(starsOf(id),'sm'):''}</div></div>`});
+  return `<div class="map"><svg class="mpath" aria-hidden="true" shape-rendering="crispEdges"></svg>${h}</div>`;
+}
+/* Connect the nodes with a stepped pixel path that runs only through the gaps between rows. */
+function drawMapPath(map){
+  const svg=$('.mpath',map);if(!svg)return;const mr=map.getBoundingClientRect(),nodes=[...map.querySelectorAll('.mn')];
+  svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);
+  let out='';
+  for(let i=0;i<nodes.length-1;i++){const a=nodes[i].getBoundingClientRect(),b=nodes[i+1].getBoundingClientRect();
+    const ax=Math.round(a.left+a.width/2-mr.left),ay=Math.round(a.bottom-mr.top+6),bx=Math.round(b.left+b.width/2-mr.left),by=Math.round(b.top-mr.top-(nodes[i+1].closest('.mnode').querySelector('.bub')?40:6)),my=Math.round((ay+by)/2);
+    const lit=!!S.done[nodes[i].dataset.id];
+    out+=`<path data-a="${nodes[i].dataset.id}" class="mseg${lit?' lit':''}" d="M${ax} ${ay}V${my}H${bx}V${by}"/>`}
+  svg.innerHTML=out;
 }
 function home(){
   const nx=nextLesson(),built=UNITS.flatMap(u=>u.ls),dn=built.filter(x=>S.done[x]).length,lv=levelOf(S.xp),t=S.days[today()]||0;
@@ -2256,6 +2276,7 @@ function home(){
 }
 function mountHome(){
   const nx=nextLesson();
+  document.querySelectorAll('.world .map').forEach(m=>{drawMapPath(m);if(window.ResizeObserver){let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>drawMapPath(m))}).observe(m)}});
   document.querySelectorAll('.world').forEach(w=>{
     const u=UNITS[+w.dataset.u-1],card=$('.lvc',w);
     function sel(id){w.querySelectorAll('.mn').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
@@ -2446,8 +2467,8 @@ function mountSettings(){
 if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p&&matchMedia('(display-mode: standalone)').matches)navigator.storage.persist()}).catch(()=>{});
 function homeUnlock(){let u=null;try{u=JSON.parse(sessionStorage.getItem('sl-unlock')||'null');sessionStorage.removeItem('sl-unlock')}catch(e){}
   if(!u||u.c!==CID)return;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce')return;
-  const dots=[...document.querySelectorAll(`.md[data-a="${u.from}"]`)];dots.forEach((d,i)=>{d.classList.remove('lit');setTimeout(()=>{d.classList.add('lit','pop');fx('step')},350+i*170)});
-  if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},350+dots.length*170+120)}}
+  const seg=document.querySelector(`.mseg[data-a="${u.from}"]`);if(seg){seg.classList.add('draw');setTimeout(()=>fx('step'),300)}
+  if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},1100)}}
 /* ---------- drills ---------- */
 const DKIND={pattern:{n:'Pattern spotting',d:'Which technique fits? Quick rounds of 10. Spotting the pattern is most of the interview.',k:10},
  order:{n:'Rebuild the code',d:'Tap shuffled lines into the right order. Builds recall of whole solutions without typing on a phone.',k:4},

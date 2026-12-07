@@ -1,0 +1,19 @@
+/* ---------- world map: rows with a stepped pixel path in the gaps ---------- */
+.map{padding:44px 14px 30px;display:flex;flex-direction:column;gap:46px}
+.mpath{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.mseg{fill:none;stroke:#55618f;stroke-width:6;stroke-dasharray:6 6}
+.mseg.lit{stroke:var(--ok)}
+@media (prefers-reduced-motion:no-preference){.mseg.draw{stroke-dasharray:6 6;animation:segdraw .9s steps(9) both}}
+@keyframes segdraw{from{stroke:#55618f}to{stroke:var(--ok)}}
+.mrow{position:relative;z-index:1;display:flex;align-items:center;gap:16px;padding:0 4%}
+.mrow.r{flex-direction:row-reverse}
+.mnode{position:relative;flex:none}
+.mn{width:60px;height:60px}
+.mrow.boss .mn{width:72px;height:72px}
+.ml{flex:1;min-width:0;font-size:14px;line-height:1.35;color:var(--ink)}
+.mrow.r .ml{text-align:right}
+.ml b{display:block;font-size:9px;color:var(--muted);margin-bottom:6px;font-weight:400}
+.ml .stars.sm{display:flex;margin-top:6px}
+.mrow.r .ml .stars.sm{justify-content:flex-end}
+.mrow:has(.mn.lock) .ml{color:var(--muted)}
+.mrow:has(.bub){margin-top:36px}

@@ -24,17 +24,22 @@ function stats(){
   $('#stats').innerHTML=`<span class="pill lvp" title="Player level ${lv.L}: ${lv.rest} of ${lv.need} XP to the next level"><b class="px">LV ${lv.L}</b><span class="xpm" aria-hidden="true"><i style="width:${Math.round(lv.rest/lv.need*100)}%"></i></span></span><span class="pill streak" title="Day streak">${PX.flame}<b class="px">${streak()}</b></span><span class="pill quest${t>=GOAL?' done':''}" title="Daily quest: ${GOAL} XP"><b class="px">${Math.min(t,999)}</b><span class="sub px">/${GOAL}</span></span>`;
 }
 function worldMap(u,nx){
-  const n=u.ls.length,ROW=140,TOP=40,xs=[50,78,50,22];
-  const pos=u.ls.map((id,i)=>({id,x:xs[i%4],y:TOP+i*ROW,boss:!!L[id].check}));
   let h='';
-  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];for(const t of [.22,.4,.58,.76]){const x=a.x+(b.x-a.x)*t,y=a.y+30+(b.y-a.y)*t;const lit=S.done[a.id];h+=`<i data-a="${a.id}" class="md${lit?' lit':''}" style="left:calc(${x}% - 4px);top:${y-4}px"></i>`}}
-  pos.forEach((p,i)=>{const id=p.id,d=S.done[id],o=open(id),nxt=id===nx;
-    const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:p.boss?PX.crown:nxt?PX.play:o?PX.play:PX.lock,sz=p.boss?72:60;
-    const side=p.x>=60?`right:calc(${100-p.x}% + ${sz/2+12}px);text-align:right`:`left:calc(${p.x}% + ${sz/2+12}px)`;
-    h+=`<button type="button" class="mn ${st}${p.boss?' boss':''}" data-id="${id}" style="left:calc(${p.x}% - ${sz/2}px);top:${p.y+30-sz/2}px;width:${sz}px;height:${sz}px" aria-label="${esc((p.boss?'Boss: ':'Level '+(i+1)+': ')+L[id].t)}">${ic}</button>`;
-    if(nxt)h+=`<span class="bub px" style="left:calc(${p.x}% - 36px);top:${p.y+30-sz/2-34}px">${p.boss?'FIGHT!':'START!'}</span>`;
-    h+=`<span class="ml" style="${side};top:${p.y+12}px"><b class="px">${p.boss?'BOSS':'LV '+(i+1)}</b>${esc(L[id].t.replace(/^Checkpoint: /,''))}${d?starRow(starsOf(id),'sm'):''}</span>`});
-  return `<div class="map" style="height:${TOP+(n-1)*ROW+92}px">${h}</div>`;
+  u.ls.forEach((id,i)=>{const d=S.done[id],o=open(id),nxt=id===nx,boss=!!L[id].check;
+    const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:boss?PX.crown:o?PX.play:PX.lock;
+    h+=`<div class="mrow ${i%2?'r':'l'}${boss?' boss':''}"><div class="mnode">${nxt?`<span class="bub px">${boss?'FIGHT!':'START!'}</span>`:''}<button type="button" class="mn ${st}${boss?' boss':''}" data-id="${id}" aria-label="${esc((boss?'Boss: ':'Level '+(i+1)+': ')+L[id].t)}">${ic}</button></div><div class="ml"><b class="px">${boss?'BOSS':'LV '+(i+1)}</b><span>${esc(L[id].t.replace(/^Checkpoint: /,''))}</span>${d?starRow(starsOf(id),'sm'):''}</div></div>`});
+  return `<div class="map"><svg class="mpath" aria-hidden="true" shape-rendering="crispEdges"></svg>${h}</div>`;
+}
+/* Connect the nodes with a stepped pixel path that runs only through the gaps between rows. */
+function drawMapPath(map){
+  const svg=$('.mpath',map);if(!svg)return;const mr=map.getBoundingClientRect(),nodes=[...map.querySelectorAll('.mn')];
+  svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);
+  let out='';
+  for(let i=0;i<nodes.length-1;i++){const a=nodes[i].getBoundingClientRect(),b=nodes[i+1].getBoundingClientRect();
+    const ax=Math.round(a.left+a.width/2-mr.left),ay=Math.round(a.bottom-mr.top+6),bx=Math.round(b.left+b.width/2-mr.left),by=Math.round(b.top-mr.top-(nodes[i+1].closest('.mnode').querySelector('.bub')?40:6)),my=Math.round((ay+by)/2);
+    const lit=!!S.done[nodes[i].dataset.id];
+    out+=`<path data-a="${nodes[i].dataset.id}" class="mseg${lit?' lit':''}" d="M${ax} ${ay}V${my}H${bx}V${by}"/>`}
+  svg.innerHTML=out;
 }
 function home(){
   const nx=nextLesson(),built=UNITS.flatMap(u=>u.ls),dn=built.filter(x=>S.done[x]).length,lv=levelOf(S.xp),t=S.days[today()]||0;
@@ -53,6 +58,7 @@ function home(){
 }
 function mountHome(){
   const nx=nextLesson();
+  document.querySelectorAll('.world .map').forEach(m=>{drawMapPath(m);if(window.ResizeObserver){let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>drawMapPath(m))}).observe(m)}});
   document.querySelectorAll('.world').forEach(w=>{
     const u=UNITS[+w.dataset.u-1],card=$('.lvc',w);
     function sel(id){w.querySelectorAll('.mn').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));

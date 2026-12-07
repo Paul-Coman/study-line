@@ -77,8 +77,7 @@ textarea.code{border:3px solid var(--edge)}
 .wnum{font-size:8px;color:var(--muted);margin:0 0 8px}.world h2{font-size:14px;margin:0 0 8px;color:var(--acc)}
 .world.clear h2{color:var(--ok)}.world .topics{font-size:13px;margin:0 0 10px}
 .map{position:relative;background:#18294a;background-image:linear-gradient(rgba(255,255,255,.045) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.045) 2px,transparent 2px);background-size:24px 24px}
-.md{position:absolute;width:8px;height:8px;background:#55618f}.md.lit{background:var(--ok)}
-.mn{position:absolute;display:grid;place-items:center;padding:0;border:4px solid var(--edge);border-radius:6px;box-shadow:0 5px 0 var(--edge);cursor:pointer;background:#46506f;color:#a8b1d6;transition:transform .08s}
+.mn{position:relative;display:grid;place-items:center;padding:0;border:4px solid var(--edge);border-radius:6px;box-shadow:0 5px 0 var(--edge);cursor:pointer;background:#46506f;color:#a8b1d6;transition:transform .08s}
 .mn svg{width:46%;height:46%}.mn.boss svg{width:52%}
 .mn.done{background:var(--ok);color:#06331d}
 .mn.cur{background:var(--acc);color:var(--onacc)}
@@ -86,14 +85,11 @@ textarea.code{border:3px solid var(--edge)}
 .mn.boss{background:#ff5d73;color:#3d0010}.mn.boss.lock{background:#6b3a4c;color:#c58a9b}.mn.boss.done{background:var(--ok);color:#06331d}
 .mn.sel{outline:3px solid #fff;outline-offset:3px}
 .mn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
-.bub{position:absolute;z-index:2;width:72px;text-align:center;background:#fff;color:#141a33;font-size:8px;padding:6px 0;border:3px solid var(--edge);white-space:nowrap;pointer-events:none}
-.ml{position:absolute;max-width:calc(50% - 52px);font-size:12.5px;line-height:1.35;color:var(--ink);pointer-events:none}
-.ml b{display:block;font-size:8px;color:var(--muted);margin-bottom:5px;font-weight:400}
+.bub{position:absolute;left:50%;top:-40px;margin-left:-36px;z-index:2;width:72px;text-align:center;background:#fff;color:#141a33;font-size:8px;padding:6px 0;border:3px solid var(--edge);white-space:nowrap;pointer-events:none}
 .stars{display:inline-flex;gap:3px;vertical-align:middle}
 .stars i{display:inline-block;width:14px;height:14px;color:#4a5280}.stars i.on{color:var(--acc)}
 .stars i svg{width:100%;height:100%;display:block}
 .stars.sm{display:flex;margin-top:5px}.stars.sm i{width:11px;height:11px}
-.ml[style*="text-align:right"] .stars.sm{justify-content:flex-end}
 @media (prefers-reduced-motion:no-preference){.mn.cur{animation:hop 1s steps(2) infinite}.bub{animation:hop 1s steps(2) infinite}}
 @keyframes hop{50%{transform:translateY(-5px)}}
 .lvc{border-top:3px solid var(--edge);background:var(--soft);padding:14px 16px}
