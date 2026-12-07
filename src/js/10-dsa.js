@@ -9,7 +9,7 @@ const UNITS=[
 {n:7,t:'Heaps & intervals',k:'Top-k, two-heap median, merging intervals, meeting rooms',ls:['heaps','topk','twoheaps','intervals','check7']},
 {n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:['graphs','grids','topo','unionfind','dijkstra','check8']},
 {n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:['recursion','subsetsl','permutl','pruning','check9']},
-{n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:[]},
+{n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:['dpintro','coindp','lisdp','dp2d','knapsack','check10']},
 {n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:[]},
 {n:12,t:'Tries & advanced structures',k:'Tries, word search, LRU/LFU design, iterators',ls:[]},
 {n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:[]},
@@ -711,6 +711,80 @@ quiz:[
 L.check9={t:'Checkpoint: test out of Unit 9',check:true,prob:'nqueens',cards:`
 <p>The classic constraint search. Count all solutions fast enough for n = 13. Solve it with all tests passing and the unit is complete.</p>`};
 
+L.dpintro={t:'From recursion to DP',viz:'robdp',prob:'rob',cards:`
+<p>Dynamic programming = recursion + <b>overlapping subproblems</b> + a cache. If the same smaller question gets asked many times, answer it once and reuse it.</p>
+<p><b>The recipe</b> that works in interviews:<br>
+1. <b>State:</b> what does <code>dp[i]</code> mean, in one sentence? ("best loot from houses 0..i")<br>
+2. <b>Transition:</b> how does dp[i] follow from smaller states? (skip house i → dp[i−1]; rob it → dp[i−2] + a[i])<br>
+3. <b>Base cases</b> and <b>order</b> (fill so dependencies are ready).<br>
+4. <b>Answer:</b> which cell? 5. <b>Space:</b> can you keep only the last few?</p>
+${K(`var take = 0; var skip = 0          // best if house i is robbed / not robbed
+for (v in a) { val t = skip + v; skip = maxOf(skip, take); take = t }
+return maxOf(take, skip)`)}
+<p><b>Top-down</b> (memoized recursion) is often faster to write and only visits needed states. <b>Bottom-up</b> (a table loop) avoids stack depth and makes space optimization obvious. Either is fine; say which and why.</p>`,
+quiz:[
+{q:'DP applies when a problem has:',o:[['Optimal substructure and overlapping subproblems',1,'Both: smaller answers combine, and repeat.'],['Only a sorted input',0,'Unrelated.'],['No recursion',0,'DP is cached recursion.']]},
+{q:'House robber: dp[i] =',o:[['max(dp[i−1], dp[i−2] + a[i])',1,'Skip house i, or rob it and skip i − 1.'],['dp[i−1] + a[i]',0,'That robs adjacent houses.'],['max(a[i], a[i−1])',0,'Ignores everything earlier.']]},
+{q:'Bottom-up over top-down mainly helps with:',o:[['No recursion depth risk and easy space reduction',1,'And usually lower constant factors.'],['A better big-O',0,'Same states, same transitions.'],['Fewer states visited',0,'Top-down can visit fewer.']]}
+]};
+
+L.coindp={t:'Unbounded choices: coin change',viz:'coindp',prob:'coinchange',cards:`
+<p><b>Coin change:</b> fewest coins to make an amount. Greedy (largest coin first) fails: coins [1,3,4], amount 6 → greedy gives 4+1+1, but 3+3 is better.</p>
+<p><b>State:</b> <code>d[s]</code> = fewest coins summing to s. <b>Transition:</b> the last coin is some c, so <code>d[s] = min over c of d[s − c] + 1</code>. <b>Base:</b> d[0] = 0, everything else ∞ (unreachable).</p>
+${K(`val d = IntArray(amount + 1) { INF }; d[0] = 0
+for (s in 1..amount) for (c in coins)
+    if (c <= s && d[s - c] != INF) d[s] = minOf(d[s], d[s - c] + 1)`)}
+<p>O(amount × coins) time, O(amount) space. Guard the ∞ check: <code>INF + 1</code> overflows to a negative number and silently wins every min.</p>
+<p><b>Counting variant</b> (number of ways): loop coins on the outside, amounts inside, and add instead of min. Swapping the loops counts orderings instead of combinations: a classic follow-up.</p>`,
+quiz:[
+{q:'Coins [1,3,4], amount 6. Greedy gives:',o:[['3 coins (4+1+1), but the optimum is 2 (3+3)',1,'Why greedy is unsafe here.'],['2 coins',0,'Greedy picks 4 first.'],['The optimum',0,'Not for this coin set.']]},
+{q:'Why check d[s − c] != INF before adding 1?',o:[['Int.MAX_VALUE + 1 overflows negative and corrupts the min',1,'Or use amount + 1 as "infinity".'],['For speed',0,'It\'s about correctness.'],['It\'s unnecessary',0,'It causes wrong answers.']]},
+{q:'Coin change runs in:',o:[['O(amount × number of coins)',1,'Each amount tries every coin.'],['O(2^amount)',0,'That\'s without caching.'],['O(amount)',0,'Each amount loops over coins.']]}
+]};
+
+L.lisdp={t:'Longest increasing subsequence',viz:'lisdp',prob:'lis',cards:`
+<p><b>O(n²) DP:</b> <code>dp[i]</code> = longest increasing subsequence ending at i = 1 + max dp[j] for j &lt; i with a[j] &lt; a[i]. Easy to explain, too slow for n = 10⁵.</p>
+<p><b>O(n log n) patience sorting:</b> keep <code>tails[k]</code> = the smallest possible tail of an increasing subsequence of length k + 1. For each value, binary-search the first tail ≥ it and replace it (or append if none).</p>
+${K(`for (v in a) {
+    var lo = 0; var hi = n
+    while (lo < hi) { val m = (lo + hi) / 2; if (tails[m] < v) lo = m + 1 else hi = m }
+    tails[lo] = v; if (lo == n) n++
+}`)}
+<p>Replacing a tail with a smaller value never hurts: it only leaves more room for future elements. <b>Note:</b> tails is not itself a valid subsequence; only its length is the answer. For strictly increasing use "first ≥"; for non-decreasing use "first &gt;".</p>`,
+quiz:[
+{q:'tails[k] stores:',o:[['The smallest tail of any increasing subsequence of length k + 1',1,'Small tails keep options open.'],['The actual LIS',0,'Only its length is meaningful.'],['The k-th element of a',0,'tails changes as values replace older tails.']]},
+{q:'For strictly increasing LIS, find in tails:',o:[['The first element ≥ v',1,'Equal values replace, never extend.'],['The first element > v',0,'That allows equal values: non-decreasing.'],['The last element < v',0,'Close, but you replace the slot after it.']]},
+{q:'Fast LIS complexity:',o:[['O(n log n)',1,'One binary search per element.'],['O(n)',0,'Not known for comparisons.'],['O(n²)',0,'That\'s the simple DP.']]}
+]};
+
+L.dp2d={t:'2D DP: edit distance',viz:'editdp',prob:'editdist',cards:`
+<p>Two sequences → a 2D table. <code>d[i][j]</code> = edit distance between the first i chars of a and the first j chars of b.</p>
+<p><b>Transition:</b> if a[i−1] == b[j−1], <code>d[i][j] = d[i−1][j−1]</code> (free). Otherwise 1 + min of:<br>
+• <code>d[i−1][j−1]</code> replace • <code>d[i−1][j]</code> delete from a • <code>d[i][j−1]</code> insert into a.<br>
+<b>Base:</b> d[i][0] = i, d[0][j] = j (all deletes / all inserts).</p>
+<p>Each row only reads the previous row, so keep two rows: O(m·n) time, <b>O(n) space</b>. The same table shape solves <b>LCS</b> (match → +1 diagonal, else max of up/left), <b>wildcard / regex matching</b>, and <b>unique paths</b> in a grid.</p>
+<p>Interview tip: draw a tiny table (3×3) and fill two cells by hand before coding. It catches off-by-one indexing every time.</p>`,
+quiz:[
+{q:'d[i][j] reads which cells?',o:[['Up, left and up-left diagonal',1,'Delete, insert, replace/match.'],['Only the diagonal',0,'Only when chars match.'],['The whole previous row',0,'Just three neighbours.']]},
+{q:'d[i][0] equals:',o:[['i: delete all i characters',1,'The base column.'],['0',0,'Turning i chars into "" costs i deletes.'],['j',0,'j is 0 here.']]},
+{q:'Space can drop to O(n) because:',o:[['Each row depends only on the previous row',1,'Keep prev and cur.'],['The table is symmetric',0,'It\'s not.'],['You only need the diagonal',0,'Also up and left.']]}
+]};
+
+L.knapsack={t:'0/1 knapsack and subset sum',viz:'knapdp',cards:`
+<p><b>0/1 knapsack:</b> each item at most once. Subset sum is its yes/no form: can some items sum to exactly T?</p>
+<p><b>State:</b> <code>d[t]</code> = some subset of items seen so far sums to t. For each item v, <code>d[t] = d[t] || d[t − v]</code>.</p>
+${K(`for (v in a) for (t in target downTo v) if (d[t - v]) d[t] = true`)}
+<p><b>Why downward?</b> Iterating t from high to low means <code>d[t − v]</code> still holds the value from <i>before</i> this item, so each item is used once. Iterating upward lets item v be reused: that's the <b>unbounded</b> knapsack (like coin change). The loop direction is the entire difference, and interviewers check you know it.</p>
+<p>Cost is O(n × T): <b>pseudo-polynomial</b>. Fine when T is small (≤ 10⁴–10⁵); hopeless when values are up to 10⁹.</p>`,
+quiz:[
+{q:'In 1D 0/1 knapsack, why loop t downward?',o:[['So d[t − v] is from before this item: each item used once',1,'Upward would allow reuse.'],['For cache locality',0,'Correctness, not speed.'],['It doesn\'t matter',0,'It changes the answer.']]},
+{q:'O(n × T) is called pseudo-polynomial because:',o:[['It\'s polynomial in the value T, exponential in T\'s bit length',1,'Large T kills it.'],['It\'s secretly exponential in n',0,'It\'s linear in n.'],['It uses floating point',0,'It\'s all integer work; the issue is the size of T.']]},
+{q:'Partition into two equal-sum halves reduces to:',o:[['Subset sum with target total / 2',1,'If total is odd, impossible.'],['Sorting and splitting',0,'Doesn\'t work in general.'],['Coin change',0,'Coins are unbounded there.']]}
+]};
+
+L.check10={t:'Checkpoint: test out of Unit 10',check:true,prob:'partition',cards:`
+<p>Can the array be split into two parts with equal sums? Brute force is 2²⁰⁰. Solve it with all tests passing and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -974,11 +1048,72 @@ nqueens:{t:'N-Queens (count)',fn:`fun totalNQueens(n: Int): Int {
 }`,s:`<p>Return how many ways n queens can be placed on an n×n board so that no two attack each other (same row, column or diagonal).</p>`,
 c:['1 ≤ n ≤ 13','n = 13 has 73,712 solutions: checks must be O(1)'],
 e:[['n = 4','2',''],['n = 1','1','']],
-h:['Place one queen per row. What makes a column choice invalid?','Track used columns and both diagonal directions: row + col and row − col.','Bitmasks make each check one AND: free = ~(cols | d1 | d2), shifting the diagonal masks each row.']}
+h:['Place one queen per row. What makes a column choice invalid?','Track used columns and both diagonal directions: row + col and row − col.','Bitmasks make each check one AND: free = ~(cols | d1 | d2), shifting the diagonal masks each row.']},
+rob:{t:'House robber',fn:`fun rob(a: IntArray): Int {
+    TODO()
+}`,s:`<p>Houses in a row hold <code>a[i]</code> money. You can't rob two adjacent houses. Return the maximum you can rob.</p>`,
+c:['1 ≤ n ≤ 10⁵, 0 ≤ a[i] ≤ 400','Target: O(n) time, O(1) space'],
+e:[['[1,2,3,1]','4','rob 1 and 3'],['[2,7,9,3,1]','12','2 + 9 + 1']],
+h:['For house i you either rob it or not.','If you rob it, the previous house must be skipped.','Keep two numbers: best total if the last house was robbed, and if it wasn\'t.']},
+coinchange:{t:'Coin change',fn:`fun coinChange(coins: IntArray, amount: Int): Int {
+    TODO()
+}`,s:`<p>Return the fewest coins that make up <code>amount</code> (unlimited coins of each value), or −1 if it's impossible.</p>`,
+c:['1 ≤ coins ≤ 12, 0 ≤ amount ≤ 10⁴','Target: O(amount × coins)'],
+e:[['[1,2,5], 11','3','5 + 5 + 1'],['[2], 3','-1','']],
+h:['Greedy (largest first) fails for [1,3,4], 6.','Let d[s] = fewest coins for sum s. What could the last coin be?','d[s] = min over coins c ≤ s of d[s − c] + 1. Watch for "infinity" overflow.']},
+lis:{t:'Longest increasing subsequence',fn:`fun lengthOfLIS(a: IntArray): Int {
+    TODO()
+}`,s:`<p>Return the length of the longest strictly increasing subsequence (not necessarily contiguous).</p>`,
+c:['1 ≤ n ≤ 10⁵','Target: O(n log n); O(n²) times out'],
+e:[['[10,9,2,5,3,7,101,18]','4','2, 3, 7, 101'],['[7,7,7,7]','1','']],
+h:['An O(n²) DP works: longest ending at each index. Now speed it up.','Keep the smallest tail for each subsequence length.','Binary-search the first tail ≥ v and replace it; append if none.']},
+editdist:{t:'Edit distance',fn:`fun minDistance(a: String, b: String): Int {
+    TODO()
+}`,s:`<p>Return the minimum number of single-character inserts, deletes or replaces that turn a into b.</p>`,
+c:['0 ≤ |a|, |b| ≤ 2000','Target: O(|a|·|b|) time'],
+e:[['"horse", "ros"','3','replace h→r, delete r, delete e'],['"intention", "execution"','5','']],
+h:['Use a table over prefixes: d[i][j] for a[0..i) and b[0..j).','Matching last chars cost nothing: take the diagonal.','Otherwise 1 + min(diagonal, up, left). Base row and column are 0..n.']},
+partition:{t:'Partition equal subset sum',fn:`fun canPartition(a: IntArray): Boolean {
+    TODO()
+}`,s:`<p>Can the array be split into two subsets with equal sums? Each element goes in exactly one subset.</p>`,
+c:['1 ≤ n ≤ 200, 1 ≤ a[i] ≤ 100','Target: O(n × sum)'],
+e:[['[1,5,11,5]','true','[1,5,5] and [11]'],['[1,2,3,5]','false','']],
+h:['If the total is odd, the answer is false. Otherwise, the target is total / 2.','This is subset sum: can some items reach the target?','Boolean array over sums; for each item loop the sum downward so it\'s used once.']}
 };
 
 
 const FR={
+robdp(o={}){const a=(o.a||[2,7,9,3,1]).slice(0,10),F=[],d=[];
+ F.push({rows:[{label:'a',cells:a},{label:'best',cells:a.map(()=>null)}],note:'best[i] = most money from houses 0..i.',stat:'start'});
+ a.forEach((v,i)=>{const skip=i?d[i-1]:0,take=(i>1?d[i-2]:0)+v;d.push(Math.max(skip,take));
+  F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'best',cells:a.map((_,j)=>j<=i?d[j]:null),hi:{[i]:take>=skip?'ok':'copy',...(i>0?{[i-1]:'dim'}:{}),...(i>1?{[i-2]:'dim'}:{})}}],
+  note:`House ${i}: skip → ${skip}, rob → ${i>1?d[i-2]:0} + ${v} = ${take}. Keep ${d[i]}.`,stat:`best ${d[i]}`})});
+ F.push({rows:[{label:'best',cells:d,hi:{[d.length-1]:'ok'}}],note:`Answer: ${d[d.length-1]}. Only the last two cells were ever read, so two variables suffice.`,stat:'done'});return F},
+coindp(o={}){const c=(o.c||[1,3,4]).filter(x=>x>0).slice(0,5),n=Math.max(1,Math.min(14,o.n||6)),F=[],d=[0];
+ const show=(hi={})=>[{label:'s',cells:range(n+1,i=>i)},{label:'coins',cells:d.map(x=>x===Infinity?'∞':x).concat(range(n+1-d.length,()=>null)),hi}];
+ F.push({rows:show({0:'ok'}),note:`Coins ${c.join(', ')}. d[0] = 0: zero coins make 0.`,stat:'start'});
+ for(let s=1;s<=n;s++){let b=Infinity,w=null;for(const v of c)if(v<=s&&d[s-v]+1<b){b=d[s-v]+1;w=v}d.push(b);
+  F.push({rows:show({[s]:b===Infinity?'dim':'act',...(w!==null?{[s-w]:'ok'}:{})}),note:b===Infinity?`d[${s}]: no coin fits a reachable amount. ∞.`:`d[${s}] = d[${s-w}] + 1 = ${b} (last coin ${w}).`,stat:`d[${s}] ${b===Infinity?'∞':b}`})}
+ F.push({rows:show({[n]:'ok'}),note:d[n]===Infinity?`${n} is unreachable: answer −1.`:`Answer: ${d[n]} coins.`,stat:'done'});return F},
+lisdp(o={}){const a=(o.a||[10,9,2,5,3,7,101,18]).slice(0,10),F=[],t=[];
+ F.push({rows:[{label:'a',cells:a},{label:'tails',cells:[null]}],note:'tails[k] = smallest tail of an increasing run of length k + 1.',stat:'LIS 0'});
+ a.forEach((v,i)=>{let lo=0,hi=t.length;while(lo<hi){const m=(lo+hi)>>1;if(t[m]<v)lo=m+1;else hi=m}const app=lo===t.length,old=t[lo];t[lo]=v;
+  F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'tails',cells:t.slice(),hi:{[lo]:app?'ok':'copy'}}],note:app?`${v} is bigger than every tail: extend to length ${t.length}.`:`${v} replaces ${old} at length ${lo+1}: a smaller tail keeps more options open.`,stat:`LIS ${t.length}`})});
+ F.push({rows:[{label:'tails',cells:t.slice(),hi:Object.fromEntries(t.map((_,i)=>[i,'ok']))}],note:`Answer: ${t.length}. tails itself isn't necessarily a real subsequence; only its length counts.`,stat:'done'});return F},
+editdp(o={}){const a=String(o.a||'horse').slice(0,7),b=String(o.b||'ros').slice(0,7),F=[],d=range(a.length+1,i=>range(b.length+1,j=>i===0?j:j===0?i:null));
+ const rows=(hi)=>[{label:'',cells:['ε',...b]}].concat(d.map((r,i)=>({label:i?a[i-1]:'ε',cells:r.slice(),hi:hi[i]||{}})));
+ F.push({rows:rows({}),note:`Row ε and column ε: turning a prefix into "" (or back) costs its length.`,stat:'base'});
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const m=a[i-1]===b[j-1];d[i][j]=m?d[i-1][j-1]:1+Math.min(d[i-1][j-1],d[i-1][j],d[i][j-1]);
+  F.push({rows:rows({[i]:{[j]:'act',...(m?{}:{[j-1]:'dim'})},[i-1]:m?{[j-1]:'ok'}:{[j-1]:'dim',[j]:'dim'}}),note:m?`'${a[i-1]}' = '${b[j-1]}': copy the diagonal, ${d[i][j]}.`:`'${a[i-1]}' ≠ '${b[j-1]}': 1 + min(replace ${d[i-1][j-1]}, delete ${d[i-1][j]}, insert ${d[i][j-1]}) = ${d[i][j]}.`,stat:`d[${i}][${j}] ${d[i][j]}`})}
+ F.push({rows:rows({[a.length]:{[b.length]:'ok'}}),note:`Edit distance "${a}" → "${b}" = ${d[a.length][b.length]}.`,stat:'done'});return F},
+knapdp(o={}){const a=(o.a||[1,5,11,5]).filter(x=>x>0).slice(0,6),T=a.reduce((x,y)=>x+y,0),F=[];
+ if(T%2){return [{rows:[{label:'a',cells:a}],note:`Total ${T} is odd: no equal split. Answer false, no table needed.`,stat:'done'}]}
+ const h=Math.min(T/2,20),d=range(h+1,i=>i===0);
+ const show=(hi={})=>[{label:'t',cells:range(h+1,i=>i)},{label:'ok',cells:d.map(x=>x?'✓':'·'),hi}];
+ F.push({rows:show({0:'ok'}),note:`Target ${T/2}. d[0] = true: the empty set sums to 0.`,stat:'start'});
+ a.forEach((v,k)=>{const nw={};for(let t=h;t>=v;t--)if(d[t-v]&&!d[t]){d[t]=true;nw[t]='act'}
+  F.push({rows:show(nw),note:`Item ${v} (t from ${h} down to ${v}): ${Object.keys(nw).length?'new sums '+Object.keys(nw).sort((x,y)=>x-y).join(', '):'no new sums'}. Downward, so ${v} is used at most once.`,stat:`item ${k+1}/${a.length}`})});
+ F.push({rows:show({[h]:d[h]?'ok':'dim'}),note:d[h]?`${h} is reachable: the array splits into two halves of ${h}.`:`${h} is not reachable: no equal split.`,stat:'done'});return F},
 calltree(o={}){const n=Math.max(1,Math.min(12,o.n||10)),F=[];const calls=[];(function p(k,d){calls.push([k,d]);if(k>0)p(k>>1,d+1)})(n,0);
  F.push({rows:[{label:'n',cells:calls.map(c=>c[0])}],note:`power(x, ${n}) calls power(x, ${n>>1}), and so on: n halves every time.`,stat:`${calls.length} calls`});
  calls.forEach((c,i)=>F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:{[i]:i===calls.length-1?'ok':'act'}}],note:c[0]===0?'Base case: n = 0 returns 1 directly.':`power(x, ${c[0]}) needs power(x, ${c[0]>>1})${c[0]%2?', then one extra × x (odd)':''}.`,stat:`depth ${c[1]}`}));
@@ -1292,6 +1427,11 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+robdp:{f:[['a','House values (up to 10)','2, 7, 9, 3, 1']],rand:()=>({a:range(4+Math.floor(Math.random()*6),()=>Math.floor(Math.random()*20))})},
+coindp:{f:[['c','Coins (up to 5)','1, 3, 4','nums'],['n','Amount (≤ 14)','6']],rand:()=>({c:[1+Math.floor(Math.random()*3),3+Math.floor(Math.random()*4)],n:5+Math.floor(Math.random()*10)})},
+lisdp:{f:[['a','Values (up to 10)','10, 9, 2, 5, 3, 7, 101, 18']],rand:()=>({a:range(6+Math.floor(Math.random()*5),()=>Math.floor(Math.random()*50))})},
+editdp:{f:[['a','From (≤ 7 letters)','horse','word'],['b','To (≤ 7 letters)','ros','word']],rand:()=>{const w=['horse','ros','kitten','sitting','sunday','saturn','flaw','lawn','intent','execut'];const p=()=>w[Math.floor(Math.random()*w.length)].slice(0,7);return {a:p(),b:p()}}},
+knapdp:{f:[['a','Values (up to 6)','1, 5, 11, 5']],rand:()=>({a:range(3+Math.floor(Math.random()*4),()=>1+Math.floor(Math.random()*9))})},
 calltree:{f:[['n','n','10']],rand:()=>({n:2+Math.floor(Math.random()*11)})},
 choosetree:{f:[['a','Elements (up to 4)','1, 2, 3']],rand:()=>({a:range(2+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*9))})},
 heapviz:{f:[['a','Values to add (up to 10)','5, 3, 8, 1, 9, 2']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*30))})},

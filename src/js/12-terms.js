@@ -123,7 +123,12 @@ dijkstra:[['Relaxation','Updating a node\'s best distance when a shorter route t
 recursion:[['Base case','The input small enough to answer directly, ending the recursion.'],['Memoization','Caching results of calls so repeated subproblems are computed once.']],
 subsetsl:[['Backtracking','Building a solution step by step and undoing each step before trying the next option.'],['Bitmask','An integer whose bits mark which elements are chosen.']],
 permutl:[['Permutation','An ordering of all elements.'],['Combination','A selection where order doesn\'t matter.']],
-pruning:[['Pruning','Skipping branches of a search that provably can\'t produce a valid answer.']]
+pruning:[['Pruning','Skipping branches of a search that provably can\'t produce a valid answer.']],
+dpintro:[['Overlapping subproblems','The same smaller question is asked many times, so caching pays off.'],['Top-down / bottom-up','Memoized recursion vs. filling a table in dependency order.']],
+coindp:[['Unbounded knapsack','Each item may be used any number of times.']],
+lisdp:[['Subsequence','Elements kept in order, not necessarily adjacent.'],['Patience sorting','The tails-array technique for LIS in O(n log n).']],
+dp2d:[['Edit distance','Minimum inserts, deletes and replaces to turn one string into another (Levenshtein).']],
+knapsack:[['Pseudo-polynomial','Polynomial in a numeric value (like a target sum), not in the input\'s size in bits.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

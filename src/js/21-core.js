@@ -162,6 +162,10 @@ function mountViz(el,id){
         else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+': enter a whole number.');o[k]=x}}
       if(vz==='partition'&&(o.k<1||o.k>o.a.length))return fail(`k must be between 1 and ${o.a.length}.`);
       if(vz==='answer'&&(o.a.some(x=>x<1)||o.h<o.a.length||o.h>60))return fail(`Piles must be ≥ 1, and hours between ${o.a.length} (one per pile) and 60.`);
+      if(vz==='robdp'&&o.a.some(x=>x<0))return fail('House values can\'t be negative.');
+      if(vz==='coindp'&&(o.c.some(x=>x<1||x>14)||o.n<1||o.n>14))return fail('Coins between 1 and 14, amount between 1 and 14.');
+      if(vz==='knapdp'&&(o.a.length>6||o.a.some(x=>x<1||x>20)))return fail('Up to 6 values, each between 1 and 20.');
+      if(vz==='lisdp'&&o.a.length>10)return fail('Use at most 10 values.');
       if(vz==='choosetree'&&o.a.length>4)return fail('Use at most 4 elements (2⁴ = 16 subsets already).');
       if(vz==='calltree'&&(o.n<1||o.n>4096))return fail('n between 1 and 4096.');
       if(vz==='floyd'&&(o.p<-1||o.p>=o.a.length))return fail(`Tail index must be −1 (no cycle) or between 0 and ${o.a.length-1}.`);
