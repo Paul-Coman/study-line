@@ -95,7 +95,12 @@ merge:[
 lru:[
 ['LRU','Least recently used: the eviction policy that removes the entry untouched for the longest time.'],
 ['Doubly linked list','Each node has prev and next, so any node can be unlinked in O(1).'],
-['LinkedHashMap access order','LinkedHashMap(cap, 0.75f, true) moves entries to the end on access: a ready-made LRU base.']]
+['LinkedHashMap access order','LinkedHashMap(cap, 0.75f, true) moves entries to the end on access: a ready-made LRU base.']],
+stackq:[['LIFO','Last in, first out: the stack\'s order.'],['FIFO','First in, first out: the queue\'s order.'],['ArrayDeque','A resizable circular array usable as a stack or a queue; O(1) at both ends.']],
+brackets:[['Matching','A closer pairs with the most recent opener that is still open.']],
+minstack:[['Prefix aggregate','A value (min, max, sum) computed over everything currently below a point in the stack.']],
+queue2:[['Amortized O(1)','Occasional expensive steps averaged over a sequence of operations give a constant cost per operation.']],
+monostack:[['Monotonic stack','A stack whose values stay increasing (or decreasing) from bottom to top, by popping anything that breaks the order.'],['Next greater element','For each position, the first element to its right that is larger.']]
 },
 sdv:{
 buildenv:[['lunch target','The product + release + variant to build, e.g. aosp_cf_x86_64_sdv_core-aosp_current-userdebug.'],['OUT_DIR','Where build outputs go. Use one per target so builds don\'t invalidate each other.'],['userdebug','A build variant with root and debugging enabled, close to production otherwise.']],

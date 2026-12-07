@@ -3,7 +3,7 @@ const UNITS=[
 {n:1,t:'Problem solving & arrays',k:'Interview method, Big-O, amortized cost, two pointers, prefix sums, sliding window',ls:['method','bigo','dynarr','twoptr','prefix','window','check1']},
 {n:2,t:'Hashing & strings',k:'Hash maps and sets, frequency counting, anagrams, string building, rolling hash',ls:['hashing','freq','sets','strings','rolling','check2']},
 {n:3,t:'Linked lists',k:'Runner technique, reversal, cycle detection, merging, LRU cache',ls:['llbasics','reverse','runner','merge','lru','check3']},
-{n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:[]},
+{n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:['stackq','brackets','minstack','queue2','monostack','check4']},
 {n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:[]},
 {n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, serialization',ls:[]},
 {n:7,t:'Heaps & intervals',k:'Top-k, k-way merge, two-heap median, merging intervals, meeting rooms',ls:[]},
@@ -256,6 +256,86 @@ L.check3={t:'Checkpoint: test out of Unit 3',check:true,prob:'reorder',cards:`
 <p>One problem that needs three techniques from this unit, in the right order. Solve it with all tests passing and the unit is complete.</p>
 <p>It must be O(n) time and O(1) extra space: no copying into an array.</p>`};
 
+L.stackq={t:'Stacks and queues',viz:'stackq',cards:`
+<p>Two of the simplest structures, and two of the most useful:</p>
+<p>• <b>Stack, LIFO</b> (last in, first out): push and pop at the same end. Undo history, the call stack, matching brackets, DFS, "the most recent unresolved thing".<br>
+• <b>Queue, FIFO</b> (first in, first out): add at the back, remove from the front. Task queues, buffering, BFS, "process in arrival order".</p>
+<p><b>In Kotlin, use <code>ArrayDeque</code> for both.</b> <code>addLast</code>/<code>removeLast</code>/<code>last()</code> make a stack; <code>addLast</code>/<code>removeFirst</code>/<code>first()</code> make a queue. All O(1) amortized, backed by a circular array. Avoid <code>java.util.Stack</code> (synchronized, legacy, extends Vector) and avoid <code>LinkedList</code> as a queue (a node per element).</p>
+<p><b>Careful with Java's <code>ArrayDeque.push</code>/<code>pop</code></b>: they work at the <i>front</i>. Kotlin's own <code>kotlin.collections.ArrayDeque</code> has no push/pop; say <code>addLast</code>/<code>removeLast</code> and the reader knows exactly which end you mean.</p>
+<p><b>Interview signal:</b> if the problem says "nearest", "most recent", "matching" or "undo", think stack. If it says "in order", "level by level" or "first come", think queue.</p>`,
+quiz:[
+{q:'Which structure for "undo the most recent action"?',o:[['Stack',1,'The last action done is the first undone: LIFO.'],['Queue',0,'A queue would undo the oldest action first.'],['Heap',0,'Nothing is ordered by priority here.']]},
+{q:'Idiomatic Kotlin stack:',o:[['ArrayDeque<T> with addLast / removeLast',1,'O(1) amortized, contiguous memory.'],['java.util.Stack',0,'Legacy and synchronized: slower for no benefit.'],['LinkedList<T>',0,'Works, but allocates a node per element.']]},
+{q:'BFS over a graph processes nodes level by level. It needs:',o:[['A queue',1,'First discovered, first processed: that is what keeps levels in order.'],['A stack',0,'A stack gives DFS order.'],['A sorted list',0,'Sorting is unnecessary for plain BFS.']]}
+]};
+
+L.brackets={t:'Matching brackets',viz:'brackets',prob:'brackets',cards:`
+<p>The classic stack problem: is a string of <code>()[]{}</code> correctly nested? Every closing bracket must match the <b>most recent unmatched</b> opening one, which is exactly what a stack's top is.</p>
+${K(`for (c in s) when (c) {
+    '(', '[', '{' -> st.addLast(c)
+    else -> {
+        val open = st.removeLastOrNull() ?: return false   // nothing to close
+        if (!matches(open, c)) return false                // wrong kind
+    }
+}
+return st.isEmpty()                                        // nothing left open`)}
+<p><b>The three ways to fail</b>, which interviewers check: a closer with an empty stack (<code>")("</code>), a closer of the wrong kind (<code>"([)]"</code>), and openers left over at the end (<code>"(("</code>). Forgetting the last one is the most common bug.</p>
+<p>Same pattern, other problems: simplify a Unix path (<code>..</code> pops), evaluate expressions, remove adjacent duplicates, decode <code>3[ab]</code>.</p>`,
+quiz:[
+{q:'"([)]": where does the stack algorithm fail?',o:[['At ")": the top is "[", which doesn\'t match',1,'Closers must match the most recent opener.'],['At the end: the stack is not empty',0,'It fails earlier, at the mismatch.'],['It returns true: all counts are equal',0,'Counting alone can\'t see nesting; that\'s why we need a stack.']]},
+{q:'Why isn\'t counting opens and closes enough?',o:[['Counts ignore order and kind: ")(" and "([)]" balance but are invalid',1,'Only a stack tracks which opener is still waiting.'],['Counting is O(n²)',0,'It\'s O(n); it\'s just wrong.'],['Counting fails on empty strings',0,'Empty is valid in both approaches.']]},
+{q:'The loop ends with "((" on the stack. Return:',o:[['false',1,'Unclosed openers make it invalid.'],['true',0,'Every opener needs a closer.'],['It depends on the length',0,'Any leftover opener means invalid.']]}
+]};
+
+L.minstack={t:'Design: min-stack',viz:'minstack',prob:'minstack',cards:`
+<p>A stack that also answers <code>getMin()</code> in <b>O(1)</b>. Scanning on each call is O(n); keeping one "current min" variable breaks when you pop that minimum: what was the min before it?</p>
+<p><b>The fix:</b> store, next to every value, the minimum <i>at the time it was pushed</i>. A second stack (or pairs) does it: push <code>min(x, mins.last())</code>; pop both together. The top of the min stack is always the min of everything currently in the stack.</p>
+<p>This is a general trick: <b>a stack can remember any "prefix aggregate"</b> (min, max, sum, count of something) because it only ever removes the most recent element, which restores the previous aggregate for free.</p>
+<p><b>Space follow-up:</b> push onto the min stack only when <code>x &lt;= current min</code> (note the <code>&lt;=</code> for duplicates) and pop from it only when the popped value equals its top. Same O(1) time, less memory when the minimum rarely changes.</p>`,
+quiz:[
+{q:'Why does one "currentMin" variable fail?',o:[['After popping the minimum you don\'t know the previous one',1,'You\'d have to rescan: O(n).'],['It overflows',0,'Not the issue.'],['It can\'t handle negative numbers',0,'Negative values are no problem for it.']]},
+{q:'With the space optimization, why push to the min stack when x == current min?',o:[['Otherwise popping one duplicate would lose a minimum still in the stack',1,'Two 1s pushed, one popped: the min must still be 1.'],['To keep both stacks the same size',0,'The optimization makes them different sizes on purpose.'],['It\'s not needed',0,'Without it, duplicates break getMin.']]},
+{q:'Which other aggregate can a stack keep in O(1) the same way?',o:[['The max (or a running sum) of all current elements',1,'Any value determined by the prefix works.'],['The median',0,'The median isn\'t restorable from the previous one alone; that\'s a two-heaps problem.'],['The k-th smallest',0,'Needs an order-statistics structure.']]}
+]};
+
+L.queue2={t:'Queue from two stacks',viz:'queue2',cards:`
+<p>A classic "prove you understand amortized cost" question: implement a FIFO queue using only two stacks.</p>
+<p><b>Idea:</b> an <code>inbox</code> stack receives every push. To dequeue, take from an <code>outbox</code> stack; if the outbox is empty, pour the entire inbox into it, which reverses the order, so the oldest element ends on top.</p>
+${K(`fun push(x: Int) = inbox.addLast(x)
+fun pop(): Int {
+    if (outbox.isEmpty()) while (inbox.isNotEmpty()) outbox.addLast(inbox.removeLast())
+    return outbox.removeLast()
+}`)}
+<p><b>Cost:</b> a single pop can be O(n) (the pour). But each element is moved from inbox to outbox <b>at most once</b> in its life: pushed once, moved once, popped once. So n operations cost O(n) total: <b>O(1) amortized</b> per operation.</p>
+<p>Only pour when the outbox is <i>empty</i>. Pouring while it still has elements puts newer items on top of older ones and breaks FIFO.</p>`,
+quiz:[
+{q:'When should you move elements from inbox to outbox?',o:[['Only when the outbox is empty',1,'Otherwise newer elements land above older ones.'],['On every push',0,'That makes every push O(n).'],['On every pop',0,'Breaks the order whenever the outbox still has items.']]},
+{q:'Amortized cost per operation:',o:[['O(1): each element moves between stacks at most once',1,'Charge the move to the element\'s own push.'],['O(n): a pop can move everything',0,'That\'s the worst single operation, not the average over a sequence.'],['O(log n)',0,'No halving here.']]},
+{q:'Push 1, 2, 3. Pop. Push 4. Pop, pop, pop. The pops return:',o:[['1, 2, 3, 4',1,'FIFO order, preserved across the second push.'],['1, 4, 3, 2',0,'That would happen if you poured into a non-empty outbox.'],['3, 2, 1, 4',0,'That\'s stack order.']]}
+]};
+
+L.monostack={t:'Monotonic stacks',viz:'monostack',prob:'dailytemps',cards:`
+<p>"For each element, find the next one to the right that is bigger" looks like O(n²): scan right from every position. A <b>monotonic stack</b> does it in <b>O(n)</b>.</p>
+<p>Walk left to right and keep a stack of indices <b>still waiting</b> for their answer. Their values are decreasing from bottom to top (otherwise the lower one would already have its answer). When a new element arrives, it answers every waiting index with a smaller value: pop them, record the answer, then push the new index.</p>
+${K(`for (i in t.indices) {
+    while (st.isNotEmpty() && t[st.last()] < t[i]) {
+        val j = st.removeLast()
+        res[j] = i - j          // days until warmer
+    }
+    st.addLast(i)
+}`)}
+<p><b>Why O(n):</b> every index is pushed once and popped at most once. The inner while loop does n pops in total, across the whole run.</p>
+<p><b>Variants:</b> next smaller (flip the comparison), previous greater (look at what's on the stack after popping), stock span, and the hard one: largest rectangle in a histogram, where each bar is popped exactly when you find how far it can extend.</p>`,
+quiz:[
+{q:'In "next warmer day", what does the stack hold?',o:[['Indices of days still waiting for a warmer day',1,'Their temperatures decrease from bottom to top.'],['The warmest temperatures seen so far',0,'It holds unresolved positions, not a running max.'],['All indices in order',0,'Resolved ones are popped.']]},
+{q:'Why is the while loop inside the for loop still O(n) overall?',o:[['Each index is pushed once and popped at most once',1,'Total pops ≤ n.'],['The stack never has more than 2 elements',0,'It can hold n (a cooling streak).'],['Temperatures are bounded',0,'The bound doesn\'t matter.']]},
+{q:'t = [50, 50, 50]. With "<" in the comparison, the answers are:',o:[['[0, 0, 0]: equal is not warmer',1,'Equal values don\'t pop each other.'],['[1, 1, 0]',0,'That would use <=, treating equal as warmer.'],['[2, 1, 0]',0,'No day is warmer.']]}
+]};
+
+L.check4={t:'Checkpoint: test out of Unit 4',check:true,prob:'histogram',cards:`
+<p>The hardest monotonic-stack classic, and a favourite at Google. Solve it with all tests passing and the unit is complete.</p>
+<p>The naive O(n²) "expand from every bar" won't pass the large tests. Think about when a bar's rectangle can't be extended any further to the right.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -343,11 +423,79 @@ fun reorderList(head: ListNode?) {
 }`,s:`<p>Given L0 → L1 → … → Ln−1 → Ln, reorder it in place to L0 → Ln → L1 → Ln−1 → L2 → Ln−2 → … Change the links, not the values.</p>`,
 c:['0 ≤ n ≤ 10⁵','Target: O(n) time, O(1) extra space'],
 e:[['1 → 2 → 3 → 4','1 → 4 → 2 → 3',''],['1 → 2 → 3 → 4 → 5','1 → 5 → 2 → 4 → 3','']],
-h:['The result alternates between the front half and the back half read backwards. Which three things from this unit does that suggest?','Find the middle (fast/slow), cut the list there, reverse the second half.','Then interleave the two halves node by node. Careful with odd lengths: the first half should keep the middle node.']}
+h:['The result alternates between the front half and the back half read backwards. Which three things from this unit does that suggest?','Find the middle (fast/slow), cut the list there, reverse the second half.','Then interleave the two halves node by node. Careful with odd lengths: the first half should keep the middle node.']},
+brackets:{t:'Valid brackets',fn:`fun isValid(s: String): Boolean {
+    TODO()
+}`,s:`<p>s contains only <code>()[]{}</code>. Return true if every bracket is closed by the same kind, in the correct order.</p>`,
+c:['1 ≤ |s| ≤ 6·10⁵','Target: O(n)'],
+e:[['s = "()[]{}"','true',''],['s = "(]"','false',''],['s = "{[()()]}"','true','']],
+h:['Which opening bracket must the next closing bracket match?','Keep unmatched openers on a stack. A closer must match the top.','Three failure cases: closer with an empty stack, wrong kind, openers left at the end.']},
+minstack:{t:'Min-stack',fn:`class MinStack {
+    fun push(x: Int) {
+        TODO()
+    }
+    fun pop() {
+        TODO()
+    }
+    fun top(): Int {
+        TODO()
+    }
+    fun getMin(): Int {
+        TODO()
+    }
+}`,s:`<p>Implement a stack with <code>push</code>, <code>pop</code>, <code>top</code> and <code>getMin</code> (the smallest element currently in the stack). All four must be O(1). pop, top and getMin are only called on a non-empty stack.</p>`,
+c:['Up to 2·10⁵ operations','Values span the full Int range','Target: O(1) per operation'],
+e:[['push −2, push 0, push −3, getMin, pop, top, getMin','−3, 0, −2','']],
+h:['What goes wrong with a single "current min" variable when you pop?','Remember the minimum as of each push: a second stack in parallel.','Push min(x, current min) on the second stack; pop both stacks together.']},
+dailytemps:{t:'Days until warmer',fn:`fun dailyTemperatures(t: IntArray): IntArray {
+    TODO()
+}`,s:`<p>For each day i, return how many days until a strictly warmer temperature. If there is none, 0.</p>`,
+c:['1 ≤ n ≤ 10⁵','30 ≤ t[i] ≤ 101','Target: O(n)'],
+e:[['t = [73,74,75,71,69,72,76,73]','[1,1,4,2,1,1,0,0]',''],['t = [30,40,50,60]','[1,1,1,0]','']],
+h:['Scanning right from every day is O(n²). Which days are still "waiting" as you move right?','Keep a stack of waiting indices. Their temperatures decrease from bottom to top.','When t[i] is warmer than the top, pop it and answer it with i − j. Repeat, then push i.']},
+histogram:{t:'Largest rectangle in a histogram',fn:`fun largestRectangle(h: IntArray): Long {
+    TODO()
+}`,s:`<p>Bars of width 1 have heights h. Return the area of the largest rectangle that fits entirely under the bars.</p>`,
+c:['1 ≤ n ≤ 10⁵','0 ≤ h[i] ≤ 10⁹ (the area can exceed Int)','Target: O(n)'],
+e:[['h = [2,1,5,6,2,3]','10','bars 5 and 6, width 2'],['h = [2,4]','4','']],
+h:['For a bar of height x used as the rectangle\'s height, how far can the rectangle extend left and right?','It extends until the first lower bar on each side. That\'s "previous smaller" and "next smaller": monotonic stack territory.','Keep an increasing stack of indices. When h[i] is lower than the top, pop it: its right limit is i, its left limit is the new top. Add a 0-height bar at the end to flush the stack. Use Long.']}
 };
 
 
 const FR={
+stackq(){const F=[],st=[],q=[];const rows=(hs={},hq={})=>[{label:'stack',cells:st.length?st.slice():[null],hi:hs,ptr:st.length?{[st.length-1]:'top'}:{}},{label:'queue',cells:q.length?q.slice():[null],hi:hq,ptr:q.length?{0:'front'}:{}}];
+ F.push({rows:rows(),note:'Same three items go into a stack and a queue. Watch which one comes out first.',stat:''});
+ for(const x of ['A','B','C']){st.push(x);q.push(x);F.push({rows:rows({[st.length-1]:'act'},{[q.length-1]:'act'}),note:`add ${x}: stack addLast, queue addLast. Both grow at the end.`,stat:''})}
+ const s=st.pop(),f=q.shift();F.push({rows:rows({},{}),note:`remove: the stack gives ${s} (last in, first out); the queue gives ${f} (first in, first out).`,stat:`stack → ${s} · queue → ${f}`});
+ const s2=st.pop(),f2=q.shift();F.push({rows:rows({},{}),note:`again: stack → ${s2}, queue → ${f2}. In Kotlin both are an ArrayDeque, used from different ends.`,stat:`stack → ${s},${s2} · queue → ${f},${f2}`});return F},
+brackets(o={}){const s=o.w||'{[()()]}',F=[],st=[];const M={')':'(',']':'[','}':'{'};
+ const rows=(i,cls)=>[{label:'s',cells:s.split(''),hi:i>=0?{[i]:cls}:{}},{label:'stack',cells:st.length?st.slice():[null],ptr:st.length?{[st.length-1]:'top'}:{}}];
+ F.push({rows:rows(-1),note:`Is "${s}" valid? Openers go on the stack; each closer must match the top.`,stat:''});
+ for(let i=0;i<s.length;i++){const c=s[i];
+  if('([{'.includes(c)){st.push(c);F.push({rows:rows(i,'act'),note:`'${c}' opens: push it.`,stat:`depth ${st.length}`});continue}
+  if(!st.length){F.push({rows:rows(i,'copy'),note:`'${c}' closes, but the stack is empty: nothing to close. Invalid.`,stat:'answer: false'});return F}
+  const top=st[st.length-1];if(top!==M[c]){F.push({rows:rows(i,'copy'),note:`'${c}' closes, but the top is '${top}': wrong kind. Invalid.`,stat:'answer: false'});return F}
+  st.pop();F.push({rows:rows(i,'ok'),note:`'${c}' matches '${top}' on top: pop.`,stat:`depth ${st.length}`})}
+ F.push({rows:rows(-1),note:st.length?`End of string with ${st.length} opener(s) still waiting. Invalid.`:'End of string and the stack is empty: valid. O(n) time, O(n) space.',stat:st.length?'answer: false':'answer: true'});return F},
+minstack(){const ops=[['push',5],['push',3],['push',7],['push',3],['getMin'],['pop'],['getMin'],['pop'],['pop'],['getMin']],F=[],v=[],m=[],out=[];
+ const rows=(h={})=>[{label:'values',cells:v.length?v.slice():[null],hi:h,ptr:v.length?{[v.length-1]:'top'}:{}},{label:'mins',cells:m.length?m.slice():[null],hi:h}];
+ F.push({rows:rows(),note:'Two stacks side by side: each mins entry is the minimum of everything at or below it.',stat:''});
+ for(const [op,x] of ops){if(op==='push'){v.push(x);m.push(m.length?Math.min(x,m[m.length-1]):x);F.push({rows:rows({[v.length-1]:'act'}),note:`push ${x}: mins gets min(${x}, ${m.length>1?m[m.length-2]:'none'}) = ${m[m.length-1]}.`,stat:`outputs: ${out.join(', ')||'—'}`})}
+  else if(op==='pop'){const a=v.pop();m.pop();F.push({rows:rows(),note:`pop: remove ${a} and its mins entry together. The previous minimum is back on top, for free.`,stat:`outputs: ${out.join(', ')||'—'}`})}
+  else{out.push(m[m.length-1]);F.push({rows:rows({[m.length-1]:'ok'}),note:`getMin = top of mins = ${m[m.length-1]}. O(1), no scan.`,stat:`outputs: ${out.join(', ')}`})}}
+ return F},
+queue2(){const F=[],inb=[],outb=[],res=[];const rows=(hi={},ho={})=>[{label:'inbox',cells:inb.length?inb.slice():[null],hi,ptr:inb.length?{[inb.length-1]:'top'}:{}},{label:'outbox',cells:outb.length?outb.slice():[null],hi:ho,ptr:outb.length?{[outb.length-1]:'top'}:{}}];
+ let moves=0;const push=x=>{inb.push(x);F.push({rows:rows({[inb.length-1]:'act'}),note:`push ${x}: onto the inbox.`,stat:`popped: ${res.join(', ')||'—'} · moves ${moves}`})};
+ const pop=()=>{if(!outb.length){while(inb.length){outb.push(inb.pop());moves++}F.push({rows:rows({},Object.fromEntries(outb.map((_,i)=>[i,'copy']))),note:'pop: the outbox is empty, so pour the whole inbox into it. That reverses the order: the oldest is now on top.',stat:`popped: ${res.join(', ')||'—'} · moves ${moves}`})}
+  res.push(outb.pop());F.push({rows:rows(),note:`pop → ${res[res.length-1]} from the outbox top.`,stat:`popped: ${res.join(', ')} · moves ${moves}`})};
+ F.push({rows:rows(),note:'A FIFO queue built from two stacks.',stat:''});push(1);push(2);push(3);pop();push(4);pop();pop();pop();
+ F.push({rows:rows(),note:`Order out: ${res.join(', ')}: FIFO. 4 elements, ${moves} moves in total: each element moves at most once, so O(1) amortized.`,stat:`popped: ${res.join(', ')} · moves ${moves}`});return F},
+monostack(o={}){const t=o.a||[73,74,75,71,69,72,76,73],F=[],st=[],res=t.map(()=>0);
+ const rows=(i,h={})=>[{label:'t',cells:t,hi:Object.assign(i>=0?{[i]:'act'}:{},h),ptr:Object.fromEntries(st.map(j=>[j,'w']))},{label:'answer',cells:res.slice(),hi:{}}];
+ F.push({rows:rows(-1),note:'Walk left to right. The stack holds indices still waiting for a warmer day (marked w).',stat:'stack: empty'});
+ for(let i=0;i<t.length;i++){while(st.length&&t[st[st.length-1]]<t[i]){const j=st.pop();res[j]=i-j;F.push({rows:rows(i,{[j]:'ok'}),note:`${t[i]} > ${t[j]} (day ${j}): day ${j} finally gets its answer: ${i} − ${j} = ${i-j}. Pop it.`,stat:`stack: ${st.map(k=>t[k]).join(' > ')||'empty'}`})}
+  st.push(i);F.push({rows:rows(i),note:`Push day ${i} (${t[i]}). It waits until something warmer arrives.`,stat:`stack: ${st.map(k=>t[k]).join(' > ')}`})}
+ F.push({rows:rows(-1,Object.fromEntries(st.map(j=>[j,'dim']))),note:`Done. Days left on the stack never got warmer: answer 0. Every index was pushed once and popped at most once: O(n).`,stat:'O(n) total'});return F},
 llinsert(o={}){const F=[];let val=[10,20,30],nxt=[1,2,null];
  const rows=(hv={},hn={},ptr={})=>[{label:'value',cells:val.slice(),hi:hv,ptr},{label:'next',cells:nxt.map(x=>x==null?'∅':x),hi:hn}];
  F.push({rows:rows({0:'act'},{},{0:'head'}),note:'Nodes live anywhere in memory. "next" holds the slot of the following node: 10 → 20 → 30 → ∅ (null).',stat:'list: 10 → 20 → 30'});
@@ -475,6 +623,8 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+brackets:{f:[['w','Brackets','{[()()]}','brk']],rand:()=>{const ok=Math.random()<.6;let s='';const st=[];for(let i=0;i<8;i++){if(st.length&&Math.random()<.5){s+={'(':')','[':']','{':'}'}[st.pop()]}else{const c='([{'[Math.floor(Math.random()*3)];st.push(c);s+=c}}while(st.length)s+={'(':')','[':']','{':'}'}[st.pop()];if(!ok)s=s.slice(0,-1)+(s.endsWith(')')?']':')');return {w:s}}},
+monostack:{f:[['a','Temperatures','73, 74, 75, 71, 69, 72, 76, 73']],rand:()=>({a:range(6+Math.floor(Math.random()*4),()=>60+Math.floor(Math.random()*25))})},
 llrev:{f:[['a','List values','1, 2, 3, 4, 5']],rand:()=>({a:range(3+Math.floor(Math.random()*5),()=>Math.floor(Math.random()*20))})},
 floyd:{f:[['a','List values','3, 2, 0, -4, 5, 7'],['p','Tail links to index (−1 = no cycle)','2']],rand:()=>{const n=4+Math.floor(Math.random()*6);return {a:range(n,()=>Math.floor(Math.random()*20)),p:Math.random()<.2?-1:Math.floor(Math.random()*n)}}},
 llmerge:{f:[['a','List a (sorted for you)','1, 3, 5, 7'],['b','List b (sorted for you)','2, 3, 6','nums']],rand:()=>({a:range(3+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*15)),b:range(2+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*15))})},

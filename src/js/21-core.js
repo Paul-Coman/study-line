@@ -149,6 +149,7 @@ function mountViz(el,id){
     form.onsubmit=e=>{e.preventDefault();const o={};
       for(const [k,lab,,ty] of spec.f){const raw=form.elements[k].value.trim();
         if(ty==='word'){if(!/^[a-z]{1,12}$/.test(raw))return fail(lab+': use 1 to 12 lowercase letters.');o[k]=raw;continue}
+        if(ty==='brk'){if(!/^[()\[\]{}]{1,16}$/.test(raw))return fail(lab+': 1 to 16 characters, only ()[]{}.');o[k]=raw;continue}
         if(ty==='nums'){const nums=raw.split(/[\s,;]+/).filter(Boolean).map(Number);if(!nums.length||nums.length>10||nums.some(x=>!Number.isInteger(x)||Math.abs(x)>999))return fail(lab+': 1 to 10 whole numbers between −999 and 999.');o[k]=nums;continue}
         if(ty==='digits'){if(!/^[0-9]{1,14}$/.test(raw))return fail(lab+': use 1 to 14 digits.');o[k]=raw;continue}
         if(k==='a'){const parts=raw.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
