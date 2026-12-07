@@ -13,7 +13,7 @@ const UNITS=[
 {n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:['greedyl','schedl','gasl','labelsl','check11']},
 {n:12,t:'Tries & advanced structures',k:'Tries, grid backtracking, wildcard search, Fenwick trees',ls:['triel','gridsearchl','fenwickl','check12']},
 {n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:['bitsl','countbitsl','primesl','overflowl','check13']},
-{n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:[]},
+{n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:['oopl','patternsl','ratelimitl','parkingl','check14']},
 {n:15,t:'System design basics',k:'Scalability, caching, sharding, queues, consistency trade-offs',ls:[]},
 {n:16,t:'Mock interviews',k:'Timed 45-minute problems, the coach as interviewer, feedback',ls:[]}
 ];
@@ -959,6 +959,64 @@ quiz:[
 L.check13={t:'Checkpoint: test out of Unit 13',check:true,prob:'modpow',cards:`
 <p>Compute xⁿ mod m with n up to 10¹⁸, negative bases, and moduli near 2³¹. Solve it with all tests passing and the unit is complete.</p>`};
 
+L.oopl={t:'Modeling with classes',viz:'classdiag',cards:`
+<p>Low-level design interviews ("design a parking lot") test whether you can turn fuzzy requirements into clean, extensible classes. The process matters more than the final diagram.</p>
+<p><b>1. Clarify scope:</b> which features, how many of what, what's out of scope. <b>2. Find entities:</b> nouns become classes (Lot, Level, Spot, Vehicle, Ticket). <b>3. Assign responsibilities:</b> verbs become methods on the class that owns the data. <b>4. Relationships:</b> has-a (composition) vs is-a (inheritance). <b>5. Walk a use case</b> end to end through your classes.</p>
+${K(`sealed interface Vehicle { val size: SpotSize }
+data class Car(val plate: String) : Vehicle { override val size = SpotSize.REGULAR }
+data class Motorbike(val plate: String) : Vehicle { override val size = SpotSize.SMALL }`)}
+<p><b>Principles interviewers listen for:</b> single responsibility; depend on interfaces, not concrete classes; <b>composition over inheritance</b> (a Spot <i>has</i> a vehicle; a Car isn't a kind of Spot); open for extension (a new vehicle type shouldn't require edits all over the code). In Kotlin, sealed hierarchies and data classes make these models short and exhaustive in <code>when</code>.</p>`,
+quiz:[
+{q:'First step in a design interview:',o:[['Clarify requirements and scope',1,'Design for the problem they actually asked.'],['Draw the class diagram',0,'Too early: you don\'t know the scope yet.'],['Pick design patterns',0,'Patterns serve requirements, not the reverse.']]},
+{q:'A ParkingSpot holds a Vehicle. That relationship is:',o:[['Composition (has-a)',1,'A spot isn\'t a kind of vehicle.'],['Inheritance (is-a)',0,'Spot and Vehicle are unrelated types.'],['A design pattern',0,'It\'s a basic relationship.']]},
+{q:'Why a sealed interface for Vehicle in Kotlin?',o:[['when over it is checked to be exhaustive',1,'Adding a type flags every unhandled when.'],['It\'s faster',0,'Performance is irrelevant here.'],['It prevents data classes',0,'Data classes can implement it.']]}
+]};
+
+L.patternsl={t:'Patterns that come up',viz:'patterncode',cards:`
+<p>You don't need the whole Gang of Four. These five cover most interview designs:</p>
+<p>• <b>Strategy:</b> swap an algorithm behind an interface (pricing rules, spot assignment). In Kotlin, often just a function type.<br>
+• <b>Observer:</b> subscribers get notified of changes (display boards, events). In Kotlin, <code>Flow</code> is the idiomatic version.<br>
+• <b>Factory:</b> centralize creation when the concrete type depends on input.<br>
+• <b>State:</b> an object whose behaviour depends on its state (vending machine, elevator, order lifecycle); a sealed class per state keeps transitions explicit.<br>
+• <b>Singleton:</b> one instance (<code>object</code>). Use sparingly: it's global state and hurts testing; prefer injecting a single instance.</p>
+<p><b>Interview tip:</b> name a pattern only when it solves a requirement you've stated. "I'll use a strategy for pricing because weekday and event pricing differ" lands far better than listing patterns.</p>`,
+quiz:[
+{q:'Pricing differs for weekdays, weekends and events. Best fit:',o:[['Strategy',1,'One interface, interchangeable rules.'],['Singleton',0,'Doesn\'t address varying behaviour.'],['Observer',0,'That\'s for notifications.']]},
+{q:'A vending machine behaves differently when idle, has money, or is dispensing. Pattern:',o:[['State',1,'Behaviour depends on the current state.'],['Factory',0,'That\'s object creation.'],['Builder',0,'That\'s step-by-step construction.']]},
+{q:'Main downside of a Singleton:',o:[['Hidden global state that makes testing hard',1,'Inject a single instance instead.'],['It uses too much memory',0,'One instance is cheap.'],['Kotlin can\'t express it',0,'object does exactly that.']]}
+]};
+
+L.ratelimitl={t:'Designing a rate limiter',viz:'ratewin',prob:'ratelimit',cards:`
+<p>A rate limiter is a favourite small design problem because it has real trade-offs and fits in one class.</p>
+<p>• <b>Fixed window</b> (count per calendar second): simplest, O(1) memory, but allows 2× bursts at window edges.<br>
+• <b>Sliding window log:</b> keep timestamps of accepted requests in a deque; drop those older than the window. Exact, O(limit) memory.<br>
+• <b>Token bucket:</b> tokens refill at a steady rate up to a capacity; each request spends one. Allows controlled bursts, O(1) memory. What most APIs use.</p>
+${K(`fun allow(t: Int): Boolean {
+    while (times.isNotEmpty() && times.first() <= t - windowMs) times.removeFirst()
+    if (times.size >= limit) return false
+    times.addLast(t); return true
+}`)}
+<p><b>Follow-ups to expect:</b> per-user limits (a map of limiters, with eviction); thread safety (a lock per key, or atomics for a token bucket); distributed limits (a shared store like Redis with atomic increments, accepting some approximation).</p>`,
+quiz:[
+{q:'Fixed-window counting\'s main flaw:',o:[['Bursts of up to 2× the limit around window boundaries',1,'End of one window plus start of the next.'],['It\'s O(n) memory',0,'It\'s O(1).'],['It can\'t reject requests',0,'It rejects once the count hits the limit.']]},
+{q:'Should rejected requests be stored in the sliding log?',o:[['No: only accepted requests count toward the limit',1,'Otherwise a flood locks the user out forever.'],['Yes, all requests',0,'Rejections would extend the block.'],['Only the first rejection',0,'Arbitrary.']]},
+{q:'Token bucket advantage:',o:[['O(1) memory with controlled bursts',1,'Capacity bounds the burst.'],['Exact sliding counts',0,'That\'s the log.'],['No configuration',0,'Needs rate and capacity.']]}
+]};
+
+L.parkingl={t:'Case study: parking lot',prob:'parking',cards:`
+<p>The classic low-level design question. A strong answer, in order:</p>
+<p><b>Requirements:</b> multiple levels; spot sizes (small, regular, large); vehicle types map to sizes; issue a ticket on entry, compute a fee on exit; show free spots per level. Out of scope: payments integration, reservations.</p>
+<p><b>Core classes:</b> <code>ParkingLot</code> (levels, entry/exit), <code>Level</code> (spots, free counts), <code>Spot</code> (size, occupant), <code>Vehicle</code> (sealed), <code>Ticket</code> (spot, vehicle, entry time), <code>FeePolicy</code> (strategy), <code>SpotFinder</code> (strategy: nearest, fill lowest level first).</p>
+<p><b>Key decisions to say out loud:</b> where free-spot state lives (per level, as sets per size, so lookup is O(1)); what happens when the lot is full; concurrency at the gates (two cars must not get the same spot: lock or atomic compare-and-set on the spot); how a new vehicle type or pricing rule plugs in without editing existing classes.</p>
+<p>Now write your own design below. The coach (or the model answer) grades the thinking, not the syntax.</p>`,
+quiz:[
+{q:'Two gates assign spots at the same time. The risk:',o:[['Both cars get the same spot',1,'Guard the claim with a lock or CAS.'],['A slower checkout',0,'The bug is correctness.'],['None, it\'s single-threaded',0,'Gates are concurrent.']]},
+{q:'Where should "find a free spot" logic live?',o:[['Behind a SpotFinder strategy used by the lot',1,'Swappable policy, testable alone.'],['Inside Vehicle',0,'Vehicles shouldn\'t know about lots.'],['In Ticket',0,'Wrong responsibility.']]}
+]};
+
+L.check14={t:'Checkpoint: design an elevator system',check:true,prob:'elevator',cards:`
+<p>A full low-level design under interview conditions. Cover requirements, classes, the scheduling strategy, state, and concurrency. Pass the review and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -1328,11 +1386,56 @@ modpow:{t:'Modular power',fn:`fun modPow(x: Long, n: Long, m: Long): Long {
 }`,s:`<p>Return xⁿ mod m as a value in [0, m). x may be negative.</p>`,
 c:['|x| ≤ 10¹¹, 0 ≤ n ≤ 10¹⁸, 1 ≤ m < 2³¹','Target: O(log n)'],
 e:[['x = 2, n = 10, m = 1000','24','1024 mod 1000'],['x = 7, n = 0, m = 1','0','anything mod 1 is 0']],
-h:['n is far too large to loop.','Square the base and halve the exponent each step.','Normalize x into [0, m) first; with m < 2³¹ every product fits in a Long.']}
+h:['n is far too large to loop.','Square the base and halve the exponent each step.','Normalize x into [0, m) first; with m < 2³¹ every product fits in a Long.']},
+ratelimit:{t:'Sliding-window rate limiter',fn:`class RateLimiter(limit: Int, windowMs: Int) {
+    fun allow(t: Int): Boolean { TODO() }
+}`,s:`<p><code>allow(t)</code> is called with non-decreasing timestamps (ms). Accept the call if fewer than <code>limit</code> accepted calls happened in <code>(t − windowMs, t]</code>; rejected calls don't count.</p>`,
+c:['1 ≤ limit ≤ 1000, 1 ≤ windowMs ≤ 10⁶','Up to 10⁵ calls; amortized O(1) each'],
+e:[['limit 3, window 1000: allow 0, 100, 200, 300, 1000','true, true, true, false, true','at 1000 the call at 0 has left the window'],['limit 1, window 10: allow 5, 14, 15, 15','true, false, true, false','']],
+h:['Which past calls matter at time t?','Only accepted calls newer than t − windowMs.','Keep accepted timestamps in a deque; pop old ones from the front before deciding.']},
+parking:{t:'Design a parking lot',lang:'Plain text',fn:`Requirements (and what's out of scope):
+
+Classes and responsibilities:
+
+Key flows (park, leave):
+
+Concurrency and extensibility:
+`,s:`<p>Design the classes for a multi-level parking lot with small, regular and large spots; motorbikes, cars and vans; tickets on entry and fees on exit; and a free-spot count per level. Use Kotlin-style signatures where helpful.</p>`,
+c:['Name each class and what it owns','Explain how spots are found and claimed','Say how a new vehicle type or pricing rule would be added'],e:[],
+h:['Start with the nouns: lot, level, spot, vehicle, ticket. Who owns which data?','Where does "is there a free regular spot on level 2?" get answered quickly?','Two cars at two gates: what stops both from taking one spot?'],
+ref:`Strong answer: clarifies scope (levels, sizes, vehicle→size mapping incl. van→large, ticket/fee, display counts; payments out of scope). Classes: ParkingLot (levels, park(vehicle): Ticket?, leave(ticket): Fee), Level (spots grouped by size with free sets/queues for O(1) lookup, free counts), Spot (id, size, occupant), sealed Vehicle (Motorbike/Car/Van with size; can a bike use a larger spot? state the rule), Ticket (id, spot, vehicle, entryTime), FeePolicy strategy (hourly, weekend), SpotFinder strategy (lowest level first / nearest). Flows: park → finder picks spot → atomically claim → ticket; leave → fee from policy and duration → free spot → update counts/display (observer). Concurrency: claiming a spot must be atomic (lock per level or CAS on spot); counts consistent. Extensibility: new vehicle = new sealed subtype + size; new pricing = new FeePolicy without changing ParkingLot. Mark WEAK if no concurrency story, if everything lives in one god class, or if Vehicle extends Spot (or similar wrong inheritance).`},
+elevator:{t:'Design an elevator system',lang:'Plain text',fn:`Requirements and assumptions:
+
+Classes and responsibilities:
+
+Scheduling strategy (and why):
+
+State per elevator, and transitions:
+
+Concurrency, failure and extensibility:
+`,s:`<p>Design the control system for a building with N floors and M elevators. Riders press up/down on a floor (hall calls) and pick a floor inside the car (car calls). Explain how requests are assigned and served.</p>`,
+c:['Classes with clear responsibilities','A named scheduling strategy with its trade-off','Elevator states and legal transitions','Concurrency and what happens when an elevator is out of service'],e:[],
+h:['Separate the deciding (dispatcher) from the doing (each elevator\'s controller).','Look up the SCAN/LOOK idea: keep going in one direction while there are requests ahead.','Model state explicitly: idle, moving up, moving down, doors open, maintenance.'],
+ref:`Strong answer: requirements (N floors, M cars, hall calls with direction, car calls, capacity limit, maintenance mode; out of scope: VIP/fire mode unless mentioned). Classes: ElevatorSystem/Dispatcher (receives hall calls, assigns via a DispatchStrategy), Elevator (id, current floor, direction, state, pending stops: two sorted sets for up/down or a TreeSet), ElevatorController (moves car, opens doors), Request (floor, direction or target), Door, Display (observer). Strategy: LOOK/SCAN per car (serve stops in current direction, reverse when none ahead) to avoid starvation; dispatch by cost estimate (distance + whether car is moving toward the floor in the same direction + load); trade-off: nearest-car is simple but causes bunching. State machine: IDLE → MOVING_UP/MOVING_DOWN → DOORS_OPEN → back; MAINTENANCE excludes car from dispatch and reassigns its hall calls. Concurrency: requests arrive from many buttons concurrently — use a thread-safe queue or a single dispatcher thread/actor; per-elevator state mutated only by its controller. Extensibility: strategy interface for dispatch (energy saving, peak hours). Mark WEAK if there's no strategy beyond FIFO, no state model, or no handling of an out-of-service car.`}
 };
 
 
 const FR={
+classdiag(){const B=(id,b,s)=>({id,b,s});const cols=[[B('lot','ParkingLot','levels, park(), leave()')],[B('lvl','Level','free spots by size')],[B('spot','Spot','size, occupant?')],[B('veh','Vehicle','sealed: Car, Bike, Van')]];
+ return [{cols,hi:{},note:'Start from the nouns in the requirements.',stat:'entities'},
+ {cols,hi:{lot:'act',lvl:'act'},tags:{lvl:'has many'},note:'A lot has levels: composition. The lot coordinates; levels own their spots.',stat:'has-a'},
+ {cols,hi:{spot:'act'},tags:{spot:'has 0..1'},note:'A spot may hold one vehicle. Composition again, not inheritance.',stat:'has-a'},
+ {cols,hi:{veh:'act'},tags:{veh:'is-a'},note:'Car, Bike and Van are vehicles: here inheritance (a sealed hierarchy) fits.',stat:'is-a'},
+ {cols:cols.concat([[B('fee','FeePolicy','strategy'),B('find','SpotFinder','strategy')]]),hi:{fee:'ok',find:'ok'},note:'Behaviour that varies goes behind interfaces the lot depends on.',stat:'strategies'}]},
+patterncode(){const code=['fun interface FeePolicy { fun fee(minutes: Long): Int }','','val hourly = FeePolicy { m -> ((m + 59) / 60).toInt() * 3 }','val weekend = FeePolicy { m -> minOf(20, hourly.fee(m)) }','','class ParkingLot(private val fees: FeePolicy) {','    fun leave(t: Ticket): Int = fees.fee(t.minutes())','}','','val lot = ParkingLot(weekend)   // swap without edits'];
+ return [{code,hi:{0:'act'},note:'Strategy: a single-method interface. fun interface allows lambda syntax.'},
+ {code,hi:{2:'act',3:'act'},note:'Two policies, each a few lines. weekend reuses hourly and caps it.'},
+ {code,hi:{5:'act',6:'act'},note:'ParkingLot depends on the interface, not on any concrete policy.'},
+ {code,hi:{9:'ok'},note:'Changing pricing means passing a different policy: no edits to ParkingLot. That\'s open for extension.'}]},
+ratewin(o={}){const lim=Math.max(1,Math.min(5,o.l||3)),w=Math.max(1,Math.min(2000,o.w||1000)),ts=(o.a||[0,100,200,300,1000,1050,1200]).slice(0,10),F=[],q=[];
+ F.push({rows:[{label:'calls',cells:ts},{label:'window',cells:[null]}],note:`Limit ${lim} accepted calls per ${w} ms.`,stat:'0 in window'});
+ ts.forEach((t,i)=>{const dropped=[];while(q.length&&q[0]<=t-w)dropped.push(q.shift());const ok=q.length<lim;if(ok)q.push(t);
+  F.push({rows:[{label:'calls',cells:ts,hi:{[i]:ok?'ok':'bad'}},{label:'window',cells:q.length?q.slice():[null],hi:ok?{[q.length-1]:'act'}:{}}],note:`t = ${t}: ${dropped.length?`drop ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accept.`:`${q.length} already: reject (not recorded).`}`,stat:`${q.length} in window`})});return F},
 xorviz(o={}){const a=(o.a||[4,1,2,1,2]).slice(0,8),F=[];let r=0;const b=x=>((x>>>0)&15).toString(2).padStart(4,'0');
  F.push({rows:[{label:'a',cells:a},{label:'acc',cells:[b(0)]}],note:'Start with 0. XOR each value in.',stat:'acc 0'});
  a.forEach((v,i)=>{r^=v;F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'bits',cells:[b(v)]},{label:'acc',cells:[b(r)],hi:{0:'ok'}}],note:`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} appeared twice: it cancelled.`:''}`,stat:`acc ${r}`})});
@@ -1740,6 +1843,7 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+ratewin:{f:[['a','Call times (ms, ascending)','0, 100, 200, 300, 1000, 1050, 1200'],['l','Limit (1 to 5)','3'],['w','Window ms','1000']],rand:()=>{let t=0;return {a:range(8,()=>t+=Math.floor(Math.random()*400)),l:2+Math.floor(Math.random()*3),w:500+Math.floor(Math.random()*1000)}}},
 xorviz:{f:[['a','Values (pairs + one single)','4, 1, 2, 1, 2']],rand:()=>{const p=range(3,()=>1+Math.floor(Math.random()*14));const a=[...p,...p,1+Math.floor(Math.random()*14)];return {a:a.sort(()=>Math.random()-.5)}}},
 bitcount:{f:[['n','n (≤ 15)','12']],rand:()=>({n:5+Math.floor(Math.random()*11)})},
 sieve:{f:[['n','n (10 to 50)','30']],rand:()=>({n:10+Math.floor(Math.random()*41)})},

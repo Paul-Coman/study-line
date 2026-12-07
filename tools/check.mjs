@@ -34,7 +34,8 @@ for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){
       const texts=(q.o||[]).map(o=>o[0]);if(new Set(texts).size!==texts.length)E(c,`${w}: duplicate options`)});
     if(l.prob){const p=P[l.prob];if(!p)E(c,`lesson "${id}" points to missing problem "${l.prob}"`);
       else{if(!p.t||!p.fn||!p.s)E(c,`problem ${l.prob}: missing t/fn/s`);if(!Array.isArray(p.h)||p.h.length<2)E(c,`problem ${l.prob}: needs at least 2 hints`);tags(c,`problem ${l.prob}`,p.s);
-        if(c==='dsa'){if(!kt.has(l.prob))E(c,`problem ${l.prob}: no browser tests in runner/playground/${l.prob}.kt`);if(!harn.has(l.prob))E(c,`problem ${l.prob}: no server harness`);
+        if(c==='dsa'&&p.lang){if(!p.ref)E(c,`problem ${l.prob}: text problem needs ref`)}
+        if(c==='dsa'&&!p.lang){if(!kt.has(l.prob))E(c,`problem ${l.prob}: no browser tests in runner/playground/${l.prob}.kt`);if(!harn.has(l.prob))E(c,`problem ${l.prob}: no server harness`);
           if(!fs.existsSync(path.join(root,`runner/test/${l.prob}.kt`)))E(c,`problem ${l.prob}: no reference solution in runner/test`)}}}
     const hrefs=[...String(l.cards).matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);for(const h of hrefs){const m=h.match(/^(dsa|sdv)-l-(.+)$/);if(m&&!(m[1]==='dsa'?DSA_C:SDV_C).L[m[2]])E(c,`lesson ${id}: link to missing lesson #${h}`)}}
   for(const id of Object.keys(TERMS[c]||{}))if(!L[id])E(c,`TERMS for missing lesson "${id}"`);

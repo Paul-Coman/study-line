@@ -42,4 +42,4 @@ function enhanceEditor(ta,lang){
   const iv=setInterval(()=>{if(!document.body.contains(ta)){clearInterval(iv);return}refresh()},400);
   refresh();
 }
-const edLang=pid=>M.kind==='code'?'kotlin':/rust/i.test(P[pid].lang||'')?'rust':'text';
+const edLang=pid=>M.kind==='code'&&!P[pid].lang?'kotlin':/rust/i.test(P[pid].lang||'')?'rust':'text';

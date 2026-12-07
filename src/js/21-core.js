@@ -173,6 +173,7 @@ function mountViz(el,id){
       if(vz==='bitcount'&&(o.n<1||o.n>15))return fail('n between 1 and 15.');
       if(vz==='sieve'&&(o.n<10||o.n>50))return fail('n between 10 and 50.');
       if(vz==='powmod'&&(Math.abs(o.x)>999||o.n<0||o.n>1000||o.m<2||o.m>1000))return fail('Base up to ±999, exponent 0 to 1000, modulus 2 to 1000.');
+      if(vz==='ratewin'&&(o.a.some((x,i)=>x<0||i&&x<o.a[i-1])||o.l<1||o.l>5||o.w<1||o.w>5000))return fail('Times ascending and ≥ 0, limit 1 to 5, window 1 to 5000.');
       if(vz==='choosetree'&&o.a.length>4)return fail('Use at most 4 elements (2⁴ = 16 subsets already).');
       if(vz==='calltree'&&(o.n<1||o.n>4096))return fail('n between 1 and 4096.');
       if(vz==='floyd'&&(o.p<-1||o.p>=o.a.length))return fail(`Tail index must be −1 (no cycle) or between 0 and ${o.a.length-1}.`);

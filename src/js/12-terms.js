@@ -139,7 +139,11 @@ fenwickl:[['Fenwick tree','Binary indexed tree: prefix sums with O(log n) update
 bitsl:[['Two\'s complement','Signed integer encoding where −x = inv(x) + 1.'],['ushr','Unsigned right shift: fills with zeros instead of the sign bit.']],
 countbitsl:[['Popcount','The number of 1 bits in a value (Integer.bitCount).']],
 primesl:[['Sieve of Eratosthenes','Finds all primes below n by crossing out multiples.'],['Euclid\'s algorithm','gcd(a, b) = gcd(b, a mod b).']],
-overflowl:[['Fast exponentiation','Computing xⁿ with O(log n) multiplies by squaring.']]
+overflowl:[['Fast exponentiation','Computing xⁿ with O(log n) multiplies by squaring.']],
+oopl:[['Composition','Building a class from other objects it holds (has-a), instead of inheriting.'],['Sealed hierarchy','A closed set of subtypes, so when expressions are checked to be exhaustive.']],
+patternsl:[['Strategy pattern','An interface whose implementations are interchangeable algorithms.'],['State pattern','Behaviour that depends on an object\'s current state, one class per state.']],
+ratelimitl:[['Token bucket','Rate limiting by spending tokens that refill at a steady rate.']],
+parkingl:[['Low-level design','Designing classes, interfaces and interactions for one component.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

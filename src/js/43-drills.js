@@ -62,7 +62,7 @@ function mountDrill(kind){
 }
 function mockView(){return `<section class="band wrap"><a class="back" href="#${CID}-drills">← Drills</a><p class="kick">Mock interview</p><h1>Your problem</h1><p class="lead">Talk through it out loud as if someone were listening: clarify, example, brute force, then optimize. The clock is running.</p><section class="part" id="prob"></section></section>`}
 function mountMock(){
-  const ids=UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id));if(!ids.length){$('#prob').innerHTML='<p>Open a level with a problem first.</p>';return}
+  const ids=UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)&&(M.kind!=='code'||!P[L[id].prob].lang));if(!ids.length){$('#prob').innerHTML='<p>Open a level with a problem first.</p>';return}
   let pick;try{pick=sessionStorage.getItem('sl-mock')}catch(e){}if(!ids.includes(pick)){pick=ids[Math.floor(Math.random()*ids.length)];try{sessionStorage.setItem('sl-mock',pick)}catch(e){}}
   const pid=L[pick].prob;S.iv=S.iv||{};S.iv[pid]={start:Date.now(),ph:[]};save();
   mountProblem($('#prob'),pick,pid);mountInterview($('#prob'),pid);enhanceEditor($('#code'),edLang(pid));

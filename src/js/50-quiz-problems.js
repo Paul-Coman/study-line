@@ -11,13 +11,13 @@ function mountQuiz(el,id){
 
 /* ---------- problems + coach ---------- */
 function mountProblem(el,id,pid){
-  const p=P[pid],code=M.kind==='code',pre=CID+'-';
+  const p=P[pid],code=M.kind==='code'&&!p.lang,pre=CID+'-';
   el.innerHTML=`<p class="plabel">${M.probWord} · 40 XP, −10 per hint</p><h2>${esc(p.t)}</h2>${p.s}${p.c.length?`<p style="margin-bottom:4px"><b>${code?'Constraints':'Rules'}</b></p><ul style="margin-top:0">${p.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${(p.e||[]).map(e=>`<div class="ex">${esc(e[0])}\n→ ${esc(e[1])}${e[2]?'\n  '+esc(e[2]):''}</div>`).join('')}
   <div id="hints"></div><div class="row" style="margin:8px 0 20px"><button class="btn" id="hbtn"></button></div>
   ${code?`<p class="plabel">Your approach, as you'd say it out loud</p><textarea id="appr" rows="4" placeholder="Brute force and its cost, the idea that beats it, then time and space. 3–5 sentences." aria-label="Your approach"></textarea><p class="plabel" style="margin-top:14px">Your Kotlin</p>`:`<p class="plabel">Your answer <span class="lang">· ${esc(p.lang||'')}</span></p>`}
   <div class="keys" id="keys">${M.keys.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
   <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your answer"></textarea>
-  <div class="row" style="margin-top:10px">${code?'<button class="btn" id="runx">Run examples</button><button class="btn pri" id="subt">Submit</button><button class="btn" id="submit">Interview feedback</button>':'<button class="btn pri" id="submit">Submit for review</button>'}<button class="btn" id="reset">Reset</button><button class="btn" id="self" hidden>Mark ${code?'solved':'passed'} myself</button></div>
+  <div class="row" style="margin-top:10px">${code?'<button class="btn" id="runx">Run examples</button><button class="btn pri" id="subt">Submit</button><button class="btn" id="submit">Interview feedback</button>':'<button class="btn pri" id="submit">Submit for review</button>'}${!code&&p.ref?'<button class="btn" id="model">Model answer</button>':''}<button class="btn" id="reset">Reset</button><button class="btn" id="self" hidden>Mark ${code?'solved':'passed'} myself</button></div>
   <div id="res"></div><div id="solvedbox"></div><div id="pchat"></div>`;
   const ta=$('#code',el),ck=pre+'code-'+pid,ap=$('#appr',el),ak=pre+'appr-'+pid;
   if(ap){try{ap.value=localStorage.getItem(ak)||''}catch(e){}ap.addEventListener('input',()=>{try{localStorage.setItem(ak,ap.value)}catch(e){}})}
@@ -29,6 +29,8 @@ function mountProblem(el,id,pid){
   ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ins(M.indent)}else if(e.key==='Enter'){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop();const ind=line.match(/^\s*/)[0]+(/[{(\[]\s*$/.test(line)?M.indent:'');e.preventDefault();ins('\n'+ind)}});
   $('#keys',el).onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)ins(k==='Tab'?M.indent:k)};
   $('#reset',el).onclick=()=>{ta.value=p.fn;persist()};
+  const mb=$('#model',el);if(mb)mb.onclick=()=>{if(ta.value.trim().length<p.fn.trim().length+40)return toast('Write your own answer first: comparing is where the learning happens');
+    const box=$('#res',el);box.innerHTML=`<div class="res model"><div class="rh">Model answer and grading notes</div><p></p><p class="req">Compare point by point. If you covered the essentials, mark it passed.</p></div>`;$('p',box).textContent=p.ref;$('#self',el).hidden=false;$('#self',el).onclick=()=>solve(false);fx('hint');box.scrollIntoView({behavior:'smooth',block:'nearest'})};
   function drawHints(){const n=S.hints[pid]||0;$('#hints',el).innerHTML=p.h.slice(0,n).map((h,i)=>`<div class="hint"><b>Hint ${i+1}</b>${esc(h)}</div>`).join('');const b=$('#hbtn',el);if(n>=p.h.length)b.hidden=true;else{b.hidden=false;b.textContent=`Show hint ${n+1} of ${p.h.length}${S.solved[pid]?'':' (−10 XP)'}`}}
   $('#hbtn',el).onclick=()=>{S.hints[pid]=(S.hints[pid]||0)+1;save();fx('hint');drawHints()};drawHints();
   function drawSolved(){const s=S.solved[pid];$('#solvedbox',el).innerHTML=s?`<div class="solved">${code?'Solved':'Passed'}${s.v==='tests'?': all tests pass':s.v?', confirmed by the coach':' (self-checked)'}. You can keep refining it or ask follow-ups.</div>`:''}

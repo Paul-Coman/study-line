@@ -85,7 +85,7 @@ const fmtClock=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor
 const PHASES=['Clarify','Example','Brute force','Optimize','Code','Test by hand'];
 let IVT=null;
 function mountInterview(el,pid){
-  const ta=$('#code',el);if(!ta||M.kind!=='code')return;
+  const ta=$('#code',el);if(!ta||M.kind!=='code'||P[pid].lang)return;
   const box=document.createElement('div');box.className='ivbox';const anchor=$('#appr',el);(anchor?anchor.previousElementSibling:ta).before(box);
   S.iv=S.iv||{};
   function draw(){const iv=S.iv[pid];clearInterval(IVT);
