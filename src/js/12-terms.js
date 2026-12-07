@@ -143,7 +143,12 @@ overflowl:[['Fast exponentiation','Computing xⁿ with O(log n) multiplies by sq
 oopl:[['Composition','Building a class from other objects it holds (has-a), instead of inheriting.'],['Sealed hierarchy','A closed set of subtypes, so when expressions are checked to be exhaustive.']],
 patternsl:[['Strategy pattern','An interface whose implementations are interchangeable algorithms.'],['State pattern','Behaviour that depends on an object\'s current state, one class per state.']],
 ratelimitl:[['Token bucket','Rate limiting by spending tokens that refill at a steady rate.']],
-parkingl:[['Low-level design','Designing classes, interfaces and interactions for one component.']]
+parkingl:[['Low-level design','Designing classes, interfaces and interactions for one component.']],
+sdframe:[['QPS','Queries per second: requests per day ÷ ~10⁵.'],['Non-functional requirements','Scale, latency, availability and consistency targets.']],
+cachingl:[['Cache-aside','Read through the cache, fill it on misses, invalidate on writes.'],['Cache stampede','Many requests hitting the database at once when a hot key expires.']],
+shardingl:[['Consistent hashing','Mapping keys to nodes on a ring so membership changes move few keys.'],['Virtual node','One of many ring positions owned by a single server.']],
+queuesl:[['Idempotent','Safe to apply more than once with the same result.'],['Dead-letter queue','Where messages go after repeated processing failures.']],
+consistl:[['Quorum','R + W > N: read and write replica sets overlap.'],['Saga','Local transactions chained with compensating actions instead of a global commit.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

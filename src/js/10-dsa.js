@@ -14,7 +14,7 @@ const UNITS=[
 {n:12,t:'Tries & advanced structures',k:'Tries, grid backtracking, wildcard search, Fenwick trees',ls:['triel','gridsearchl','fenwickl','check12']},
 {n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:['bitsl','countbitsl','primesl','overflowl','check13']},
 {n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:['oopl','patternsl','ratelimitl','parkingl','check14']},
-{n:15,t:'System design basics',k:'Scalability, caching, sharding, queues, consistency trade-offs',ls:[]},
+{n:15,t:'System design basics',k:'Scalability, caching, sharding, queues, consistency trade-offs',ls:['sdframe','cachingl','shardingl','queuesl','consistl','check15']},
 {n:16,t:'Mock interviews',k:'Timed 45-minute problems, the coach as interviewer, feedback',ls:[]}
 ];
 
@@ -1017,6 +1017,75 @@ quiz:[
 L.check14={t:'Checkpoint: design an elevator system',check:true,prob:'elevator',cards:`
 <p>A full low-level design under interview conditions. Cover requirements, classes, the scheduling strategy, state, and concurrency. Pass the review and the unit is complete.</p>`};
 
+L.sdframe={t:'A framework for design interviews',viz:'estimate',cards:`
+<p>System design rounds (45–60 min) reward structure. Interviewers grade how you <b>drive the conversation</b>, not whether you name the "right" database.</p>
+<p><b>1. Requirements (5 min):</b> functional (what users do) and non-functional (scale, latency, availability, consistency). Write the numbers down.<br>
+<b>2. Estimates (5 min):</b> requests per second, storage per year, read/write ratio. Order of magnitude is enough.<br>
+<b>3. API and data model:</b> a few endpoints, the main tables or documents, and the access patterns.<br>
+<b>4. High-level design:</b> clients → load balancer → stateless services → cache → database, plus queues for async work.<br>
+<b>5. Deep dives:</b> the 1–2 hardest parts (hot keys, fan-out, ordering). <b>6. Bottlenecks and trade-offs.</b></p>
+<p><b>Handy numbers:</b> a day ≈ 86,400 s ≈ 10⁵ s. 1 M requests/day ≈ 12 RPS. Memory read ~100 ns, SSD read ~100 µs, same-datacenter round trip ~0.5 ms, cross-continent ~100 ms.</p>`,
+quiz:[
+{q:'100 million requests per day is roughly:',o:[['~1,200 per second',1,'10⁸ / 10⁵ ≈ 10³.'],['~100 per second',0,'Off by 10×.'],['~100,000 per second',0,'Off by 100×.']]},
+{q:'What should come before drawing boxes?',o:[['Requirements and rough estimates',1,'They decide which boxes matter.'],['Choosing a database',0,'Premature without access patterns.'],['Writing code',0,'Not in a design round.']]},
+{q:'Deep dives should go to:',o:[['The hardest, most scale-sensitive parts',1,'Where trade-offs live.'],['The login page',0,'Usually not the interesting part.'],['Every component equally',0,'No time for that.']]}
+]};
+
+L.cachingl={t:'Caching',viz:'cacheflow',cards:`
+<p>Caches trade freshness for speed. The questions are <b>where</b>, <b>what</b>, and <b>how stale is acceptable</b>.</p>
+<p>• <b>Cache-aside</b> (most common): read the cache; on a miss, read the DB and populate the cache. Writes go to the DB and <b>invalidate</b> (delete) the cache key.<br>
+• <b>Write-through:</b> write to cache and DB together. Fresher, slower writes.<br>
+• <b>Write-back:</b> write to cache, flush later. Fast, risks data loss.</p>
+<p><b>Eviction:</b> LRU is the default; TTLs bound staleness. <b>Failure modes to mention:</b> <i>stampede</i> (a hot key expires and thousands of requests hit the DB: use request coalescing or early refresh), <i>hot keys</i> (one celebrity key overloads a shard: replicate it or add a local cache), and <i>inconsistency</i> (delete after the DB write, not before).</p>
+<p>Layers: browser and CDN for static content, in-process caches for tiny hot data, a shared cache (Redis/Memcached) for everything else.</p>`,
+quiz:[
+{q:'In cache-aside, after updating the DB you should:',o:[['Delete (invalidate) the cache key',1,'The next read repopulates it.'],['Leave the cache alone',0,'Readers would see stale data until the TTL.'],['Write the new value to the cache first',0,'Races can leave stale values.']]},
+{q:'A popular key expires and the DB gets flooded. This is:',o:[['A cache stampede',1,'Coalesce requests or refresh early.'],['A hot partition',0,'Related, but this is about expiry.'],['Write-back loss',0,'No writes involved.']]},
+{q:'Write-back caching risks:',o:[['Losing writes if the cache fails before flushing',1,'Speed traded for durability.'],['Slow reads',0,'Reads are fast.'],['Nothing',0,'It risks data loss.']]}
+]};
+
+L.shardingl={t:'Replication, sharding, consistent hashing',viz:'ringviz',prob:'ring',cards:`
+<p><b>Replication</b> copies data for availability and read scale: a leader takes writes, followers serve reads (with replication lag). <b>Sharding</b> splits data across machines for write scale and size.</p>
+<p><b>Picking a shard:</b> <code>hash(key) % N</code> is simple, but changing N remaps almost every key. <b>Consistent hashing</b> places nodes and keys on a ring; a key belongs to the first node clockwise. Adding or removing a node only moves the keys next to it: about 1/N of them.</p>
+<p><b>Virtual nodes:</b> each server appears at many ring positions, which evens out load and lets a removed node's keys spread across all survivors instead of dumping onto one neighbour.</p>
+${K(`fun nodeFor(key: String): String {
+    val e = ring.ceilingEntry(key.hashCode()) ?: ring.firstEntry()   // wrap around
+    return e.value.first()
+}`)}
+<p><b>Shard key choice</b> is the real decision: it should spread load evenly and keep related data together. A user id is often good; a timestamp is a classic hot-shard mistake.</p>`,
+quiz:[
+{q:'With hash % N, going from 10 to 11 servers moves:',o:[['Almost all keys',1,'Most keys change remainder.'],['About 1/11 of keys',0,'That\'s consistent hashing.'],['No keys',0,'The modulus changes.']]},
+{q:'Virtual nodes mainly help with:',o:[['Even load and spreading a failed node\'s keys',1,'Many small arcs instead of a few big ones.'],['Faster hashing',0,'They add points, not speed.'],['Strong consistency',0,'Unrelated.']]},
+{q:'Why is a timestamp a poor shard key?',o:[['All current writes land on the same shard',1,'A hot shard.'],['Timestamps can\'t be hashed',0,'They can.'],['It\'s too small',0,'Size isn\'t the issue.']]}
+]};
+
+L.queuesl={t:'Queues and async work',viz:'queueflow',prob:'notify',cards:`
+<p>A <b>message queue</b> (Kafka, SQS, RabbitMQ) decouples producers from consumers: absorbs spikes, lets slow work happen later, and lets services fail independently.</p>
+<p>• <b>Delivery:</b> most systems are <b>at-least-once</b>. Duplicates will happen, so consumers must be <b>idempotent</b>: store a processed-message id, or make the operation naturally repeatable (set, not increment).<br>
+• <b>Ordering:</b> usually only guaranteed per partition. Partition by the key whose order matters (e.g. user id).<br>
+• <b>Retries</b> with exponential backoff and jitter; after N failures, a <b>dead-letter queue</b> for inspection.<br>
+• <b>Back-pressure:</b> watch consumer lag; scale consumers up to the partition count.</p>
+<p><b>Fan-out</b> (one event → many deliveries, like notifications or a news feed) is where queues shine: write once, let workers expand it.</p>`,
+quiz:[
+{q:'At-least-once delivery means consumers must be:',o:[['Idempotent',1,'Processing a duplicate must be harmless.'],['Single-threaded',0,'Not required.'],['Synchronous',0,'Unrelated.']]},
+{q:'Kafka guarantees ordering:',o:[['Within a partition',1,'Partition by the key whose order matters.'],['Across the whole topic',0,'Only per partition.'],['Never',0,'Per partition it does.']]},
+{q:'A message keeps failing. After N retries it should go to:',o:[['A dead-letter queue',1,'Inspect it without blocking the rest.'],['The front of the queue',0,'It would block everything forever.'],['Nowhere: drop it',0,'You lose data silently.']]}
+]};
+
+L.consistl={t:'Consistency and availability',cards:`
+<p><b>CAP</b>, stated precisely: during a network <b>partition</b>, a distributed store must choose between <b>consistency</b> (every read sees the latest write, or errors) and <b>availability</b> (every request gets an answer, possibly stale). Without a partition you can have both; the everyday trade-off is <b>latency vs consistency</b> (PACELC).</p>
+<p><b>Consistency levels:</b> strong (linearizable), read-your-writes, monotonic reads, eventual. Pick per feature: a bank balance needs strong; a like counter is fine eventually.</p>
+<p><b>Quorums:</b> with N replicas, writing to W and reading from R where <code>R + W &gt; N</code> guarantees a read overlaps the latest write.</p>
+<p><b>Distributed transactions:</b> two-phase commit is slow and blocks on coordinator failure; most systems prefer <b>sagas</b> (a sequence of local transactions with compensating actions) plus idempotency keys.</p>`,
+quiz:[
+{q:'CAP\'s choice only bites:',o:[['During a network partition',1,'Then you pick C or A.'],['All the time',0,'Without partitions you can have both.'],['When a disk fails',0,'That\'s durability.']]},
+{q:'N = 3 replicas. Which R/W guarantees reading the latest write?',o:[['R = 2, W = 2',1,'2 + 2 > 3: the sets overlap.'],['R = 1, W = 1',0,'1 + 1 ≤ 3: may miss it.'],['R = 1, W = 2',0,'1 + 2 = 3: not strictly greater.']]},
+{q:'Sagas replace distributed transactions with:',o:[['Local transactions plus compensating actions',1,'Undo steps instead of a global lock.'],['A single global lock',0,'That\'s what they avoid.'],['Eventual deletes',0,'Not a real technique; sagas compensate.']]}
+]};
+
+L.check15={t:'Checkpoint: design a URL shortener',check:true,prob:'urlshort',cards:`
+<p>The classic first system design round. Go through requirements, estimates, API, data model, ID generation, caching and scaling. Pass the review and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -1416,11 +1485,75 @@ Concurrency, failure and extensibility:
 `,s:`<p>Design the control system for a building with N floors and M elevators. Riders press up/down on a floor (hall calls) and pick a floor inside the car (car calls). Explain how requests are assigned and served.</p>`,
 c:['Classes with clear responsibilities','A named scheduling strategy with its trade-off','Elevator states and legal transitions','Concurrency and what happens when an elevator is out of service'],e:[],
 h:['Separate the deciding (dispatcher) from the doing (each elevator\'s controller).','Look up the SCAN/LOOK idea: keep going in one direction while there are requests ahead.','Model state explicitly: idle, moving up, moving down, doors open, maintenance.'],
-ref:`Strong answer: requirements (N floors, M cars, hall calls with direction, car calls, capacity limit, maintenance mode; out of scope: VIP/fire mode unless mentioned). Classes: ElevatorSystem/Dispatcher (receives hall calls, assigns via a DispatchStrategy), Elevator (id, current floor, direction, state, pending stops: two sorted sets for up/down or a TreeSet), ElevatorController (moves car, opens doors), Request (floor, direction or target), Door, Display (observer). Strategy: LOOK/SCAN per car (serve stops in current direction, reverse when none ahead) to avoid starvation; dispatch by cost estimate (distance + whether car is moving toward the floor in the same direction + load); trade-off: nearest-car is simple but causes bunching. State machine: IDLE → MOVING_UP/MOVING_DOWN → DOORS_OPEN → back; MAINTENANCE excludes car from dispatch and reassigns its hall calls. Concurrency: requests arrive from many buttons concurrently — use a thread-safe queue or a single dispatcher thread/actor; per-elevator state mutated only by its controller. Extensibility: strategy interface for dispatch (energy saving, peak hours). Mark WEAK if there's no strategy beyond FIFO, no state model, or no handling of an out-of-service car.`}
+ref:`Strong answer: requirements (N floors, M cars, hall calls with direction, car calls, capacity limit, maintenance mode; out of scope: VIP/fire mode unless mentioned). Classes: ElevatorSystem/Dispatcher (receives hall calls, assigns via a DispatchStrategy), Elevator (id, current floor, direction, state, pending stops: two sorted sets for up/down or a TreeSet), ElevatorController (moves car, opens doors), Request (floor, direction or target), Door, Display (observer). Strategy: LOOK/SCAN per car (serve stops in current direction, reverse when none ahead) to avoid starvation; dispatch by cost estimate (distance + whether car is moving toward the floor in the same direction + load); trade-off: nearest-car is simple but causes bunching. State machine: IDLE → MOVING_UP/MOVING_DOWN → DOORS_OPEN → back; MAINTENANCE excludes car from dispatch and reassigns its hall calls. Concurrency: requests arrive from many buttons concurrently — use a thread-safe queue or a single dispatcher thread/actor; per-elevator state mutated only by its controller. Extensibility: strategy interface for dispatch (energy saving, peak hours). Mark WEAK if there's no strategy beyond FIFO, no state model, or no handling of an out-of-service car.`},
+ring:{t:'Consistent hash ring',fn:`class HashRing(replicas: Int) {
+    fun addNode(id: String) { TODO() }
+    fun removeNode(id: String) { TODO() }
+    fun nodeFor(key: String): String { TODO() }
+}`,s:`<p>Each node is placed at <code>replicas</code> points: <code>"$id#$i".hashCode()</code> for i in 0 until replicas. A key's position is <code>key.hashCode()</code>. Its owner is the node at the first point ≥ that position (signed Int order), wrapping to the smallest point. If two nodes share a point, the lexicographically smaller id wins. Return "none" when the ring is empty.</p>`,
+c:['1 ≤ replicas ≤ 100','Up to 10⁵ operations; lookups O(log points)'],
+e:[['replicas 3: add A; add B; get alice; remove A; get alice','A, B','removing A moves only A\'s keys'],['replicas 2: get x; add A; remove A; get x','none, none','']],
+h:['You need "the first point at or after p": which structure answers that quickly?','A TreeMap<Int, …> gives ceilingEntry; if it\'s null, wrap to firstEntry.','Store a sorted set of ids per point so collisions and removals behave.']},
+notify:{t:'Design a notification system',lang:'Plain text',fn:`Requirements and scale:
+
+API and data model:
+
+Architecture (components and flow):
+
+Reliability: retries, duplicates, ordering:
+
+User preferences, rate limits, and bottlenecks:
+`,s:`<p>Design a service that other teams call to send notifications (push, email, SMS) to users. Expect 10 million users and bursts of 50,000 notifications per second during campaigns. Users can opt out per channel.</p>`,
+c:['Rough numbers for throughput and storage','The path of one notification end to end','How duplicates, failures and provider outages are handled'],e:[],
+h:['Separate accepting a request from delivering it. What sits in between?','Each channel has its own provider and failure modes: one queue per channel?','A worker crashes after sending but before acknowledging. What does the user see, and how do you prevent it?'],
+ref:`Strong answer: requirements (send API, channels push/email/SMS, templates, per-user channel preferences/opt-out, scheduling optional; non-functional: high throughput bursts 50k/s, at-least-once with dedupe, low latency for push, auditing). Estimates: 50k/s peak; storage of notification log ~ size × volume with TTL. API: POST /notifications {userIds|segment, template, params, channels, idempotencyKey}. Flow: API service validates + persists request (idempotency key) → enqueue → fan-out workers expand segments to users, check preferences/opt-out and per-user rate limits → per-channel queues (push/email/SMS) → channel workers call providers (APNs/FCM, email/SMS vendors) → status updates/log. Reliability: at-least-once queues, idempotent sends via notificationId+channel dedupe store, retries with exponential backoff + jitter, DLQ, circuit breakers and provider failover, per-provider rate limits. Ordering usually not required. Scaling: partition queues, autoscale workers, cache preferences. Mark WEAK if the API calls providers synchronously, there is no queue, or duplicates/retries aren't addressed.`},
+urlshort:{t:'Design a URL shortener',lang:'Plain text',fn:`Requirements (functional, non-functional):
+
+Estimates (QPS, storage):
+
+API:
+
+Data model and ID generation:
+
+Read path, caching, scaling:
+
+Trade-offs and extras (analytics, expiry, abuse):
+`,s:`<p>Design a service like bit.ly: create a short link for a long URL, and redirect visitors. Assume 100 million new links per month and a 100:1 read-to-write ratio.</p>`,
+c:['Numbers for writes/s, reads/s and 5-year storage','How short codes are generated without collisions','How redirects stay fast at peak'],e:[],
+h:['100 M per month is how many per second? And reads are 100× that.','7 base-62 characters give 62⁷ ≈ 3.5·10¹² codes. Hash and check, or a counter?','The read path is the hot path: what can serve a redirect without touching the database?'],
+ref:`Strong answer: requirements (create short URL, redirect, optional custom alias/expiry/analytics; non-functional: low-latency redirects, high availability, codes unguessable-ish optional). Estimates: 10^8/month ≈ 40 writes/s, ~4,000 reads/s (peaks ×several); 5 years ≈ 6·10^9 links × ~500 B ≈ 3 TB. API: POST /links {longUrl, alias?, expiry?} → shortCode; GET /{code} → 301/302 redirect (302 if analytics wanted). Data: code → longUrl, createdAt, expiry, owner; key-value store or sharded SQL keyed by code. ID generation: 7-char base62 (3.5·10^12 space); options: counter/ID ranges allocated per server (no collisions, but sequential/guessable → can shuffle/encode), or hash(longUrl)+collision check, or random + uniqueness check. Read path: CDN/edge + cache (Redis) in front of DB, cache-aside, high hit rate for hot links; DB read replicas; shard by code. Extras: analytics via async event queue (don't block redirect), expiry with TTL/cleanup, abuse/malware checks, rate limit creation. Mark WEAK if estimates are missing or wildly off, ID collisions are ignored, or redirects hit the DB synchronously with no cache.`}
 };
 
 
 const FR={
+estimate(o={}){const d=Math.max(1,Math.min(10000,o.m||100)),rw=Math.max(1,Math.min(1000,o.r||100)),F=[];const w=d*1e6/86400,r=w*rw,st=d*1e6*365*500/1e12;
+ const f=x=>x>=1000?Math.round(x).toLocaleString('en-US'):x.toFixed(1);
+ F.push({rows:[{label:'input',cells:[`${d}M writes/day`,`${rw}:1 reads`]}],note:'Turn the product numbers into load numbers.',stat:'step 1'});
+ F.push({rows:[{label:'writes/s',cells:[f(w)],hi:{0:'act'}}],note:`${d}·10⁶ / 86,400 s ≈ ${f(w)} writes per second. Peak: plan for 2–5× that.`,stat:'step 2'});
+ F.push({rows:[{label:'writes/s',cells:[f(w)]},{label:'reads/s',cells:[f(r)],hi:{0:'act'}}],note:`× ${rw} reads per write ≈ ${f(r)} reads per second: the read path is the hot path.`,stat:'step 3'});
+ F.push({rows:[{label:'writes/s',cells:[f(w)]},{label:'reads/s',cells:[f(r)]},{label:'TB/year',cells:[st.toFixed(1)],hi:{0:'ok'}}],note:`At ~500 bytes per record: ${st.toFixed(1)} TB per year. ${st<5?'Fits on a few machines.':'Plan to shard.'}`,stat:'done'});return F},
+cacheflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('c','Client')],[B('s','Service')],[B('k','Cache','Redis')],[B('d','Database')]];
+ return [{cols,hi:{c:'act',s:'act'},note:'A read request arrives.',stat:'read'},
+ {cols,hi:{s:'act',k:'ok'},tags:{k:'hit'},note:'Cache hit: answer in about a millisecond. The database never sees it.',stat:'hit'},
+ {cols,hi:{s:'act',k:'dim',d:'act'},tags:{k:'miss'},note:'Cache miss: read the database, then put the value in the cache with a TTL.',stat:'miss'},
+ {cols,hi:{s:'act',d:'act'},tags:{d:'write'},note:'A write goes to the database first…',stat:'write'},
+ {cols,hi:{k:'bad'},tags:{k:'delete'},note:'…then the cache key is deleted. The next read repopulates it with fresh data.',stat:'invalidate'}]},
+ringviz(o={}){const nodes=String(o.w||'A B C').split(/[\s,]+/).filter(Boolean).slice(0,4).map(x=>x.toUpperCase().slice(0,3)),rep=2,F=[];
+ const h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x%100};
+ const pts=[];nodes.forEach(n=>{for(let i=0;i<rep;i++)pts.push([h(n+'#'+i),n])});pts.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1));
+ const keys=['ann','bob','cat','dan','eve','fay'];const own=k=>{const p=h(k);return (pts.find(q=>q[0]>=p)||pts[0])[1]};
+ const ring=()=>({label:'ring',cells:pts.map(p=>p[0]+' '+p[1])});
+ F.push({rows:[ring()],note:`Each node sits at ${rep} positions (0–99 here). Sorted clockwise.`,stat:`${pts.length} points`});
+ keys.forEach(k=>{const p=h(k),i=pts.findIndex(q=>q[0]>=p);F.push({rows:[ring(),{label:'key',cells:[`${k} @ ${p}`]}].map((r,j)=>j===0?Object.assign(r,{hi:{[i<0?0:i]:'act'}}):r),note:`"${k}" hashes to ${p}. First point clockwise: ${pts[i<0?0:i][0]}${i<0?' (wrapped)':''} → node ${own(k)}.`,stat:k})});
+ if(nodes.length>1){const gone=nodes[0],before=keys.map(own);const keep=pts.filter(p=>p[1]!==gone);pts.length=0;pts.push(...keep);const after=keys.map(own);const moved=keys.filter((_,i)=>before[i]!==after[i]);
+  F.push({rows:[ring(),{label:'moved',cells:moved.length?moved:['none']}],note:`Remove ${gone}: only its keys move (${moved.length} of ${keys.length}). Everything else stays put.`,stat:'removed'})}
+ return F},
+queueflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('p','Producer','send API')],[B('q','Queue','partitioned')],[B('w','Workers','idempotent')],[B('x','Provider'),B('dl','Dead letters')]];
+ return [{cols,hi:{p:'act'},note:'The API accepts the request, stores it, and returns quickly.',stat:'accept'},
+ {cols,hi:{q:'act'},note:'The queue absorbs the burst. Workers pull at their own pace.',stat:'buffer'},
+ {cols,hi:{w:'act',x:'ok'},note:'A worker sends, then acknowledges. Crash before the ack and the message is redelivered.',stat:'deliver'},
+ {cols,hi:{w:'act'},tags:{w:'seen id?'},note:'So workers record processed ids: a redelivered duplicate is skipped.',stat:'dedupe'},
+ {cols,hi:{dl:'bad'},tags:{dl:'after N tries'},note:'Repeated failures go to a dead-letter queue instead of blocking everything.',stat:'DLQ'}]},
 classdiag(){const B=(id,b,s)=>({id,b,s});const cols=[[B('lot','ParkingLot','levels, park(), leave()')],[B('lvl','Level','free spots by size')],[B('spot','Spot','size, occupant?')],[B('veh','Vehicle','sealed: Car, Bike, Van')]];
  return [{cols,hi:{},note:'Start from the nouns in the requirements.',stat:'entities'},
  {cols,hi:{lot:'act',lvl:'act'},tags:{lvl:'has many'},note:'A lot has levels: composition. The lot coordinates; levels own their spots.',stat:'has-a'},
@@ -1843,6 +1976,8 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+estimate:{f:[['m','Million writes per day','100'],['r','Reads per write','100']],rand:()=>({m:[1,10,50,100,500,2000][Math.floor(Math.random()*6)],r:[1,10,100,300][Math.floor(Math.random()*4)]})},
+ringviz:{f:[['w','Node names (2 to 4)','A B C','words']],rand:()=>({w:['a b c','x y','a b c d','db cache'][Math.floor(Math.random()*4)]})},
 ratewin:{f:[['a','Call times (ms, ascending)','0, 100, 200, 300, 1000, 1050, 1200'],['l','Limit (1 to 5)','3'],['w','Window ms','1000']],rand:()=>{let t=0;return {a:range(8,()=>t+=Math.floor(Math.random()*400)),l:2+Math.floor(Math.random()*3),w:500+Math.floor(Math.random()*1000)}}},
 xorviz:{f:[['a','Values (pairs + one single)','4, 1, 2, 1, 2']],rand:()=>{const p=range(3,()=>1+Math.floor(Math.random()*14));const a=[...p,...p,1+Math.floor(Math.random()*14)];return {a:a.sort(()=>Math.random()-.5)}}},
 bitcount:{f:[['n','n (≤ 15)','12']],rand:()=>({n:5+Math.floor(Math.random()*11)})},
