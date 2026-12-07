@@ -4,7 +4,7 @@ const UNITS=[
 {n:2,t:'VSIDL & catalogs',k:'Protobuf types, architecture.vsidl, vsidlc, generated code, deploy loop',ls:['catalog','vsidl','codegen','c2']},
 {n:3,t:'Orchestration & lifecycle',k:'Modes and conditions, state precedence, groups, retries, Lifecycle Manager',ls:['modes','prec','recovery','c3']},
 {n:4,t:'Rust for service developers',k:'Ownership and borrowing for Kotlin devs, Result, traits, async/await',ls:['own','result','traits','async','c4']},
-{n:5,t:'Build, run & debug',k:'Lunch targets, Cuttlefish multi-VM, sdv_service_bundle, logcat, tracing',ls:[]},
+{n:5,t:'Build, run & debug',k:'Lunch targets, Cuttlefish multi-VM, sdv_service_bundle, logcat, tracing',ls:['buildenv','cvd','runbundle','debugsdv','tracesdv','c5']},
 {n:6,t:'Comms authorization & attestation',k:'Authz policy, unit type ACLs, VM identity, DICE, violations',ls:[]},
 {n:7,t:'Power & suspend',k:'Vehicle Mode and Power Management, suspend/resume in bundles',ls:[]},
 {n:8,t:'Health & QoS',k:'Health Monitor heartbeats, QoS thresholds, scheduling',ls:[]},
@@ -219,7 +219,107 @@ quiz:[
 L.c4={t:'Checkpoint: review a bundle\'s main.rs',check:true,prob:'rustreview',cards:`
 <p>A code review, the way it happens on the job: a handler that compiles (or nearly), runs on a Tokio worker, and will hurt in production. Find the problems and say how you'd fix each one. When the coach confirms your review, the unit is complete.</p>`};
 
+L.buildenv={t:'Sync, lunch and build',viz:'buildflow',cards:`
+<p>Everything starts from a full AOSP tree with the SDV repos in it:</p>
+${K(`repo init -u https://android.googlesource.com/platform/manifest -b android-latest-release
+repo sync -c -j8
+source build/envsetup.sh          # once per shell, before lunch
+lunch aosp_cf_x86_64_sdv_core-aosp_current-userdebug
+m                                 # first build: 30-60 minutes`)}
+<p><b>Gotchas from the docs:</b> don't use <code>-b main</code> on public AOSP (it omits the SDV repos); if you filter groups with <code>-g</code>, include <code>default,swcar</code>.</p>
+<p><b>Lunch target names changed between releases.</b> Android 17 QPR2+ core: <code>aosp_cf_x86_64_sdv_core-aosp_current-userdebug</code>; Android 17: <code>sdv_core_cf-aosp_current-userdebug</code>. The IVI VM has its own target (<code>aosp_cf_x86_64_auto_sdv-…</code> on QPR2+, <code>sdv_ivi_cf-…</code> on 17). There are also tiny, perf, media and arm64 variants. Ask which one your team uses.</p>
+<p><b>Two VMs, two out directories.</b> Build core and IVI in separate terminals with <code>export OUT_DIR=out-sdv</code> / <code>out-ivi</code>. Switching lunch targets inside one shared <code>out/</code> regenerates the Soong graph every time: slow.</p>
+<p><b>Fast rebuilds:</b> <code>m &lt;module_name&gt;</code> rebuilds just one module or bundle APEX, without repackaging the whole image.</p>`,
+quiz:[
+{q:'You sync public AOSP with -b main and can\'t find the SDV code. Why?',o:[['main on public AOSP omits the SDV repos; use android-latest-release',1,'The docs say so explicitly.'],['You forgot to run lunch',0,'lunch doesn\'t download code.'],['SDV code is only available to partners',0,'It\'s in public AOSP, on the release branch.']]},
+{q:'You build the core VM and the IVI VM alternately in one out/ directory. What happens?',o:[['The Soong graph is regenerated on every switch: slow builds',1,'Use a separate OUT_DIR per target, in separate terminals.'],['The second build overwrites the first image silently but quickly',0,'The real cost is regenerating the build graph each switch.'],['It fails: one out/ per checkout',0,'It works, just slowly.']]},
+{q:'You changed one bundle\'s Rust code. Fastest rebuild?',o:[['m <module_name> for that APEX',1,'Rebuilds the module without repackaging the full image.'],['m clean, then m',0,'That throws away hours of build output.'],['repo sync, then m',0,'Syncing doesn\'t build anything and may pull unrelated changes.']]}
+]};
+
+L.cvd={t:'Running Cuttlefish',viz:'cvdflow',cards:`
+<p>Cuttlefish is the virtual device you run the SDV images on. The SDV docs use the <code>cvd</code> tooling:</p>
+${K(`sdv-cf create --instance_name=instance1   # SDV boot parameters
+# or: cvd create                          # not launch_cvd
+adb devices                               # e.g. 0.0.0.0:6520  device`)}
+<p>It booted when you see <code>VIRTUAL_DEVICE_BOOT_COMPLETED</code> ("Virtual device booted successfully").</p>
+<p><b>Lifecycle of the device:</b> <code>cvd stop</code> stops it (<code>--clear_instance_dirs</code> also clears its directories); <code>cvd start</code> or <code>sdv-cf start --instance_name=instance1</code> starts it again; <code>adb reboot</code> restarts a running device in place. To throw all state away: <code>cvd remove</code> on a stopped instance, then create again. Run <code>adb reboot</code> before stopping if guest writes (like staged APEX checkpoints) must be flushed.</p>
+<p><b>Logs without adb:</b> the host keeps them under <code>cuttlefish/instances/cvd-1/logs/</code>: <code>logcat</code>, <code>kernel.log</code> and <code>launcher.log</code>. That's where to look when the device doesn't boot far enough for adb. <code>cvd fleet</code> lists running instances.</p>`,
+quiz:[
+{q:'The SDV docs launch Cuttlefish with:',o:[['sdv-cf create (or cvd create)',1,'The docs say to use cvd create, not launch_cvd; sdv-cf adds the SDV boot parameters.'],['launch_cvd --daemon',0,'The SDV docs explicitly prefer cvd create.'],['emulator -avd sdv',0,'That\'s the Android Emulator, not Cuttlefish.']]},
+{q:'The device never gets far enough for adb. Where do you look?',o:[['Host logs under cuttlefish/instances/cvd-1/logs/ (launcher.log, kernel.log, logcat)',1,'They exist on the host even when adb is unreachable.'],['adb logcat -d',0,'Needs adb, which isn\'t up.'],['/data/tombstones',0,'That\'s inside the guest, and only for crashes.']]},
+{q:'You want a completely clean device, discarding all state:',o:[['cvd stop, cvd remove, then create again',1,'remove discards the stopped instance.'],['adb reboot',0,'Keeps all state.'],['cvd stop then cvd start',0,'Keeps the instance\'s state.']]}
+]};
+
+L.runbundle={t:'Starting bundles and reading their logs',viz:'runflow',cards:`
+<p>Two ways to get a bundle running on the device:</p>
+${K(`# 1. By hand (great while developing)
+adb root
+adb shell sdv_service_bundle start local-vm:com.android.sdv.sample.quickstart.Manager/instance
+
+# 2. Through the Orchestrator, with a config you choose
+adb shell setprop persist.sdv.orchestrator_config_path "etc/orch/vm_quickstart_orch_config.textproto"
+adb reboot`)}
+<p>The name format is <code>local-vm:&lt;apex name&gt;.&lt;BundleName&gt;/&lt;instance&gt;</code>. The persist property survives reboots and takes precedence over the boot default.</p>
+<p><b>Logs:</b> each instance logs under a tag built from its name with underscores, e.g. <code>com_android_sdv_sample_quickstart_Manager_instance</code>. Filter fatal messages from everything plus your bundles:</p>
+${K(`adb logcat *:F com_android_sdv_sample_quickstart_Manager_instance:* com_android_sdv_sample_quickstart_Monitor_instance:*`)}
+<p><b>The #1 "it does nothing" cause on Android 17 QPR2+:</b> authorization defaults to <code>PermissionsOnly</code>, so a bundle without a valid <code>permissions.textproto</code> is denied at runtime. For local experiments the docs mention <code>sdv.authz.enable=acls_only</code>; the real fix is the generated permissions file.</p>
+<p><b>Fast loop</b> (userdebug, QPR2+): <code>adb root &amp;&amp; adb remount -R</code>, <code>m &lt;apex&gt;</code>, push it to <code>/product/apex/</code>, <code>adb reboot</code>.</p>`,
+quiz:[
+{q:'Start the Monitor bundle\'s default instance by hand:',o:[['adb shell sdv_service_bundle start local-vm:com.android.sdv.sample.quickstart.Monitor/instance',1,'local-vm:<apex>.<Bundle>/<instance>.'],['adb shell start Monitor',0,'Bundles aren\'t init services you start by name.'],['adb shell am startservice Monitor',0,'That\'s for Android app services.']]},
+{q:'Your bundle starts on QPR2+ but every middleware call is denied. Most likely:',o:[['No valid permissions.textproto: authz defaults to PermissionsOnly',1,'The docs call this out in the quick start notes.'],['SELinux is enforcing',0,'Possible, but you\'d see avc: denied in dmesg; this pattern points to authz.'],['The Orchestrator isn\'t running',0,'You started the bundle by hand, so it ran.']]},
+{q:'You set persist.sdv.orchestrator_config_path. When does it take effect?',o:[['After a reboot',1,'The Orchestrator reads it at startup.'],['Immediately',0,'The config is loaded when the Orchestrator starts.'],['After m',0,'It\'s a runtime property, not a build input.']]}
+]};
+
+L.debugsdv={t:'Debugging toolbox',viz:'triage',cards:`
+<p><b>Logs:</b> <code>adb logcat -s Tag</code>, <code>adb logcat Tag:E *:S</code> (only errors from one tag), <code>-c</code> to clear, <code>-d</code> to dump and exit, <code>-v monotonic</code> for timing across components.</p>
+<p><b>Kernel and SELinux:</b> <code>adb shell dmesg -w</code> and search for <code>avc: denied</code>. To confirm a denial is the cause, temporarily <code>setenforce 0</code> or <code>cvd create --guest_enforce_security=false</code>; then write the policy (<code>audit2allow</code> helps). Never ship permissive.</p>
+<p><b>Crashes:</b> tombstones land in <code>/data/tombstones/</code>; pull one and symbolize it with the unstripped binary from <code>out/…/symbols/</code>. <b>Live debugging:</b> push the symbols binary and use <code>lldbclient.py -p &lt;pid&gt;</code> (or <code>-r</code> to launch).</p>
+<p><b>State and resources:</b> <code>dumpsys -l</code> lists services, <code>dumpsys &lt;name&gt;</code> dumps one; <code>ps -A</code>, <code>top -m 10</code>, <code>procrank</code>; <code>getprop init.svc.&lt;name&gt;</code> for init services.</p>
+<p><b>Middleware failures that look like "nothing happens"</b> (from the VSIDL troubleshooting guide):<br>
+• <code>take_publisher()</code> returns none: you called it twice for the same variant.<br>
+• Creating a subscriber or client fails with <code>Unavailable</code>: the publisher or server isn't registered (yet).<br>
+• First read returns <code>DataLoss</code>: the publisher is faster than the reader and the queue overflowed.<br>
+• RPC call <code>Unavailable</code>: no bundle defines a server for that interface.</p>`,
+quiz:[
+{q:'Creating a subscriber returns Unavailable. Most likely cause:',o:[['The publisher isn\'t registered (not started yet, or deregistered)',1,'Verify the publisher is up first.'],['The message type is wrong',0,'That would fail at code generation, not here.'],['The queue overflowed',0,'Overflow shows up as DataLoss on read.']]},
+{q:'take_publisher() returns none in your bundle. Why?',o:[['It was called a second time for the same variant in the same instance',1,'Call it once per variant and keep the handle.'],['No subscriber exists yet',0,'Publishers don\'t need subscribers.'],['Authorization denied it',0,'That surfaces as a denial at runtime, not none here.']]},
+{q:'A reader\'s first read after a burst returns DataLoss. Reasonable fixes:',o:[['Slow the publisher, or use an InstantReader if only the latest value matters',1,'The troubleshooting guide lists both (plus sampling chains).'],['Retry the read until it succeeds',0,'The lost messages are gone.'],['Increase logcat buffer size',0,'Unrelated to middleware queues.']]},
+{q:'You suspect SELinux. Quickest confirmation on a dev device?',o:[['Check dmesg for avc: denied, then retry with setenforce 0',1,'If it works permissive, write the policy and go back to enforcing.'],['Disable SELinux in the shipped build',0,'Never ship permissive.'],['Reflash the device',0,'Doesn\'t tell you anything.']]}
+]};
+
+L.tracesdv={t:'Tracing with Perfetto',viz:'traceflow',cards:`
+<p>Perfetto is Android's standard tracer, and SDV's middleware, Lifecycle agent and SOME/IP broker already emit events. Tracing is on by default on <code>userdebug</code> and <code>eng</code> builds.</p>
+<p><b>Instrument a Rust bundle:</b> add <code>"sdv_tracing@rust_defaults"</code> to the binary's <code>defaults</code> in Android.bp, call <code>sdv_tracing::init_tracing()</code> once at the start of <code>main()</code> (skip it and your events are never collected), then use the <code>tracing</code> crate:</p>
+${K(`#[instrument(skip(publisher))]
+async fn publish_pressure(publisher: &Publisher<TirePressure>) { /* … */ }
+
+let _s = info_span!("recompute_alerts").entered();`)}
+<p><b>Record and view:</b></p>
+${K(`external/perfetto/tools/record_android_trace \\
+  --config system/software_defined_vehicle/core_services/samples/tracing/config/trace_cfg.pbtx`)}
+<p>Ctrl+C stops early; the script pulls the trace and opens <code>ui.perfetto.dev</code>. On a remote workstation, forward port 9001 and pass <code>--no-open-browser</code>. Rust events arrive through ATrace (<code>atrace_apps</code> in the config); C++ uses <code>TRACE_EVENT</code> and the <code>track_event</code> data source.</p>
+<p><b>When to use what:</b> logs tell you <i>what</i> happened; a trace tells you <i>when</i> and <i>how long</i>, across processes. For CPU hot spots, Simpleperf's <code>app_profiler.py</code> gives call graphs.</p>`,
+quiz:[
+{q:'You added #[instrument] to functions but see nothing in Perfetto. Most likely:',o:[['sdv_tracing::init_tracing() was never called in main()',1,'Without initialization Perfetto doesn\'t collect the app\'s events.'],['Perfetto doesn\'t support Rust',0,'It does, via ATrace.'],['Tracing only works on user builds',0,'It\'s on by default on userdebug and eng.']]},
+{q:'Why a trace instead of more log lines, for "the alert comes 300 ms late"?',o:[['A trace shows durations and ordering across processes on one timeline',1,'Exactly the question you\'re asking.'],['Logs can\'t include timestamps',0,'They can, but correlating spans across processes is what traces do well.'],['Traces are smaller',0,'Not the point.']]},
+{q:'Recording from a remote cloud workstation, how do you view the trace?',o:[['Forward port 9001 and run with --no-open-browser',1,'Then open the served URL locally.'],['Copy the trace to your phone',0,'You need the Perfetto UI.'],['Use adb logcat',0,'That\'s logs, not the trace.']]}
+]};
+
+L.c5={t:'Checkpoint: triage a silent bundle',check:true,prob:'triage',cards:`
+<p>A realistic first week on an SDV team: a bundle that "does nothing". Write how you'd find out why, in order. When the coach confirms your plan, the unit is complete.</p>`};
+
 const P={
+triage:{t:'Triage a silent bundle',lang:'Plain text',fn:`Step by step, what do you check and what would each result tell you?
+1.
+2.
+3.
+4.
+5.
+6.
+`,s:`<p>Your colleague built a new bundle, <code>com.acme.tires.Alerts</code> (instance <code>instance</code>), on an Android 17 QPR2+ userdebug Cuttlefish. It should subscribe to tire pressure and publish alerts. They say: <i>"I pushed the APEX and rebooted. It does nothing. No logs."</i></p><p>Write your triage plan: the order of checks, the exact commands where you know them, and what each outcome would mean. Cover at least: is it running at all, is it reachable by the middleware, and is it allowed to talk.</p>`,
+c:['At least 5 concrete checks, in a sensible order','Say what each result would mean'],e:[],
+h:['Before reading any logs: is the process even there? And did the new APEX actually get installed?','How would you start it by hand, and which logcat tag would its logs use?','On QPR2+, what blocks a bundle that runs fine but can\'t publish or subscribe? And what does Unavailable on subscriber creation mean?'],
+ref:`Good plan covers most of: (1) device up and right build: adb devices, adb root; the APEX actually installed (pushed to /product/apex after adb remount -R, then rebooted; or rebuilt with m <apex>). (2) Is it running: ps -A | grep / the bundle process; if not started, is it in the active Orchestrator config (persist.sdv.orchestrator_config_path) or start manually: adb shell sdv_service_bundle start local-vm:com.acme.tires.Alerts/instance. (3) Logs with the right tag: adb logcat *:F com_acme_tires_Alerts_instance:* (and -v monotonic). (4) Crash: /data/tombstones, logcat F lines; lldbclient if needed. (5) Authorization: QPR2+ defaults to PermissionsOnly; missing/invalid permissions.textproto => denied; check the generated permissions file; dev-only workaround sdv.authz.enable=acls_only. (6) Middleware: subscriber creation Unavailable => publisher not registered/started; take_publisher none => called twice; DataLoss => overflow. (7) SELinux: dmesg | grep avc: denied; setenforce 0 to confirm. (8) Tracing with Perfetto if it runs but is slow. Mark WRONG for false claims (e.g. 'use launch_cvd', 'logcat tag is Alerts').`},
 rustreview:{t:'Review the pressure handler',lang:'Plain text',fn:`Problems and fixes:
 1.
 2.
@@ -314,6 +414,44 @@ ref:`Correct answer: t1 climate=started, telemetry=started, diag=destroyed (R3 U
 
 
 const FR={
+buildflow(){const code=`repo init -u https://android.googlesource.com/platform/manifest -b android-latest-release
+repo sync -c -j8
+export OUT_DIR=out-sdv
+source build/envsetup.sh
+lunch aosp_cf_x86_64_sdv_core-aosp_current-userdebug
+m
+# … edit a bundle …
+m com.android.sdv.sample.quickstart`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'act'},'android-latest-release, not main: public main omits the SDV repos.'),fr({1:'act'},'-c syncs only the current branch: smaller and faster.'),fr({2:'act'},'One OUT_DIR per VM target, so core and IVI builds don\'t keep regenerating each other\'s graph.'),fr({3:'act'},'envsetup.sh defines lunch, m and friends. Once per shell.'),fr({4:'act'},'Android 17 QPR2+ core target. On Android 17 it\'s sdv_core_cf-aosp_current-userdebug.'),fr({5:'ok'},'The first full build takes 30 to 60 minutes.'),fr({7:'ok'},'Afterwards, rebuild just the APEX you changed.')]},
+cvdflow(){const code=`sdv-cf create --instance_name=instance1
+adb devices
+adb root
+adb reboot
+cvd stop
+cvd remove
+cuttlefish/instances/cvd-1/logs/launcher.log`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'act'},'Creates and boots the device with SDV boot parameters. Wait for VIRTUAL_DEVICE_BOOT_COMPLETED.'),fr({1:'ok'},'You should see something like 0.0.0.0:6520 device.'),fr({2:'act'},'Root is needed for most SDV debugging commands.'),fr({3:'act'},'Restarts in place, and flushes guest writes such as staged APEX checkpoints.'),fr({4:'act'},'Stops the device. cvd start (or sdv-cf start) brings it back with its state.'),fr({5:'bad'},'Discards the stopped instance entirely: the clean-slate option.'),fr({6:'ok'},'If it never boots far enough for adb, read the host-side logs here.')]},
+runflow(){const code=`adb root
+adb shell sdv_service_bundle start local-vm:com.android.sdv.sample.quickstart.Manager/instance
+adb logcat *:F com_android_sdv_sample_quickstart_Manager_instance:*
+# … works by hand; now let the Orchestrator do it:
+adb shell setprop persist.sdv.orchestrator_config_path "etc/orch/vm_quickstart_orch_config.textproto"
+adb reboot`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'act'},'Most bundle commands need root on the dev device.'),fr({1:'act'},'local-vm:<apex>.<Bundle>/<instance>. Starting by hand isolates your code from orchestration rules.'),fr({2:'ok'},'The log tag is the full name with underscores. *:F also keeps every fatal line from anywhere.'),fr({4:'act'},'Points the Orchestrator at your config. persist.* survives reboots and wins over the boot default.'),fr({5:'ok'},'The Orchestrator reads its config at startup, so reboot.')]},
+triage(){const code=`adb shell ps -A | grep tires
+adb shell sdv_service_bundle start local-vm:com.acme.tires.Alerts/instance
+adb logcat *:F com_acme_tires_Alerts_instance:*
+adb shell ls /data/tombstones
+adb shell dmesg | grep "avc: denied"`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'act'},'Step 1: is it running at all? No process means it never started, or it crashed.'),fr({1:'act'},'Start it by hand to take the Orchestrator out of the picture.'),fr({2:'act'},'Watch its own tag. Denials, Unavailable or DataLoss errors show up here.'),fr({3:'bad'},'If it died: the tombstone has the stack. Symbolize it with the unstripped binary.'),fr({4:'bad'},'SELinux denials live in the kernel log. Confirm with setenforce 0, then write policy.')]},
+traceflow(){const code=`// Android.bp: defaults: ["sdv_tracing@rust_defaults"]
+fn main() {
+    sdv_tracing::init_tracing();
+    // …
+}
+#[instrument(skip(publisher))]
+async fn publish_pressure(publisher: &Publisher<TirePressure>) { … }`.split('\n');const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'act'},'Pull in the SDV tracing defaults for the binary.'),fr({2:'ok'},'Once per process, first thing in main. Without it Perfetto collects nothing from you.'),fr({5:'act',6:'act'},'Every call becomes a span with its duration. skip() keeps big arguments out of the trace.'),fr({},'Then record with the record_android_trace script and the sample config, and read the trace in ui.perfetto.dev.')]},
 own(){const code=`fn main() {
     let a = String::from("tire");
     let b = a;

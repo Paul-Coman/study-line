@@ -98,6 +98,11 @@ lru:[
 ['LinkedHashMap access order','LinkedHashMap(cap, 0.75f, true) moves entries to the end on access: a ready-made LRU base.']]
 },
 sdv:{
+buildenv:[['lunch target','The product + release + variant to build, e.g. aosp_cf_x86_64_sdv_core-aosp_current-userdebug.'],['OUT_DIR','Where build outputs go. Use one per target so builds don\'t invalidate each other.'],['userdebug','A build variant with root and debugging enabled, close to production otherwise.']],
+cvd:[['Cuttlefish','Android\'s configurable virtual device, used to run SDV images without hardware.'],['cvd','The Cuttlefish control tool: create, start, stop, remove, fleet.'],['Instance','One running virtual device, with its own directory and logs.']],
+runbundle:[['sdv_service_bundle','On-device tool to start service bundle instances by hand.'],['persist property','A system property that survives reboots (persist.*).'],['PermissionsOnly','The default comms authorization mode on QPR2+: no valid permissions file means denied.']],
+debugsdv:[['Tombstone','A crash report written to /data/tombstones when a native process dies.'],['avc: denied','The kernel log line SELinux writes when it blocks an access.'],['DataLoss','The middleware status a reader gets after its queue overflowed.']],
+tracesdv:[['Perfetto','Android\'s system-wide tracing tool and trace viewer.'],['Span','A named interval in a trace, with a start and an end.'],['ATrace','Android\'s userspace trace events; the Rust tracing crate emits into it on SDV.']],
 own:[
 ['Ownership','Every value has one owner; when the owner goes out of scope the value is dropped (freed).'],
 ['Move','Transferring ownership: after let b = a, a can no longer be used.'],
