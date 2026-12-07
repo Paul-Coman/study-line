@@ -1681,8 +1681,12 @@ function tone(seq){if(!PREF.snd||!seq)return;try{AC=AC||new (window.AudioContext
   for(const [f,d,type='square',v=.05] of seq){if(f){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}t+=d}}catch(e){}}
 const SFX={tap:[[880,.03,'square',.025]],ok:[[660,.07],[988,.13]],bad:[[196,.11,'sawtooth',.04],[147,.17,'sawtooth',.04]],clear:[[523,.09],[659,.09],[784,.09],[1047,.24]],level:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.08],[1319,.32]],star:[[1319,.07,'square',.035],[1760,.08,'square',.03]],unlock:[[784,.07],[1175,.16]],combo:[[988,.05],[1319,.1]],hint:[[440,.06,'triangle',.07],[554,.1,'triangle',.07]],step:[[1047,.025,'square',.02]]};
 const HAP={tap:6,ok:18,bad:[35,45,35],clear:[20,40,20,40,70],level:[30,40,30,40,30,40,140],star:14,unlock:[18,30,24],combo:[10,25,10],hint:10,step:5};
-function fx(n){tone(SFX[n]);if(PREF.hap&&navigator.vibrate)try{navigator.vibrate(HAP[n]||0)}catch(e){}}
-document.addEventListener('pointerdown',e=>{if(PREF.hap&&navigator.vibrate&&e.target.closest('.btn,.vbtn,.fsc,.opt,.csb,.csi,.keys button,.seg button'))try{navigator.vibrate(5)}catch(e){}},{passive:true});
+const IOSN={bad:3,clear:2,level:3,unlock:2,combo:2};let IOSL=null,IOSLast=0;
+function iosTap(){const t=Date.now();if(t-IOSLast<45)return;IOSLast=t;try{if(!IOSL){IOSL=document.createElement('label');IOSL.setAttribute('aria-hidden','true');IOSL.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;IOSL.appendChild(i);document.body.appendChild(IOSL)}IOSL.click()}catch(e){}}
+function buzz(n){if(!PREF.hap)return;if(navigator.vibrate){try{navigator.vibrate(HAP[n]||0)}catch(e){}return}const k=IOSN[n]||1;for(let i=0;i<k;i++)setTimeout(iosTap,i*90)}
+function fx(n){tone(SFX[n]);buzz(n)}
+document.addEventListener('pointerdown',e=>{if(PREF.hap&&navigator.vibrate&&e.target.closest('.btn,.vbtn,.fsc,.opt,.csb,.csi,.keys button,.seg'))try{navigator.vibrate(5)}catch(e){}},{passive:true});
+document.addEventListener('click',e=>{if(PREF.hap&&!navigator.vibrate&&e.isTrusted&&e.target.closest('.btn,.vbtn,.fsc,.csb,.csi,.keys button,.seg,.mn'))iosTap()},true);
 function enter(){const a=$('#app');if(!a||PREF.mo==='reduce')return;a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
 function rollNum(el,to,ms=650){if(!el)return;if(PREF.mo==='reduce'){el.textContent=to;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
@@ -1802,7 +1806,7 @@ function settingsView(){
   <section class="part"><p class="plabel">Text size</p><div class="segs" id="ts">${ZN.map((n,i)=>`<button type="button" class="seg${PREF.ts===i?' on':''}" data-v="${i}">${n}</button>`).join('')}</div><p class="meta">Scales everything inside the app, lessons and map included.</p></section>
   <section class="part"><p class="plabel">Feel</p>
    <label class="tg"><span><b>Sound effects</b><small>8-bit blips for answers, stars and level ups</small></span><input type="checkbox" id="snd" ${PREF.snd?'checked':''}><i></i></label>
-   <label class="tg"><span><b>Haptics</b><small>Vibration on taps and results. Android only: iPhones don't allow it for web apps.</small></span><input type="checkbox" id="hap" ${PREF.hap?'checked':''}><i></i></label>
+   <label class="tg"><span><b>Haptics</b><small>Taps and results. Android: full patterns. iPhone (iOS 18+): a single system tap, repeated for big moments.</small></span><input type="checkbox" id="hap" ${PREF.hap?'checked':''}><i></i></label>
    <label class="tg"><span><b>Reduce motion</b><small>Turns off bouncing, pops and transitions</small></span><input type="checkbox" id="mo" ${PREF.mo==='reduce'?'checked':''}><i></i></label></section>
   <section class="part"><p class="plabel">Your progress</p><p id="pst" class="meta">Checking storage…</p>
    <div class="row"><button class="btn pri px" id="exp">EXPORT BACKUP</button><button class="btn px" id="imp">IMPORT</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
