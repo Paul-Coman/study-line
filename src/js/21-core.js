@@ -162,6 +162,8 @@ function mountViz(el,id){
         else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+': enter a whole number.');o[k]=x}}
       if(vz==='partition'&&(o.k<1||o.k>o.a.length))return fail(`k must be between 1 and ${o.a.length}.`);
       if(vz==='answer'&&(o.a.some(x=>x<1)||o.h<o.a.length||o.h>60))return fail(`Piles must be ≥ 1, and hours between ${o.a.length} (one per pile) and 60.`);
+      if(vz==='choosetree'&&o.a.length>4)return fail('Use at most 4 elements (2⁴ = 16 subsets already).');
+      if(vz==='calltree'&&(o.n<1||o.n>4096))return fail('n between 1 and 4096.');
       if(vz==='floyd'&&(o.p<-1||o.p>=o.a.length))return fail(`Tail index must be −1 (no cycle) or between 0 and ${o.a.length-1}.`);
       if(vz==='dynarr'&&(o.n<1||o.n>20))return fail('Use 1 to 20 appends.');
       if(vz==='prefix'){const n=o.a.length;if(o.l<0||o.r<0||o.l>=n||o.r>=n)return fail(`Query indexes must be between 0 and ${n-1}.`)}

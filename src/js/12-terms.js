@@ -119,7 +119,11 @@ graphs:[['Adjacency list','For each node, the list of its neighbours. O(V + E) m
 grids:[['Flood fill','Visiting every cell connected to a starting cell.'],['Multi-source BFS','BFS that starts with several sources in the queue at once.']],
 topo:[['Topological order','An order where every node comes after all its prerequisites.'],['In-degree','The number of edges pointing into a node.'],['DAG','Directed acyclic graph: directed edges, no cycles.']],
 unionfind:[['Disjoint set union','A structure tracking which elements are in the same set, with find and union.'],['Path compression','Pointing nodes closer to their root during find, flattening the tree.']],
-dijkstra:[['Relaxation','Updating a node\'s best distance when a shorter route through a neighbour is found.'],['Lazy deletion','Leaving outdated heap entries in place and skipping them when popped.']]
+dijkstra:[['Relaxation','Updating a node\'s best distance when a shorter route through a neighbour is found.'],['Lazy deletion','Leaving outdated heap entries in place and skipping them when popped.']],
+recursion:[['Base case','The input small enough to answer directly, ending the recursion.'],['Memoization','Caching results of calls so repeated subproblems are computed once.']],
+subsetsl:[['Backtracking','Building a solution step by step and undoing each step before trying the next option.'],['Bitmask','An integer whose bits mark which elements are chosen.']],
+permutl:[['Permutation','An ordering of all elements.'],['Combination','A selection where order doesn\'t matter.']],
+pruning:[['Pruning','Skipping branches of a search that provably can\'t produce a valid answer.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

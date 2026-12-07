@@ -8,7 +8,7 @@ const UNITS=[
 {n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, path problems',ls:['treebasics','treebfs','bst','lca','treedp','check6']},
 {n:7,t:'Heaps & intervals',k:'Top-k, two-heap median, merging intervals, meeting rooms',ls:['heaps','topk','twoheaps','intervals','check7']},
 {n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:['graphs','grids','topo','unionfind','dijkstra','check8']},
-{n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:[]},
+{n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:['recursion','subsetsl','permutl','pruning','check9']},
 {n:10,t:'Dynamic programming',k:'Memoization vs tabulation, 1D/2D DP, knapsack, LIS, edit distance',ls:[]},
 {n:11,t:'Greedy',k:'Exchange arguments, jump game, scheduling',ls:[]},
 {n:12,t:'Tries & advanced structures',k:'Tries, word search, LRU/LFU design, iterators',ls:[]},
@@ -650,6 +650,67 @@ L.check8={t:'Checkpoint: test out of Unit 8',check:true,prob:'effort',cards:`
 <p>A grid, a twist on path cost, and a priority queue. Solve it with all tests passing and the unit is complete.</p>
 <p>The cost of a route is its <i>largest</i> single step, not the sum. Does that still let you finalize the cheapest cell first?</p>`};
 
+L.recursion={t:'Thinking recursively',viz:'calltree',cards:`
+<p>A recursive function solves a problem by solving smaller versions of itself. Two parts, always: the <b>base case</b> (small enough to answer directly) and the <b>recursive step</b> (shrink the problem and trust the call).</p>
+${K(`fun power(x: Long, n: Int): Long =
+    if (n == 0) 1
+    else { val h = power(x, n / 2); if (n % 2 == 0) h * h else h * h * x }`)}
+<p><b>Trust the recursion.</b> Don't trace every call in your head: assume <code>power(x, n/2)</code> is right and check that you combine it correctly. That's induction, and it's how you should explain recursive code in an interview.</p>
+<p><b>Cost = number of calls × work per call.</b> Halving gives log n calls. Branching twice on n − 1 (like naive Fibonacci) gives 2ⁿ calls: the classic case where <b>memoization</b> (caching results) turns exponential into linear. That's the doorway to dynamic programming.</p>
+<p><b>Stack depth</b> equals the recursion depth: fine at log n, risky at 10⁵ on the JVM.</p>`,
+quiz:[
+{q:'Calls made by power(x, n) with halving:',o:[['O(log n)',1,'n halves each call.'],['O(n)',0,'That\'s multiplying x one at a time.'],['O(2ⁿ)',0,'Only one recursive call per level.']]},
+{q:'Naive fib(n) = fib(n−1) + fib(n−2) is slow because:',o:[['It recomputes the same subproblems exponentially many times',1,'Memoize to make it O(n).'],['Recursion is slow on the JVM',0,'The call count is the problem.'],['It overflows the stack at n = 40',0,'Depth is only n.']]},
+{q:'Every recursive function needs:',o:[['A base case that stops the recursion',1,'Otherwise it recurses forever.'],['Two recursive calls',0,'Many have one.'],['A global variable',0,'Not at all.']]}
+]};
+
+L.subsetsl={t:'Subsets: choose or skip',viz:'choosetree',prob:'subsets',cards:`
+<p>Backtracking builds answers one decision at a time, and <b>undoes</b> each decision before trying the next. For subsets, the decision for each element is binary: <b>skip it or take it</b>.</p>
+${K(`fun go(i: Int) {
+    if (i == a.size) { out.add(ArrayList(cur)); return }   // copy!
+    go(i + 1)                                             // skip a[i]
+    cur.add(a[i]); go(i + 1); cur.removeAt(cur.size - 1)   // take a[i], then undo
+}`)}
+<p>There are 2ⁿ subsets and each takes up to n to copy: <b>O(n · 2ⁿ)</b>. That's optimal: the output itself is that big.</p>
+<p><b>The two classic bugs:</b> adding <code>cur</code> itself instead of a copy (every stored list ends up being the same, finally empty, object); and forgetting to undo the choice after the call returns.</p>
+<p><b>Iterative alternative:</b> bitmasks. Subset number m contains a[i] when bit i of m is set. Handy for n ≤ 20.</p>`,
+quiz:[
+{q:'You write out.add(cur) instead of out.add(ArrayList(cur)). Result:',o:[['Every entry is the same list object, empty at the end',1,'Store a snapshot.'],['It works but is slower',0,'It\'s wrong, not slow.'],['A compile error',0,'It compiles fine.']]},
+{q:'Time to generate all subsets of n elements:',o:[['O(n · 2ⁿ)',1,'2ⁿ subsets, up to n elements each to copy.'],['O(n²)',0,'There are 2ⁿ subsets.'],['O(n!)',0,'That\'s permutations.']]},
+{q:'Why cur.removeAt(cur.size − 1) after the "take" call?',o:[['To undo the choice before returning to explore other branches',1,'That\'s the "back" in backtracking.'],['To free memory',0,'It restores state.'],['It\'s optional',0,'Without it, later branches see stale choices.']]}
+]};
+
+L.permutl={t:'Permutations and combinations',viz:'permtree',prob:'permute',cards:`
+<p><b>Permutations:</b> at each position, try every element not yet used. A <code>used</code> array tracks what's taken. n! results, each of length n: <b>O(n · n!)</b>.</p>
+${K(`fun go() {
+    if (cur.size == a.size) { out.add(ArrayList(cur)); return }
+    for (i in a.indices) if (!used[i]) {
+        used[i] = true; cur.add(a[i]); go(); cur.removeAt(cur.size - 1); used[i] = false
+    }
+}`)}
+<p><b>Combinations</b> (order doesn't matter): pass a <code>start</code> index and only pick from <code>start</code> onwards, so [2,3] and [3,2] can't both appear. If an element can be reused (combination sum), recurse with the same index <code>i</code>; if not, with <code>i + 1</code>.</p>
+<p><b>Duplicates in the input</b> ([1,1,2]): sort first, then skip an element equal to the previous one at the same depth unless the previous one is in use. Interviewers love this follow-up.</p>`,
+quiz:[
+{q:'Combinations vs permutations, structurally:',o:[['Combinations pass a start index so earlier elements aren\'t revisited',1,'That makes order irrelevant.'],['Permutations use a start index',0,'They need every unused element at each position.'],['No difference',0,'One avoids reorderings, the other enumerates them.']]},
+{q:'Combination sum allows reusing a candidate. The recursive call uses:',o:[['go(i, left − c[i]): the same index',1,'So c[i] can be taken again.'],['go(i + 1, …)',0,'That forbids reuse.'],['go(0, …)',0,'That produces duplicates in different orders.']]},
+{q:'Number of permutations of 8 distinct elements:',o:[['40,320 (8!)',1,'n! grows fast: 12! is already 479 million.'],['256 (2⁸)',0,'That\'s subsets.'],['64 (8²)',0,'That\'s n², far smaller than n!.']]}
+]};
+
+L.pruning={t:'Pruning the search',viz:'queens',prob:'combsum',cards:`
+<p>Backtracking explores a tree of choices. <b>Pruning</b> cuts branches that can't lead to a valid answer, and it's what makes exponential searches practical.</p>
+<p>• <b>Sort and break:</b> in combination sum with sorted candidates, once <code>c[i] &gt; left</code> every later candidate is too big as well: <code>break</code>, not <code>continue</code>.<br>
+• <b>Constraint checks before recursing:</b> in N-Queens, only place a queen where no earlier queen attacks: you never build a full invalid board.<br>
+• <b>Fast state:</b> track used columns and diagonals in sets or bitmasks so each check is O(1). For N-Queens, the two diagonals are <code>row + col</code> and <code>row − col</code>.</p>
+<p>Pruning rarely changes the worst-case big-O, but it changes the actual work by orders of magnitude. In an interview, state the brute-force bound, then say which branches you cut and why they're safe to cut.</p>`,
+quiz:[
+{q:'Candidates are sorted and c[i] > remaining target. You should:',o:[['break: every later candidate is even bigger',1,'Sorting makes this cut safe.'],['continue to the next candidate',0,'Correct but wasteful.'],['return the current path',0,'It doesn\'t sum to the target.']]},
+{q:'N-Queens: which cells share a "/" diagonal?',o:[['Cells with the same row + col',1,'And "\\" diagonals share row − col.'],['Cells with the same row × col',0,'The product isn\'t constant along a diagonal.'],['Cells with the same col',0,'That\'s a column.']]},
+{q:'Pruning typically:',o:[['Cuts actual work massively without changing the worst-case bound',1,'Say both in an interview.'],['Makes backtracking polynomial',0,'The worst case usually stays exponential.'],['Is unsafe',0,'It\'s safe when the cut branches provably can\'t succeed.']]}
+]};
+
+L.check9={t:'Checkpoint: test out of Unit 9',check:true,prob:'nqueens',cards:`
+<p>The classic constraint search. Count all solutions fast enough for n = 13. Solve it with all tests passing and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -889,11 +950,58 @@ effort:{t:'Path with minimum effort',fn:`fun minimumEffortPath(h: Array<IntArray
 }`,s:`<p>Walk from the top-left to the bottom-right cell, moving up, down, left or right. A route's effort is the <i>largest</i> absolute height difference between two consecutive cells on it. Return the minimum effort.</p>`,
 c:['1 ≤ rows, cols ≤ 300','1 ≤ h ≤ 10⁶','Target: O(R·C log(R·C))'],
 e:[['[[1,2,2],[3,8,2],[5,3,5]]','2',''],['[[1,2,3],[3,8,4],[5,3,5]]','1','']],
-h:['Brute force over paths is exponential. Is there an order in which cells become "settled"?','Dijkstra works when a path\'s cost never decreases as it grows. Here cost = max(cost so far, step).','Min-heap of (effort, cell). Pop the smallest, relax neighbours with max(effort, |Δh|), stop at the target. (Binary search + BFS also works.)']}
+h:['Brute force over paths is exponential. Is there an order in which cells become "settled"?','Dijkstra works when a path\'s cost never decreases as it grows. Here cost = max(cost so far, step).','Min-heap of (effort, cell). Pop the smallest, relax neighbours with max(effort, |Δh|), stop at the target. (Binary search + BFS also works.)']},
+subsets:{t:'Subsets',fn:`fun subsets(a: IntArray): List<List<Int>> {
+    TODO()
+}`,s:`<p>The values are distinct. Return all possible subsets (including the empty one), in any order.</p>`,
+c:['0 ≤ n ≤ 16','Target: O(n · 2ⁿ)'],
+e:[['[1,2,3]','[[], [1], [2], [1,2], [3], [1,3], [2,3], [1,2,3]]','any order'],['[0]','[[], [0]]','']],
+h:['For each element there are exactly two choices.','Recurse over indexes: skip a[i], or take it and then undo.','Add a copy of the current list at the end, not the list itself.']},
+permute:{t:'Permutations',fn:`fun permute(a: IntArray): List<List<Int>> {
+    TODO()
+}`,s:`<p>The values are distinct. Return all permutations, in any order.</p>`,
+c:['1 ≤ n ≤ 8','Target: O(n · n!)'],
+e:[['[1,2,3]','6 permutations',''],['[0,1]','[[0,1],[1,0]]','']],
+h:['Build the permutation one position at a time.','At each position, try every element that isn\'t used yet.','Keep a used array; mark, recurse, then unmark and remove.']},
+combsum:{t:'Combination sum',fn:`fun combinationSum(c: IntArray, target: Int): List<List<Int>> {
+    TODO()
+}`,s:`<p>Distinct positive candidates. Return every unique combination that sums to target; a candidate may be used any number of times. Order inside a combination and order of combinations don't matter.</p>`,
+c:['1 ≤ candidates ≤ 30, 1 ≤ target ≤ 100','Answers can be numerous: prune'],
+e:[['[2,3,6,7], 7','[[2,2,3],[7]]',''],['[2,3,5], 8','[[2,2,2,2],[2,3,3],[3,5]]','']],
+h:['How do you avoid producing [2,3] and [3,2]?','Only pick candidates at index ≥ the one you picked last. Reuse means recursing with the same index.','Sort first; once a candidate exceeds what\'s left, break.']},
+nqueens:{t:'N-Queens (count)',fn:`fun totalNQueens(n: Int): Int {
+    TODO()
+}`,s:`<p>Return how many ways n queens can be placed on an n×n board so that no two attack each other (same row, column or diagonal).</p>`,
+c:['1 ≤ n ≤ 13','n = 13 has 73,712 solutions: checks must be O(1)'],
+e:[['n = 4','2',''],['n = 1','1','']],
+h:['Place one queen per row. What makes a column choice invalid?','Track used columns and both diagonal directions: row + col and row − col.','Bitmasks make each check one AND: free = ~(cols | d1 | d2), shifting the diagonal masks each row.']}
 };
 
 
 const FR={
+calltree(o={}){const n=Math.max(1,Math.min(12,o.n||10)),F=[];const calls=[];(function p(k,d){calls.push([k,d]);if(k>0)p(k>>1,d+1)})(n,0);
+ F.push({rows:[{label:'n',cells:calls.map(c=>c[0])}],note:`power(x, ${n}) calls power(x, ${n>>1}), and so on: n halves every time.`,stat:`${calls.length} calls`});
+ calls.forEach((c,i)=>F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:{[i]:i===calls.length-1?'ok':'act'}}],note:c[0]===0?'Base case: n = 0 returns 1 directly.':`power(x, ${c[0]}) needs power(x, ${c[0]>>1})${c[0]%2?', then one extra × x (odd)':''}.`,stat:`depth ${c[1]}`}));
+ F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:Object.fromEntries(calls.map((_,i)=>[i,'ok']))}],note:`Results flow back up, squaring each time. ${calls.length} calls instead of ${n} multiplications: O(log n).`,stat:'done'});return F},
+choosetree(o={}){const a=(o.a||[1,2,3]).slice(0,4),F=[],out=[],cur=[];
+ const rows=(i,hl)=>[{label:'a',cells:a,hi:i<a.length?{[i]:hl}:{}},{label:'cur',cells:cur.length?cur.slice():[null]},{label:'found',cells:[out.length]}];
+ (function go(i){if(i===a.length){out.push(cur.slice());F.push({rows:rows(i,''),note:`Reached the end: record [${cur.join(', ')}].`,stat:`subsets ${out.length}`});return}
+  F.push({rows:rows(i,'dim'),note:`a[${i}] = ${a[i]}: first, skip it.`,stat:`subsets ${out.length}`});go(i+1);
+  cur.push(a[i]);F.push({rows:rows(i,'act'),note:`Now take ${a[i]}.`,stat:`subsets ${out.length}`});go(i+1);cur.pop();
+  F.push({rows:rows(i,'copy'),note:`Undo: remove ${a[i]} before returning.`,stat:`subsets ${out.length}`})})(0);
+ F.push({rows:[{label:'found',cells:out.map(s=>s.length?s.join(''):'∅')}],note:`${out.length} = 2^${a.length} subsets.`,stat:'done'});return F},
+permtree(){const a=[1,2,3],F=[],used=[0,0,0],cur=[],out=[];
+ const rows=(hi={})=>[{label:'a',cells:a,hi},{label:'cur',cells:cur.length?cur.slice():[null]},{label:'found',cells:out.length?out.map(p=>p.join('')):[null]}];
+ (function go(){if(cur.length===3){out.push(cur.slice());F.push({rows:rows(),note:`Complete: ${cur.join('')}.`,stat:`${out.length}/6`});return}
+  for(let i=0;i<3;i++)if(!used[i]){used[i]=1;cur.push(a[i]);F.push({rows:rows(Object.fromEntries(used.map((u,j)=>[j,u?'act':'']))),note:`Position ${cur.length}: use ${a[i]} (marked used).`,stat:`${out.length}/6`});go();cur.pop();used[i]=0}})();
+ F.push({rows:rows(),note:'3! = 6 permutations. Each position tried every unused element.',stat:'done'});return F},
+queens(o={}){const n=Math.max(4,Math.min(6,o.n||4)),F=[],q=[];let sols=0;
+ const board=()=>{const c=[];for(let r=0;r<n;r++)for(let k=0;k<n;k++)c.push(q[r]===k?'Q':'·');return c};
+ const ok=(r,c)=>q.every((qc,qr)=>qc!==c&&Math.abs(qc-c)!==r-qr);
+ (function go(r){if(r===n){sols++;F.push({rows:[{label:'board',cells:board(),hi:Object.fromEntries(q.map((c,rr)=>[rr*n+c,'ok']))}],note:`Solution #${sols}.`,stat:`solutions ${sols}`});return}
+  for(let c=0;c<n;c++){if(!ok(r,c)){continue}q.push(c);F.push({rows:[{label:'board',cells:board(),hi:{[r*n+c]:'act'}}],note:`Row ${r}: column ${c} is safe. Place and go deeper.`,stat:`solutions ${sols}`});go(r+1);q.pop()}
+  if(F.length<200)F.push({rows:[{label:'board',cells:board(),hi:{}}],note:`Row ${r}: no more safe columns. Backtrack.`,stat:`solutions ${sols}`})})(0);
+ return F.slice(0,160)},
 graphbfs(){const n=7,E=[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5],[5,6],[2,6]];const g=range(n,()=>[]);for(const [a,b] of E){g[a].push(b);g[b].push(a)}const F=[],dist=range(n,()=>null),q=[0];dist[0]=0;
  const rows=(hi={})=>[{label:'node',cells:range(n,i=>i),hi},{label:'dist',cells:dist.map(d=>d??'·')},{label:'queue',cells:q.length?q.slice():[null]}];
  F.push({rows:rows({0:'act'}),note:`Edges: ${E.map(e=>e.join('–')).join(', ')}. BFS from 0: mark visited when enqueuing.`,stat:''});
@@ -1184,6 +1292,8 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+calltree:{f:[['n','n','10']],rand:()=>({n:2+Math.floor(Math.random()*11)})},
+choosetree:{f:[['a','Elements (up to 4)','1, 2, 3']],rand:()=>({a:range(2+Math.floor(Math.random()*3),()=>Math.floor(Math.random()*9))})},
 heapviz:{f:[['a','Values to add (up to 10)','5, 3, 8, 1, 9, 2']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*30))})},
 topkviz:{f:[['a','Values','1, 1, 1, 2, 2, 3, 4, 4, 4, 4'],['k','k','2']],rand:()=>({a:range(8+Math.floor(Math.random()*4),()=>1+Math.floor(Math.random()*5)),k:1+Math.floor(Math.random()*3)})},
 twoheapviz:{f:[['a','Stream (up to 10)','5, 15, 1, 3, 8']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*40))})},
