@@ -91,3 +91,14 @@ cd api && APP_TOKEN=devtoken-devtoken DATA_DIR=./.data ALLOWED_ORIGINS=http://lo
 # App
 cd web && python3 -m http.server 8000
 ```
+
+## Editing the app
+
+The app is built from `src/` (CSS in `src/css`, engine and course content in `src/js`, Kotlin browser tests in `runner/playground`).
+
+```
+node tools/build.mjs   # writes web/index.html
+node tools/check.mjs   # content checks (also run in CI)
+```
+
+Never edit `web/index.html` by hand: CI fails if it doesn't match `src/`.

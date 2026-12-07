@@ -1,0 +1,9 @@
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K=s=>`<pre><code>${esc(s.trim())}</code></pre>`;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DOCS='https://source.android.com/docs/automotive/sdv';
+const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const B=(id,b,s)=>({id,b,s});
+const IN_CLAUDE=!!(window.claude&&window.claude.use);

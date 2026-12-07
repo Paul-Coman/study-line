@@ -574,7 +574,7 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const DOCS='https://source.android.com/docs/automotive/sdv';
 const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const B=(id,b,s)=>({id,b,s});
-
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
 const DSA_C=(()=>{
 const UNITS=[
 {n:1,t:'Problem solving & arrays',k:'Interview method, Big-O, amortized cost, two pointers, prefix sums, sliding window',ls:['method','bigo','dynarr','twoptr','prefix','window','check1']},
@@ -778,7 +778,6 @@ const REVIEW=`Review this interview answer (explanation + code) as the interview
 const HOWTO=`<details><summary>How this works</summary><p>Each lesson has a short concept section, a step-by-step visual, a quiz, and usually a problem you solve in Kotlin. Quiz answers explain <i>why</i> a wrong option is wrong. Problems have three hints; each one you open costs 10 XP from that problem's reward.</p><p>For each problem, write your approach the way you'd say it out loud, then the code. The coach reviews both like an interviewer. It gives a verdict, the complexity, a counterexample or hint when something's wrong, and an interview signal (strong hire to no). It won't write the solution unless you type SHOW SOLUTION. Progress and code sync to your account, so your phone and laptop stay in step.</p><p><b>Run examples</b> compiles your Kotlin on your server and runs the visible examples. <b>Submit</b> also runs hidden tests, including large inputs that catch slow solutions and overflow; passing them all solves the problem. Your println output appears under the results.</p></details>`;
 return {UNITS,L,P,FR,COACH,REVIEW,HOWTO,VIN};
 })();
-
 const SDV_C=(()=>{
 const UNITS=[
 {n:1,t:'SDV foundations',k:'Execution profiles, service bundles, packages, topics and channels',ls:['arch','bundles','comms','c1']},
@@ -1109,7 +1108,6 @@ const REVIEW=`Review the submission below. Begin your reply with exactly one lin
 const HOWTO=`<details><summary>How this works</summary><p>Each lesson has a concept section, a step-by-step diagram, a quiz, and at the end of each unit a checkpoint exercise. Every checkpoint lets you test out of its unit. Hints cost 10 XP from the exercise reward.</p><p>The coach gives a verdict and hints, never the answer, unless you type SHOW SOLUTION. <b>It only knows what's in the lesson and the exercise reference.</b> AAOS SDV is new and changes every quarter, so for anything beyond that, the AOSP source on your machine and the official docs win.</p><p class="src">Facts come from <a href="${DOCS}">source.android.com/docs/automotive/sdv</a> (checked December 2026, 26Q2/26Q4). Where Android 17 and 17 QPR2 differ, the lessons say so.</p></details>`;
 return {UNITS,L,P,FR,COACH,REVIEW,HOWTO};
 })();
-
 /* ---------- key terms per lesson ---------- */
 const TERMS={
 dsa:{
@@ -1259,7 +1257,6 @@ c3:[
 }
 };
 function termsHTML(list){return `<details class="terms"><summary><span>Key terms</span><small>${list.length} explained · tip: select any text to ask about it</small></summary><dl>${list.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
-
 /* ---------- select to explain ---------- */
 let XSEL=null,XCTRL=null;
 function xHide(){const b=$('#xbtn');if(b)b.hidden=true}
@@ -1290,7 +1287,6 @@ function openSheet(){
   SAMPLE(prompt,{modelTier:'default',signal:XCTRL.signal,onText:({text})=>{out.textContent=text}}).then(r=>{out.textContent=r.text}).catch(e=>{if(e&&e.name==='AbortError')return;out.textContent=e&&e.code==='rate_limited'?'The coach is rate-limited. Try again in a minute.':'The coach did not answer. Try again.'});
 }
 function closeSheet(){const sh=$('#sheet');sh.classList.remove('on');sh.setAttribute('aria-hidden','true');if(XCTRL){XCTRL.abort();XCTRL=null}}
-
 /* ---------- course registry ---------- */
 const META={
  dsa:{id:'dsa',name:'DSA',title:'Algorithms &amp; data structures',sub:'Coding interview prep for big tech',goal:80,kind:'code',probWord:'Problem',solveWord:'solve the problem',ask:'e.g. why is amortized different from average?',keys:['Tab','{','}','(',')','[',']','<','>','=','+','-','!','&','|','"',':','.'],indent:'    ',C:DSA_C},
@@ -1372,7 +1368,7 @@ function lessonView(id){
 function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push('answer every quiz question correctly');if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return 'To finish: '+r.join(' and ')+'.'}
 function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
-  if(location.hash==='#setup'||(!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
+  if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
   closeSheet();xHide();
   const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings)$/);
   if(sp){useCourse(sp[1]||parseHash().c);const v=sp[2];$('#app').innerHTML=v==='review'?reviewView():v==='stats'?statsView():settingsView();stats();if(!keepScroll)window.scrollTo(0,0);(v==='review'?mountReview:v==='stats'?mountStats:mountSettings)();enter();return}
@@ -1462,7 +1458,6 @@ function mountGrowth(el,id){
     if(!S.seen[id]&&n>=1e5){S.seen[id]=1;save();refreshBar(id)}}
   inp.oninput=draw;draw();
 }
-
 /* ---------- live flow diagrams ---------- */
 const FX=[14,138,262],FW=104;
 const FLOWS={dsa:{},sdv:{
@@ -1593,7 +1588,6 @@ function mountFlow(el,def){
     for(const [id,[txt,cls]] of Object.entries(st.set||{})){const g=S2.querySelector(`[data-n="${id}"]`),s=sub(id);if(s)s.textContent=txt;g.classList.remove('st-on','st-ok','st-bad');g.classList.add('st-'+(cls||'on'))}
     k++;busy=false;nx.disabled=false;drawCtl()};
 }
-
 /* ---------- retro game layer ---------- */
 const WORLDS={dsa:['Array Plains','Hash Forest','Linked Caverns','Stack Tower','Binary Canyon','Tree Kingdom','Heap Volcano','Graph Islands','Backtrack Maze','DP Citadel','Greedy Bazaar','Trie Gardens','Bit Factory','Object Harbor','System Skies','Interview Arena'],
  sdv:['Core Station','VSIDL Foundry','Orchestra Hall','Rust Mines','Cuttlefish Bay','Authz Gate','Power Plant','Health Ward','SOME/IP Port','Update Depot','Service Garage','Safety Deck','Telemetry Tower','Platform Ruins']};
@@ -1668,8 +1662,7 @@ function celebrate(o){
   el.onclick=e=>{if(e.target===el)close()};
   const f=el.querySelector('.btn.pri')||el.querySelector('.btn');if(f)f.focus();
 }
-
-const KT={"_prelude": "fun slShow(x: Any?): String {\n    val s = when (x) { is IntArray -> x.joinToString(\",\", \"[\", \"]\"); is String -> \"\\\"\" + x + \"\\\"\"; else -> x.toString() }\n    if (s.length <= 70) return s\n    val n = when (x) { is IntArray -> \" (n=${x.size})\"; is String -> \" (length ${x.length})\"; else -> \"\" }\n    return s.take(64) + \"\u2026\" + n\n}\nfun slTest(name: String, vis: Boolean, all: Boolean, input: String, exp: Any?, ref: () -> Any, run: () -> Any) {\n    if (!vis && !all) return\n    val e = exp ?: ref()\n    var st = \"pass\"; var got = \"\"; var err = \"\"\n    val t0 = System.nanoTime()\n    try { val g = run(); got = slShow(g); if (g != e) st = \"fail\" } catch (x: Throwable) { st = \"error\"; err = x.toString().take(200) }\n    val ms = (System.nanoTime() - t0) / 1_000_000\n    println(listOf(\"@@T\", name, vis, st, ms, input, slShow(e), got, err).joinToString(\"\\t\") { it.toString().replace('\\t', ' ').replace('\\n', ' ') })\n}\n", "minwin": "fun main() {\n    val all = __ALL__\n    fun ref(s: String, t: String): String { val need = IntArray(128); for (c in t) need[c.code]++; var miss = t.length; var l = 0; var bl = 0; var len = Int.MAX_VALUE\n        for (r in s.indices) { if (need[s[r].code]-- > 0) miss--; while (miss == 0) { if (r - l + 1 < len) { len = r - l + 1; bl = l }; if (++need[s[l].code] > 0) miss++; l++ } }\n        return if (len == Int.MAX_VALUE) \"\" else s.substring(bl, bl + len) }\n    fun case(name: String, vis: Boolean, exp: String?, s: String, t: String) = slTest(name, vis, all, \"s=\" + slShow(s) + \", t=\" + slShow(t), exp, { ref(s, t) }, { minWindow(s, t) })\n    val al = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    fun rand(r: java.util.Random, n: Int) = buildString(n) { repeat(n) { append(al[r.nextInt(al.length)]) } }\n    case(\"example 1\", true, \"BANC\", \"ADOBECODEBANC\", \"ABC\")\n    case(\"example 2\", true, \"\", \"a\", \"aa\")\n    case(\"identical\", false, \"a\", \"a\", \"a\")\n    case(\"single target\", false, \"b\", \"ab\", \"b\")\n    case(\"duplicates needed\", false, \"aa\", \"aa\", \"aa\")\n    case(\"order doesn't matter\", false, \"ba\", \"bba\", \"ab\")\n    case(\"case-sensitive\", false, \"A\", \"aA\", \"A\")\n    case(\"leftmost of equal length\", false, null, \"abcab\", \"ab\")\n    case(\"classic\", false, null, \"cabwefgewcwaefgcf\", \"cae\")\n    val r = java.util.Random(5); val big = rand(r, 100_000)\n    case(\"|s|=1e5, |t|=3\", false, null, big, big.substring(50_000, 50_003))\n    case(\"|s|=1e5, |t|=60\", false, null, big, rand(r, 60))\n    case(\"|s|=1e5, |t|=1e5 (whole string)\", false, big, big, big.reversed())\n}\n", "subk": "fun main() {\n    val all = __ALL__\n    fun ref(a: IntArray, k: Int): Long { val seen = HashMap<Long, Int>(); seen[0L] = 1; var p = 0L; var c = 0L; for (v in a) { p += v; c += seen.getOrDefault(p - k, 0); seen[p] = seen.getOrDefault(p, 0) + 1 }; return c }\n    fun case(name: String, vis: Boolean, exp: Long?, a: IntArray, k: Int) = slTest(name, vis, all, \"a=\" + slShow(a) + \", k=\" + k, exp, { ref(a, k) }, { countSubarrays(a.copyOf(), k) })\n    case(\"example 1\", true, 2L, intArrayOf(1, 1, 1), 2)\n    case(\"example 2\", true, 4L, intArrayOf(3, 4, 7, 2, -3, 1, 4, 2), 7)\n    case(\"single, no match\", false, 0L, intArrayOf(1), 0)\n    case(\"zeros\", false, 6L, intArrayOf(0, 0, 0), 0)\n    case(\"negatives cancel\", false, null, intArrayOf(-1, -1, 1, 1, -1), 0)\n    case(\"whole array only\", false, null, intArrayOf(5, -5, 5), 5)\n    val n = 200_000\n    case(\"n=2e5 zeros, k=0 (answer > Int.MAX_VALUE)\", false, null, IntArray(n), 0)\n    case(\"n=2e5 all 10^4, k=2\u00b710^9 (prefix > Int.MAX_VALUE)\", false, null, IntArray(n) { 10_000 }, 2_000_000_000)\n    val rnd = java.util.Random(7)\n    repeat(2) { t -> case(\"n=2e5, random small values #${t + 1}\", false, null, IntArray(n) { rnd.nextInt(21) - 10 }, rnd.nextInt(11) - 5) }\n    case(\"n=2e5, random full range\", false, null, IntArray(n) { rnd.nextInt(20_001) - 10_000 }, 0)\n}\n", "water": "fun main() {\n    val all = __ALL__\n    fun ref(h: IntArray): Int { var l = 0; var r = h.lastIndex; var b = 0; while (l < r) { b = maxOf(b, (r - l) * minOf(h[l], h[r])); if (h[l] < h[r]) l++ else r-- }; return b }\n    fun case(name: String, vis: Boolean, exp: Int?, h: IntArray) = slTest(name, vis, all, \"h=\" + slShow(h), exp, { ref(h) }, { maxArea(h.copyOf()) })\n    case(\"example 1\", true, 49, intArrayOf(1, 8, 6, 2, 5, 4, 8, 3, 7))\n    case(\"example 2\", true, 1, intArrayOf(1, 1))\n    case(\"ends are not always best\", false, null, intArrayOf(2, 3, 4, 5, 18, 17, 6))\n    case(\"zeros\", false, 0, intArrayOf(0, 0))\n    case(\"symmetric\", false, 16, intArrayOf(4, 3, 2, 1, 4))\n    case(\"small middle\", false, 2, intArrayOf(1, 2, 1))\n    val rnd = java.util.Random(42); val n = 100_000\n    case(\"n=1e5, all equal\", false, null, IntArray(n) { 10_000 })\n    case(\"n=1e5, ramps\", false, null, IntArray(n) { it % 10_001 })\n    repeat(3) { k -> case(\"n=1e5, random #${k + 1}\", false, null, IntArray(n) { rnd.nextInt(10_001) }) }\n}\n", "kdistinct": "fun main() {\n    val all = __ALL__\n    fun ref(s: String, k: Int): Int { val c = IntArray(26); var l = 0; var d = 0; var b = 0; for (r in s.indices) { if (c[s[r] - 'a']++ == 0) d++; while (d > k) { if (--c[s[l] - 'a'] == 0) d--; l++ }; b = maxOf(b, r - l + 1) }; return b }\n    fun case(name: String, vis: Boolean, exp: Int?, s: String, k: Int) = slTest(name, vis, all, \"s=\" + slShow(s) + \", k=\" + k, exp, { ref(s, k) }, { longestAtMostK(s, k) })\n    fun rand(r: java.util.Random, n: Int, alpha: Int) = buildString(n) { repeat(n) { append('a' + r.nextInt(alpha)) } }\n    case(\"example 1\", true, 3, \"eceba\", 2)\n    case(\"example 2\", true, 4, \"abaccc\", 2)\n    case(\"example 3\", true, 2, \"aa\", 1)\n    case(\"single char\", false, 1, \"a\", 1)\n    case(\"k larger than alphabet used\", false, 3, \"abc\", 26)\n    case(\"k=1 alternating\", false, 1, \"abcabc\", 1)\n    case(\"best window at the end\", false, null, \"abcdeffffgg\", 2)\n    val r = java.util.Random(11); val n = 200_000\n    case(\"n=2e5, alphabet 3, k=2\", false, null, rand(r, n, 3), 2)\n    case(\"n=2e5, alphabet 26, k=26\", false, n, rand(r, n, 26), 26)\n    val runs = StringBuilder(); while (runs.length < n) { val ch = 'a' + r.nextInt(26); val len = 1 + r.nextInt(500); var i = 0; while (i < len && runs.length < n) { runs.append(ch); i++ } }\n    case(\"n=2e5, long runs, k=1\", false, null, runs.toString(), 1)\n    case(\"n=2e5, alphabet 26, k=5\", false, null, rand(r, n, 26), 5)\n}\n"};
+const KT={"_prelude":"fun slShow(x: Any?): String {\n    val s = when (x) { is IntArray -> x.joinToString(\",\", \"[\", \"]\"); is String -> \"\\\"\" + x + \"\\\"\"; else -> x.toString() }\n    if (s.length <= 70) return s\n    val n = when (x) { is IntArray -> \" (n=${x.size})\"; is String -> \" (length ${x.length})\"; else -> \"\" }\n    return s.take(64) + \"…\" + n\n}\nfun slTest(name: String, vis: Boolean, all: Boolean, input: String, exp: Any?, ref: () -> Any, run: () -> Any) {\n    if (!vis && !all) return\n    val e = exp ?: ref()\n    var st = \"pass\"; var got = \"\"; var err = \"\"\n    val t0 = System.nanoTime()\n    try { val g = run(); got = slShow(g); if (g != e) st = \"fail\" } catch (x: Throwable) { st = \"error\"; err = x.toString().take(200) }\n    val ms = (System.nanoTime() - t0) / 1_000_000\n    println(listOf(\"@@T\", name, vis, st, ms, input, slShow(e), got, err).joinToString(\"\\t\") { it.toString().replace('\\t', ' ').replace('\\n', ' ') })\n}\n","kdistinct":"fun main() {\n    val all = __ALL__\n    fun ref(s: String, k: Int): Int { val c = IntArray(26); var l = 0; var d = 0; var b = 0; for (r in s.indices) { if (c[s[r] - 'a']++ == 0) d++; while (d > k) { if (--c[s[l] - 'a'] == 0) d--; l++ }; b = maxOf(b, r - l + 1) }; return b }\n    fun case(name: String, vis: Boolean, exp: Int?, s: String, k: Int) = slTest(name, vis, all, \"s=\" + slShow(s) + \", k=\" + k, exp, { ref(s, k) }, { longestAtMostK(s, k) })\n    fun rand(r: java.util.Random, n: Int, alpha: Int) = buildString(n) { repeat(n) { append('a' + r.nextInt(alpha)) } }\n    case(\"example 1\", true, 3, \"eceba\", 2)\n    case(\"example 2\", true, 4, \"abaccc\", 2)\n    case(\"example 3\", true, 2, \"aa\", 1)\n    case(\"single char\", false, 1, \"a\", 1)\n    case(\"k larger than alphabet used\", false, 3, \"abc\", 26)\n    case(\"k=1 alternating\", false, 1, \"abcabc\", 1)\n    case(\"best window at the end\", false, null, \"abcdeffffgg\", 2)\n    val r = java.util.Random(11); val n = 200_000\n    case(\"n=2e5, alphabet 3, k=2\", false, null, rand(r, n, 3), 2)\n    case(\"n=2e5, alphabet 26, k=26\", false, n, rand(r, n, 26), 26)\n    val runs = StringBuilder(); while (runs.length < n) { val ch = 'a' + r.nextInt(26); val len = 1 + r.nextInt(500); var i = 0; while (i < len && runs.length < n) { runs.append(ch); i++ } }\n    case(\"n=2e5, long runs, k=1\", false, null, runs.toString(), 1)\n    case(\"n=2e5, alphabet 26, k=5\", false, null, rand(r, n, 26), 5)\n}\n","minwin":"fun main() {\n    val all = __ALL__\n    fun ref(s: String, t: String): String { val need = IntArray(128); for (c in t) need[c.code]++; var miss = t.length; var l = 0; var bl = 0; var len = Int.MAX_VALUE\n        for (r in s.indices) { if (need[s[r].code]-- > 0) miss--; while (miss == 0) { if (r - l + 1 < len) { len = r - l + 1; bl = l }; if (++need[s[l].code] > 0) miss++; l++ } }\n        return if (len == Int.MAX_VALUE) \"\" else s.substring(bl, bl + len) }\n    fun case(name: String, vis: Boolean, exp: String?, s: String, t: String) = slTest(name, vis, all, \"s=\" + slShow(s) + \", t=\" + slShow(t), exp, { ref(s, t) }, { minWindow(s, t) })\n    val al = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    fun rand(r: java.util.Random, n: Int) = buildString(n) { repeat(n) { append(al[r.nextInt(al.length)]) } }\n    case(\"example 1\", true, \"BANC\", \"ADOBECODEBANC\", \"ABC\")\n    case(\"example 2\", true, \"\", \"a\", \"aa\")\n    case(\"identical\", false, \"a\", \"a\", \"a\")\n    case(\"single target\", false, \"b\", \"ab\", \"b\")\n    case(\"duplicates needed\", false, \"aa\", \"aa\", \"aa\")\n    case(\"order doesn't matter\", false, \"ba\", \"bba\", \"ab\")\n    case(\"case-sensitive\", false, \"A\", \"aA\", \"A\")\n    case(\"leftmost of equal length\", false, null, \"abcab\", \"ab\")\n    case(\"classic\", false, null, \"cabwefgewcwaefgcf\", \"cae\")\n    val r = java.util.Random(5); val big = rand(r, 100_000)\n    case(\"|s|=1e5, |t|=3\", false, null, big, big.substring(50_000, 50_003))\n    case(\"|s|=1e5, |t|=60\", false, null, big, rand(r, 60))\n    case(\"|s|=1e5, |t|=1e5 (whole string)\", false, big, big, big.reversed())\n}\n","subk":"fun main() {\n    val all = __ALL__\n    fun ref(a: IntArray, k: Int): Long { val seen = HashMap<Long, Int>(); seen[0L] = 1; var p = 0L; var c = 0L; for (v in a) { p += v; c += seen.getOrDefault(p - k, 0); seen[p] = seen.getOrDefault(p, 0) + 1 }; return c }\n    fun case(name: String, vis: Boolean, exp: Long?, a: IntArray, k: Int) = slTest(name, vis, all, \"a=\" + slShow(a) + \", k=\" + k, exp, { ref(a, k) }, { countSubarrays(a.copyOf(), k) })\n    case(\"example 1\", true, 2L, intArrayOf(1, 1, 1), 2)\n    case(\"example 2\", true, 4L, intArrayOf(3, 4, 7, 2, -3, 1, 4, 2), 7)\n    case(\"single, no match\", false, 0L, intArrayOf(1), 0)\n    case(\"zeros\", false, 6L, intArrayOf(0, 0, 0), 0)\n    case(\"negatives cancel\", false, null, intArrayOf(-1, -1, 1, 1, -1), 0)\n    case(\"whole array only\", false, null, intArrayOf(5, -5, 5), 5)\n    val n = 200_000\n    case(\"n=2e5 zeros, k=0 (answer > Int.MAX_VALUE)\", false, null, IntArray(n), 0)\n    case(\"n=2e5 all 10^4, k=2·10^9 (prefix > Int.MAX_VALUE)\", false, null, IntArray(n) { 10_000 }, 2_000_000_000)\n    val rnd = java.util.Random(7)\n    repeat(2) { t -> case(\"n=2e5, random small values #${t + 1}\", false, null, IntArray(n) { rnd.nextInt(21) - 10 }, rnd.nextInt(11) - 5) }\n    case(\"n=2e5, random full range\", false, null, IntArray(n) { rnd.nextInt(20_001) - 10_000 }, 0)\n}\n","water":"fun main() {\n    val all = __ALL__\n    fun ref(h: IntArray): Int { var l = 0; var r = h.lastIndex; var b = 0; while (l < r) { b = maxOf(b, (r - l) * minOf(h[l], h[r])); if (h[l] < h[r]) l++ else r-- }; return b }\n    fun case(name: String, vis: Boolean, exp: Int?, h: IntArray) = slTest(name, vis, all, \"h=\" + slShow(h), exp, { ref(h) }, { maxArea(h.copyOf()) })\n    case(\"example 1\", true, 49, intArrayOf(1, 8, 6, 2, 5, 4, 8, 3, 7))\n    case(\"example 2\", true, 1, intArrayOf(1, 1))\n    case(\"ends are not always best\", false, null, intArrayOf(2, 3, 4, 5, 18, 17, 6))\n    case(\"zeros\", false, 0, intArrayOf(0, 0))\n    case(\"symmetric\", false, 16, intArrayOf(4, 3, 2, 1, 4))\n    case(\"small middle\", false, 2, intArrayOf(1, 2, 1))\n    val rnd = java.util.Random(42); val n = 100_000\n    case(\"n=1e5, all equal\", false, null, IntArray(n) { 10_000 })\n    case(\"n=1e5, ramps\", false, null, IntArray(n) { it % 10_001 })\n    repeat(3) { k -> case(\"n=1e5, random #${k + 1}\", false, null, IntArray(n) { rnd.nextInt(10_001) }) }\n}\n"};
 /* ---------- prefs, sound, haptics ---------- */
 const PREF=Object.assign({ts:1,snd:true,hap:true,mo:'full'},(()=>{try{return JSON.parse(localStorage.getItem('sl-prefs')||'{}')}catch(e){return {}}})());
 const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
@@ -1842,7 +1835,6 @@ function homeUnlock(){let u=null;try{u=JSON.parse(sessionStorage.getItem('sl-unl
   if(!u||u.c!==CID)return;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce')return;
   const dots=[...document.querySelectorAll(`.md[data-a="${u.from}"]`)];dots.forEach((d,i)=>{d.classList.remove('lit');setTimeout(()=>{d.classList.add('lit','pop');fx('step')},350+i*170)});
   if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},350+dots.length*170+120)}}
-
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
   const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;
@@ -1945,8 +1937,6 @@ function mountChat(el,key,cfg){
   inp.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();form.requestSubmit()}};
   return {send,ready};
 }
-
-
 /* ---------- server connection ---------- */
 const CONN={url:'',token:''};let CAN_RUN=false;
 try{const c=JSON.parse(localStorage.getItem('sl-conn')||'{}');CONN.url=c.url||'';CONN.token=c.token||''}catch(e){}
@@ -1993,7 +1983,6 @@ function mountSetup(){
 
 /* ---------- app-like touch behavior ---------- */
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
-
 /* ---------- boot ---------- */
 {
   const btn=$('#csb'),menu=$('#csm'),ACC={dsa:'light-dark(#2f5bea,#7b96ff)',sdv:'light-dark(#0d8a7a,#2dd4bf)'};
@@ -2016,9 +2005,11 @@ for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventL
 window.addEventListener('hashchange',()=>route());
 {const xb=$('#xbtn');xb.addEventListener('pointerdown',ev=>ev.preventDefault());xb.addEventListener('click',openSheet);$('#sx').onclick=closeSheet;document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()})}
 route();
-connect();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-
+if(IN_CLAUDE){(async()=>{
+  claude.use('sample').then(x=>{SAMPLE=x||null;SAMPLE_DONE=true}).catch(()=>{SAMPLE_DONE=true});
+  try{const db=await claude.use('db');if(!db){setSync('Saved on this device');return}DB=db;attachRemote()}catch(e){setSync('Not synced: saved on this device')}
+})()}
+else{connect();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 }
 </script>
 </body>

@@ -1,0 +1,27 @@
+/* ---------- boot ---------- */
+{
+  const btn=$('#csb'),menu=$('#csm'),ACC={dsa:'light-dark(#2f5bea,#7b96ff)',sdv:'light-dark(#0d8a7a,#2dd4bf)'};
+  const pctOf=id=>{let st={};if(id===CID)st=S;else{try{st=JSON.parse(localStorage.getItem(id+'-v1')||'{}')}catch(e){}}const ls=META[id].C.UNITS.flatMap(u=>u.ls);const d=ls.filter(x=>st.done&&st.done[x]).length;return ls.length?Math.round(d/ls.length*100):0};
+  const plainTitle=t=>{const d=document.createElement('div');d.innerHTML=t;return d.textContent};
+  function render(){menu.innerHTML=Object.values(META).map(m=>`<button type="button" class="csi" role="option" data-c="${m.id}" aria-selected="${m.id===CID}"><span class="dt" style="background:${ACC[m.id]||'var(--acc)'}"></span><span><b>${esc(m.name)}</b><small>${esc(plainTitle(m.title))}</small></span><span class="pc">${pctOf(m.id)}%</span></button>`).join('')}
+  function openM(){render();menu.hidden=false;btn.setAttribute('aria-expanded','true');const cur=menu.querySelector('[aria-selected=true]')||menu.firstElementChild;cur&&cur.focus()}
+  function closeM(focus){if(menu.hidden)return;menu.hidden=true;btn.setAttribute('aria-expanded','false');if(focus)btn.focus()}
+  btn.onclick=()=>menu.hidden?openM():closeM();
+  menu.onclick=e=>{const b=e.target.closest('.csi');if(!b)return;closeM(true);const c=b.dataset.c;if(c!==CID||parseHash().l)location.hash='#'+c};
+  menu.onkeydown=e=>{const items=[...menu.querySelectorAll('.csi')],i=items.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
+    if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+    if(e.key==='Escape'){e.preventDefault();closeM(true)}
+    if(e.key==='Tab')closeM()};
+  btn.onkeydown=e=>{if(e.key==='ArrowDown'&&menu.hidden){e.preventDefault();openM()}};
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.cs'))closeM()});
+  window.addEventListener('hashchange',()=>closeM());
+}
+window.addEventListener('hashchange',()=>route());
+{const xb=$('#xbtn');xb.addEventListener('pointerdown',ev=>ev.preventDefault());xb.addEventListener('click',openSheet);$('#sx').onclick=closeSheet;document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()})}
+route();
+if(IN_CLAUDE){(async()=>{
+  claude.use('sample').then(x=>{SAMPLE=x||null;SAMPLE_DONE=true}).catch(()=>{SAMPLE_DONE=true});
+  try{const db=await claude.use('db');if(!db){setSync('Saved on this device');return}DB=db;attachRemote()}catch(e){setSync('Not synced: saved on this device')}
+})()}
+else{connect();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}

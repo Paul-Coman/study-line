@@ -1,0 +1,171 @@
+/* ---------- course registry ---------- */
+const META={
+ dsa:{id:'dsa',name:'DSA',title:'Algorithms &amp; data structures',sub:'Coding interview prep for big tech',goal:80,kind:'code',probWord:'Problem',solveWord:'solve the problem',ask:'e.g. why is amortized different from average?',keys:['Tab','{','}','(',')','[',']','<','>','=','+','-','!','&','|','"',':','.'],indent:'    ',C:DSA_C},
+ sdv:{id:'sdv',name:'SDV',title:'Android Automotive SDV',sub:'Service development on AAOS for software-defined vehicles',goal:60,kind:'text',probWord:'Exercise',solveWord:'pass the exercise',ask:'e.g. how is this different from CarService?',keys:['{','}',':','"','-','_','.','#','(',')','=','>','!','&','|'],indent:'  ',C:SDV_C}
+};
+let CID='dsa',M=META.dsa,UNITS,L,P,FR,COACH,REVIEW,GOAL,KEY;
+const blank=()=>({xp:0,days:{},done:{},quiz:{},hints:{},solved:{},seen:{},rev:null,miss:[],mast:0,iv:{},updated:0});
+let S=blank();
+let DB=null,REF=null,SAMPLE=null,SAMPLE_DONE=false,saving=false,dirty=false,flushT=null,SYNC='Saved on this device',LOADSEQ=0;
+
+function useCourse(id){
+  if(!META[id])id='dsa';
+  if(id===CID&&UNITS)return false;
+  if(REF&&dirty){clearTimeout(flushT);const r=REF,c=JSON.parse(JSON.stringify(S));r.set(c).catch(()=>{});dirty=false}
+  CID=id;M=META[id];({UNITS,L,P,FR,COACH,REVIEW}=M.C);GOAL=M.goal;KEY=id+'-v1';
+  document.documentElement.dataset.course=id;
+  try{localStorage.setItem('line-course',id)}catch(e){}
+  S=blank();try{const j=localStorage.getItem(KEY);if(j)Object.assign(S,JSON.parse(j))}catch(e){}
+  REF=null;dirty=false;
+  {const l=document.getElementById('csl');if(l)l.textContent=M.name}
+  if(DB)attachRemote();
+  return true;
+}
+async function attachRemote(){
+  const seq=++LOADSEQ,id=CID,ref=DB.doc('progress/'+id);
+  const tm=setTimeout(()=>setSync('Sync unreachable, saved on this device'),10000);
+  try{
+    let snap=await ref.get();
+    if(!snap.exists&&id==='dsa'){const old=await DB.doc('progress/main').get();if(old.exists)snap={exists:true,data:()=>old.data()}}
+    clearTimeout(tm);if(seq!==LOADSEQ||id!==CID)return;
+    REF=ref;
+    if(snap.exists){const r=snap.data()||{};
+      if((r.updated||0)>(S.updated||0)){for(const k of Object.keys(blank()))if(r[k]!==undefined)S[k]=JSON.parse(JSON.stringify(r[k]));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSync('Synced');route(true);return}
+      else if((S.updated||0)>(r.updated||0)){dirty=true;flush()}
+      else if(!(await ref.get()).exists){dirty=true;flush()}}
+    else if(S.updated){dirty=true;flush()}
+    setSync('Synced');
+  }catch(e){clearTimeout(tm);setSync('Not synced: saved on this device')}
+}
+
+/* ---------- state ---------- */
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(flushT);flushT=setTimeout(flush,700)}
+async function flush(){if(!REF||saving||!dirty)return;saving=true;dirty=false;const ref=REF;try{await ref.set(JSON.parse(JSON.stringify(S)));setSync('Synced')}catch(e){setSync('Not synced: saved on this device')}saving=false;if(dirty&&REF===ref)flush()}
+function setSync(t){SYNC=t;document.querySelectorAll('[data-sync]').forEach(e=>e.textContent=t)}
+const today=()=>dkey(new Date());
+function streak(){let c=0;const d=new Date();if(!(S.days[dkey(d)]>0))d.setDate(d.getDate()-1);while(S.days[dkey(d)]>0){c++;d.setDate(d.getDate()-1)}return c}
+function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?'LEVEL UP! LV '+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
+const IC={flame:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.7-1.3 2.4-3.4C17.6 10.4 19 12.7 19 15a7 7 0 1 1-14 0c0-4.6 4.5-7.2 7-13z"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'};
+
+
+/* ---------- progress ---------- */
+const unitOf=id=>UNITS.find(u=>u.ls.includes(id));
+const unitDone=u=>u.ls.length>0&&u.ls.every(x=>S.done[x]);
+function unitOpen(u){if(!u.ls.length)return false;if(u.n===1)return true;const p=UNITS[u.n-2];return unitDone(p)||!!S.done[p.ls[p.ls.length-1]]}
+function open(id){const u=unitOf(id);if(!u||!unitOpen(u))return false;if(L[id].check)return true;const i=u.ls.indexOf(id);return i===0||!!S.done[u.ls[i-1]]}
+function nextLesson(){for(const u of UNITS)for(const id of u.ls)if(!S.done[id]&&open(id))return id;return null}
+function quizOk(id){const q=L[id].quiz||[];return q.every((_,i)=>S.quiz[id]&&S.quiz[id][i]&&S.quiz[id][i].ok)}
+const canComplete=id=>quizOk(id)&&(!L[id].prob||!!S.solved[L[id].prob]);
+const lh=id=>`#${CID}-l-${id}`;
+
+/* ---------- views ---------- */
+function lessonView(id){
+  const l=L[id];if(!l)return home();
+  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">← Back to path</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">Locked. Finish the previous stop first, or test out of the unit.</p></section>`;
+  const u=unitOf(id),p=l.prob&&P[l.prob];
+  const chips=[['Concept',true]];if(l.viz)chips.push(['Visual',!!S.seen[id]]);if(l.quiz)chips.push(['Quiz',quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to path</a><p class="kick">Unit ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
+  h+=`<section class="part card"><p class="plabel">Concept</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
+  if(FLOWS[CID]&&FLOWS[CID][id])h+=`<section class="part"><p class="plabel">Live diagram · tap a box or a scenario</p><div id="flow"></div></section>`;
+  if(l.viz)h+=`<section class="part"><p class="plabel">Watch it run</p><div id="viz"></div></section>`;
+  if(l.quiz)h+=`<section class="part"><p class="plabel">Quick check · 10 XP each, first try</p><div id="quiz"></div></section>`;
+  if(p)h+=`<section class="part" id="prob"></section>`;
+  h+=`<section class="part"><p class="plabel">Ask the coach about this lesson</p><div id="ask"></div></section></section>`;
+  const ok=canComplete(id),d=S.done[id],nx=nextLesson();
+  h+=`<div class="done-bar"><div class="wrap">${d?`<span class="req">${d==='skip'?'Tested out':'Completed'}</span><a class="btn pri" href="${nx?lh(nx):'#'+CID}">${nx?'Next stop':'Back to the path'}</a>`:`<button class="btn pri" id="complete" ${ok?'':'disabled'}>${l.check?'Complete Unit '+u.n:'Complete lesson +20 XP'}</button><span class="req">${ok?'Ready.':reqText(id)}</span>`}</div></div>`;
+  return h;
+}
+function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push('answer every quiz question correctly');if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return 'To finish: '+r.join(' and ')+'.'}
+function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
+function route(keepScroll){
+  if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
+  closeSheet();xHide();
+  const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings)$/);
+  if(sp){useCourse(sp[1]||parseHash().c);const v=sp[2];$('#app').innerHTML=v==='review'?reviewView():v==='stats'?statsView():settingsView();stats();if(!keepScroll)window.scrollTo(0,0);(v==='review'?mountReview:v==='stats'?mountStats:mountSettings)();enter();return}
+  const {c,l}=parseHash();useCourse(c);
+  $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
+  if(l&&L[l]&&open(l))mountLesson(l);
+  if(!l){mountHome();homeUnlock()}
+  enter();
+  document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
+}
+function refreshBar(id){const nb=$('.done-bar');if(!nb)return;const tmp=document.createElement('div');tmp.innerHTML=lessonView(id);nb.replaceWith(tmp.querySelector('.done-bar'));const cr=$('.crumbs');if(cr)cr.replaceWith(tmp.querySelector('.crumbs'));bindComplete(id)}
+function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;const u=unitOf(id);S.done[id]=1;if(L[id].check)for(const x of u.ls)if(!S.done[x])S.done[x]='skip';const lv=addXP(20,true);save();(L[id].quiz||[]).forEach((_,i)=>srsAdd(id,i,false));save();const world=unitDone(u),nx=nextLesson(),nu=UNITS[u.n];try{sessionStorage.setItem('sl-unlock',JSON.stringify({c:CID,from:id,to:nx}))}catch(e){}celebrate({name:L[id].t.replace(/^Checkpoint: /,''),stars:starsOf(id),xp:20,levelUp:lv,world,nextWorld:world&&nu&&nu.ls.length>0,next:nx?lh(nx):null});refreshBar(id)}}
+function mountLesson(id){
+  const l=L[id];
+  if(l.viz)(l.viz==='growth'?mountGrowth:mountViz)($('#viz'),id);
+  if(FLOWS[CID]&&FLOWS[CID][id])mountFlow($('#flow'),FLOWS[CID][id]);
+  if(l.quiz)mountQuiz($('#quiz'),id);
+  if(l.prob)mountProblem($('#prob'),id,l.prob);
+  if(l.prob)mountInterview($('#prob'),l.prob);
+  const plain=document.createElement('div');plain.innerHTML=l.cards;
+  mountChat($('#ask'),'ask-'+id,{context:`${COACH}\n\nREFERENCE (lesson "${l.t}"):\n${plain.textContent.replace(/\s+/g,' ').trim()}\n\nStudent question:\n`,placeholder:M.ask});
+  bindComplete(id);
+}
+
+/* ---------- visual steppers ---------- */
+function rowHTML(r){return `<div class="vrow"><div class="vlab">${r.label}</div><div class="cells">${r.cells.map((v,j)=>`<div class="cell ${v==null?'empty':''} ${(r.hi&&r.hi[j])||''}"><i>${j}</i><b>${v==null?'·':v}</b><u>${(r.ptr&&r.ptr[j])||''}</u></div>`).join('')}</div></div>`}
+function diagHTML(f){return `<div class="dg">${f.cols.map((c,ci)=>(ci?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="dcol">${c.map(x=>`<div class="box ${(f.hi&&f.hi[x.id])||''}"><b>${esc(x.b)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${f.tags&&f.tags[x.id]?`<em>${esc(f.tags[x.id])}</em>`:''}</div>`).join('')}</div>`).join('')}</div>`}
+function codeHTML(f){return `<div class="cl">${f.code.map((l,i)=>`<div class="${(f.hi&&f.hi[i])||''}">${esc(l)||' '}</div>`).join('')}</div>`}
+function rowShell(r){return `<div class="vrow" data-l="${r.label}"><div class="vlab">${r.label}</div><div class="cells">${r.cells.map((v,j)=>`<div class="cell"><i>${j}</i><b></b><u></u></div>`).join('')}<div class="ptrs"></div></div></div>`}
+function renderRows(stage,rows){
+  const sig=rows.map(r=>r.label+':'+r.cells.length).join('|');
+  if(stage.dataset.sig!==sig){stage.innerHTML=rows.map(rowShell).join('');stage.dataset.sig=sig}
+  rows.forEach((r,ri)=>{const rowEl=stage.children[ri];if(!rowEl)return;const cells=rowEl.querySelectorAll('.cell');
+    cells.forEach((c,j)=>{const v=r.cells[j];const cls='cell'+(v==null?' empty':'')+(r.hi&&r.hi[j]?' '+r.hi[j]:'');if(c.className!==cls)c.className=cls;const t=v==null?'·':String(v),b=c.querySelector('b');if(b.textContent!==t)b.textContent=t});
+    const layer=rowEl.querySelector('.ptrs'),want={};
+    for(const [idx,lab] of Object.entries(r.ptr||{})){const ns=String(lab).split(' ');ns.forEach((nm,q)=>want[nm]={idx:+idx,off:(q-(ns.length-1)/2)*14})}
+    [...layer.children].forEach(p=>{if(!want[p.dataset.p])p.remove()});
+    for(const [nm,w] of Object.entries(want)){let p=layer.querySelector(`[data-p="${nm}"]`);const c=cells[w.idx];if(!c)continue;const x=c.offsetLeft+c.offsetWidth/2+w.off;
+      if(!p){p=document.createElement('span');p.className='ptr';p.dataset.p=nm;p.textContent=nm;p.style.transition='none';layer.appendChild(p);p.style.transform=`translateX(${x}px) translateX(-50%)`;p.offsetWidth;p.style.transition=''}
+      else p.style.transform=`translateX(${x}px) translateX(-50%)`}});
+}
+function mountViz(el,id){
+  const vz=L[id].viz,gen=FR[vz],spec=(M.C.VIN||{})[vz];let Fr=gen(),i=0;
+  const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  const again='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+  const vin=spec?`<details class="vin"><summary>Try your own input</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">Run it</button><button type="button" class="btn" data-rand>Random</button></div></form></details>`:'';
+  el.innerHTML=`${vin}<div class="viz" tabindex="0" aria-label="Step-by-step visual. Use the left and right arrow keys."><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="Previous step">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
+  const v=$('.viz',el),stage=$('.stage',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);
+  function draw(){const f=Fr[i],last=i===Fr.length-1;
+    if(f.rows)renderRows(stage,f.rows);else{stage.dataset.sig='';stage.innerHTML=f.code?codeHTML(f):diagHTML(f)}
+    $('.vnote',el).textContent=f.note;const vs=$('.vstat',el);vs.textContent=f.stat||'';vs.hidden=!f.stat;
+    $('.ctr',el).textContent=`Step ${i+1} of ${Fr.length}`;$('.vbar span',el).style.width=((i+1)/Fr.length*100)+'%';
+    prev.disabled=i===0;next.innerHTML=last?`${again}<span>Start over</span>`:`<span>Next</span>${chevR}`;next.classList.toggle('again',last);
+    if(last&&!S.seen[id]){S.seen[id]=1;save();refreshBar(id)}}
+  const go=d=>{i=Math.max(0,Math.min(Fr.length-1,i+d));draw()};
+  prev.onclick=()=>go(-1);
+  next.onclick=()=>{if(i===Fr.length-1){i=0;draw()}else go(1)};
+  v.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}};
+  if(spec){const form=$('.vinf',el),err=$('.verr',el);
+    const fill=o=>{for(const [k] of spec.f){const inp=form.elements[k];inp.value=Array.isArray(o[k])?o[k].join(', '):String(o[k])}};
+    const fail=m=>{err.textContent=m;err.hidden=false};
+    form.addEventListener('input',()=>{err.hidden=true});
+    $('[data-rand]',form).onclick=()=>{fill(spec.rand());form.requestSubmit()};
+    form.onsubmit=e=>{e.preventDefault();const o={};
+      for(const [k,lab] of spec.f){const raw=form.elements[k].value.trim();
+        if(k==='a'){const parts=raw.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
+          if(nums.some(x=>!Number.isInteger(x)))return fail('Array: use whole numbers separated by commas.');
+          if(nums.length<2||nums.length>12)return fail('Array: use 2 to 12 numbers so it fits on screen.');
+          if(nums.some(x=>Math.abs(x)>999))return fail('Array: keep values between −999 and 999.');
+          if(vz==='window'&&nums.some(x=>x<=0))return fail('Sliding window needs positive numbers. With negatives the window breaks (see the lesson).');
+          o.a=nums}
+        else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+': enter a whole number.');o[k]=x}}
+      if(vz==='dynarr'&&(o.n<1||o.n>20))return fail('Use 1 to 20 appends.');
+      if(vz==='prefix'){const n=o.a.length;if(o.l<0||o.r<0||o.l>=n||o.r>=n)return fail(`Query indexes must be between 0 and ${n-1}.`)}
+      err.hidden=true;Fr=gen(o);i=0;stage.dataset.sig='';draw();v.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(Fr[i].rows)renderRows(stage,Fr[i].rows)})});ro.observe(stage);
+  draw();
+}
+function mountGrowth(el,id){
+  const fs=[['O(1)',n=>1],['O(log n)',n=>Math.max(1,Math.log2(n))],['O(n)',n=>n],['O(n log n)',n=>n*Math.max(1,Math.log2(n))],['O(n²)',n=>n*n],['O(2ⁿ)',n=>Math.pow(2,n)]];
+  el.innerHTML=`<div class="viz grow"><p style="margin:0">Input size n = <span class="gn"></span></p><input type="range" min="0" max="60" value="37" aria-label="input size"><div class="rows"></div><p class="vnote" style="font-size:14px;color:var(--muted)">Time assumes about 10⁸ simple operations per second; red is over 1 second. No judge times you in an interview, but this is why an O(n²) brute force on 10⁵ items isn't an acceptable final answer.</p></div>`;
+  const inp=$('input',el);
+  const tf=s=>s<1e-3?(s*1e6).toFixed(s<1e-5?2:0)+' µs':s<1?(s*1e3).toFixed(1)+' ms':s<120?s.toFixed(1)+' s':s<7200?(s/60).toFixed(0)+' min':s<86400*730?(s/3600).toFixed(0)+' h':'> 2 years';
+  function draw(){const k=+inp.value,n=Math.max(1,Math.round(Math.pow(10,k/10)));$('.gn',el).textContent=n.toLocaleString('en');
+    $('.rows',el).innerHTML=fs.map(([lab,f])=>{const ops=f(n),sec=ops/1e8,w=Math.min(100,Math.log10(ops+1)/18*100);return `<div class="gr ${sec>1?'slow':''}"><span class="gl">${lab}</span><span class="gb"><span style="width:${w}%"></span></span><span class="gt">${ops>1e18?'> 10^18 ops':tf(sec)}</span></div>`}).join('');
+    if(!S.seen[id]&&n>=1e5){S.seen[id]=1;save();refreshBar(id)}}
+  inp.oninput=draw;draw();
+}

@@ -1,0 +1,45 @@
+// Content checks: run in CI. Exits non-zero on any problem.
+import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
+const rd=p=>fs.readFileSync(path.join(root,p),'utf8');
+const files=fs.readdirSync(path.join(root,'src/js')).sort().filter(f=>/^(0|1|30-)/.test(f));
+const src=files.map(f=>rd('src/js/'+f)).join('\n')+'\n;({DSA_C,SDV_C,TERMS,FLOWS})';
+const ctx=vm.createContext({window:{},console});
+const {DSA_C,SDV_C,TERMS,FLOWS}=vm.runInContext(src,ctx);
+const errs=[];const E=(c,m)=>errs.push(`[${c}] ${m}`);
+const plain=h=>String(h||'').replace(/<[^>]+>/g,'');
+function tags(c,where,html){ // rough balance check for common block tags
+  for(const t of ['p','ul','ol','li','table','tr','td','th','details','summary','b','code','pre','div','i','small','em','a']){
+    const o=(html.match(new RegExp(`<${t}[\\s>]`,'g'))||[]).length,cl=(html.match(new RegExp(`</${t}>`,'g'))||[]).length;
+    if(o!==cl)E(c,`${where}: <${t}> opened ${o}, closed ${cl}`)}}
+const kt=new Set(fs.readdirSync(path.join(root,'runner/playground')).map(f=>f.replace(/\.kt$/,'')));
+const harn=new Set(fs.readdirSync(path.join(root,'runner/src/harness')).map(f=>f.replace(/^Harness_|\.java$/g,'')));
+let nq=0,nl=0;
+for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){
+  const {UNITS,L,P}=C,seen=new Set();
+  UNITS.forEach((u,i)=>{if(u.n!==i+1)E(c,`unit ${u.t} has n=${u.n}, expected ${i+1}`);
+    for(const id of u.ls){if(!L[id])E(c,`unit ${u.n} lists missing lesson "${id}"`);if(seen.has(id))E(c,`lesson "${id}" in two units`);seen.add(id)}
+    if(u.ls.length&&!L[u.ls[u.ls.length-1]].check)E(c,`unit ${u.n} does not end with a checkpoint`);
+    u.ls.forEach((id,k)=>{if(L[id]&&L[id].check&&k!==u.ls.length-1)E(c,`checkpoint "${id}" is not last in unit ${u.n}`)})});
+  for(const [id,l] of Object.entries(L)){nl++;
+    if(!seen.has(id))E(c,`lesson "${id}" is not in any unit`);
+    if(!l.t)E(c,`lesson "${id}" has no title`);
+    if(!l.cards||plain(l.cards).trim().length<80)E(c,`lesson "${id}" concept text is missing or too short`);else tags(c,`lesson ${id}`,l.cards);
+    if(!l.check&&!(l.quiz&&l.quiz.length))E(c,`lesson "${id}" has no quiz`);
+    (l.quiz||[]).forEach((q,i)=>{nq++;const w=`${id} q${i+1}`;
+      if(!q.q||q.q.length<8)E(c,`${w}: question text too short`);
+      if(!Array.isArray(q.o)||q.o.length<2)E(c,`${w}: needs at least 2 options`);
+      const right=(q.o||[]).filter(o=>o[1]).length;if(right!==1)E(c,`${w}: ${right} correct options, need exactly 1`);
+      (q.o||[]).forEach((o,j)=>{if(!o[0])E(c,`${w} option ${j+1}: empty`);if(!o[2]||o[2].length<8)E(c,`${w} option ${j+1}: missing explanation`)});
+      const texts=(q.o||[]).map(o=>o[0]);if(new Set(texts).size!==texts.length)E(c,`${w}: duplicate options`)});
+    if(l.prob){const p=P[l.prob];if(!p)E(c,`lesson "${id}" points to missing problem "${l.prob}"`);
+      else{if(!p.t||!p.fn||!p.s)E(c,`problem ${l.prob}: missing t/fn/s`);if(!Array.isArray(p.h)||p.h.length<2)E(c,`problem ${l.prob}: needs at least 2 hints`);tags(c,`problem ${l.prob}`,p.s);
+        if(c==='dsa'){if(!kt.has(l.prob))E(c,`problem ${l.prob}: no browser tests in runner/playground/${l.prob}.kt`);if(!harn.has(l.prob))E(c,`problem ${l.prob}: no server harness`);
+          if(!fs.existsSync(path.join(root,`runner/test/${l.prob}.kt`)))E(c,`problem ${l.prob}: no reference solution in runner/test`)}}}
+    const hrefs=[...String(l.cards).matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);for(const h of hrefs){const m=h.match(/^(dsa|sdv)-l-(.+)$/);if(m&&!(m[1]==='dsa'?DSA_C:SDV_C).L[m[2]])E(c,`lesson ${id}: link to missing lesson #${h}`)}}
+  for(const id of Object.keys(TERMS[c]||{}))if(!L[id])E(c,`TERMS for missing lesson "${id}"`);
+  for(const id of Object.keys(FLOWS[c]||{}))if(!L[id])E(c,`FLOWS for missing lesson "${id}"`);
+  for(const [id,ts] of Object.entries(TERMS[c]||{}))ts.forEach(([t,d])=>{if(!t||!d||d.length<10)E(c,`TERMS ${id}: "${t}" has no real definition`)});
+}
+if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} problem(s)`);process.exit(1)}
+console.log(`content ok: ${nl} lessons, ${nq} quiz questions`);

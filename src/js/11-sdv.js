@@ -1,0 +1,330 @@
+const SDV_C=(()=>{
+const UNITS=[
+{n:1,t:'SDV foundations',k:'Execution profiles, service bundles, packages, topics and channels',ls:['arch','bundles','comms','c1']},
+{n:2,t:'VSIDL & catalogs',k:'Protobuf types, architecture.vsidl, vsidlc, generated code, deploy loop',ls:['catalog','vsidl','codegen','c2']},
+{n:3,t:'Orchestration & lifecycle',k:'Modes and conditions, state precedence, groups, retries, Lifecycle Manager',ls:['modes','prec','recovery','c3']},
+{n:4,t:'Rust for service developers',k:'Ownership and borrowing for Kotlin devs, Result, traits, async/await',ls:[]},
+{n:5,t:'Build, run & debug',k:'Lunch targets, Cuttlefish multi-VM, sdv_service_bundle, logcat, tracing',ls:[]},
+{n:6,t:'Comms authorization & attestation',k:'Authz policy, unit type ACLs, VM identity, DICE, violations',ls:[]},
+{n:7,t:'Power & suspend',k:'Vehicle Mode and Power Management, suspend/resume in bundles',ls:[]},
+{n:8,t:'Health & QoS',k:'Health Monitor heartbeats, QoS thresholds, scheduling',ls:[]},
+{n:9,t:'SOME/IP & IVI bridging',k:'SOME/IP broker, ISomeIpStack, ISdvGateway, VHAL mapping',ls:[]},
+{n:10,t:'Updates',k:'Service bundle updates, Update Manager, A/B system updates',ls:[]},
+{n:11,t:'Automotive services',k:'Configuration and calibration, diagnostics, user preferences',ls:[]},
+{n:12,t:'Display Safety',k:'HAR, Safety Monitor, DriverUI, chimes, cluster boot',ls:[]},
+{n:13,t:'Telemetry',k:'Telemetry SDK, Rust client, metrics configuration, signal catalogs',ls:[]},
+{n:14,t:'Platform refresher',k:'Soong and Android.bp, stable AIDL, AIDL VHAL, SELinux',ls:[]}
+];
+
+const L={};
+L.arch={t:'What AAOS SDV is',viz:'profiles',cards:`
+<p><b>AAOS SDV</b> takes Android Automotive beyond infotainment, to compute domains such as instrument clusters, body controls and driver assistance. Google targets the <i>non-safety</i> parts of the vehicle. It's open source in AOSP on an <b>Android 17 (26Q2)</b> baseline, with AOSP drops in Q2 and Q4.</p>
+<p>The base is <b>SDV Core</b>: a lightweight, fast-booting, <b>headless Android with no JVM</b>. Google compares it to Microdroid. It runs as the OS inside a VM on a VirtIO-capable hypervisor, or on bare metal for lower latency. One running copy is an <i>SDV instance</i> (SDV VM), and a vehicle's deployment is usually several of them.</p>
+<table><thead><tr><th>Profile</th><th>What runs there</th></tr></thead><tbody>
+<tr><td>SDV Core</td><td>Headless, no JVM: core services, comms, orchestration</td></tr>
+<tr><td>SDV Media</td><td>Cockpit graphics; Display Safety (HAR + Safety Monitor)</td></tr>
+<tr><td>SDV IVI</td><td>Infotainment plus the DriverUI cluster VM</td></tr></tbody></table>
+<p><b>What's different from the AAOS you know:</b> services are declared in <code>.vsidl</code> + <code>.proto</code> and compiled by <code>vsidlc</code>. Business logic is <b>Rust</b> (C++ works, but has no scaffolding). Services ship as independently updatable APEXes. The middleware hides the transport (vsock, Ethernet, Binder, gRPC, FMQ). External ECUs are reached over <b>SOME/IP</b> (<code>ISomeIpStack</code>), and the IVI VHAL is bridged through <code>ISdvGateway</code> (since 26Q4 there is no separate <code>sdv_gateway</code> daemon: the client library talks to the IVI communication agents directly).</p>`,
+quiz:[
+{q:'Which execution profile runs without a JVM?',o:[['SDV Core',1,'Core is headless Android with no JVM. That is why service logic is Rust or C++.'],['SDV IVI',0,'IVI hosts infotainment apps, which need the Android framework and ART.'],['All three',0,'IVI still runs regular Android apps.']]},
+{q:'Where do HAR and the Safety Monitor (Display Safety) run?',o:[['SDV Media',1,'The Media profile carries cockpit graphics and Display Safety.'],['SDV Core',0,'Core is headless. It has no graphics stack for cluster rendering.'],['SDV IVI',0,'IVI hosts DriverUI and infotainment, but the safety-relevant rendering is in Media.']]},
+{q:'Which language gets generated scaffolding for SDV service business logic?',o:[['Rust',1,'vsidlc --services generates Rust scaffolding (main.rs and so on).'],['Kotlin',0,'There is no JVM on the Core profile.'],['C++',0,'C++ is supported, but you write the header, source and Android.bp by hand. vsidlc generates no C++ scaffolding.']]},
+{q:'An SDV service needs data from an external AUTOSAR ECU. Path?',o:[['The SOME/IP broker, exposed as ISomeIpStack',1,'SOME/IP links SDV services to external ECU services, and VSIDL can declare SOME/IP mappings.'],['ISdvGateway',0,'ISdvGateway bridges the IVI VHAL. It does not reach external ECUs.'],['gRPC over vsock',0,'That is how the older trout platform virtualized HALs between VMs on the same SoC. It does not cross ECUs.']]}
+]};
+L.bundles={t:'Bundles, instances, packages',viz:'nesting',cards:`
+<p><b>Service bundle:</b> a group of related business logic for one domain. It's the unit of <b>deployment and authorization</b>: topic and channel permissions are granted to the whole bundle.</p>
+<p><b>Service bundle instance:</b> a bundle loaded at runtime, and <b>one Linux process</b> on an SDV VM. The <b>Orchestrator</b> triggers its start and the <b>Lifecycle Manager</b> tracks it. Instances are named by FQIN: <code>vm.package.bundle.instance</code>.</p>
+<p><b>SDV package:</b> an <b>APEX</b>, and the <b>smallest updatable unit</b>. It holds one or more bundles that always update together. All code in a package comes from one publisher, and different VMs can run different versions of the same package.</p>
+<p><b>Service unit:</b> an endpoint inside a bundle, either an RPC server or a publisher, that <code>mw::clientlib</code> registers and discovers. Units in the same bundle share a process.</p>
+<p><b>SDV agent:</b> a privileged, OS-lifetime daemon providing core functionality: Orchestrator, Service Discovery, Health Monitor, Update Manager, VPM.</p>`,
+quiz:[
+{q:'What is the smallest updatable unit?',o:[['The SDV package (APEX)',1,'Bundles inside one package always update together.'],['The service bundle',0,'A bundle is the unit of deployment and authorization, but it ships inside a package and updates with it.'],['The service unit',0,'A service unit is just an endpoint inside a bundle.']]},
+{q:'Bundles A and B ship in the same package. Can you update A without touching B?',o:[['No: they update together',1,'To update them independently, split them into separate packages.'],['Yes, if only A\'s code changed',0,'The APEX is replaced as a whole.'],['Yes, through the Update Manager',0,'The Update Manager works on packages.']]},
+{q:'Topic and channel permissions are granted to:',o:[['The service bundle',1,'The bundle is the authorization boundary.'],['Each instance separately',0,'Instances run the bundle; the grant belongs to the bundle.'],['The APEX',0,'One package can hold several bundles, each with its own permissions.']]},
+{q:'What runs as its own Linux process?',o:[['A service bundle instance',1,'One process per instance, managed by the Lifecycle Manager.'],['A service unit',0,'Units live inside the instance\'s process; that is why units in a bundle can talk freely.'],['An SDV package',0,'A package is a deployable file, not a process.']]}
+]};
+L.comms={t:'Topics and channels',viz:'pubsub',cards:`
+<p><b>Topic:</b> a named publish/subscribe path for one protobuf message type. It's many-to-many and decoupled: publishers don't know who subscribes. Names are lowercase dash-case and globally unique, for example <code>front-left</code>.</p>
+<p><b>Channel:</b> a named rendezvous for an RPC service. The client names the <i>channel</i>, not the server, and the middleware finds the server. Channels let you run several instances of the same service type side by side, for example <code>driver-seat</code> and <code>passenger-seat</code>.</p>
+<p><b>Interaction types:</b> unary RPC, client streaming, server streaming, a data tunnel, and SOME/IP service mappings.</p>
+<p><b>Rule of thumb:</b> a state or signal that others observe is a <b>topic</b>. A command that needs an answer is an <b>RPC on a channel</b>. Faking request/response with two topics loses the pairing and the error path.</p>`,
+quiz:[
+{q:'"Set driver seat heating to HIGH, and tell me if it worked." Model it as:',o:[['An RPC on a channel',1,'It is a command with a response.'],['A topic the seat bundle subscribes to',0,'Pub/sub has no response path. You would end up inventing a reply topic and matching requests yourself.'],['A topic plus a reply topic',0,'That works, but it is reinventing RPC badly.']]},
+{q:'Two instances of SeatHeatingService exist (driver and passenger). How does a client target one?',o:[['Each server uses a different channel',1,'The channel is the rendezvous; the client never needs to know the instance.'],['By FQIN of the server instance',0,'FQINs are for lifecycle management. Clients address channels.'],['By message type',0,'Both servers implement the same service type, so the type alone cannot tell them apart.']]},
+{q:'A subscriber declares topic "front-left" with TirePressure, but no publisher declares that pair. Result?',o:[['vsidlc rejects the catalog',1,'Every subscriber needs a matching publisher for its message and topic (error E504).'],['It builds and simply receives nothing',0,'The check happens at compile time.'],['The middleware creates the topic on first publish',0,'Topics are declared up front in VSIDL.']]}
+]};
+L.c1={t:'Checkpoint: design a domain',check:true,prob:'design',cards:`
+<p>A design review in miniature. Describe how you would split a domain into packages, bundles, topics and channels. When the coach confirms your design, the whole unit is marked complete.</p>`};
+
+L.catalog={t:'Catalogs and protobuf types',viz:'pipeline',cards:`
+<p>A <b>catalog</b> is a directory of <code>.proto</code> and <code>.vsidl</code> files defining a vehicle's service interfaces; <code>vsidlc</code> generates code from it. A <b>dependency catalog</b> points to external definitions. vsidlc reads it, but generates no code for it.</p>
+${K(`my_catalog/
+  Android.bp          # rust_protobuf module(s) + filegroup
+  types.proto         # messages and RPC services
+  architecture.vsidl  # service bundles`)}
+<p><b>Android.bp rules that bite:</b> <code>rust_protobuf</code> <code>rustlibs</code> must include <code>libvsidl_v1_proto_rs</code>, and the samples use <code>min_sdk_version: "35"</code> plus <code>apex_available</code>. A <code>filegroup</code> must list <b>every</b> .vsidl, .proto and Android.bp file (error E10B). <code>vsidlc</code> parses Android.bp with <b>regexes</b>, so follow the template strictly and <b>don't use defaults</b>.</p>
+<p>Prefer several small <code>rust_protobuf</code> libraries over one big one, with each .proto in exactly one library. Follow protobuf compatibility rules: never reuse or renumber fields, add new fields with new numbers, and reserve removed ones. Packages can run different versions on different VMs, so mixed versions really happen.</p>`,
+quiz:[
+{q:'You add architecture.vsidl but don\'t list it in the filegroup. What happens?',o:[['vsidlc fails (E10B)',1,'Every catalog file must be in the filegroup.'],['Soong builds fine; vsidlc ignores it',0,'vsidlc checks the filegroup.'],['It works if the file is in the same directory',0,'Being in the directory is not enough; it must be listed.']]},
+{q:'You factor shared rust_protobuf properties into a defaults module. Fine?',o:[['No: vsidlc\'s regex parser doesn\'t support defaults',1,'Soong would accept it, but vsidlc would not.'],['Yes, it\'s standard Soong',0,'Standard Soong, yes, but vsidlc parses the file too.'],['Only inside the same Android.bp',0,'The docs say defaults are not supported at all.']]},
+{q:'Package v2 renames a field but keeps its number. v1 and v2 run on different VMs. Binary compatibility?',o:[['Compatible: the wire format uses field numbers',1,'Renames are wire-safe. Changing numbers or types is what breaks peers.'],['Broken: names are on the wire',0,'Protobuf binary encoding carries numbers, not names.'],['Only if both VMs reboot',0,'Compatibility does not depend on reboots.']]}
+]};
+L.vsidl={t:'Writing architecture.vsidl',viz:'lint',cards:`
+<p>VSIDL is <b>textproto</b>: <code>field: value</code> for scalars, <code>name { … }</code> for blocks, a repeated field by writing the key again, and <code>#</code> for comments.</p>
+${K(`package: "com.example.tires"
+
+service_bundle {
+  name: "TireMonitor"
+  publisher {
+    message: "TirePressure"
+    topic: "front-left"
+    capacity: 10
+  }
+}
+
+service_bundle {
+  name: "TireAlerts"
+  subscriber {
+    message: "TirePressure"
+    topic: "front-left"
+  }
+  server {
+    service: "TireAlertService"
+    channel: "tire-alerts"
+  }
+}`)}
+<table><thead><tr><th>Field</th><th>Rule</th></tr></thead><tbody>
+<tr><td>package</td><td>Required, ≤ 127 chars</td></tr>
+<tr><td>service_bundle.name</td><td>PascalCase identifier, not a Rust/Java/C++ reserved word</td></tr>
+<tr><td>publisher.topic</td><td>Repeatable; lowercase dash-case; globally unique; ≤ 127 chars</td></tr>
+<tr><td>publisher.capacity</td><td>Required queue size: <b>even, ≥ 2</b></td></tr>
+<tr><td>service_unit_name</td><td>Optional; only when the publisher has exactly one topic</td></tr>
+<tr><td>subscriber</td><td>message + topic must match a publisher (E504)</td></tr>
+<tr><td>server.channel</td><td>Required, dash-case, used by only one service</td></tr>
+<tr><td>client.channel</td><td>Must match a server's channel</td></tr></tbody></table>
+<p>Other top-level blocks: <code>apex</code>, <code>host</code> (VMs, instances, orchestration, health, QoS), <code>extension</code>, <code>some_ip_mapping</code>, <code>vhal_mapping</code>. <code>sdv_service_bundle</code> is deprecated. The docs' examples use both bare (<code>"TirePressure"</code>) and fully qualified message names.</p>`,
+quiz:[
+{q:'publisher { … capacity: 5 }',o:[['Invalid: capacity must be even and ≥ 2',1,'Use 4 or 6.'],['Valid',0,'Look at the capacity rule.'],['Valid, rounded up to 6',0,'There is no rounding; it is a validation error.']]},
+{q:'A publisher declares topics "front-left" and "front-right" and a service_unit_name.',o:[['Invalid: service_unit_name needs exactly one topic',1,'Drop service_unit_name, or split the publisher.'],['Valid',0,'Check the service_unit_name rule.'],['Invalid: a publisher can\'t have two topics',0,'topic is repeatable. Only the service_unit_name combination is the problem.']]},
+{q:'Which bundle name is rejected?',o:[['Self',1,'Self is a reserved word in Rust, and generated code must compile in Rust, Java and C++.'],['SeatHeater',0,'A normal PascalCase identifier.'],['Tpms2',0,'Digits after the first character are fine.']]},
+{q:'Servers for ClimateService and SeatService both use channel "hvac-main".',o:[['Rejected: a channel is used by only one service',1,'Give each service its own channel.'],['Fine: different services',0,'The channel is the rendezvous point; it has to be unique per service.'],['Fine if both are in the same bundle',0,'Being in the same bundle does not change the rule.']]}
+]};
+L.codegen={t:'From catalog to a running bundle',viz:'pipeline',cards:`
+<p><b>Android 17 QPR2+:</b> <code>lunch aosp_cf_x86_64_sdv_core-aosp_current-userdebug</code>. <b>Android 17:</b> <code>lunch sdv_core_cf-aosp_current-userdebug</code>. Then <code>m vsidlc</code>.</p>
+${K(`vsidlc -c /path/to/catalog -o /path/to/out --services --apex`)}
+<p><b>Output (17 QPR2+):</b> <code>out/generated/{rust,apex,vm,services}</code>, and your editable code under <code>out/hwc/services/…</code>. On Android 17 it's <code>generated_rs/</code>, <code>apex/</code>, <code>configs/</code>, and <code>services/&lt;Bundle&gt;/src/main.rs</code>.</p>
+<p><b>Regenerating is safe:</b> if <code>main.rs</code> exists, vsidlc writes <code>main.rs.new</code> and you merge by hand. <code>--purge</code> overwrites. You can also move <code>services/</code> out of the output directory.</p>
+<p><b>Ship it:</b> add the APEX, VSIDL config and orchestration modules to <code>PRODUCT_PACKAGES</code> (the module names differ between 17 and 17 QPR2), then run <code>m</code> and <code>sdv-cf create --instance_name=instance1</code>. Start bundles manually with <code>adb shell sdv_service_bundle start local-vm:&lt;package&gt;.&lt;Bundle&gt;/instance</code>, or let the Orchestrator do it. Logcat tags look like <code>com_android_sdv_sample_quickstart_Manager_instance</code>.</p>
+<p><b>Fast loop</b> (userdebug only, bypasses the Update Manager):</p>${K(`adb root && adb remount -R
+adb wait-for-device && adb root && adb remount
+m <APEX_MODULE>
+adb push $OUT/product/apex/<APEX_MODULE>.apex /product/apex/
+adb reboot`)}<p>Check states with <code>adb shell dumpsys google.sdv.lifecycle.ILifecycleManager/default</code>. Changes in <code>/system/etc/orch/</code> need a system image rebuild or a remount.</p>
+<div class="note"><b>What changed in 26Q4</b> (check which release your team is on):<br>• <code>apex { service_bundle_manifest { … } }</code> in VSIDL replaces hand-written <code>Android.bp</code>, <code>apex_manifest.json</code> and <code>sdv_service_bundles_manifest.textproto</code>.<br>• <code>host { vm { orchestration { … } instance { … } } }</code> replaces hand-written orchestrator textprotos.<br>• <code>instance { health { … } qos { … } }</code> replaces health textprotos; error <code>E41F</code> if there is no <code>com.android.sdv.health.ServiceHeartbeat</code> publisher.<br>• Comms authorization now defaults to <code>PermissionsOnly</code>: a bundle without a valid <code>permissions.textproto</code> is denied. That file is now generated from your <code>service_bundle</code> units (override with <code>authz { src: … }</code>).<br>• <code>vsidl_rc_generator</code> is folded into <code>vsidlc</code>; <code>vsidlc --explain &lt;CODE&gt;</code> explains errors.<br>• The <code>sdv_gateway</code> daemon is gone, and core agents moved from <code>/system_ext</code> to <code>/system</code>.</div>
+<p><b>C++ path:</b> no codegen. Derive from <code>android::sdv::service_bundle::ServiceBundle</code>, override <code>onStart</code>/<code>onStop</code>, and call <code>REGISTER_SERVICE_BUNDLE</code>. Create sockets, publishers and subscribers in <code>onStart</code> and release them in <code>onStop</code>, because the system can suspend to RAM.</p>`,
+quiz:[
+{q:'You edited main.rs, then re-run vsidlc without --purge. What happens?',o:[['It writes main.rs.new next to your file',1,'Your edits are kept; you merge the changes by hand.'],['It overwrites main.rs',0,'Only --purge overwrites.'],['It fails because main.rs exists',0,'It does not fail; it writes a .new file.']]},
+{q:'You changed only Rust logic inside a bundle. Fastest correct loop?',o:[['Rebuild the APEX module, push it, reboot',1,'The docs\' APEX-only path.'],['Full m and recreate the Cuttlefish instance',0,'That works, but it is the slow path.'],['Edit /system/etc/orch/ and restart the bundle',0,'Orchestration config is not where your code lives.']]},
+{q:'A C++ bundle opens its sockets in the constructor. Problem?',o:[['Dynamic resources belong in onStart/onStop because of suspend-to-RAM',1,'The constructor is for static resources only.'],['None: the constructor runs once',0,'Resources must be released across suspend and recreated on resume.'],['The constructor never runs in SDV',0,'It does run; it is just the wrong place for dynamic resources.']]},
+{q:'Lunch target on Android 17 QPR2?',o:[['aosp_cf_x86_64_sdv_core-aosp_current-userdebug',1,'The QPR2 naming.'],['sdv_core_cf-aosp_current-userdebug',0,'That is the Android 17 (26Q2) name. Check which branch you are on.'],['aosp_cf_x86_64_auto-userdebug',0,'That is a regular AAOS Cuttlefish target, not SDV Core.']]}
+]};
+L.c2={t:'Checkpoint: fix the catalog',check:true,prob:'fixcat',cards:`<p>A broken <code>architecture.vsidl</code> from a code review. Find every bug and fix it. When the coach confirms your fix, the unit is complete.</p>`};
+
+L.modes={t:'Modes and conditions',viz:'modes',cards:`
+<p>The <b>Orchestrator</b> is a local SDV agent on <b>each VM</b>. It decides when bundle instances are <b>created, started, stopped or destroyed</b>, based on <b>vehicle mode</b>, <b>power mode</b> (from VPM) and <b>custom modes</b>. It re-evaluates its rules on <i>every</i> mode update, gives each instance a target state, and asks the <b>Lifecycle Manager</b> to make the transitions. It caches each instance's last state and skips redundant transitions.</p>
+<p><b>Config:</b> the VM-wide config path comes from <code>persist.sdv.orchestrator_config_path</code> (initialized from <code>ro.boot.sdv.orchestrator_config_path</code>). Per-bundle metadata comes from the Service Bundle Registry. You can write it as textproto or in VSIDL <code>host</code>/<code>vm</code>/<code>instance</code>/<code>orchestration</code> blocks; vsidlc compiles the VSIDL into <code>orchestrator.textproto</code> and <code>vm_&lt;name&gt;_orch_config.textproto</code>.</p>
+<p><b>Conditions</b> combine <code>power_state</code>, <code>vehicle_state</code> and <code>custom_state</code> with not/and/or (in VSIDL: <code>! && || ( )</code>). <b>A condition on a mode that hasn't been reported is Undefined, and only True activates a state.</b> Careful: <code>not</code> of Undefined is still Undefined, so while a mode is unreported, a rule on <code>A</code> and a rule on <code>not(A)</code> are <i>both</i> inactive.</p>
+<p><b>Custom modes</b> are global across VMs. A bundle sets one with <code>CustomStateService.SetCustomState</code>, and only modes listed in that bundle's <code>custom_mode</code> are accepted. Custom modes must be configured in <b>textproto</b>, not VSIDL; from VSIDL you point at that file with <code>orchestration { src: "..." }</code> (26Q4). Mode and value strings: at most 56 characters from <code>[a-zA-Z0-9_-.]</code>. The Orchestrator accepts any value, so valid transitions are the OEM's job. Publishing a mode the bundle didn't declare is discarded.</p>`,
+quiz:[
+{q:'Vehicle mode is not reported yet. Rule R1: "vehicle == PARKED → start X". Rule R2: "!(vehicle == PARKED) → start X". X is:',o:[['Destroyed: both rules are inactive',1,'not(Undefined) is still Undefined, and only True activates a state. With no active state, X is destroyed.'],['Started by R2, since PARKED is not true',0,'That treats Undefined as false and then negates it. Undefined stays Undefined under not.'],['Started: one of the two must be true',0,'That is classic boolean logic. The Orchestrator uses three values.']]},
+{q:'Right after boot, a rule says "vehicle == PARKED → start X", but vehicle mode hasn\'t been reported yet. X is:',o:[['Not started: Undefined evaluates to false',1,'Do not assume that a missing mode means the default state.'],['Started: rules default to true',0,'The opposite: Undefined resolves to false.'],['Started once the rule loads',0,'The rule only fires when its condition is actually true.']]},
+{q:'You need a custom mode "diag-session". Where do you configure it?',o:[['In textproto config',1,'Custom modes are textproto-only.'],['In architecture.vsidl',0,'The VSIDL orchestration blocks do not support custom modes.'],['As a system property',0,'Custom modes are set through CustomStateService.SetCustomState.']]},
+{q:'A bundle on VM2 sets custom mode diag-session=ACTIVE. Rules on VM1 that reference it:',o:[['See it: custom modes are global across VMs',1,'Each Orchestrator manages only its own VM\'s instances, but custom modes are shared.'],['Never see it: Orchestrators are per-VM',0,'Orchestrators are per-VM, but custom modes are global.'],['See it only if VM1 also lists it in custom_mode',0,'custom_mode lists the modes a bundle may set, not the ones it may read.']]}
+]};
+L.prec={t:'States, precedence and groups',viz:'prec',cards:`
+<p>Each <code>state</code> block pairs a <code>condition</code> with target states, either per instance (<code>instances_states</code>: created / started / destroyed) or per group (<code>groups_states</code>). In VSIDL the keywords are <code>create</code> / <code>start</code> / <code>destroy</code>, and bundles must be declared inside <code>host { vm { instance { … } } }</code>.</p>
+<p><b>Precedence per instance:</b> <code>destroyed</code> beats <code>started</code>, which beats <code>created</code>. <b>If no active state applies, the instance is destroyed.</b> Nothing stays in its previous state by default.</p>
+<p><b>Groups:</b> map instances to groups with <code>group_mapping</code>; groups nest through <code>subgroup</code> (VSIDL: <code>subgroup_of</code>). Use them to switch whole feature sets with one rule.</p>
+<p><b>Ordering:</b> the Orchestrator applies modes in sequence. Within one transition, bundles are handled in parallel (up to <code>ro.boot.sdv.max_bundles_management_threads</code>, default 12), and <b>no order is guaranteed between them</b>. A bundle that needs another bundle's server must tolerate it being absent and retry. At boot, the registry starts first, then the Lifecycle Manager and the Orchestrator; other agents wait on <code>ro.sdv.orchestrator.state.ready</code>.</p>`,
+quiz:[
+{q:'Two active rules: one says start X, another says destroy X.',o:[['X is destroyed',1,'destroyed > started > created.'],['X is started: the most specific rule wins',0,'There is no specificity rule; the state ranking decides.'],['Undefined: config error',0,'Conflicts are allowed and resolved by precedence.']]},
+{q:'Modes change and no rule matches X anymore. X:',o:[['Is destroyed',1,'No active state means destroyed.'],['Keeps its last state',0,'It is the opposite of "sticky".'],['Is stopped but kept created',0,'Created has to be asked for explicitly.']]},
+{q:'Bundle B calls A\'s server at startup. Both start in the same mode transition. Guaranteed safe?',o:[['No: no order is guaranteed, so B must handle A being absent',1,'Design for discovery and retry.'],['Yes, if A is listed first',0,'The docs give no ordering guarantee within a transition.'],['Yes, groups start in order',0,'Groups organize rules; they do not order startup.']]}
+]};
+L.recovery={t:'Failures and retries',viz:'recovery',cards:`
+<p><b>Retries:</b> <code>max_retries</code> per instance (<code>retries</code> in VSIDL). If unset, it uses <code>ro.boot.sdv.orchestrator.recovery.max_retries</code>, and falls back to 0 (that property is read once, at Orchestrator startup). When several mappings apply, the highest value wins. Gotcha: VSIDL reads <code>retries</code> only from the <b>first</b> <code>instance</code> block of a bundle.</p>
+<table><thead><tr><th>LM error class</th><th>Errors</th><th>Orchestrator does</th></tr></thead><tbody>
+<tr><td>Transient</td><td>SERVICE_NOT_FOUND, OPERATION_FAILED, INTERNAL_ERROR</td><td>Retry</td></tr>
+<tr><td>Persistent</td><td>VALUE_CORRUPTED, INVALID_ARGUMENT</td><td>Kill the instance, then retry</td></tr>
+<tr><td>Permanent</td><td>PERMISSION_DENIED</td><td>No retry</td></tr></tbody></table>
+<p>The retry counter <b>resets after a successful operation or a new mode</b>, and a new mode request <b>cancels recovery in progress</b>.</p>
+<p><b>Crashes:</b> the Lifecycle Manager reports bundle crashes through binder death notifications. If the <i>LM itself</i> crashes, every bundle process is lost, and the Orchestrator invalidates and restarts all instances.</p>
+<p><b>Health Monitor</b> registers with an internal Orchestrator binder interface. It receives, for every instance, the lifecycle state (the intended state) and the recovery state: operational, retrying, or failed after retries.</p>`,
+quiz:[
+{q:'Start fails with PERMISSION_DENIED, and retries = 5.',o:[['No retry: permanent error',1,'Retrying cannot fix an authorization problem; fix the policy.'],['Retried 5 times',0,'Permanent errors skip retries.'],['Killed, then retried',0,'That is what happens for persistent errors.']]},
+{q:'Start fails with VALUE_CORRUPTED.',o:[['Kill the instance, then retry',1,'A persistent error: the process state is not trusted.'],['Plain retry',0,'That is for transient errors.'],['No retry',0,'That is only for PERMISSION_DENIED.']]},
+{q:'Two retries used, then the vehicle mode changes. The counter:',o:[['Resets, and recovery in progress is cancelled',1,'The new mode gets a fresh budget.'],['Keeps counting',0,'It resets on a new mode or a successful operation.'],['Resets only after success',0,'A new mode resets it too.']]}
+]};
+L.c3={t:'Checkpoint: predict the Orchestrator',check:true,prob:'predict'};
+L.c3.cards=`<p>No code this time. Run the Orchestrator in your head through a mode timeline, the way you would when debugging a bundle that "randomly" stops. When the coach confirms every state, the unit is complete.</p>`;
+
+/* ---------- exercises ---------- */
+const P={
+design:{t:'Design the climate domain',lang:'Plain text',fn:`Packages:
+-
+
+Bundles (one line each: name, responsibility, VM/profile):
+-
+
+Topics (name, message, publisher -> subscribers, why a topic):
+-
+
+Channels (name, service, server <- clients, why RPC):
+-
+
+Trade-offs / open questions:
+- `,s:`<p>Design the SDV side of a climate feature. The requirements:</p><ul><li>A <b>climate controller</b> owns the HVAC actuators.</li><li>Cabin temperature sensors produce readings about 10 times a second, per zone (front, rear). The climate controller and a telemetry bundle both consume them.</li><li>The IVI climate screen sets the target temperature <b>per zone</b> (driver, passenger) and must show whether the change was accepted.</li><li>Seat heating is built by a <b>different supplier</b> than climate and has its own release cadence.</li></ul><p>List your packages, bundles, topics and channels, with names that would pass VSIDL validation, and justify each topic-versus-RPC choice.</p>`,
+c:['Names: topics/channels lowercase dash-case, bundles PascalCase','No code required; aim for 10–25 lines'],e:[],
+h:['Start with the update boundary. A package is updated as one unit and comes from one publisher. What does that say about seat heating versus climate?','Sensor readings that several consumers observe and a command that needs an accept/reject answer are different interaction types. Which is the topic, and which is the RPC?','Per-zone targeting has two valid shapes: one channel per zone (several server units or instances), or one channel with the zone in the request. Pick one and say what you gain and lose. Topic names must be globally unique, so include the zone in them, e.g. cabin-temp-front.'],
+ref:`Grade as a design review. Expected essentials: (1) at least two packages: seat heating in its own package because a package is the smallest updatable unit, comes from one publisher, and its bundles update together; (2) cabin temperature as topic(s) per zone, lowercase dash-case, globally unique (e.g. cabin-temp-front/cabin-temp-rear), published by a sensor bundle, subscribed by climate controller and telemetry; (3) set target temperature as an RPC (unary) on a channel served by the climate controller, because it needs a response; per-zone either separate channels (e.g. climate-driver, climate-passenger) or one channel with zone in the request, both acceptable if justified; (4) bundles named PascalCase; (5) bonus: notes cross-VM (IVI client to Core server) is handled by middleware/service discovery, permissions are per bundle. Verdict CORRECT if 1-4 are present and justified, even if names differ. WRONG if the set-target is modeled as a topic without response, or seat heating shares a package with climate without discussing update coupling.`},
+fixcat:{t:'Fix the tire catalog',lang:'VSIDL (textproto)',fn:`package: "com.example.tires"
+
+service_bundle {
+  name: "TireMonitor"
+  publisher {
+    message: "TirePressure"
+    topic: "FrontLeftPressure"
+    topic: "front-right"
+    capacity: 3
+    service_unit_name: "tire-pub"
+  }
+}
+
+service_bundle {
+  name: "TireAlerts"
+  subscriber {
+    message: "TirePressure"
+    topic: "rear-left"
+  }
+  server {
+    service: "TireAlertService"
+    channel: "tire-alerts"
+  }
+}
+
+service_bundle {
+  name: "Cluster"
+  client {
+    service: "TireAlertService"
+    channel: "tire-alert"
+  }
+}`,s:`<p>This file fails validation in several places. Edit it in the box until it is valid, and keep the intent: TireMonitor publishes front-left and front-right pressure, TireAlerts listens to the front-left wheel and serves alerts, and Cluster calls the alert service. Then submit it with a one-line comment (<code># …</code>) on each bug you fixed.</p>`,
+c:['Assume TirePressure and TireAlertService exist in types.proto','Keep the bundle names'],e:[],
+h:['There are 5 bugs. Two are in the publisher\'s numbers and names, one is a field that conflicts with another field, one is a subscriber/publisher mismatch, and one is a client/server mismatch.','Topic names are lowercase dash-case. Capacity must be even and ≥ 2. service_unit_name is only allowed when the publisher has exactly one topic.','Every subscriber needs a publisher with the same message and topic (E504), and a client\'s channel must exactly match a server\'s channel.'],
+ref:`Bugs (5): (1) topic "FrontLeftPressure" must be lowercase dash-case -> "front-left"; (2) capacity 3 must be even >= 2 -> 2/4/...; (3) service_unit_name only allowed with exactly one topic -> remove it (or split into two publishers each with one topic and its own unit name); (4) subscriber topic "rear-left" has no publisher (E504) -> "front-left" per the stated intent; (5) client channel "tire-alert" does not match server channel "tire-alerts". Verdict CORRECT only if all five are fixed and nothing new is broken. If some are missing say how many remain without naming them.`},
+predict:{t:'Predict the Orchestrator',lang:'Plain text',fn:`t1: climate=?, telemetry=?, diag=?
+t2: climate=?, telemetry=?, diag=?
+t3: climate=?, telemetry=?, diag=?
+t4: climate=?, telemetry=?, diag=?
+Retry question:
+`,s:`<p>One VM. Instance <code>climate</code> is in group <code>comfort</code>, <code>telemetry</code> in group <code>background</code>, and <code>diag</code> is ungrouped. The mode names are illustrative.</p>${K(`R1: power == ON                      -> start comfort, start background
+R2: power == ON && vehicle == PARKED -> destroy comfort
+R3: diag-session == ACTIVE           -> start diag
+R4: power == SHUTDOWN_PREPARE        -> create background`)}<p>Timeline (each step adds to the previous one):</p>${K(`t1: power=ON, vehicle=DRIVING   (diag-session never reported)
+t2: vehicle=PARKED
+t3: diag-session=ACTIVE         (set by a bundle on another VM)
+t4: power=SHUTDOWN_PREPARE`)}<p>Give the target state (started / created / destroyed) of every instance at each step. Then answer: at t3, diag's start fails with <code>PERMISSION_DENIED</code> and diag has <code>retries: 3</code>. What does the Orchestrator do, and what does Health Monitor see?</p>`,
+c:['States: started, created, destroyed','Apply precedence and the Undefined rule exactly'],e:[],
+h:['At t1, what is diag-session\'s value as far as R3 is concerned? And what happens to an instance with no active rule?','At t2, two rules target the comfort group. Which state wins?','At t4, R1 and R2 are false because power is no longer ON. Which rules are still active? Custom modes are global, so the diag-session set on another VM counts. For the retry question, look up which error class PERMISSION_DENIED is in.'],
+ref:`Correct answer: t1 climate=started, telemetry=started, diag=destroyed (R3 Undefined -> false; no active state -> destroyed). t2 climate=destroyed (R1 start vs R2 destroy -> destroyed wins), telemetry=started, diag=destroyed. t3 climate=destroyed, telemetry=started, diag=started (custom modes are global across VMs). t4 climate=destroyed (no active rule), telemetry=created (R4), diag=started (R3 still true). Retry: PERMISSION_DENIED is permanent -> no retry regardless of retries:3; Health Monitor sees lifecycle (intended) state started and recovery state failed. Verdict CORRECT only if all 12 states and the retry answer are right. If wrong, say which time step(s) contain errors, without giving the right values.`}
+};
+
+
+const FR={
+profiles(){const cols=[[B('core','SDV Core','headless · no JVM'),B('media','SDV Media','cluster graphics · HAR · Safety Monitor'),B('ivi','SDV IVI','infotainment · DriverUI')],[B('comms','SDV Comms','vsock / Ethernet'),B('gw','ISdvGateway','IVI VHAL bridge')],[B('someip','SOME/IP broker','ISomeIpStack'),B('ecu','External ECUs','AUTOSAR · vsomeip')]];
+ const fr=(on,note,tags={})=>({cols,hi:Object.fromEntries(cols.flat().map(x=>[x.id,on.includes(x.id)?'act':'dim'])),tags,note});
+ return [fr(['core','media','ivi'],'One SoC, several SDV VMs on a VirtIO hypervisor (or bare metal). Each VM runs one execution profile.'),
+ fr(['core'],'SDV Core: headless Android, no JVM. Core services, orchestration and comms live here. Your Rust service bundles usually run here.',{core:'Rust bundles'}),
+ fr(['media'],'SDV Media: cockpit graphics outside the IVI VM. Display Safety (HAR plus the Safety Monitor) draws speed and tell-tales early in boot.'),
+ fr(['ivi'],'SDV IVI: the AAOS you know, with infotainment and the DriverUI cluster. Java, Kotlin and CarService still live here.'),
+ fr(['core','media','ivi','comms'],'SDV Comms connects services across VMs over vsock or Ethernet. Service discovery finds endpoints, so callers never hard-code a VM.'),
+ fr(['ivi','gw','core'],'ISdvGateway bridges the IVI VHAL to SDV services, so existing IVI apps see vehicle properties backed by SDV.'),
+ fr(['core','someip','ecu'],'Outside the SoC, the SOME/IP broker (ISomeIpStack) connects SDV services to AUTOSAR ECUs. VSIDL declares the mappings.'),
+ fr(['core','media','ivi','comms','gw','someip','ecu'],'Every piece of SDV code ships as APEX packages that update independently, without reflashing the VM.')]},
+nesting(){const cols=[[B('pkg','SDV package','com.oem.climate (APEX)')],[B('ba','Bundle ClimateController','RPC server + subscriber'),B('bb','Bundle CabinSensors','publisher')],[B('i1','core-vm…ClimateController.main','process'),B('i2','core-vm…CabinSensors.main','process'),B('i3','zone-vm…CabinSensors.rear','process')]];
+ const fr=(hi,note,tags={})=>({cols,hi,tags,note});
+ return [fr({pkg:'act',ba:'dim',bb:'dim',i1:'dim',i2:'dim',i3:'dim'},'An SDV package is one APEX from one publisher: the smallest thing you can update.'),
+ fr({pkg:'',ba:'act',bb:'act',i1:'dim',i2:'dim',i3:'dim'},'Inside it: service bundles. Each is a unit of deployment and authorization; topic and channel permissions are granted per bundle.'),
+ fr({pkg:'',ba:'',bb:'',i1:'act',i2:'act',i3:'dim'},'At runtime, the Orchestrator starts instances and the Lifecycle Manager runs each one as its own Linux process.',{i1:'started',i2:'started'}),
+ fr({pkg:'',ba:'',bb:'act',i1:'',i2:'act',i3:'act'},'The same bundle can run as several instances, even on different VMs. Each gets an FQIN: vm.package.bundle.instance.',{i1:'started',i2:'started',i3:'started'}),
+ fr({pkg:'act',ba:'act',bb:'act',i1:'',i2:'',i3:''},'Update to v2: the whole APEX is replaced, so both bundles change together. Want independent releases? Use separate packages.',{pkg:'v2'}),
+ fr({pkg:'',ba:'',bb:'',i1:'ok',i2:'ok',i3:'bad'},'The zone VM can keep running v1 while the core VM runs v2. That is why protobuf compatibility rules matter.',{i1:'v2',i2:'v2',i3:'v1'})]},
+pubsub(){const cols=[[B('pub','TireMonitor','publisher'),B('cli','SeatUi','client')],[B('tp','topic front-left','TirePressure'),B('cd','channel driver-seat','SeatHeatingService'),B('cp','channel passenger-seat','SeatHeatingService')],[B('s1','ClimateController','subscriber'),B('s2','Telemetry','subscriber'),B('vd','SeatHeater driver','server'),B('vp','SeatHeater passenger','server')]];
+ const all=cols.flat().map(x=>x.id);const fr=(on,note,tags={},ok=[])=>({cols,hi:Object.fromEntries(all.map(i=>[i,ok.includes(i)?'ok':on.includes(i)?'act':'dim'])),tags,note});
+ return [fr(['pub','tp','s1','s2'],'Pub/sub: TireMonitor publishes TirePressure on topic front-left.'),
+ fr(['pub','tp'],'The publisher writes into a queue of size capacity. It does not know who listens.',{tp:'32 kPa'}),
+ fr(['tp','s1','s2'],'Every subscriber of front-left gets the message, many-to-many and decoupled.',{s1:'32 kPa',s2:'32 kPa'}),
+ fr(['cli','cd','vd','cp','vp'],'RPC: one service type, two servers, each on its own channel.'),
+ fr(['cli','cd','vd'],'SeatUi calls SetSeatHeating(HIGH) on driver-seat. The middleware finds the server, and the client never names a VM or instance.',{cli:'request'}),
+ fr(['cli','cd'],'The server answers. That response path is why commands are RPCs and not topics.',{cli:'success=true'},['vd']),
+ fr(['cli','cp','vp'],'The same client code with channel passenger-seat reaches the other instance.')]},
+pipeline(){const cols=[[B('cat','Catalog','.proto · .vsidl · Android.bp')],[B('vs','vsidlc','-c cat -o out --services --apex')],[B('gen','generated/','rust · apex · vm · services'),B('hwc','hwc/services/…/main.rs','your Rust')],[B('img','Image','PRODUCT_PACKAGES · m')],[B('run','Cuttlefish','sdv-cf create · instance')]];
+ const all=cols.flat().map(x=>x.id);const fr=(on,note,tags={})=>({cols,hi:Object.fromEntries(all.map(i=>[i,on.includes(i)?'act':'dim'])),tags,note});
+ return [fr(['cat'],'Start with the catalog: messages and services in .proto, bundles in architecture.vsidl, and an Android.bp whose filegroup lists every file.'),
+ fr(['cat','vs'],'vsidlc validates the catalog (E5xx and E6xx errors for bad references, E10B for missing filegroup entries) and generates middleware.'),
+ fr(['gen','hwc'],'Generated bindings go under generated/. Your logic goes in main.rs. Re-running writes main.rs.new instead of overwriting.',{hwc:'TODO'}),
+ fr(['img'],'Add the APEX, VSIDL config and orchestration modules to PRODUCT_PACKAGES, then run m.'),
+ fr(['run'],'Boot the device with sdv-cf. Start the bundle with sdv_service_bundle start, or let the Orchestrator do it.',{run:'started'}),
+ fr(['hwc','img','run'],'Iterating on logic only: rebuild the APEX module, push it, reboot. Orchestration config in /system/etc/orch/ needs a system rebuild or remount.')]},
+lint(){const code=`package: "com.example.tires"
+service_bundle {
+  name: "TireMonitor"
+  publisher {
+    message: "TirePressure"
+    topic: "front-left"
+    capacity: 3
+  }
+}
+service_bundle {
+  name: "Cluster"
+  subscriber {
+    message: "TirePressure"
+    topic: "front_left"
+  }
+  client {
+    service: "TireAlertService"
+    channel: "tire-alerts"
+  }
+}`.split('\n');
+ const fr=(hi,note)=>({code,hi,note});
+ return [fr({0:'ok'},'package is required at the top: OK.'),fr({2:'ok'},'Bundle name: PascalCase, not reserved: OK.'),fr({5:'ok'},'topic: lowercase dash-case: OK.'),
+ fr({6:'bad'},'capacity: 3. The queue size must be even and ≥ 2. Error.'),fr({13:'bad'},'topic "front_left": underscore, so not dash-case. It also does not match the publisher\'s "front-left", so E504.'),
+ fr({16:'act',17:'act'},'client on channel tire-alerts: valid only if some bundle declares server { channel: "tire-alerts" }. None does here, so error.'),
+ fr({6:'bad',13:'bad',17:'bad'},'Three errors. The validator checks names, numbers and cross-references across the whole catalog, not one bundle at a time.')]},
+modes(){const cols=[[B('pw','power'),B('vh','vehicle')],[B('ra','power == ON → start media'),B('rb','vehicle == PARKED → start ota'),B('rc','vehicle == DRIVING → destroy ota')],[B('m','media'),B('o','ota')]];
+ const fr=(t,hi,note)=>({cols,tags:t,hi,note});
+ return [fr({pw:'—',vh:'—',m:'destroyed',o:'destroyed'},{ra:'dim',rb:'dim',rc:'dim'},'Boot: no mode reported yet. Every condition is Undefined, so false. No active state means destroyed.'),
+ fr({pw:'ON',vh:'—',ra:'true',m:'started',o:'destroyed'},{pw:'act',ra:'ok',rb:'dim',rc:'dim',m:'act'},'VPM reports power ON. Rule A becomes true and media starts. Vehicle mode is still Undefined.'),
+ fr({pw:'ON',vh:'DRIVING',ra:'true',rc:'true',m:'started',o:'destroyed'},{vh:'act',ra:'ok',rb:'dim',rc:'ok',o:'act'},'Vehicle DRIVING. Rule C says destroy ota, which it already is, so no transition.'),
+ fr({pw:'ON',vh:'PARKED',ra:'true',rb:'true',m:'started',o:'started'},{vh:'act',ra:'ok',rb:'ok',rc:'dim',o:'act'},'PARKED. Rule B is true and C false, so ota starts. Every mode update re-evaluates every rule.'),
+ fr({pw:'OFF',vh:'PARKED',rb:'true',m:'destroyed',o:'started'},{pw:'act',ra:'dim',rb:'ok',rc:'dim',m:'act'},'Power OFF. Rule A is false and nothing else targets media, so media is destroyed. Instances never keep their state by default.')]},
+prec(){const cols=[[B('r1','R1: start group comfort'),B('r2','R2: destroy seat'),B('r3','R3: create seat')],[B('g','group comfort','seat · climate')],[B('seat','seat'),B('cl','climate')]];
+ const fr=(hi,tags,note)=>({cols,hi,tags,note});
+ return [fr({r1:'ok',r2:'dim',r3:'dim',g:'act'},{seat:'started',cl:'started'},'R1 is active: the whole comfort group (seat and climate) targets started.'),
+ fr({r1:'ok',r2:'dim',r3:'ok',seat:'act'},{seat:'started',cl:'started'},'R3 also becomes active: seat targets created too. started beats created, so seat stays started.'),
+ fr({r1:'ok',r2:'ok',r3:'ok',seat:'bad'},{seat:'destroyed',cl:'started'},'R2 becomes active: destroyed beats everything. seat is destroyed even though its group is started.'),
+ fr({r1:'dim',r2:'dim',r3:'ok',seat:'act',cl:'bad'},{seat:'created',cl:'destroyed'},'Only R3 is left: seat drops to created. Nothing targets climate, so it is destroyed.')]},
+recovery(){const cols=[[B('o','Orchestrator','target: started')],[B('lm','Lifecycle Manager')],[B('i','instance'),B('hm','Health Monitor')]];
+ const fr=(hi,tags,note)=>({cols,hi,tags,note});
+ return [fr({o:'act',lm:'act'},{i:'retries 0/3'},'Target started; LM tries to start the process.'),
+ fr({lm:'bad',i:'act'},{lm:'OPERATION_FAILED',i:'retry 1/3',hm:'retrying'},'OPERATION_FAILED is transient: plain retry. HM sees the recovery state as retrying.'),
+ fr({lm:'bad',i:'bad'},{lm:'INVALID_ARGUMENT',i:'kill · retry 2/3',hm:'retrying'},'INVALID_ARGUMENT is persistent: kill the instance first, then retry.'),
+ fr({lm:'ok',i:'ok'},{i:'started · counter 0',hm:'operational'},'Success. The counter resets, so the next failure starts a fresh budget.'),
+ fr({o:'act',lm:'bad',i:'bad'},{lm:'PERMISSION_DENIED',i:'failed',hm:'failed'},'Later, after a new mode: PERMISSION_DENIED is permanent, so no retry. HM sees failed. Fix the authorization policy, not the code.')]}
+};
+
+const COACH=`You are a terse, honest coach for AAOS SDV (Android Automotive OS for Software Defined Vehicles, open source in AOSP, Android 17 baseline). The student is a senior Android/AOSP automotive engineer (AAOS since 2019) who just started on SDV; skip basics of Android, AOSP and Binder. Your own knowledge of AAOS SDV may be missing or outdated: treat the REFERENCE block as the source of truth, and if an answer needs facts that are not in it, say so plainly and point to source.android.com/docs/automotive/sdv or the AOSP source instead of guessing. Rules: never give the full answer or corrected code, and never more than one line of code, unless the student's latest message contains the exact phrase SHOW SOLUTION. When the student is wrong, say so plainly and give the smallest hint that unblocks them. Under 130 words, plain text, simple "- " bullets, no headings, no praise padding.`;
+const REVIEW=`Review the submission below. Begin your reply with exactly one line: "VERDICT: CORRECT", "VERDICT: WRONG" or "VERDICT: INCOMPLETE". Judge strictly against the REFERENCE and the grading notes. Then at most 4 short bullets. Never reveal the expected answer.`;
+const HOWTO=`<details><summary>How this works</summary><p>Each lesson has a concept section, a step-by-step diagram, a quiz, and at the end of each unit a checkpoint exercise. Every checkpoint lets you test out of its unit. Hints cost 10 XP from the exercise reward.</p><p>The coach gives a verdict and hints, never the answer, unless you type SHOW SOLUTION. <b>It only knows what's in the lesson and the exercise reference.</b> AAOS SDV is new and changes every quarter, so for anything beyond that, the AOSP source on your machine and the official docs win.</p><p class="src">Facts come from <a href="${DOCS}">source.android.com/docs/automotive/sdv</a> (checked December 2026, 26Q2/26Q4). Where Android 17 and 17 QPR2 differ, the lessons say so.</p></details>`;
+return {UNITS,L,P,FR,COACH,REVIEW,HOWTO};
+})();

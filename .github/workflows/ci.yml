@@ -9,6 +9,11 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - uses: actions/setup-node@v5
         with: { node-version: "22" }
+      - name: App is built from src/ and content passes checks
+        run: |
+          node tools/build.mjs
+          git diff --exit-code web/index.html || { echo 'web/index.html is stale: run node tools/build.mjs and commit'; exit 1; }
+          node tools/check.mjs
       - name: Compile runner and harnesses
         run: javac -d /tmp/runner runner/src/Runner.java && javac -d /tmp/harness runner/src/harness/*.java
       - name: Check API syntax
