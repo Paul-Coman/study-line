@@ -5,7 +5,7 @@ const UNITS=[
 {n:3,t:'Linked lists',k:'Runner technique, reversal, cycle detection, merging, LRU cache',ls:['llbasics','reverse','runner','merge','lru','check3']},
 {n:4,t:'Stacks & queues',k:'Monotonic stack, min-stack, queue via stacks, bracket problems',ls:['stackq','brackets','minstack','queue2','monostack','check4']},
 {n:5,t:'Sorting & binary search',k:'Merge and quick sort, binary search on the answer, rotated arrays',ls:['sorting','quickselect','bsearch','rotated','answer','check5']},
-{n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, serialization',ls:[]},
+{n:6,t:'Trees & BST',k:'Traversals, recursion on trees, BST validation, LCA, path problems',ls:['treebasics','treebfs','bst','lca','treedp','check6']},
 {n:7,t:'Heaps & intervals',k:'Top-k, k-way merge, two-heap median, merging intervals, meeting rooms',ls:[]},
 {n:8,t:'Graphs',k:'BFS, DFS, grids, topological sort, union-find, Dijkstra',ls:[]},
 {n:9,t:'Recursion & backtracking',k:'Subsets, permutations, combinations, pruning',ls:[]},
@@ -415,6 +415,90 @@ L.check5={t:'Checkpoint: test out of Unit 5',check:true,prob:'splitarray',cards:
 <p>Binary search on the answer plus a greedy check, with numbers too big for Int. Solve it with all tests passing and the unit is complete.</p>
 <p>First ask: what's the smallest and largest possible answer, and how would you check whether a given candidate works?</p>`};
 
+L.treebasics={t:'Trees and recursion',viz:'traverse',cards:`
+<p>A binary tree node has a value and up to two children. Interviews use this class (provided in the problems):</p>
+${K(`class TreeNode(var v: Int, var left: TreeNode? = null, var right: TreeNode? = null)`)}
+<p><b>Almost every tree solution is "solve it for the children, combine at the node".</b> Write the function for one node assuming it already works for the subtrees, and handle <code>null</code> as the base case:</p>
+${K(`fun height(t: TreeNode?): Int = if (t == null) 0 else 1 + maxOf(height(t.left), height(t.right))`)}
+<p><b>Depth-first orders</b>, named by when you visit the node: <b>pre-order</b> (node, left, right: copying a tree), <b>in-order</b> (left, node, right: on a BST this is sorted order), <b>post-order</b> (left, right, node: when the node needs its children's answers, like height or deleting).</p>
+<p><b>Costs:</b> visiting every node is O(n) time. Recursion uses O(h) stack, where h is the height: O(log n) for balanced trees but O(n) for a degenerate "linked list" tree. For very deep trees an explicit stack avoids StackOverflowError. Say this out loud.</p>`,
+quiz:[
+{q:'In-order traversal of a binary search tree gives:',o:[['The values in sorted order',1,'Left subtree < node < right subtree, visited in that order.'],['The values level by level',0,'That\'s BFS.'],['Reverse sorted order',0,'Only if you visit right before left.']]},
+{q:'Space used by recursive DFS on a tree of height h:',o:[['O(h) for the call stack',1,'Balanced: O(log n). Degenerate chain: O(n).'],['O(1)',0,'Each pending call takes a stack frame.'],['O(n) always',0,'Only for very unbalanced trees.']]},
+{q:'Computing the height needs the children\'s heights first. Which order?',o:[['Post-order',1,'Children first, then the node combines.'],['Pre-order',0,'The node is visited before its children are done.'],['In-order',0,'Still visits the node before the right child.']]}
+]};
+
+L.treebfs={t:'Breadth-first: level by level',viz:'levels',prob:'levelorder',cards:`
+<p>Some questions are about <b>levels</b>: print level by level, the rightmost node of each level, the minimum depth, zigzag order. Use <b>BFS with a queue</b>.</p>
+${K(`val q = ArrayDeque<TreeNode>(); q.addLast(root)
+while (q.isNotEmpty()) {
+    repeat(q.size) {               // exactly the nodes of the current level
+        val t = q.removeFirst()
+        // … use t …
+        t.left?.let { q.addLast(it) }; t.right?.let { q.addLast(it) }
+    }
+}`)}
+<p><b>The trick:</b> read <code>q.size</code> at the start of each round. Those are exactly the nodes of this level; their children, added during the round, belong to the next one.</p>
+<p><b>BFS vs DFS:</b> both O(n) time. BFS uses O(width) memory (up to n/2 on the last level of a full tree), DFS uses O(height). For "minimum depth" BFS can stop at the first leaf it meets; DFS must explore everything.</p>`,
+quiz:[
+{q:'Why read q.size before the inner loop?',o:[['It\'s the number of nodes in the current level; children added during the loop belong to the next level',1,'That separates levels.'],['For speed',0,'It\'s about correctness.'],['Because size changes to 0',0,'It grows as children are added.']]},
+{q:'Minimum depth of a tree (root to nearest leaf). Which is naturally faster?',o:[['BFS: stop at the first leaf found',1,'DFS has to look at every path.'],['DFS: it uses less memory',0,'Less memory, but it can\'t stop early.'],['They always do the same work',0,'BFS can stop early.']]},
+{q:'Memory of BFS on a complete tree of n nodes:',o:[['O(n): the last level holds about n/2 nodes',1,'The queue holds a whole level.'],['O(log n)',0,'That\'s DFS on a balanced tree.'],['O(1)',0,'The queue grows.']]}
+]};
+
+L.bst={t:'Binary search trees',viz:'bstcheck',prob:'validbst',cards:`
+<p>A BST keeps <b>every</b> value in the left subtree smaller than the node and every value in the right subtree larger. Search, insert and delete walk one path: <b>O(h)</b>. That's O(log n) only if the tree stays balanced (red-black trees, AVL). Kotlin's <code>TreeMap</code>/<code>TreeSet</code> are red-black trees: sorted maps with <code>floorKey</code>, <code>ceilingKey</code> and range views.</p>
+<p><b>The classic validation bug:</b> checking only <code>left.v &lt; node.v &lt; right.v</code> at each node. That misses a grandchild that's on the wrong side of an ancestor:</p>
+${K(`    5
+   / \\
+  4   6
+     / \\
+    3   7      ← 3 is in 5's right subtree, but 3 < 5`)}
+<p><b>Fix:</b> pass down the allowed range. Going left, the node's value becomes the new upper bound; going right, the new lower bound. Use Long bounds (or nullable ones) so values equal to Int.MIN_VALUE/MAX_VALUE work.</p>
+<p><b>Alternative:</b> an in-order traversal must be strictly increasing. Compare each value with the previous one.</p>`,
+quiz:[
+{q:'Why isn\'t "left child < node < right child" at every node enough?',o:[['A deeper node can violate an ancestor\'s bound',1,'Like 3 in the right subtree of 5.'],['It is enough',0,'The classic counterexample says otherwise.'],['Because of duplicates only',0,'The bug exists without duplicates.']]},
+{q:'Search in a BST built by inserting 1, 2, 3, …, n in order:',o:[['O(n): the tree is a chain',1,'Unbalanced BSTs degrade; balanced ones (TreeMap) don\'t.'],['O(log n)',0,'Only if balanced.'],['O(1)',0,'You still walk a path from the root.']]},
+{q:'Why Long bounds in validation?',o:[['So a node with value Int.MIN_VALUE or Int.MAX_VALUE isn\'t rejected by a sentinel',1,'Int sentinels collide with real values.'],['Because sums overflow',0,'Nothing is summed.'],['It\'s faster',0,'Same speed.']]}
+]};
+
+L.lca={t:'Lowest common ancestor',viz:'lcaviz',prob:'lca',cards:`
+<p>The LCA of p and q is the deepest node that has both in its subtree (a node counts as its own descendant). It's a favourite because the recursive answer is short and the reasoning is subtle.</p>
+${K(`fun go(t: TreeNode?): TreeNode? {
+    if (t == null || t.v == p || t.v == q) return t
+    val l = go(t.left); val r = go(t.right)
+    return if (l != null && r != null) t else l ?: r
+}`)}
+<p><b>Read the return value as "what I found below me":</b> null (neither), p or q (one of them), or the answer itself. If both sides report something, this node is where the paths split: it's the LCA. If only one side does, pass it up.</p>
+<p><b>Edge case handled for free:</b> if p is an ancestor of q, the search returns p as soon as it meets it, without looking below. That's correct, because p is then the LCA.</p>
+<p><b>On a BST</b> it's simpler: walk from the root; if both values are smaller go left, both larger go right, otherwise you're at the LCA. O(h), no recursion needed.</p>`,
+quiz:[
+{q:'Both recursive calls return non-null at node t. This means:',o:[['p and q are in different subtrees, so t is the LCA',1,'Their paths split here.'],['p == q',0,'They\'d be found in the same place.'],['The tree is invalid',0,'It\'s the expected case.']]},
+{q:'p is an ancestor of q. The function returns:',o:[['p',1,'It returns p on meeting it; p is the LCA.'],['q',0,'It never reaches q below p.'],['The root',0,'Only if p is the root.']]},
+{q:'LCA on a BST in O(h) without recursion:',o:[['Walk down: both smaller go left, both larger go right, else stop',1,'The split point is the LCA.'],['In-order traversal',0,'Visits every node: O(n).'],['BFS',0,'O(n), and the BST order already tells you which way to go.']]}
+]};
+
+L.treedp={t:'Returning more than one thing',viz:'diameter',cards:`
+<p>Harder tree problems need two different values per node: one to <b>return to the parent</b>, and one to <b>update a global answer</b>. Diameter, maximum path sum, longest univalue path, "is it balanced" all follow this shape.</p>
+<p><b>Diameter</b> (longest path between any two nodes): a path can bend at one node, using its left and right depth. But a parent can only extend a path that goes <i>down one side</i>. So:</p>
+${K(`var best = 0
+fun depth(t: TreeNode?): Int {
+    if (t == null) return 0
+    val l = depth(t.left); val r = depth(t.right)
+    best = maxOf(best, l + r)        // path bending here
+    return 1 + maxOf(l, r)           // what the parent can extend
+}`)}
+<p><b>Say the two quantities out loud</b> in an interview: "the function returns the best downward path; the answer is the best path through any node". Mixing them up is the classic bug.</p>
+<p><b>With negative values</b> (maximum path sum), a child's contribution is <code>max(0, child)</code>: you can always choose not to extend into a negative branch. But the answer must contain at least one node, so start <code>best</code> at the minimum, not 0.</p>`,
+quiz:[
+{q:'In the diameter function, why return 1 + max(l, r) and not l + r + 1?',o:[['The parent can only extend a path going down one side',1,'A path can\'t fork at the child and continue up.'],['To save memory',0,'Correctness, not memory.'],['l + r + 1 would overflow',0,'Depths are small; overflow isn\'t the issue.']]},
+{q:'Maximum path sum, all values negative. Starting best at 0 would return:',o:[['0, which is wrong: a path needs at least one node',1,'Start at Long.MIN_VALUE.'],['The largest value',0,'Only if best starts at the minimum.'],['The sum of all nodes',0,'A path isn\'t the whole tree.']]},
+{q:'Why max(0, child) when combining in maximum path sum?',o:[['Extending into a negative branch only makes the path worse; you may stop',1,'Taking 0 means "don\'t go there".'],['To avoid overflow',0,'Not the reason.'],['Because children are never negative',0,'They can be.']]}
+]};
+
+L.check6={t:'Checkpoint: test out of Unit 6',check:true,prob:'maxpathsum',cards:`
+<p>The "two quantities per node" pattern, with negative values and sums beyond Int. Solve it with all tests passing and the unit is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -567,11 +651,74 @@ splitarray:{t:'Split array: minimize the largest sum',fn:`fun splitArray(a: IntA
 }`,s:`<p>Split a into exactly k non-empty contiguous parts. Return the smallest possible value of the largest part's sum.</p>`,
 c:['1 ≤ k ≤ n ≤ 10⁵','0 ≤ a[i] ≤ 10⁶ (sums exceed Int)','Target: O(n log(sum))'],
 e:[['a = [7,2,5,10,8], k = 2','18','[7,2,5] and [10,8]'],['a = [1,2,3,4,5], k = 2','9','[1,2,3] and [4,5]']],
-h:['The answer is between max(a) and sum(a). If a cap S works, does S + 1 work?','For a candidate cap, greedily fill parts left to right, starting a new part when the next element would exceed the cap. Count the parts.','If the greedy count ≤ k, the cap is feasible (you can always split further). Binary-search the smallest feasible cap. Long everywhere.']}
+h:['The answer is between max(a) and sum(a). If a cap S works, does S + 1 work?','For a candidate cap, greedily fill parts left to right, starting a new part when the next element would exceed the cap. Count the parts.','If the greedy count ≤ k, the cap is feasible (you can always split further). Binary-search the smallest feasible cap. Long everywhere.']},
+levelorder:{t:'Level-order traversal',fn:`// class TreeNode(var v: Int, var left: TreeNode? = null, var right: TreeNode? = null) is provided
+fun levelOrder(root: TreeNode?): List<List<Int>> {
+    TODO()
+}`,s:`<p>Return the values level by level, from left to right within each level.</p>`,
+c:['0 ≤ n ≤ 10⁵','Target: O(n)'],
+e:[['[3,9,20,·,·,15,7]','[[3], [9, 20], [15, 7]]','· = no node'],['[1]','[[1]]','']],
+h:['Which structure processes nodes in the order they were discovered?','A queue. How do you know where one level ends and the next begins?','At the start of each round, the queue size is the number of nodes in the current level.']},
+validbst:{t:'Validate a BST',fn:`// class TreeNode(var v: Int, var left: TreeNode? = null, var right: TreeNode? = null) is provided
+fun isValidBST(root: TreeNode?): Boolean {
+    TODO()
+}`,s:`<p>Return true if the tree is a binary search tree: every value in a node's left subtree is strictly smaller than the node, and every value in its right subtree strictly larger.</p>`,
+c:['0 ≤ n ≤ 10⁵','Values span the full Int range','Target: O(n)'],
+e:[['[2,1,3]','true',''],['[5,1,4,·,·,3,6]','false','4 is in 5\'s right subtree but smaller']],
+h:['Checking each node only against its children misses something. What?','Each node has an allowed range inherited from its ancestors.','Recurse with (lo, hi): left gets (lo, v), right gets (v, hi). Use Long bounds so Int extremes work.']},
+lca:{t:'Lowest common ancestor',fn:`// class TreeNode(var v: Int, var left: TreeNode? = null, var right: TreeNode? = null) is provided
+fun lowestCommonAncestor(root: TreeNode?, p: Int, q: Int): Int {
+    TODO()
+}`,s:`<p>Values are distinct, and p and q both exist in the tree. Return the value of their lowest common ancestor (a node is a descendant of itself).</p>`,
+c:['2 ≤ n ≤ 10⁵','Not a BST: any binary tree','Target: O(n)'],
+e:[['[3,5,1,6,2,0,8,·,·,7,4], p=5, q=1','3',''],['same tree, p=5, q=4','5','5 is an ancestor of 4']],
+h:['What should a call on a subtree tell its parent?','Return p or q if found, null if neither is below, or the answer if both are.','If both the left and right calls return something, the current node is the LCA. If you meet p or q, return it immediately.']},
+maxpathsum:{t:'Maximum path sum',fn:`// class TreeNode(var v: Int, var left: TreeNode? = null, var right: TreeNode? = null) is provided
+fun maxPathSum(root: TreeNode?): Long {
+    TODO()
+}`,s:`<p>A path is any sequence of nodes connected by edges, each used at most once; it doesn't have to pass through the root and contains at least one node. Return the maximum sum of node values over all paths.</p>`,
+c:['1 ≤ n ≤ 10⁵','−10⁴ ≤ v ≤ 10⁵ (sums exceed Int)','Target: O(n)'],
+e:[['[1,2,3]','6','2 → 1 → 3'],['[-10,9,20,·,·,15,7]','42','15 → 20 → 7']],
+h:['A best path bends at some node. What does it use from that node\'s left and right?','Write a function returning the best downward path from a node, and update a global answer with the best path bending there.','Ignore negative branches: max(0, child). Start the answer at Long.MIN_VALUE, since a path needs at least one node.']}
 };
 
 
 const FR={
+traverse(){const T={v:1,l:{v:2,l:{v:4},r:{v:5}},r:{v:3,r:{v:6}}};const order={pre:[],in:[],post:[]};(function go(t){if(!t)return;order.pre.push(t.v);go(t.l);order.in.push(t.v);go(t.r);order.post.push(t.v)})(T);
+ const lvl=[1,2,3,4,5,null,6];const F=[];const row=(seq,k,lab)=>[{label:'tree',cells:lvl.map(x=>x??'·')},{label:lab,cells:seq.slice(0,k).concat(k<seq.length?[null]:[]),hi:{[k-1]:'act'}}];
+ F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·')}],note:'The tree in level order (· = no child): 1 has children 2 and 3; 2 has 4 and 5; 3 has a right child 6.',stat:''});
+ for(const [k,lab,d] of [['pre','pre-order','node, left, right: the root comes first']]) for(let i=1;i<=6;i++)F.push({rows:row(order[k],i,lab),note:`${lab}: ${d}. Visit ${order[k][i-1]}.`,stat:order[k].slice(0,i).join(' ')});
+ F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·')},{label:'in-order',cells:order.in,hi:{}}],note:'in-order (left, node, right): '+order.in.join(' ')+'. On a BST this would be sorted.',stat:''});
+ F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·')},{label:'post-order',cells:order.post,hi:{5:'ok'}}],note:'post-order (left, right, node): '+order.post.join(' ')+'. The root comes last: every node sees its children\'s results first.',stat:''});return F},
+levels(o={}){const lvl=(o.a||[3,9,20,null,null,15,7]).map(x=>x===-1?null:x);const F=[];
+ const kids=[];let qi=[0];let pos=1;const idx={0:0};const nodes=[{i:0}];
+ // build parent->children index in level order
+ const ch={};{let q=[0],i=1;while(q.length&&i<lvl.length){const c=q.shift();if(lvl[c]==null){continue}const L=i<lvl.length&&lvl[i]!=null?i:null;i++;const R=i<lvl.length&&lvl[i]!=null?i:null;i++;ch[c]=[L,R];if(L!=null)q.push(L);if(R!=null)q.push(R)}}
+ if(!lvl.length||lvl[0]==null){F.push({rows:[{label:'tree',cells:[null]}],note:'Empty tree: return [].',stat:''});return F}
+ let q=[0],levelsOut=[];F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·')},{label:'queue',cells:q.map(i=>lvl[i])}],note:'Start with the root in the queue.',stat:'levels: []'});
+ while(q.length){const n=q.length,cur=[];F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·'),hi:Object.fromEntries(q.map(i=>[i,'act']))},{label:'queue',cells:q.map(i=>lvl[i])}],note:`q.size = ${n}: exactly these ${n} node(s) form the next level.`,stat:`levels: ${JSON.stringify(levelsOut)}`});
+  for(let k=0;k<n;k++){const i=q.shift();cur.push(lvl[i]);const [L,R]=ch[i]||[null,null];if(L!=null)q.push(L);if(R!=null)q.push(R)}
+  levelsOut.push(cur);F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·')},{label:'queue',cells:q.length?q.map(i=>lvl[i]):[null]}],note:`Level done: [${cur.join(', ')}]. Their children are now queued for the next round.`,stat:`levels: ${JSON.stringify(levelsOut)}`})}
+ F.push({rows:[{label:'tree',cells:lvl.map(x=>x??'·'),hi:Object.fromEntries(lvl.map((x,i)=>[i,x==null?'':'ok']))}],note:`Queue empty. Answer: ${JSON.stringify(levelsOut)}. Each node entered and left the queue once: O(n).`,stat:'done'});return F},
+bstcheck(){const lvl=[5,4,6,null,null,3,7];const F=[];const row=(hi,ptr)=>({label:'tree',cells:lvl.map(x=>x??'·'),hi,ptr});
+ F.push({rows:[row({})],note:'Is this a BST? 5 has children 4 and 6; 6 has children 3 and 7.',stat:''});
+ F.push({rows:[row({0:'ok',1:'ok',2:'ok'})],note:'Naive check at 5: 4 < 5 < 6. Fine.',stat:'naive: ok'});
+ F.push({rows:[row({2:'ok',5:'ok',6:'ok'})],note:'Naive check at 6: 3 < 6 < 7. Fine. The naive check says "valid".',stat:'naive: ok'});
+ F.push({rows:[row({0:'act'},{0:'(−∞,∞)'})],note:'With ranges: the root may be anything.',stat:''});
+ F.push({rows:[row({2:'act'},{2:'(5,∞)'})],note:'Going right from 5: everything there must be > 5. 6 is fine.',stat:''});
+ F.push({rows:[row({5:'copy'},{5:'(5,6)'})],note:'Going left from 6 keeps the lower bound 5: allowed range (5, 6). 3 is not > 5: invalid!',stat:'answer: false'});return F},
+lcaviz(){const lvl=[3,5,1,6,2,0,8,null,null,7,4];const F=[];const row=(hi,ptr={})=>({label:'tree',cells:lvl.map(x=>x??'·'),hi,ptr});
+ F.push({rows:[row({1:'win',10:'win'})],note:'Find the LCA of 5 and 4. Each call returns what it found below: null, p or q, or the answer.',stat:''});
+ F.push({rows:[row({1:'ok'},{1:'returns 5'})],note:'The left call reaches 5, which is p: it returns 5 right away, without looking below.',stat:''});
+ F.push({rows:[row({2:'dim',5:'dim',6:'dim'},{2:'null'})],note:'The right subtree (1, 0, 8) contains neither: it returns null.',stat:''});
+ F.push({rows:[row({0:'act',1:'ok'},{0:'5'})],note:'At the root: only the left side found something, so pass 5 up. The answer is 5: it\'s an ancestor of 4.',stat:'answer: 5'});
+ F.push({rows:[row({0:'ok',1:'win',2:'win'})],note:'For p = 5, q = 1: both sides return something at the root, so the root (3) is where the paths split: the LCA.',stat:'answer: 3'});return F},
+diameter(){const lvl=[1,2,3,4,5];const F=[];const row=(hi,ptr={})=>({label:'tree',cells:lvl,hi,ptr});
+ F.push({rows:[row({})],note:'Diameter: the longest path between any two nodes, counted in edges. 1 has children 2 and 3; 2 has children 4 and 5.',stat:'best 0'});
+ F.push({rows:[row({3:'act',4:'act'},{3:'depth 1',4:'depth 1'})],note:'Leaves 4 and 5 return depth 1 to their parent.',stat:'best 0'});
+ F.push({rows:[row({1:'act'},{1:'1+1=2'})],note:'At 2: a path bending here uses both sides: 1 + 1 = 2 edges (4–2–5). best = 2. It returns 1 + max(1, 1) = 2 upward.',stat:'best 2'});
+ F.push({rows:[row({2:'act'},{2:'depth 1'})],note:'Leaf 3 returns depth 1.',stat:'best 2'});
+ F.push({rows:[row({0:'ok',1:'ok',3:'ok',2:'ok'},{0:'2+1=3'})],note:'At 1: bending here gives 2 + 1 = 3 edges (4–2–1–3). best = 3. The returned value and the global answer are different things.',stat:'best 3'});return F},
 mergesort(o={}){const a0=(o.a||[38,27,43,3,9,82,10]).slice(0,10),F=[];let a=a0.slice();
  const levels=[];(function split(lo,hi,d){if(hi-lo<=1)return;const m=(lo+hi)>>1;split(lo,m,d+1);split(m,hi,d+1);levels.push([lo,m,hi])})(0,a.length,0);
  F.push({rows:[{label:'a',cells:a.slice()}],note:'Merge sort: split down to single elements (already sorted), then merge neighbours back up.',stat:'O(n log n), stable'});
@@ -769,6 +916,7 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+levels:{f:[['a','Tree in level order (−1 = no node)','3, 9, 20, -1, -1, 15, 7']],rand:()=>{const n=5+Math.floor(Math.random()*6);const a=[1+Math.floor(Math.random()*20)];for(let i=1;i<n;i++)a.push(Math.random()<.25?-1:1+Math.floor(Math.random()*20));return {a}}},
 mergesort:{f:[['a','Array (up to 10)','38, 27, 43, 3, 9, 82, 10']],rand:()=>({a:range(5+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*90))})},
 partition:{f:[['a','Array','3, 2, 1, 5, 6, 4'],['k','k (1 = largest)','2']],rand:()=>{const n=5+Math.floor(Math.random()*4);return {a:range(n,()=>Math.floor(Math.random()*20)),k:1+Math.floor(Math.random()*n)}}},
 bsearch:{f:[['a','Array (sorted for you)','1, 3, 3, 3, 5, 8, 9'],['x','Search for','3']],rand:()=>({a:range(6+Math.floor(Math.random()*4),()=>Math.floor(Math.random()*12)),x:Math.floor(Math.random()*12)})},

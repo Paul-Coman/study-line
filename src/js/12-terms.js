@@ -105,7 +105,12 @@ sorting:[['Stable sort','Equal elements keep their original relative order.'],['
 quickselect:[['Pivot','The element a partition step arranges everything else around.'],['3-way partition','Splitting into < pivot, = pivot and > pivot in one pass; handles many duplicates.']],
 bsearch:[['Lower bound','The first index whose value is ≥ x.'],['Half-open interval','[lo, hi): lo included, hi excluded.'],['Invariant','A statement that stays true every iteration; here, "the answer is in [lo, hi]".']],
 rotated:[['Rotation point','The index where the original start of the sorted array now sits; also the minimum.']],
-answer:[['Monotonic predicate','A yes/no test that flips only once as the input grows: no, no, …, yes, yes.'],['Feasibility check','A fast test of whether a candidate answer works, often greedy and O(n).']]
+answer:[['Monotonic predicate','A yes/no test that flips only once as the input grows: no, no, …, yes, yes.'],['Feasibility check','A fast test of whether a candidate answer works, often greedy and O(n).']],
+treebasics:[['Height','The number of nodes (or edges) on the longest root-to-leaf path.'],['Pre/in/post-order','Depth-first orders that visit the node before, between, or after its children.'],['Degenerate tree','A tree where every node has one child: effectively a linked list, height n.']],
+treebfs:[['BFS','Breadth-first search: process nodes level by level with a queue.'],['Width','The largest number of nodes on one level; BFS memory is proportional to it.']],
+bst:[['BST property','Everything in the left subtree is smaller, everything in the right subtree larger.'],['Balanced tree','A tree whose height stays O(log n), like a red-black tree (TreeMap).']],
+lca:[['Lowest common ancestor','The deepest node that has both target nodes in its subtree.']],
+treedp:[['Diameter','The longest path between any two nodes of a tree.'],['Global vs returned value','The answer you track for the whole tree versus the partial result you hand to the parent.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],
