@@ -79,6 +79,17 @@ public abstract class HarnessBase {
     static Object copyArg(Object o) { return (o instanceof int[] a) ? a.clone() : (o instanceof Object[] b) ? b.clone() : o; }
     /** Override to compare answers whose order doesn't matter. Applied to both expected and actual. */
     protected Object normalize(Object o) { return o; }
+    /** Turn stored test args into what the student's function receives (e.g. int[] -> linked list). */
+    protected Object[] prepare(Object[] args) throws Exception { return args; }
+    /** Turn the student's return value into something comparable; callArgs are the prepared args after the call. */
+    protected Object post(Object result, Object[] callArgs) throws Exception { return result; }
+    protected interface Call { Object call(Object[] a) throws Exception; }
+    /** How to call the student's code. Default: a top-level function in Solution.kt. */
+    protected Call target() throws ReflectiveOperationException {
+        Class<?> c = Class.forName("SolutionKt");
+        Method m = c.getMethod(fn(), params());
+        return a -> m.invoke(null, a);
+    }
 
     /* ---------- run ---------- */
     public void run(String mode) {
@@ -88,15 +99,16 @@ public abstract class HarnessBase {
             for (int i = 0; i < c.length; i++) c[i] = copyArg(t.args[i]);
             t.expected = reference(c);
         }
-        Method m;
+        Call m;
         try {
-            Class<?> c = Class.forName("SolutionKt");
-            m = c.getMethod(fn(), params());
+            m = target();
         } catch (ClassNotFoundException e) {
             finish("{\"status\":\"signature_error\",\"message\":" + json("No top-level functions found. Keep the starter signature at the top level of the file (not inside a class or object) and don't add a package line.") + "}");
             return;
         } catch (NoSuchMethodException e) {
             finish("{\"status\":\"signature_error\",\"message\":" + json("Couldn't find the expected function. Keep this exact signature: " + signature()) + "}");
+            return;        } catch (ReflectiveOperationException e) {
+            finish("{\"status\":\"signature_error\",\"message\":" + json("Couldn't set up the expected code. Keep this exact signature: " + signature()) + "}");
             return;
         }
         boolean all = "submit".equals(mode);
@@ -108,11 +120,13 @@ public abstract class HarnessBase {
             if (!all && !t.visible) continue;
             total++;
             if (stopped) { out.append(out.length() > 0 ? "," : "").append("{\"name\":").append(json(t.name)).append(",\"visible\":").append(t.visible).append(",\"status\":\"skipped\"}"); continue; }
-            Object[] args = new Object[t.args.length];
-            for (int i = 0; i < args.length; i++) args[i] = copyArg(t.args[i]);
+            Object[] raw = new Object[t.args.length];
+            for (int i = 0; i < raw.length; i++) raw[i] = copyArg(t.args[i]);
+            Object[] args;
+            try { args = prepare(raw); } catch (Exception e) { throw new RuntimeException(e); }
             long t0 = System.nanoTime();
             String status; String got = null; String err = null;
-            Future<Object> f = ex.submit(() -> m.invoke(null, args));
+            Future<Object> f = ex.submit(() -> post(m.call(args), args));
             try {
                 Object r = f.get(timeLimitMs, TimeUnit.MILLISECONDS);
                 got = show(r);
@@ -123,6 +137,7 @@ public abstract class HarnessBase {
             } catch (ExecutionException e) {
                 Throwable c = e.getCause();
                 if (c instanceof InvocationTargetException ite && ite.getCause() != null) c = ite.getCause();
+                if (c instanceof NoSuchMethodException || c instanceof ClassNotFoundException) c = new RuntimeException("Couldn't find the expected code. Keep this exact signature: " + signature());
                 status = "error";
                 if (c instanceof StackOverflowError) err = "StackOverflowError: recursion too deep.";
                 else if (c instanceof OutOfMemoryError) { err = "OutOfMemoryError: used too much memory."; stopped = true; }

@@ -19,6 +19,7 @@ public class Runner {
     static final String KOTLINC = env("KOTLINC", "/opt/kotlinc/bin/kotlinc");
     static final String STDLIB = env("KOTLIN_STDLIB", "/opt/kotlinc/lib/kotlin-stdlib.jar");
     static final String HARNESS = env("HARNESS_DIR", "/opt/harness");
+    static final String SUPPORT = env("SUPPORT_DIR", "/opt/support");
     static final String JAVA = env("JAVA_BIN", "java");
     static final int COMPILE_TIMEOUT_S = Integer.parseInt(env("COMPILE_TIMEOUT_S", "90"));
     static final int RUN_TIMEOUT_S = Integer.parseInt(env("RUN_TIMEOUT_S", "40"));
@@ -58,10 +59,14 @@ public class Runner {
         try {
             Path src = dir.resolve("Solution.kt"), out = dir.resolve("out");
             Files.writeString(src, code);
+            Path support = Path.of(SUPPORT, problem + ".kt"), sup = dir.resolve("Support.kt");
+            boolean hasSupport = Files.exists(support);
+            if (hasSupport) Files.copy(support, sup);
             Files.createDirectories(out);
             long t0 = System.currentTimeMillis();
-            Proc c = exec(dir, COMPILE_TIMEOUT_S, KOTLINC, "-J-XX:+UseSerialGC", "-J-XX:TieredStopAtLevel=1", "-J-Xshare:auto",
-                "-nowarn", "-d", out.toString(), src.toString());
+            java.util.List<String> kc = new java.util.ArrayList<>(java.util.List.of(KOTLINC, "-J-XX:+UseSerialGC", "-J-XX:TieredStopAtLevel=1", "-J-Xshare:auto", "-nowarn", "-d", out.toString(), src.toString()));
+            if (hasSupport) kc.add(sup.toString());
+            Proc c = exec(dir, COMPILE_TIMEOUT_S, kc.toArray(new String[0]));
             long compileMs = System.currentTimeMillis() - t0;
             if (c.timedOut) return err("compile_error", "Compilation timed out.");
             if (c.code != 0) return "{\"status\":\"compile_error\",\"message\":" + HJ.json(cleanCompiler(c.err + c.out, dir)) + ",\"compileMs\":" + compileMs + "}";

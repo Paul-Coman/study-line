@@ -25,7 +25,7 @@ jobs:
           for p in $(ls runner/test | sed 's/\.kt$//'); do
             rm -rf /tmp/out && mkdir /tmp/out
             cp runner/test/$p.kt /tmp/Solution.kt   # the runner always compiles Solution.kt -> class SolutionKt
-            /tmp/kotlinc/bin/kotlinc -nowarn -d /tmp/out /tmp/Solution.kt
+            /tmp/kotlinc/bin/kotlinc -nowarn -d /tmp/out /tmp/Solution.kt $( [ -f runner/support/$p.kt ] && echo runner/support/$p.kt )
             java -cp /tmp/out:/tmp/harness:/tmp/kotlinc/lib/kotlin-stdlib.jar Harness_$p submit | tee /tmp/r.txt | tail -1 | cut -c1-120
             grep -q '"passed":\([0-9]*\),"total":\1,' /tmp/r.txt || { echo "FAILED: $p"; exit 1; }
           done
