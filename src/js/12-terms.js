@@ -148,7 +148,12 @@ sdframe:[['QPS','Queries per second: requests per day ÷ ~10⁵.'],['Non-functio
 cachingl:[['Cache-aside','Read through the cache, fill it on misses, invalidate on writes.'],['Cache stampede','Many requests hitting the database at once when a hot key expires.']],
 shardingl:[['Consistent hashing','Mapping keys to nodes on a ring so membership changes move few keys.'],['Virtual node','One of many ring positions owned by a single server.']],
 queuesl:[['Idempotent','Safe to apply more than once with the same result.'],['Dead-letter queue','Where messages go after repeated processing failures.']],
-consistl:[['Quorum','R + W > N: read and write replica sets overlap.'],['Saga','Local transactions chained with compensating actions instead of a global commit.']]
+consistl:[['Quorum','R + W > N: read and write replica sets overlap.'],['Saga','Local transactions chained with compensating actions instead of a global commit.']],
+mockhow:[['Verification','Testing your own code by tracing examples and edge cases before declaring it done.']],
+mock1:[['Monotonic deque','A deque kept in sorted order so the front is always the window\'s best value.']],
+mock2:[['Bidirectional BFS','Searching from both ends and stopping when the frontiers meet.']],
+behavioral:[['STAR','Situation, Task, Action, Result: a structure for behavioral answers.']],
+check16:[['Minimum spanning tree','The cheapest set of edges connecting all vertices without cycles.'],['Prim\'s algorithm','Grows an MST by repeatedly adding the cheapest edge leaving the tree.']]
 },
 sdv:{
 vpm:[['VPM agent','Vehicle Mode and Power Management agent: relays vehicle and power modes and coordinates power transitions.'],['Vehicle state','A car-wide mode such as PARK or VEHICLE_ON, shared by all software.'],['Power state','A per-VM state in the suspend/power-off sequence.']],

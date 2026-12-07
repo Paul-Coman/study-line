@@ -15,7 +15,7 @@ const UNITS=[
 {n:13,t:'Bit manipulation & math',k:'Bit tricks, masks, primes, gcd, overflow-safe arithmetic',ls:['bitsl','countbitsl','primesl','overflowl','check13']},
 {n:14,t:'Object-oriented design',k:'Class modeling, design patterns, parking lot, rate limiter',ls:['oopl','patternsl','ratelimitl','parkingl','check14']},
 {n:15,t:'System design basics',k:'Scalability, caching, sharding, queues, consistency trade-offs',ls:['sdframe','cachingl','shardingl','queuesl','consistl','check15']},
-{n:16,t:'Mock interviews',k:'Timed 45-minute problems, the coach as interviewer, feedback',ls:[]}
+{n:16,t:'Mock interviews',k:'Timed 45-minute problems, the coach as interviewer, feedback',ls:['mockhow','mock1','mock2','behavioral','check16']}
 ];
 
 const L={};
@@ -1086,6 +1086,55 @@ quiz:[
 L.check15={t:'Checkpoint: design a URL shortener',check:true,prob:'urlshort',cards:`
 <p>The classic first system design round. Go through requirements, estimates, API, data model, ID generation, caching and scaling. Pass the review and the unit is complete.</p>`};
 
+L.mockhow={t:'How to run a mock interview',viz:'umpire',cards:`
+<p>A coding round is 45 minutes and you're graded on four things: <b>problem solving</b>, <b>coding</b>, <b>verification</b> and <b>communication</b>. A correct solution delivered in silence scores worse than a slightly slower one explained clearly.</p>
+<p><b>The six steps</b> (the interview clock in each problem tracks them):<br>
+1. <b>Clarify</b> (2–3 min): input sizes, edge cases, what to return.<br>
+2. <b>Examples:</b> one normal, one edge case, worked by hand.<br>
+3. <b>Brute force:</b> state it and its cost. Don't code it unless asked.<br>
+4. <b>Optimize:</b> name the bottleneck, pick a pattern, state the new complexity.<br>
+5. <b>Code</b> cleanly, narrating decisions, not keystrokes.<br>
+6. <b>Test:</b> trace your example through the code, then edge cases. Find your own bug before they do.</p>
+<p><b>How to practise here:</b> Drills → Mock interview picks a random unlocked problem and starts the clock. Do it out loud, even alone. Then ask the coach for interview feedback on your explanation and code.</p>`,
+quiz:[
+{q:'You see the optimal solution immediately. You should:',o:[['Still mention the brute force and why it\'s slow, briefly',1,'It shows the reasoning behind the jump.'],['Start coding silently',0,'Communication is graded.'],['Code the brute force first',0,'Only if asked; it wastes time.']]},
+{q:'After writing the code, before saying "done":',o:[['Trace an example and edge cases through it',1,'Catch your own bugs.'],['Ask if it\'s correct',0,'Verify it yourself first.'],['Optimize further',0,'Verify first.']]},
+{q:'You\'re stuck for 3 minutes. Best move:',o:[['Say what you\'re considering and why it fails; ask a focused question',1,'Interviewers give hints to people who think out loud.'],['Stay quiet until you have it',0,'Silence gives them nothing to grade.'],['Change the problem',0,'Not allowed.']]}
+]};
+
+L.mock1={t:'Mock 1: sliding window maximum',viz:'dequeviz',prob:'slidingmax',cards:`
+<p><b>Run this as a real mock:</b> start the interview clock below, talk out loud, and don't open hints for the first 15 minutes.</p>
+<p>Brief: for every window of size k, report its maximum. The brute force is O(n·k); a heap gives O(n log n). The intended answer is O(n) with a <b>monotonic deque</b> of indexes whose values are decreasing: the front is always the window's maximum.</p>
+<p>Things an interviewer will probe: why store indexes rather than values (to know when the front leaves the window); why each index is pushed and popped at most once (amortized O(n)); what happens with duplicates (pop on ≤ or &lt;, and does it matter?).</p>`,
+quiz:[
+{q:'Why does the deque store indexes, not values?',o:[['To tell when the front has slid out of the window',1,'Compare it with i − k.'],['Indexes are smaller',0,'Not the reason.'],['Values can be negative',0,'Irrelevant.']]},
+{q:'Total deque operations over the array:',o:[['O(n): each index is pushed once and popped at most once',1,'Amortized analysis.'],['O(n·k)',0,'That\'s the brute force.'],['O(n log n)',0,'That\'s the heap approach.']]}
+]};
+
+L.mock2={t:'Mock 2: word ladder',viz:'ladderviz',prob:'ladder',cards:`
+<p>Start the clock and treat this as a full round.</p>
+<p>Brief: shortest chain of one-letter edits from a start word to an end word, using only dictionary words. "Shortest" in an unweighted graph means <b>BFS</b>. The interesting part is the graph: words are nodes, but comparing every pair is O(n²·L).</p>
+<p>Better: from each word, generate its L × 25 one-letter variants and look them up in a hash set: O(n · L · 26). Mark words as visited when you <b>enqueue</b> them, not when you dequeue, or the queue fills with duplicates.</p>
+<p>Follow-ups: bidirectional BFS (search from both ends, roughly square-rooting the frontier); returning all shortest paths (BFS layers plus parent lists).</p>`,
+quiz:[
+{q:'Why BFS rather than DFS?',o:[['BFS finds the shortest path in an unweighted graph',1,'Layer by layer.'],['DFS uses more memory',0,'Usually less, but it doesn\'t find shortest paths directly.'],['DFS can\'t handle strings',0,'Node type doesn\'t matter to DFS.']]},
+{q:'Mark a word visited when:',o:[['It\'s enqueued',1,'Prevents enqueuing it twice.'],['It\'s dequeued',0,'Duplicates pile up in the queue.'],['The search ends',0,'Too late.']]}
+]};
+
+L.behavioral={t:'Behavioral rounds',prob:'star',cards:`
+<p>Big-tech loops include at least one behavioral round, and for senior candidates it often decides the level. Prepare <b>5–6 stories</b> you can bend to most questions: a hard technical problem, a conflict, a failure, leading without authority, a tight deadline, mentoring.</p>
+<p><b>STAR</b>: <b>Situation</b> (2 sentences of context), <b>Task</b> (your responsibility), <b>Action</b> (what <i>you</i> did: most of the time goes here, and say "I", not "we"), <b>Result</b> (numbers if possible, and what you learned).</p>
+<p><b>Common mistakes:</b> too much setup; describing the team's work; no measurable result; a "failure" that's really a humble-brag; blaming others in conflict stories.</p>
+<p>Your AAOS and SDV work is a strong source: platform migrations, cross-team debugging, performance or boot-time wins, and safety constraints are exactly the scope senior interviewers look for.</p>`,
+quiz:[
+{q:'Where should most of a STAR answer\'s time go?',o:[['Action: what you specifically did',1,'That\'s what\'s being evaluated.'],['Situation',0,'Keep context short.'],['Result',0,'Important, but brief.']]},
+{q:'"We migrated the service and it went well." What\'s missing?',o:[['Your individual actions and a measurable result',1,'Say "I" and give numbers.'],['More team names',0,'Not the issue.'],['Technical jargon',0,'Clarity matters more.']]}
+]};
+
+L.check16={t:'Checkpoint: minimum cost to connect all points',check:true,prob:'mst',cards:`
+<p>The last level. Start the interview clock and solve it like the real thing: clarify, brute force, optimize, code, test. Connect every point with the minimum total Manhattan distance: a minimum spanning tree.</p>
+<p>Solve it with all tests passing and the whole course is complete.</p>`};
+
 const P={
 water:{t:'Container with most water',fn:`fun maxArea(h: IntArray): Int {
     TODO()
@@ -1521,11 +1570,53 @@ Trade-offs and extras (analytics, expiry, abuse):
 `,s:`<p>Design a service like bit.ly: create a short link for a long URL, and redirect visitors. Assume 100 million new links per month and a 100:1 read-to-write ratio.</p>`,
 c:['Numbers for writes/s, reads/s and 5-year storage','How short codes are generated without collisions','How redirects stay fast at peak'],e:[],
 h:['100 M per month is how many per second? And reads are 100× that.','7 base-62 characters give 62⁷ ≈ 3.5·10¹² codes. Hash and check, or a counter?','The read path is the hot path: what can serve a redirect without touching the database?'],
-ref:`Strong answer: requirements (create short URL, redirect, optional custom alias/expiry/analytics; non-functional: low-latency redirects, high availability, codes unguessable-ish optional). Estimates: 10^8/month ≈ 40 writes/s, ~4,000 reads/s (peaks ×several); 5 years ≈ 6·10^9 links × ~500 B ≈ 3 TB. API: POST /links {longUrl, alias?, expiry?} → shortCode; GET /{code} → 301/302 redirect (302 if analytics wanted). Data: code → longUrl, createdAt, expiry, owner; key-value store or sharded SQL keyed by code. ID generation: 7-char base62 (3.5·10^12 space); options: counter/ID ranges allocated per server (no collisions, but sequential/guessable → can shuffle/encode), or hash(longUrl)+collision check, or random + uniqueness check. Read path: CDN/edge + cache (Redis) in front of DB, cache-aside, high hit rate for hot links; DB read replicas; shard by code. Extras: analytics via async event queue (don't block redirect), expiry with TTL/cleanup, abuse/malware checks, rate limit creation. Mark WEAK if estimates are missing or wildly off, ID collisions are ignored, or redirects hit the DB synchronously with no cache.`}
+ref:`Strong answer: requirements (create short URL, redirect, optional custom alias/expiry/analytics; non-functional: low-latency redirects, high availability, codes unguessable-ish optional). Estimates: 10^8/month ≈ 40 writes/s, ~4,000 reads/s (peaks ×several); 5 years ≈ 6·10^9 links × ~500 B ≈ 3 TB. API: POST /links {longUrl, alias?, expiry?} → shortCode; GET /{code} → 301/302 redirect (302 if analytics wanted). Data: code → longUrl, createdAt, expiry, owner; key-value store or sharded SQL keyed by code. ID generation: 7-char base62 (3.5·10^12 space); options: counter/ID ranges allocated per server (no collisions, but sequential/guessable → can shuffle/encode), or hash(longUrl)+collision check, or random + uniqueness check. Read path: CDN/edge + cache (Redis) in front of DB, cache-aside, high hit rate for hot links; DB read replicas; shard by code. Extras: analytics via async event queue (don't block redirect), expiry with TTL/cleanup, abuse/malware checks, rate limit creation. Mark WEAK if estimates are missing or wildly off, ID collisions are ignored, or redirects hit the DB synchronously with no cache.`},
+slidingmax:{t:'Sliding window maximum',fn:`fun maxSlidingWindow(a: IntArray, k: Int): IntArray {
+    TODO()
+}`,s:`<p>Return the maximum of each contiguous window of size k, from left to right.</p>`,
+c:['1 ≤ k ≤ n ≤ 2·10⁵','Target: O(n)'],
+e:[['[1,3,-1,-3,5,3,6,7], k = 3','[3,3,5,5,6,7]',''],['[1], k = 1','[1]','']],
+h:['When a new value arrives, which older values can never be a maximum again?','Any smaller value to its left in the window is dominated.','Keep a deque of indexes with decreasing values; drop the front when it leaves the window.']},
+ladder:{t:'Word ladder',fn:`fun ladderLength(begin: String, end: String, words: Array<String>): Int {
+    TODO()
+}`,s:`<p>Return the number of words in the shortest sequence from begin to end, changing one letter at a time, where every word after begin is in words. Return 0 if impossible. begin need not be in the list.</p>`,
+c:['1 ≤ |words| ≤ 20,000, all lowercase, same length ≤ 10','Comparing every pair of words is too slow'],
+e:[['"hit" → "cog", [hot,dot,dog,lot,log,cog]','5','hit → hot → dot → dog → cog'],['same, without "cog"','0','']],
+h:['Shortest path, unweighted edges: which traversal?','Generate neighbours by changing each position to each letter, and check a hash set.','Mark words seen when you enqueue them.']},
+star:{t:'Your STAR story',lang:'Plain text',fn:`Question: "Tell me about the hardest technical problem you solved recently."
+
+Situation:
+
+Task:
+
+Action (what I did):
+
+Result (with numbers) and what I learned:
+`,s:`<p>Write a real story from your own work in STAR form, as you'd tell it in about two minutes. Pick something with technical depth and a measurable outcome.</p>`,
+c:['Under ~300 words','"I" for your actions, numbers in the result','One clear lesson learned'],e:[],
+h:['Pick a story where you made a decision others didn\'t, not just one where you worked hard.','Cut the Situation to two sentences. Spend the words on your actions and why you chose them.','A result needs a number: latency, crash rate, boot time, days saved, incidents avoided.'],
+ref:`Grade the structure, not the technology. Strong: Situation ≤ 2–3 sentences with just enough context; Task states the candidate's own responsibility and why it was hard; Action is the majority, in first person, with concrete decisions, alternatives considered and trade-offs (e.g. how they diagnosed, what they tried first and why it failed, how they got buy-in); Result quantified (e.g. "cold boot −1.8 s", "ANR rate from 0.4% to 0.05%", "unblocked 3 teams") plus a genuine lesson. Mark WEAK if mostly "we", no numbers, more than a third spent on setup, or the result is vague ("it went well"). Give 2–3 specific rewrite suggestions, and ask one follow-up question an interviewer would likely ask.`},
+mst:{t:'Min cost to connect all points',fn:`fun minCostConnectPoints(p: Array<IntArray>): Long {
+    TODO()
+}`,s:`<p>Points on a plane; connecting two costs their Manhattan distance |x₁ − x₂| + |y₁ − y₂|. Return the minimum total cost to connect all points (any path between every pair).</p>`,
+c:['1 ≤ n ≤ 2000, |x|, |y| ≤ 10⁹','Total can exceed Int: return Long'],
+e:[['[[0,0],[2,2],[3,10],[5,2],[7,0]]','20',''],['[[3,12],[-2,5],[-4,1]]','18','']],
+h:['This is a minimum spanning tree over a complete graph.','Kruskal needs all n² edges sorted. Prim with a plain distance array is O(n²) and needs no heap.','Keep dist[v] = cheapest edge from the tree to v; repeatedly add the closest outside point and relax.']}
 };
 
 
 const FR={
+umpire(){const code=['1. Clarify    "Can values be negative? n up to?"','2. Examples   one normal, one edge case','3. Brute      "O(n²): try every pair"','4. Optimize   "a hash map makes the lookup O(1)"','5. Code       narrate decisions','6. Test       trace, then edge cases'];
+ return code.map((_,i)=>({code,hi:Object.fromEntries(range(i+1,j=>[j,j===i?'act':'ok'])),note:['Ask before assuming: interviewers often hide a constraint.','Hand-worked examples catch misunderstandings early.','Say it and its cost. It shows you can find a baseline.','Name the bottleneck and the pattern that removes it.','Talk about why, not what you\'re typing.','Find your own bug: it\'s a strong signal.'][i]}))},
+dequeviz(o={}){const a=(o.a||[1,3,-1,-3,5,3,6,7]).slice(0,12),k=Math.max(1,Math.min(a.length,o.k||3)),F=[],dq=[],out=[];
+ for(let i=0;i<a.length;i++){let msg='';if(dq.length&&dq[0]<=i-k){msg+=`index ${dq.shift()} left the window. `}const pop=[];while(dq.length&&a[dq[dq.length-1]]<=a[i])pop.push(a[dq.pop()]);if(pop.length)msg+=`${a[i]} dominates ${pop.join(', ')}: popped. `;dq.push(i);
+  if(i>=k-1)out.push(a[dq[0]]);const hi={};for(let j=Math.max(0,i-k+1);j<=i;j++)hi[j]='copy';hi[i]='act';hi[dq[0]]='ok';
+  F.push({rows:[{label:'a',cells:a,hi},{label:'deque',cells:dq.map(j=>a[j])},{label:'max',cells:out.length?out.slice():[null]}],note:msg+(i>=k-1?`Window max = front = ${a[dq[0]]}.`:`Window not full yet.`),stat:`i ${i}`})}
+ return F},
+ladderviz(){const g={hit:['hot'],hot:['dot','lot'],dot:['dog','lot'],lot:['log','dot'],dog:['cog','log'],log:['cog','dog'],cog:[]},F=[];const B=(id)=>({id,b:id});
+ const layers=[['hit'],['hot'],['dot','lot'],['dog','log'],['cog']];const cols=layers.map(l=>l.map(B));
+ layers.forEach((l,i)=>{const hi={};layers.slice(0,i).flat().forEach(w=>hi[w]='dim');l.forEach(w=>hi[w]=i===layers.length-1?'ok':'act');
+  F.push({cols,hi,note:i===0?'Start at "hit". Neighbours differ by one letter.':i===layers.length-1?`Reached "cog" in layer ${i+1}: answer ${i+1} words.`:`Layer ${i+1}: ${l.join(', ')}. Each was marked seen when enqueued.`,stat:`layer ${i+1}`})});return F},
 estimate(o={}){const d=Math.max(1,Math.min(10000,o.m||100)),rw=Math.max(1,Math.min(1000,o.r||100)),F=[];const w=d*1e6/86400,r=w*rw,st=d*1e6*365*500/1e12;
  const f=x=>x>=1000?Math.round(x).toLocaleString('en-US'):x.toFixed(1);
  F.push({rows:[{label:'input',cells:[`${d}M writes/day`,`${rw}:1 reads`]}],note:'Turn the product numbers into load numbers.',stat:'step 1'});
@@ -1976,6 +2067,7 @@ window(o={}){const a=o.a||[2,3,1,2,4,3],S=o.s??7,F=[];let l=0,sum=0,best=Infinit
  else F.push({rows:[{label:'a',cells:a,hi:Object.fromEntries(range(br-bl+1,k=>[bl+k,'ok']))}],note:`Done. Answer ${best}: [${a.slice(bl,br+1).join(', ')}]. L and R each moved at most n times, so this is O(n).`,stat:`best ${best}`});return F}
 };
 const VIN={
+dequeviz:{f:[['a','Values (up to 12)','1, 3, -1, -3, 5, 3, 6, 7'],['k','Window k','3']],rand:()=>{const n=6+Math.floor(Math.random()*6);return {a:range(n,()=>Math.floor(Math.random()*19)-9),k:2+Math.floor(Math.random()*3)}}},
 estimate:{f:[['m','Million writes per day','100'],['r','Reads per write','100']],rand:()=>({m:[1,10,50,100,500,2000][Math.floor(Math.random()*6)],r:[1,10,100,300][Math.floor(Math.random()*4)]})},
 ringviz:{f:[['w','Node names (2 to 4)','A B C','words']],rand:()=>({w:['a b c','x y','a b c d','db cache'][Math.floor(Math.random()*4)]})},
 ratewin:{f:[['a','Call times (ms, ascending)','0, 100, 200, 300, 1000, 1050, 1200'],['l','Limit (1 to 5)','3'],['w','Window ms','1000']],rand:()=>{let t=0;return {a:range(8,()=>t+=Math.floor(Math.random()*400)),l:2+Math.floor(Math.random()*3),w:500+Math.floor(Math.random()*1000)}}},
