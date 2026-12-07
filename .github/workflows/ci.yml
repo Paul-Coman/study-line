@@ -24,3 +24,18 @@ jobs:
             java -cp /tmp/out:/tmp/harness:/tmp/kotlinc/lib/kotlin-stdlib.jar Harness_$p submit | tee /tmp/r.txt | tail -1 | cut -c1-120
             grep -q '"passed":\([0-9]*\),"total":\1,' /tmp/r.txt || { echo "FAILED: $p"; exit 1; }
           done
+      - name: Browser test files (Kotlin Playground) pass with references and catch a wrong answer
+        run: |
+          for p in water subk kdistinct minwin; do
+            rm -rf /tmp/pg && mkdir /tmp/pg
+            { cat runner/test/$p.kt; cat runner/playground/_prelude.kt; sed 's/__ALL__/true/' runner/playground/$p.kt; } > /tmp/pg/File.kt
+            /tmp/kotlinc/bin/kotlinc -nowarn -d /tmp/pg/out /tmp/pg/File.kt
+            java -cp /tmp/pg/out:/tmp/kotlinc/lib/kotlin-stdlib.jar FileKt > /tmp/pg.txt
+            total=$(grep -c '^@@T' /tmp/pg.txt); pass=$(grep -c $'^@@T\t.*\tpass\t' /tmp/pg.txt || true)
+            echo "$p: $pass/$total"; [ "$total" -gt 5 ] && [ "$pass" = "$total" ] || { cat /tmp/pg.txt | cut -c1-200; exit 1; }
+          done
+          # a broken solution must fail
+          { echo 'fun maxArea(h: IntArray): Int = 0'; cat runner/playground/_prelude.kt; sed 's/__ALL__/false/' runner/playground/water.kt; } > /tmp/pg/File.kt
+          /tmp/kotlinc/bin/kotlinc -nowarn -d /tmp/pg/out2 /tmp/pg/File.kt
+          java -cp /tmp/pg/out2:/tmp/kotlinc/lib/kotlin-stdlib.jar FileKt > /tmp/pg.txt
+          grep -q $'\tfail\t' /tmp/pg.txt && [ "$(grep -c '^@@T' /tmp/pg.txt)" = 2 ] || { echo "broken solution not caught"; exit 1; }

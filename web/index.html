@@ -477,6 +477,80 @@ textarea.code{border:3px solid var(--edge)}
 @media (prefers-reduced-motion:no-preference){.cele-lv{animation:hop .6s steps(2) 3}}
 .cele-note{color:var(--muted);font-size:14px;margin:8px 0 0}
 .cele-btns{justify-content:center;margin-top:20px}
+/* ---------- game feel, review, stats, settings ---------- */
+#app{zoom:var(--zoom,1)}
+@media (prefers-reduced-motion:no-preference){#app.enter{animation:enter .22s cubic-bezier(.2,.8,.2,1)}}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+:root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation:none!important;transition:none!important}
+.opt.shake{animation:shake .32s steps(6)}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.opt.good{animation:okpop .3s steps(3)}
+@keyframes okpop{50%{transform:scale(1.03)}}
+.md.pop{animation:dotpop .25s steps(3)}
+@keyframes dotpop{50%{transform:scale(1.8)}}
+.mn.unlocking{background:#46506f!important;color:#a8b1d6!important;animation:none!important}
+.mn.unlocked{animation:unl .5s steps(5)!important}
+@keyframes unl{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.player .segbar i.f{animation:segin .25s steps(2) both}
+.player .segbar i:nth-child(2){animation-delay:.04s}.player .segbar i:nth-child(3){animation-delay:.08s}.player .segbar i:nth-child(4){animation-delay:.12s}.player .segbar i:nth-child(5){animation-delay:.16s}.player .segbar i:nth-child(6){animation-delay:.2s}.player .segbar i:nth-child(7){animation-delay:.24s}.player .segbar i:nth-child(8){animation-delay:.28s}.player .segbar i:nth-child(9){animation-delay:.32s}.player .segbar i:nth-child(10){animation-delay:.36s}.player .segbar i:nth-child(11){animation-delay:.4s}.player .segbar i:nth-child(12){animation-delay:.44s}
+@keyframes segin{from{background:var(--soft)}}
+/* bigger pixel text where it was 8px */
+.wnum,.ml b,.bub,.lvc-cap,.chip,.verdict,.hint b{font-size:9px}
+.plabel,.kick,.eyebrow,.fsc,.pill .sub{font-size:10px}
+.pl-cap,.quest p,.back{font-size:10px}
+/* player links + review quest + nudge */
+.plinks{margin:14px 0 4px}.plinks .btn{flex:1;justify-content:center;font-size:10px;padding:10px}
+.rq{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;background:var(--panel);border:3px solid var(--line);border-radius:6px;box-shadow:0 5px 0 var(--edge);padding:14px 16px}
+.rq p{margin:0 0 6px;font-size:10px;color:var(--muted)}.rq span{display:block;font-size:14px}.rq span b{color:var(--acc);font-size:12px}.rq small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
+.rq.on{border-color:var(--acc)}.rq.on p{color:var(--acc)}
+.nudge{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;border:2px dashed var(--bad);border-radius:4px;padding:12px 14px;font-size:14px}
+.nudge .btn{font-size:10px}
+/* review */
+.rvh{display:flex;align-items:center;gap:12px;margin:6px 0 14px}.rvh .px{font-size:10px;color:var(--acc);flex:none}.rvh .segbar{flex:1}
+.rvsrc{font-size:13px;color:var(--muted);margin:0 0 8px}.rvsrc a{color:var(--muted)}
+.rvnext{font-size:13px;color:var(--muted);margin:8px 0 0}
+.rvdone{text-align:center}.rvdone .row{justify-content:center}
+/* stats */
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.sgrid.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 10px}
+.sgrid span{background:var(--panel);border:2px solid var(--line);border-radius:4px;padding:12px 10px;text-align:center}
+.sgrid b{display:block;font-size:13px;color:var(--acc)}.sgrid small{display:block;color:var(--muted);font-size:12.5px;margin-top:8px}
+.xpch{position:relative;display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:150px;align-items:end}
+.xpch>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%}
+.xpch i{display:block;background:var(--acc);border:2px solid var(--edge);min-height:2px;height:0;margin-bottom:4px;max-height:calc(100% - 18px)}.xpch i.g{background:var(--ok)}
+.xpch small{text-align:center;font-size:10.5px;color:var(--muted);height:14px}
+.xpch .gl{position:absolute;left:0;right:0;border-top:2px dashed var(--ok);opacity:.6;pointer-events:none}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:2px solid var(--soft)}.wrow:first-of-type{border-top:0}
+.wrow b{display:block;font-size:14.5px}.wrow small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.wrow .acc{width:110px;flex:none;text-align:right}.wrow .acc small{margin-top:4px}
+.okc{color:var(--ok)}
+.weak{margin:0;padding-left:22px}.weak li{padding:6px 0}.weak li span{float:right;font-size:9px;color:var(--bad);margin-top:4px}
+details.mk{border:2px solid var(--line);border-radius:4px;box-shadow:none;margin:8px 0;padding:0}
+details.mk summary{padding:10px 12px;cursor:pointer;list-style:none}details.mk summary::-webkit-details-marker{display:none}
+details.mk summary span{display:block;font-size:14.5px}details.mk summary small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+details.mk .fb{margin:0 12px 10px}
+details.mk summary{display:block}
+.weak li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.weak li span{float:none;flex:none;margin:0}
+/* interview */
+.ivbox{background:var(--soft);border:2px solid var(--line);border-radius:4px;padding:12px;margin:0 0 16px}
+.ivh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ivh p{margin:0 0 6px;font-size:10px;color:var(--acc)}.ivh small{display:block;color:var(--muted);font-size:12.5px}
+.ivc{font-size:14px;color:var(--ink)}.ivc.over{color:var(--bad)}
+.ivh .btn{font-size:10px;flex:none}
+.ivp{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+/* settings controls */
+.segs{display:flex;gap:6px}
+.seg{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:3px;padding:9px 10px;font-family:var(--px);font-size:9px;cursor:pointer;min-height:36px;line-height:1.4}
+.segs .seg{flex:1;font-size:11px}
+.seg.on{background:var(--acc);color:var(--onacc);border-color:var(--edge)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:2px solid var(--soft);cursor:pointer}.tg:first-of-type{border-top:0}
+.tg b{display:block;font-size:15px}.tg small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.tg i{flex:none;width:46px;height:26px;background:var(--soft);border:3px solid var(--edge);position:relative}
+.tg i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(--muted);transition:transform .1s steps(2)}
+.tg input:checked+i{background:var(--ok)}.tg input:checked+i::after{transform:translateX(20px);background:#fff}
+.tg input:focus-visible+i{outline:3px solid var(--acc);outline-offset:2px}
+.note{border:2px solid var(--line);border-radius:4px;padding:12px;margin-top:12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1217,7 +1291,7 @@ const META={
  sdv:{id:'sdv',name:'SDV',title:'Android Automotive SDV',sub:'Service development on AAOS for software-defined vehicles',goal:60,kind:'text',probWord:'Exercise',solveWord:'pass the exercise',ask:'e.g. how is this different from CarService?',keys:['{','}',':','"','-','_','.','#','(',')','=','>','!','&','|'],indent:'  ',C:SDV_C}
 };
 let CID='dsa',M=META.dsa,UNITS,L,P,FR,COACH,REVIEW,GOAL,KEY;
-const blank=()=>({xp:0,days:{},done:{},quiz:{},hints:{},solved:{},seen:{},updated:0});
+const blank=()=>({xp:0,days:{},done:{},quiz:{},hints:{},solved:{},seen:{},rev:null,miss:[],mast:0,iv:{},updated:0});
 let S=blank();
 let DB=null,REF=null,SAMPLE=null,SAMPLE_DONE=false,saving=false,dirty=false,flushT=null,SYNC='Saved on this device',LOADSEQ=0;
 
@@ -1257,7 +1331,7 @@ async function flush(){if(!REF||saving||!dirty)return;saving=true;dirty=false;co
 function setSync(t){SYNC=t;document.querySelectorAll('[data-sync]').forEach(e=>e.textContent=t)}
 const today=()=>dkey(new Date());
 function streak(){let c=0;const d=new Date();if(!(S.days[dkey(d)]>0))d.setDate(d.getDate()-1);while(S.days[dkey(d)]>0){c++;d.setDate(d.getDate()-1)}return c}
-function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet)toast(a>b?'LEVEL UP! LV '+a:'+'+n+' XP');stats();return a>b?a:0}
+function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?'LEVEL UP! LV '+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
 const IC={flame:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.7-1.3 2.4-3.4C17.6 10.4 19 12.7 19 15a7 7 0 1 1-14 0c0-4.6 4.5-7.2 7-13z"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'};
 
@@ -1293,20 +1367,25 @@ function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push('answer ev
 function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
   if(location.hash==='#setup'||(!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
-  const {c,l}=parseHash();useCourse(c);closeSheet();xHide();
+  closeSheet();xHide();
+  const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings)$/);
+  if(sp){useCourse(sp[1]||parseHash().c);const v=sp[2];$('#app').innerHTML=v==='review'?reviewView():v==='stats'?statsView():settingsView();stats();if(!keepScroll)window.scrollTo(0,0);(v==='review'?mountReview:v==='stats'?mountStats:mountSettings)();enter();return}
+  const {c,l}=parseHash();useCourse(c);
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
   if(l&&L[l]&&open(l))mountLesson(l);
-  if(!l)mountHome();
+  if(!l){mountHome();homeUnlock()}
+  enter();
   document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
 }
 function refreshBar(id){const nb=$('.done-bar');if(!nb)return;const tmp=document.createElement('div');tmp.innerHTML=lessonView(id);nb.replaceWith(tmp.querySelector('.done-bar'));const cr=$('.crumbs');if(cr)cr.replaceWith(tmp.querySelector('.crumbs'));bindComplete(id)}
-function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;const u=unitOf(id);S.done[id]=1;if(L[id].check)for(const x of u.ls)if(!S.done[x])S.done[x]='skip';const lv=addXP(20,true);save();const world=unitDone(u),nx=nextLesson(),nu=UNITS[u.n];celebrate({name:L[id].t.replace(/^Checkpoint: /,''),stars:starsOf(id),xp:20,levelUp:lv,world,nextWorld:world&&nu&&nu.ls.length>0,next:nx?lh(nx):null});refreshBar(id)}}
+function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;const u=unitOf(id);S.done[id]=1;if(L[id].check)for(const x of u.ls)if(!S.done[x])S.done[x]='skip';const lv=addXP(20,true);save();(L[id].quiz||[]).forEach((_,i)=>srsAdd(id,i,false));save();const world=unitDone(u),nx=nextLesson(),nu=UNITS[u.n];try{sessionStorage.setItem('sl-unlock',JSON.stringify({c:CID,from:id,to:nx}))}catch(e){}celebrate({name:L[id].t.replace(/^Checkpoint: /,''),stars:starsOf(id),xp:20,levelUp:lv,world,nextWorld:world&&nu&&nu.ls.length>0,next:nx?lh(nx):null});refreshBar(id)}}
 function mountLesson(id){
   const l=L[id];
   if(l.viz)(l.viz==='growth'?mountGrowth:mountViz)($('#viz'),id);
   if(FLOWS[CID]&&FLOWS[CID][id])mountFlow($('#flow'),FLOWS[CID][id]);
   if(l.quiz)mountQuiz($('#quiz'),id);
   if(l.prob)mountProblem($('#prob'),id,l.prob);
+  if(l.prob)mountInterview($('#prob'),l.prob);
   const plain=document.createElement('div');plain.innerHTML=l.cards;
   mountChat($('#ask'),'ask-'+id,{context:`${COACH}\n\nREFERENCE (lesson "${l.t}"):\n${plain.textContent.replace(/\s+/g,' ').trim()}\n\nStudent question:\n`,placeholder:M.ask});
   bindComplete(id);
@@ -1538,7 +1617,7 @@ function worldMap(u,nx){
   const n=u.ls.length,ROW=140,TOP=40,xs=[50,78,50,22];
   const pos=u.ls.map((id,i)=>({id,x:xs[i%4],y:TOP+i*ROW,boss:!!L[id].check}));
   let h='';
-  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];for(const t of [.22,.4,.58,.76]){const x=a.x+(b.x-a.x)*t,y=a.y+30+(b.y-a.y)*t;const lit=S.done[a.id];h+=`<i class="md${lit?' lit':''}" style="left:calc(${x}% - 4px);top:${y-4}px"></i>`}}
+  for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];for(const t of [.22,.4,.58,.76]){const x=a.x+(b.x-a.x)*t,y=a.y+30+(b.y-a.y)*t;const lit=S.done[a.id];h+=`<i data-a="${a.id}" class="md${lit?' lit':''}" style="left:calc(${x}% - 4px);top:${y-4}px"></i>`}}
   pos.forEach((p,i)=>{const id=p.id,d=S.done[id],o=open(id),nxt=id===nx;
     const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:p.boss?PX.crown:nxt?PX.play:o?PX.play:PX.lock,sz=p.boss?72:60;
     const side=p.x>=60?`right:calc(${100-p.x}% + ${sz/2+12}px);text-align:right`:`left:calc(${p.x}% + ${sz/2+12}px)`;
@@ -1553,7 +1632,7 @@ function home(){
   let h=`<section class="band wrap"><div class="hcard player"><div class="pl-top"><span class="lvbig px">LV ${lv.L}</span><div class="pl-xp"><p class="px pl-cap">${esc(M.name)} · ${lv.rest}/${lv.need} XP</p><div class="segbar">${range(12,i=>`<i class="${i<Math.round(lv.rest/lv.need*12)?'f':''}"></i>`).join('')}</div></div></div>
     <div class="pl-stats"><span><b class="px">${PX.star}${totalStars}</b><small>stars</small></span><span><b class="px">${dn}/${built.length}</b><small>levels cleared</small></span><span><b class="px">${PX.flame}${streak()}</b><small>day streak</small></span></div>
     <div class="quest${t>=GOAL?' done':''}"><p class="px">DAILY QUEST</p><span>Earn ${GOAL} XP today</span><div class="segbar sm">${range(10,i=>`<i class="${i<Math.round(Math.min(1,t/GOAL)*10)?'f':''}"></i>`).join('')}</div><small>${t>=GOAL?'Complete! Come back tomorrow to keep the streak.':`${Math.min(t,GOAL)} / ${GOAL} XP`}</small></div>
-    <p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span> · <a href="#setup">Server</a></p></div></section>`;
+    <div class="row plinks"><a class="btn px" href="#${CID}-stats">STATS</a><a class="btn px" href="#settings">SETTINGS</a></div><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}${needBackup()?`<div class="nudge"><span>Your progress lives only on this phone. Back it up.</span><a class="btn px" href="#settings">BACK UP</a></div>`:''}</section>`;
   h+=`<section class="wrap" style="padding-bottom:40px">`;
   UNITS.filter(u=>u.ls.length).forEach(u=>{const d=u.ls.filter(x=>S.done[x]).length,cd=unitDone(u),op=unitOpen(u);
     h+=`<div class="world${cd?' clear':''}${op?'':' locked'}" data-u="${u.n}"><div class="wh"><p class="px wnum">WORLD ${u.n} OF ${UNITS.length}${cd?' · CLEAR':''}</p><h2 class="px">${esc((W[u.n-1]||u.t).toUpperCase())}</h2><p class="topics">${esc(u.t)} · ${esc(u.k)}</p><div class="segbar sm">${u.ls.map(x=>`<i class="${S.done[x]?'f':''}"></i>`).join('')}</div></div>${worldMap(u,nx)}<div class="lvc" aria-live="polite"></div></div>`});
@@ -1570,28 +1649,198 @@ function mountHome(){
       const i=u.ls.indexOf(id),l=L[id],d=S.done[id],o=open(id),boss=!!l.check,st=starsOf(id);
       const status=d?(d==='skip'?'Cleared by beating the boss':'Cleared'):id===nx?'Your next level':o?(boss?'Beat it to clear the whole world':'Open'):'Locked: clear the level before it';
       card.innerHTML=`<div class="lvc-in"><div><p class="px lvc-cap">${boss?'BOSS':'LEVEL '+(i+1)} · WORLD ${u.n}</p><b>${esc(l.t.replace(/^Checkpoint: /,''))}</b><small>${status}</small>${d?starRow(st):''}</div>${o?`<a class="btn pri px" href="${lh(id)}">${d?'REPLAY':boss&&id!==nx?'FIGHT':'PLAY'} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock} LOCKED</span>`}</div>`}
-    w.querySelectorAll('.mn').forEach(b=>b.addEventListener('click',()=>sel(b.dataset.id)));
+    w.querySelectorAll('.mn').forEach(b=>b.addEventListener('click',()=>{fx('tap');sel(b.dataset.id)}));
     sel(u.ls.includes(nx)?nx:(u.ls.find(x=>!S.done[x]&&open(x))||u.ls[u.ls.length-1]));
   });
 }
 function celebrate(o){
   let el=$('#cele');if(!el){el=document.createElement('div');el.id='cele';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
-  el.innerHTML=`<div class="cele-card"><p class="px cele-title">${o.world?'WORLD CLEAR!':'LEVEL CLEAR!'}</p><b class="cele-name">${esc(o.name)}</b>${starRow(o.stars,'big')}<p class="px cele-xp">+${o.xp} XP</p>${o.levelUp?`<p class="px cele-lv">LEVEL UP! LV ${o.levelUp}</p>`:''}${o.world?`<p class="cele-note">${o.nextWorld?'A new world is unlocked.':'Every built world is clear. New ones arrive with app updates.'}</p>`:''}<div class="row cele-btns">${o.next?`<a class="btn pri px" href="${o.next}">${o.world?'NEXT WORLD':'NEXT LEVEL'} ${PX.play}</a>`:''}<a class="btn px" href="#${CID}">MAP</a></div></div>`;
-  el.classList.add('on');
+  el.innerHTML=`<div class="cele-card"><p class="px cele-title">${o.world?'WORLD CLEAR!':'LEVEL CLEAR!'}</p><b class="cele-name">${esc(o.name)}</b>${starRow(o.stars,'big')}<p class="px cele-xp">+<b>0</b> XP</p>${o.levelUp?`<p class="px cele-lv">LEVEL UP! LV ${o.levelUp}</p>`:''}${o.world?`<p class="cele-note">${o.nextWorld?'A new world is unlocked.':'Every built world is clear. New ones arrive with app updates.'}</p>`:''}<div class="row cele-btns">${o.next?`<a class="btn pri px" href="${o.next}">${o.world?'NEXT WORLD':'NEXT LEVEL'} ${PX.play}</a>`:''}<a class="btn px" href="#${CID}">MAP</a></div></div>`;
+  el.classList.add('on');fx('clear');el.querySelectorAll('.stars.big i.on').forEach((s,i)=>setTimeout(()=>fx('star'),450+i*280));if(o.levelUp)setTimeout(()=>fx('level'),1400);rollNum(el.querySelector('.cele-xp b'),o.xp);
   el.querySelectorAll('.stars.big i').forEach((s,i)=>{s.style.animationDelay=(0.25+i*0.28)+'s'});
   const close=()=>el.classList.remove('on');el.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
   el.onclick=e=>{if(e.target===el)close()};
   const f=el.querySelector('.btn.pri')||el.querySelector('.btn');if(f)f.focus();
 }
 
+const KT={"_prelude": "fun slShow(x: Any?): String {\n    val s = when (x) { is IntArray -> x.joinToString(\",\", \"[\", \"]\"); is String -> \"\\\"\" + x + \"\\\"\"; else -> x.toString() }\n    if (s.length <= 70) return s\n    val n = when (x) { is IntArray -> \" (n=${x.size})\"; is String -> \" (length ${x.length})\"; else -> \"\" }\n    return s.take(64) + \"\u2026\" + n\n}\nfun slTest(name: String, vis: Boolean, all: Boolean, input: String, exp: Any?, ref: () -> Any, run: () -> Any) {\n    if (!vis && !all) return\n    val e = exp ?: ref()\n    var st = \"pass\"; var got = \"\"; var err = \"\"\n    val t0 = System.nanoTime()\n    try { val g = run(); got = slShow(g); if (g != e) st = \"fail\" } catch (x: Throwable) { st = \"error\"; err = x.toString().take(200) }\n    val ms = (System.nanoTime() - t0) / 1_000_000\n    println(listOf(\"@@T\", name, vis, st, ms, input, slShow(e), got, err).joinToString(\"\\t\") { it.toString().replace('\\t', ' ').replace('\\n', ' ') })\n}\n", "minwin": "fun main() {\n    val all = __ALL__\n    fun ref(s: String, t: String): String { val need = IntArray(128); for (c in t) need[c.code]++; var miss = t.length; var l = 0; var bl = 0; var len = Int.MAX_VALUE\n        for (r in s.indices) { if (need[s[r].code]-- > 0) miss--; while (miss == 0) { if (r - l + 1 < len) { len = r - l + 1; bl = l }; if (++need[s[l].code] > 0) miss++; l++ } }\n        return if (len == Int.MAX_VALUE) \"\" else s.substring(bl, bl + len) }\n    fun case(name: String, vis: Boolean, exp: String?, s: String, t: String) = slTest(name, vis, all, \"s=\" + slShow(s) + \", t=\" + slShow(t), exp, { ref(s, t) }, { minWindow(s, t) })\n    val al = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    fun rand(r: java.util.Random, n: Int) = buildString(n) { repeat(n) { append(al[r.nextInt(al.length)]) } }\n    case(\"example 1\", true, \"BANC\", \"ADOBECODEBANC\", \"ABC\")\n    case(\"example 2\", true, \"\", \"a\", \"aa\")\n    case(\"identical\", false, \"a\", \"a\", \"a\")\n    case(\"single target\", false, \"b\", \"ab\", \"b\")\n    case(\"duplicates needed\", false, \"aa\", \"aa\", \"aa\")\n    case(\"order doesn't matter\", false, \"ba\", \"bba\", \"ab\")\n    case(\"case-sensitive\", false, \"A\", \"aA\", \"A\")\n    case(\"leftmost of equal length\", false, null, \"abcab\", \"ab\")\n    case(\"classic\", false, null, \"cabwefgewcwaefgcf\", \"cae\")\n    val r = java.util.Random(5); val big = rand(r, 100_000)\n    case(\"|s|=1e5, |t|=3\", false, null, big, big.substring(50_000, 50_003))\n    case(\"|s|=1e5, |t|=60\", false, null, big, rand(r, 60))\n    case(\"|s|=1e5, |t|=1e5 (whole string)\", false, big, big, big.reversed())\n}\n", "subk": "fun main() {\n    val all = __ALL__\n    fun ref(a: IntArray, k: Int): Long { val seen = HashMap<Long, Int>(); seen[0L] = 1; var p = 0L; var c = 0L; for (v in a) { p += v; c += seen.getOrDefault(p - k, 0); seen[p] = seen.getOrDefault(p, 0) + 1 }; return c }\n    fun case(name: String, vis: Boolean, exp: Long?, a: IntArray, k: Int) = slTest(name, vis, all, \"a=\" + slShow(a) + \", k=\" + k, exp, { ref(a, k) }, { countSubarrays(a.copyOf(), k) })\n    case(\"example 1\", true, 2L, intArrayOf(1, 1, 1), 2)\n    case(\"example 2\", true, 4L, intArrayOf(3, 4, 7, 2, -3, 1, 4, 2), 7)\n    case(\"single, no match\", false, 0L, intArrayOf(1), 0)\n    case(\"zeros\", false, 6L, intArrayOf(0, 0, 0), 0)\n    case(\"negatives cancel\", false, null, intArrayOf(-1, -1, 1, 1, -1), 0)\n    case(\"whole array only\", false, null, intArrayOf(5, -5, 5), 5)\n    val n = 200_000\n    case(\"n=2e5 zeros, k=0 (answer > Int.MAX_VALUE)\", false, null, IntArray(n), 0)\n    case(\"n=2e5 all 10^4, k=2\u00b710^9 (prefix > Int.MAX_VALUE)\", false, null, IntArray(n) { 10_000 }, 2_000_000_000)\n    val rnd = java.util.Random(7)\n    repeat(2) { t -> case(\"n=2e5, random small values #${t + 1}\", false, null, IntArray(n) { rnd.nextInt(21) - 10 }, rnd.nextInt(11) - 5) }\n    case(\"n=2e5, random full range\", false, null, IntArray(n) { rnd.nextInt(20_001) - 10_000 }, 0)\n}\n", "water": "fun main() {\n    val all = __ALL__\n    fun ref(h: IntArray): Int { var l = 0; var r = h.lastIndex; var b = 0; while (l < r) { b = maxOf(b, (r - l) * minOf(h[l], h[r])); if (h[l] < h[r]) l++ else r-- }; return b }\n    fun case(name: String, vis: Boolean, exp: Int?, h: IntArray) = slTest(name, vis, all, \"h=\" + slShow(h), exp, { ref(h) }, { maxArea(h.copyOf()) })\n    case(\"example 1\", true, 49, intArrayOf(1, 8, 6, 2, 5, 4, 8, 3, 7))\n    case(\"example 2\", true, 1, intArrayOf(1, 1))\n    case(\"ends are not always best\", false, null, intArrayOf(2, 3, 4, 5, 18, 17, 6))\n    case(\"zeros\", false, 0, intArrayOf(0, 0))\n    case(\"symmetric\", false, 16, intArrayOf(4, 3, 2, 1, 4))\n    case(\"small middle\", false, 2, intArrayOf(1, 2, 1))\n    val rnd = java.util.Random(42); val n = 100_000\n    case(\"n=1e5, all equal\", false, null, IntArray(n) { 10_000 })\n    case(\"n=1e5, ramps\", false, null, IntArray(n) { it % 10_001 })\n    repeat(3) { k -> case(\"n=1e5, random #${k + 1}\", false, null, IntArray(n) { rnd.nextInt(10_001) }) }\n}\n", "kdistinct": "fun main() {\n    val all = __ALL__\n    fun ref(s: String, k: Int): Int { val c = IntArray(26); var l = 0; var d = 0; var b = 0; for (r in s.indices) { if (c[s[r] - 'a']++ == 0) d++; while (d > k) { if (--c[s[l] - 'a'] == 0) d--; l++ }; b = maxOf(b, r - l + 1) }; return b }\n    fun case(name: String, vis: Boolean, exp: Int?, s: String, k: Int) = slTest(name, vis, all, \"s=\" + slShow(s) + \", k=\" + k, exp, { ref(s, k) }, { longestAtMostK(s, k) })\n    fun rand(r: java.util.Random, n: Int, alpha: Int) = buildString(n) { repeat(n) { append('a' + r.nextInt(alpha)) } }\n    case(\"example 1\", true, 3, \"eceba\", 2)\n    case(\"example 2\", true, 4, \"abaccc\", 2)\n    case(\"example 3\", true, 2, \"aa\", 1)\n    case(\"single char\", false, 1, \"a\", 1)\n    case(\"k larger than alphabet used\", false, 3, \"abc\", 26)\n    case(\"k=1 alternating\", false, 1, \"abcabc\", 1)\n    case(\"best window at the end\", false, null, \"abcdeffffgg\", 2)\n    val r = java.util.Random(11); val n = 200_000\n    case(\"n=2e5, alphabet 3, k=2\", false, null, rand(r, n, 3), 2)\n    case(\"n=2e5, alphabet 26, k=26\", false, n, rand(r, n, 26), 26)\n    val runs = StringBuilder(); while (runs.length < n) { val ch = 'a' + r.nextInt(26); val len = 1 + r.nextInt(500); var i = 0; while (i < len && runs.length < n) { runs.append(ch); i++ } }\n    case(\"n=2e5, long runs, k=1\", false, null, runs.toString(), 1)\n    case(\"n=2e5, alphabet 26, k=5\", false, null, rand(r, n, 26), 5)\n}\n"};
+/* ---------- prefs, sound, haptics ---------- */
+const PREF=Object.assign({ts:1,snd:true,hap:true,mo:'full'},(()=>{try{return JSON.parse(localStorage.getItem('sl-prefs')||'{}')}catch(e){return {}}})());
+const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
+function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo}
+function savePrefs(){try{localStorage.setItem('sl-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
+applyPrefs();
+let AC=null;
+function tone(seq){if(!PREF.snd||!seq)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime+.01;
+  for(const [f,d,type='square',v=.05] of seq){if(f){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}t+=d}}catch(e){}}
+const SFX={tap:[[880,.03,'square',.025]],ok:[[660,.07],[988,.13]],bad:[[196,.11,'sawtooth',.04],[147,.17,'sawtooth',.04]],clear:[[523,.09],[659,.09],[784,.09],[1047,.24]],level:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.08],[1319,.32]],star:[[1319,.07,'square',.035],[1760,.08,'square',.03]],unlock:[[784,.07],[1175,.16]],combo:[[988,.05],[1319,.1]],hint:[[440,.06,'triangle',.07],[554,.1,'triangle',.07]],step:[[1047,.025,'square',.02]]};
+const HAP={tap:6,ok:18,bad:[35,45,35],clear:[20,40,20,40,70],level:[30,40,30,40,30,40,140],star:14,unlock:[18,30,24],combo:[10,25,10],hint:10,step:5};
+function fx(n){tone(SFX[n]);if(PREF.hap&&navigator.vibrate)try{navigator.vibrate(HAP[n]||0)}catch(e){}}
+document.addEventListener('pointerdown',e=>{if(PREF.hap&&navigator.vibrate&&e.target.closest('.btn,.vbtn,.fsc,.opt,.csb,.csi,.keys button,.seg button'))try{navigator.vibrate(5)}catch(e){}},{passive:true});
+function enter(){const a=$('#app');if(!a||PREF.mo==='reduce')return;a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
+function rollNum(el,to,ms=650){if(!el)return;if(PREF.mo==='reduce'){el.textContent=to;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* ---------- spaced review + mistake log ---------- */
+const INTV=[1,3,7,21,60];
+const addDays=(n,from)=>{const d=from?new Date(from+'T12:00'):new Date();d.setDate(d.getDate()+n);return dkey(d)};
+function srsInit(){
+  if(S.rev)return;S.rev={};S.miss=S.miss||[];S.mast=S.mast||0;
+  for(const u of UNITS)for(const id of u.ls){if(S.done[id]!==1||!L[id].quiz)continue;L[id].quiz.forEach((_,i)=>{const r=S.quiz[id]&&S.quiz[id][i];S.rev[id+':'+i]=r&&!r.f?{d:today(),s:0}:{d:addDays(1+(i%3)),s:1}})}
+  save();
+}
+function srsAdd(id,i,wrong){if(!S.rev)srsInit();const k=id+':'+i;if(wrong)S.rev[k]={d:addDays(1),s:0};else if(!S.rev[k])S.rev[k]={d:addDays(3),s:1}}
+function logMiss(id,i,o){S.miss=S.miss||[];S.miss.push({l:id,i,o,t:Date.now()});if(S.miss.length>300)S.miss.splice(0,S.miss.length-300)}
+function dueList(){srsInit();const t=today();return Object.entries(S.rev).filter(([k,v])=>{const [l,i]=k.split(':');return v.d<=t&&L[l]&&L[l].quiz&&L[l].quiz[+i]}).sort((a,b)=>a[1].d<b[1].d?-1:1).map(([k])=>k)}
+function nextDue(){const ds=Object.values(S.rev||{}).map(v=>v.d).sort();return ds[0]||null}
+const fmtDay=d=>{if(!d)return '';const t=today();if(d<=t)return 'today';if(d===addDays(1))return 'tomorrow';const x=new Date(d+'T12:00');return x.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
+function reviewCard(){
+  srsInit();const due=dueList(),items=Object.keys(S.rev).length;
+  if(!items)return `<div class="rq"><p class="px">REVIEW QUEST</p><span>Finish a level and its questions come back here on a schedule, so you remember them for the interview, not just today.</span></div>`;
+  return `<div class="rq${due.length?' on':''}"><div><p class="px">REVIEW QUEST</p><span>${due.length?`<b class="px">${due.length}</b> question${due.length>1?'s':''} due. Short and spaced: this is what makes it stick.`:`All caught up. Next review ${fmtDay(nextDue())}.`}</span><small>${S.mast||0} mastered · ${items} in rotation</small></div>${due.length?`<a class="btn pri px" href="#${CID}-review">REVIEW ${PX.play}</a>`:''}</div>`;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let RV=null;
+function reviewView(){return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)} · spaced review</p><h1>Review quest</h1><div id="rv"></div></section>`}
+function mountReview(){
+  const due=dueList().slice(0,15);RV={q:shuffle(due),i:0,ok:0,xp:0,combo:0};const el=$('#rv');
+  if(!due.length){el.innerHTML=`<div class="part"><p>Nothing due. Next review ${fmtDay(nextDue())||'after your next level'}.</p><a class="btn pri px" href="#${CID}">MAP</a></div>`;return}
+  function draw(){
+    if(RV.i>=RV.q.length){fx('clear');el.innerHTML=`<div class="part rvdone"><p class="px cele-title">REVIEW CLEAR!</p><p class="px cele-xp">+<span id="rvx">0</span> XP</p><p>${RV.ok} of ${RV.q.length} right on the first try. Right answers come back later and later; misses come back tomorrow.</p><div class="row"><a class="btn pri px" href="#${CID}">MAP ${PX.play}</a><a class="btn px" href="#${CID}-stats">STATS</a></div></div>`;rollNum($('#rvx'),RV.xp);return}
+    const k=RV.q[RV.i],[lid,qi]=k.split(':'),q=L[lid].quiz[+qi],ord=shuffle(q.o.map((_,j)=>j));
+    el.innerHTML=`<div class="rvh"><span class="px">${RV.i+1} / ${RV.q.length}</span><div class="segbar sm">${RV.q.map((_,j)=>`<i class="${j<RV.i?'f':''}"></i>`).join('')}</div></div><div class="part q"><p class="rvsrc">From: <a href="${lh(lid)}">${esc(L[lid].t)}</a></p><p>${esc(q.q)}</p>${q.c?K(q.c):''}<div class="opts">${ord.map((j,n)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCDEF"[n]}</span><span>${esc(q.o[j][0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
+    el.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const j=+b.dataset.o,good=!!q.o[j][1],r=S.rev[k]||{s:0};
+      el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(q.o[+x.dataset.o][1])x.classList.add('good')});
+      if(good){RV.ok++;RV.combo++;r.s++;if(r.s>=INTV.length){delete S.rev[k];S.mast=(S.mast||0)+1}else{r.d=addDays(INTV[r.s]);S.rev[k]=r}addXP(5,true);RV.xp+=5;fx(RV.combo>=3?'combo':'ok');if(RV.combo>=3)toast('COMBO x'+RV.combo)}
+      else{RV.combo=0;b.classList.add('bad','shake');S.rev[k]={d:addDays(1),s:0};logMiss(lid,+qi,j);fx('bad')}
+      save();const cj=q.o.findIndex(o=>o[1]);
+      $('.fbx',el).innerHTML=`<p class="fb ${good?'good':'bad'}"><b>${good?'Correct.':'Not quite.'}</b> ${esc(good?q.o[j][2]:q.o[j][2]+' The right answer: '+q.o[cj][0]+'. '+q.o[cj][2])}</p><p class="rvnext">${good?(S.rev[k]?`Comes back ${fmtDay(S.rev[k].d)}.`:'Mastered: it leaves the rotation.'):'Comes back tomorrow.'}</p><div class="row"><button class="btn pri px" id="rvn">${RV.i+1<RV.q.length?'NEXT':'FINISH'} ${PX.play}</button></div>`;
+      $('#rvn').onclick=()=>{RV.i++;draw();window.scrollTo({top:0,behavior:PREF.mo==='reduce'?'auto':'smooth'})};$('#rvn').focus({preventScroll:true})};
+  }
+  draw();
+}
+
+/* ---------- stats ---------- */
+function statsView(){
+  srsInit();const built=UNITS.flatMap(u=>u.ls),lv=levelOf(S.xp);
+  let fq=0,fok=0;for(const id of built)for(const [i,r] of Object.entries(S.quiz[id]||{})){fq++;if(r.f)fok++}
+  const acc=fq?Math.round(fok/fq*100):null,stars=built.reduce((a,id)=>a+starsOf(id),0);
+  const days=range(14,i=>addDays(i-13)),mx=Math.max(GOAL,...days.map(d=>S.days[d]||0));
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)} · how you're doing</p><h1>Stats</h1>
+  <div class="sgrid"><span><b class="px">LV ${lv.L}</b><small>${S.xp} XP total</small></span><span><b class="px">${acc==null?'–':acc+'%'}</b><small>first-try accuracy</small></span><span><b class="px">${stars}/${built.length*3}</b><small>stars</small></span><span><b class="px">${streak()}</b><small>day streak</small></span></div>
+  <section class="part"><p class="plabel">XP, last 14 days · goal ${GOAL}</p><div class="xpch">${days.map(d=>{const v=S.days[d]||0;return `<div title="${d}: ${v} XP"><i class="${v>=GOAL?'g':''}" style="height:${Math.round(v/mx*100)}%"></i><small>${new Date(d+'T12:00').getDate()}</small></div>`}).join('')}<span class="gl" style="bottom:calc(${Math.round(GOAL/mx*100)}% * .82 + 18px)"></span></div></section>`;
+  h+=`<section class="part"><p class="plabel">Worlds · first-try accuracy and stars</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(((WORLDS[CID]||[])[u.n-1]||u.t))}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} levels · ${st}/${u.ls.length*3} stars</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?'not started':a+'%'}</small></div></div>`}).join('')}</section>`;
+  const cnt={};for(const id of built)for(const r of Object.values(S.quiz[id]||{}))if(!r.f)cnt[id]=(cnt[id]||0)+1;for(const m of S.miss||[])if(L[m.l])cnt[m.l]=(cnt[m.l]||0)+1;
+  const weak=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  h+=`<section class="part"><p class="plabel">Weak spots · most misses</p>${weak.length?`<ol class="weak">${weak.map(([id,n])=>`<li><a href="${lh(id)}">${esc(L[id].t)}</a><span class="px">${n} miss${n>1?'es':''}</span></li>`).join('')}</ol><p class="meta">Misses already sit in your review quest. Rereading the concept card of your top weak spot is the best 10 minutes you can spend.</p>`:`<p class="meta">No misses yet. They show up here as you go.</p>`}</section>`;
+  const recent=(S.miss||[]).slice(-12).reverse().filter(m=>L[m.l]&&L[m.l].quiz&&L[m.l].quiz[m.i]);
+  h+=`<section class="part"><p class="plabel">Mistake log · latest first</p>${recent.length?recent.map(m=>{const q=L[m.l].quiz[m.i],cj=q.o.findIndex(o=>o[1]),w=q.o[m.o];return `<details class="mk"><summary><span>${esc(q.q)}</span><small>${esc(L[m.l].t)} · ${new Date(m.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</small></summary><p class="fb bad"><b>You picked:</b> ${esc(w?w[0]:'?')}. ${esc(w?w[2]:'')}</p><p class="fb good"><b>Right:</b> ${esc(q.o[cj][0])}. ${esc(q.o[cj][2])}</p></details>`}).join(''):`<p class="meta">Every wrong answer from quizzes and reviews lands here, with why it was wrong.</p>`}</section>`;
+  const items=Object.values(S.rev||{}),learn=items.filter(v=>v.s<=1).length,grow=items.length-learn;
+  h+=`<section class="part"><p class="plabel">Memory</p><div class="sgrid three"><span><b class="px">${learn}</b><small>learning</small></span><span><b class="px">${grow}</b><small>getting solid</small></span><span><b class="px">${S.mast||0}</b><small>mastered</small></span></div><p class="meta">${dueList().length} due today. A question is mastered after five correct reviews spread over about three months.</p></section>`;
+  const ps=Object.keys(P||{}).filter(pid=>UNITS.some(u=>u.ls.some(id=>L[id].prob===pid)));
+  if(ps.length)h+=`<section class="part"><p class="plabel">${esc(M.probWord)}s</p>${ps.map(pid=>{const s=S.solved[pid],iv=S.iv&&S.iv[pid];const t=iv&&iv.end?fmtClock(iv.end-iv.start):null;return `<div class="wrow"><div><b>${esc(P[pid].t)}</b><small>${s?(s.v==='tests'?'all tests pass':s.v?'confirmed by the coach':'self-checked'):'not solved'} · ${S.hints[pid]||0} hint${(S.hints[pid]||0)===1?'':'s'}${t?' · interview time '+t:''}</small></div><span class="px ${s?'okc':''}">${s?'✓':'–'}</span></div>`}).join('')}</section>`;
+  return h+`</section>`;
+}
+function mountStats(){}
+
+/* ---------- interview mode ---------- */
+const fmtClock=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${pad(s%60)}`};
+const PHASES=['Clarify','Example','Brute force','Optimize','Code','Test by hand'];
+let IVT=null;
+function mountInterview(el,pid){
+  const ta=$('#code',el);if(!ta||M.kind!=='code')return;
+  const box=document.createElement('div');box.className='ivbox';const anchor=$('#appr',el);(anchor?anchor.previousElementSibling:ta).before(box);
+  S.iv=S.iv||{};
+  function draw(){const iv=S.iv[pid];clearInterval(IVT);
+    if(!iv){box.innerHTML=`<div class="ivh"><div><p class="px">INTERVIEW MODE</p><small>45-minute clock and the six steps interviewers look for. Your time is saved.</small></div><button class="btn px" id="ivs">START ${PX.play}</button></div>`;$('#ivs',box).onclick=()=>{S.iv[pid]={start:Date.now(),ph:[]};save();fx('unlock');draw()};return}
+    const run=!iv.end;box.innerHTML=`<div class="ivh"><div><p class="px">INTERVIEW ${run?'· LIVE':'· DONE'}</p><b class="px ivc" id="ivc"></b></div>${run?`<button class="btn px" id="ivx">STOP</button>`:`<button class="btn px" id="ivr">RETRY</button>`}</div><div class="ivp">${PHASES.map((p,i)=>`<button type="button" class="seg${iv.ph.includes(i)?' on':''}" data-i="${i}">${i+1}. ${p}</button>`).join('')}</div>`;
+    const c=$('#ivc',box);const tick=()=>{const ms=(iv.end||Date.now())-iv.start,left=45*60000-ms;c.textContent=iv.end?`Solved in ${fmtClock(ms)}`:left>=0?fmtClock(left)+' left':'+'+fmtClock(-left)+' over';c.classList.toggle('over',left<0)};tick();if(run)IVT=setInterval(()=>{if(!document.body.contains(box)){clearInterval(IVT);return}tick()},1000);
+    box.querySelector('.ivp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const i=+b.dataset.i,k=iv.ph.indexOf(i);if(k<0){iv.ph.push(i);fx('step')}else iv.ph.splice(k,1);save();b.classList.toggle('on')};
+    const x=$('#ivx',box);if(x)x.onclick=()=>{delete S.iv[pid];save();draw()};
+    const r=$('#ivr',box);if(r)r.onclick=()=>{S.iv[pid]={start:Date.now(),ph:[]};save();draw()};
+  }
+  draw();
+  mountInterview.done=()=>{const iv=S.iv[pid];if(iv&&!iv.end){iv.end=Date.now();save();draw()}};
+}
+
+/* ---------- Kotlin in the browser via JetBrains' free Kotlin Playground compiler ---------- */
+const KPG='https://api.kotlinlang.org';
+async function kVersion(){try{const c=localStorage.getItem('sl-kver');if(c){const j=JSON.parse(c);if(Date.now()-j.t<7*864e5)return j.v}}catch(e){}
+  try{const r=await fetch(KPG+'/versions');const a=await r.json();const st=a.filter(x=>x.latestStable);const v=(st[st.length-1]||a[a.length-1]).version;localStorage.setItem('sl-kver',JSON.stringify({v,t:Date.now()}));return v}catch(e){return '2.1.0'}}
+async function runPlayground(pid,code,mode){
+  const test=KT[pid];if(!test)return {status:'error',message:'No browser tests for this problem yet.'};
+  const text=code+'\n\n'+KT._prelude+'\n'+test.replace('__ALL__',mode==='submit'?'true':'false');
+  const t0=Date.now(),v=await kVersion();
+  const r=await fetch(`${KPG}/api/${v}/compiler/run`,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({args:'',files:[{name:'File.kt',text,publicId:''}],confType:'java'})});
+  if(!r.ok)return {status:'error',message:'The Kotlin Playground server answered '+r.status+'. Try again in a minute.'};
+  const d=await r.json(),ms=Date.now()-t0;
+  const errs=[].concat(...Object.values(d.errors||{})).filter(e=>e.severity==='ERROR');
+  const userLines=code.split('\n').length;
+  if(errs.length)return {status:'compile_error',message:errs.map(e=>{const ln=e.interval&&e.interval.start?e.interval.start.line+1:null;return (ln&&ln<=userLines?`line ${ln}: `:ln?'(test file) ':'')+e.message}).join('\n')};
+  const raw=String(d.text||'').replace(/<\/?(outStream|errStream)>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const tests=[],out=[];
+  for(const line of raw.split('\n')){if(line.startsWith('@@T\t')){const f=line.split('\t');tests.push({name:f[1],visible:f[2]==='true',status:f[3],ms:+f[4],input:f[5],expected:f[6],got:f[7]||null,error:f[8]||null})}else if(line.trim())out.push(line)}
+  if(d.exception){const ex=d.exception,msg=(ex.fullName||'')+(ex.message?': '+ex.message:'');
+    if(!tests.length)return {status:'error',message:/Timeout|time limit|interrupt/i.test(msg)?'Took too long on the Playground server (about 10 s for all tests). Probably too slow, or an infinite loop.':'Crashed: '+msg,stdout:out.join('\n')};
+    tests.push({name:'next test',visible:true,status:'error',ms:null,input:'',expected:'',got:null,error:msg})}
+  const passed=tests.filter(t=>t.status==='pass').length,ff=tests.find(t=>t.status!=='pass');
+  return {status:'done',compileMs:ms,runMs:tests.reduce((a,t)=>a+(t.ms||0),0),stdout:out.join('\n').slice(0,4000),result:{status:'ok',passed,total:tests.length,tests,firstFail:ff||null},via:'playground'};
+}
+
+/* ---------- settings + backup ---------- */
+const BKEYS=k=>/^(dsa|sdv)-|^line-|^sl-(prefs|lastbackup|seen-setup)$/.test(k);
+function backupJSON(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKEYS(k))data[k]=localStorage.getItem(k)}return JSON.stringify({app:'study-line',v:1,at:new Date().toISOString(),data})}
+function lastBackup(){try{return +localStorage.getItem('sl-lastbackup')||0}catch(e){return 0}}
+function needBackup(){const any=Object.keys(S.done||{}).length>0;return any&&Date.now()-lastBackup()>7*864e5}
+function settingsView(){
+  return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">Study Line</p><h1>Settings</h1>
+  <section class="part"><p class="plabel">Text size</p><div class="segs" id="ts">${ZN.map((n,i)=>`<button type="button" class="seg${PREF.ts===i?' on':''}" data-v="${i}">${n}</button>`).join('')}</div><p class="meta">Scales everything inside the app, lessons and map included.</p></section>
+  <section class="part"><p class="plabel">Feel</p>
+   <label class="tg"><span><b>Sound effects</b><small>8-bit blips for answers, stars and level ups</small></span><input type="checkbox" id="snd" ${PREF.snd?'checked':''}><i></i></label>
+   <label class="tg"><span><b>Haptics</b><small>Vibration on taps and results. Android only: iPhones don't allow it for web apps.</small></span><input type="checkbox" id="hap" ${PREF.hap?'checked':''}><i></i></label>
+   <label class="tg"><span><b>Reduce motion</b><small>Turns off bouncing, pops and transitions</small></span><input type="checkbox" id="mo" ${PREF.mo==='reduce'?'checked':''}><i></i></label></section>
+  <section class="part"><p class="plabel">Your progress</p><p id="pst" class="meta">Checking storage…</p>
+   <div class="row"><button class="btn pri px" id="exp">EXPORT BACKUP</button><button class="btn px" id="imp">IMPORT</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
+   <p class="meta" id="bst">${lastBackup()?'Last backup: '+new Date(lastBackup()).toLocaleString():'No backup yet.'} The file holds both courses, your code drafts and settings. It never holds your server token.</p><div id="impc"></div></section>
+  <section class="part"><p class="plabel">Server</p><p class="meta"><span data-sync>${esc(SYNC)}</span>. Without a server: lessons, quizzes, review and the Kotlin tests (online, via JetBrains' free Kotlin Playground) all work. The AI coach and cross-device sync need it.</p><a class="btn px" href="#setup">SERVER SETTINGS</a></section></section>`;
+}
+async function storageStatus(){const el=$('#pst');if(!el)return;
+  if(!navigator.storage||!navigator.storage.persisted){el.textContent='This browser cannot protect storage. Export a backup now and then.';return}
+  const p=await navigator.storage.persisted();
+  el.innerHTML=p?'<b style="color:var(--ok)">Protected.</b> The browser will not delete your progress to free space.':'<b style="color:var(--bad)">Not protected yet.</b> The browser may clear it when the phone is low on space. <button class="btn px" id="prot" style="margin-top:8px">PROTECT</button>';
+  const b=$('#prot');if(b)b.onclick=async()=>{const ok=await navigator.storage.persist();toast(ok?'Storage protected':'The browser said no. Install the app, then try again');storageStatus()}}
+function mountSettings(){
+  $('#ts').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;PREF.ts=+b.dataset.v;savePrefs();fx('tap');document.querySelectorAll('#ts .seg').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#snd').onchange=e=>{PREF.snd=e.target.checked;savePrefs();fx('ok')};
+  $('#hap').onchange=e=>{PREF.hap=e.target.checked;savePrefs();fx('ok')};
+  $('#mo').onchange=e=>{PREF.mo=e.target.checked?'reduce':'full';savePrefs()};
+  $('#exp').onclick=async()=>{const js=backupJSON(),name=`study-line-backup-${today()}.json`,file=new File([js],name,{type:'application/json'});
+    let done=false;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Study Line backup'});done=true}catch(e){if(e&&e.name==='AbortError')return}}
+    if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+    try{localStorage.setItem('sl-lastbackup',String(Date.now()))}catch(e){}$('#bst').firstChild.textContent='Last backup: '+new Date().toLocaleString()+'.';fx('ok');toast('Backup saved')};
+  $('#imp').onclick=()=>$('#impf').click();
+  $('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=$('#impc');
+    try{const j=JSON.parse(await f.text());if(j.app!=='study-line'||!j.data)throw 0;const ks=Object.keys(j.data).filter(BKEYS);
+      const sum=id=>{try{const s=JSON.parse(j.data[id+'-v1']||'{}');return `${META[id].name}: ${Object.keys(s.done||{}).length} levels, ${s.xp||0} XP`}catch(e){return ''}};
+      c.innerHTML=`<div class="note"><b>Backup from ${new Date(j.at).toLocaleString()}</b><br>${['dsa','sdv'].map(sum).filter(Boolean).join(' · ')}<br>This replaces the progress on this device.<div class="row" style="margin-top:10px"><button class="btn pri px" id="impy">REPLACE</button><button class="btn px" id="impn">CANCEL</button></div></div>`;
+      $('#impn').onclick=()=>{c.innerHTML='';e.target.value=''};
+      $('#impy').onclick=()=>{for(const k of ks)localStorage.setItem(k,j.data[k]);fx('clear');toast('Progress restored');UNITS=null;setTimeout(()=>{location.hash='#'+CID;location.reload()},500)};
+    }catch(err){c.innerHTML=`<div class="note" style="border-color:var(--bad)">That file is not a Study Line backup.</div>`;fx('bad')}};
+  storageStatus();
+}
+if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p&&matchMedia('(display-mode: standalone)').matches)navigator.storage.persist()}).catch(()=>{});
+function homeUnlock(){let u=null;try{u=JSON.parse(sessionStorage.getItem('sl-unlock')||'null');sessionStorage.removeItem('sl-unlock')}catch(e){}
+  if(!u||u.c!==CID)return;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce')return;
+  const dots=[...document.querySelectorAll(`.md[data-a="${u.from}"]`)];dots.forEach((d,i)=>{d.classList.remove('lit');setTimeout(()=>{d.classList.add('lit','pop');fx('step')},350+i*170)});
+  if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},350+dots.length*170+120)}}
+
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
-  const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};
+  const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;
   el.innerHTML=Q.map((q,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${esc(q.q)}</p>${q.c?K(q.c):''}<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCDEF"[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`).join('');
   function showOk(i){const box=el.querySelector(`[data-q="${i}"]`),q=Q[i],j=q.o.findIndex(o=>o[1]);box.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add('good')});box.querySelector('.fbx').innerHTML=`<p class="fb good"><b>Correct.</b> ${esc(q.o[j][2])}</p>`}
   Q.forEach((q,i)=>{const r=S.quiz[id][i];if(r&&r.ok)showOk(i)});
   el.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const box=b.closest('.q'),i=+box.dataset.q,j=+b.dataset.o,q=Q[i],good=!!q.o[j][1];
-    let r=S.quiz[id][i];if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;save();
+    let r=S.quiz[id][i];const first=!r;if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;if(!good){logMiss(id,i,j);srsAdd(id,i,true)}if(first){combo=good?combo+1:0;if(good&&combo>=3){addXP(5,true);toast('COMBO x'+combo+'! +5 XP')}}save();fx(good?(first&&combo>=3?'combo':'ok'):'bad');if(!good){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
     if(good){showOk(i);refreshBar(id)}else{box.querySelectorAll('.opt').forEach(x=>x.classList.remove('bad'));b.classList.add('bad');box.querySelector('.fbx').innerHTML=`<p class="fb bad"><b>Not quite.</b> ${esc(q.o[j][2])} Try again.</p>`}};
 }
 
@@ -1616,10 +1865,10 @@ function mountProblem(el,id,pid){
   $('#keys',el).onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)ins(k==='Tab'?M.indent:k)};
   $('#reset',el).onclick=()=>{ta.value=p.fn;persist()};
   function drawHints(){const n=S.hints[pid]||0;$('#hints',el).innerHTML=p.h.slice(0,n).map((h,i)=>`<div class="hint"><b>Hint ${i+1}</b>${esc(h)}</div>`).join('');const b=$('#hbtn',el);if(n>=p.h.length)b.hidden=true;else{b.hidden=false;b.textContent=`Show hint ${n+1} of ${p.h.length}${S.solved[pid]?'':' (−10 XP)'}`}}
-  $('#hbtn',el).onclick=()=>{S.hints[pid]=(S.hints[pid]||0)+1;save();drawHints()};drawHints();
+  $('#hbtn',el).onclick=()=>{S.hints[pid]=(S.hints[pid]||0)+1;save();fx('hint');drawHints()};drawHints();
   function drawSolved(){const s=S.solved[pid];$('#solvedbox',el).innerHTML=s?`<div class="solved">${code?'Solved':'Passed'}${s.v==='tests'?': all tests pass':s.v?', confirmed by the coach':' (self-checked)'}. You can keep refining it or ask follow-ups.</div>`:''}
   drawSolved();
-  const solve=v=>{if(S.solved[pid])return;S.solved[pid]={v,at:Date.now()};addXP(Math.max(10,40-10*(S.hints[pid]||0)));save();drawSolved();refreshBar(id)};
+  const solve=v=>{if(S.solved[pid])return;S.solved[pid]={v,at:Date.now()};if(mountInterview.done)mountInterview.done();addXP(Math.max(10,40-10*(S.hints[pid]||0)));save();drawSolved();refreshBar(id)};
   const txt=(()=>{const d=document.createElement('div');d.innerHTML=(code?'':(L[id].cards||''))+p.s;return d.textContent.replace(/\s+/g,' ').trim()})();
   const ctx=`${COACH}\n\n${code?'PROBLEM':'EXERCISE'}: ${p.t}\n${txt}\n${code?'Constraints':'Rules'}: ${p.c.join('; ')}\n${(p.e||[]).length?'Examples: '+p.e.map(e=>e[0]+' -> '+e[1]).join(' | ')+'\n':''}${p.ref?`\nREFERENCE and grading notes (never reveal the expected answer):\n${p.ref}\n`:''}\n`;
   const chat=mountChat($('#pchat',el),'prob-'+pid,{context:ctx,placeholder:code?'Stuck? Ask for a nudge, or explain your idea first':'Stuck? Ask for a nudge, or explain your reasoning',code:()=>ta.value,onReply:(t,sub)=>{if(sub&&/^\s*VERDICT:\s*CORRECT/i.test(t))solve(true)},onRestore:d=>{if(d.code&&!saved){ta.value=d.code;persist()}}});
@@ -1631,12 +1880,12 @@ function mountProblem(el,id,pid){
     const res=$('#res',el),bR=$('#runx',el),bS=$('#subt',el);
     const fmtMs=ms=>ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms';
     function renderRes(j,mode){
-      if(j.status==='compile_error'){res.innerHTML=`<div class="res"><div class="rh bad">Compile error</div><pre></pre></div>`;$('pre',res).textContent=j.message||'';return}
+      if(j.status==='compile_error'){fx('bad');res.innerHTML=`<div class="res"><div class="rh bad">Compile error</div><pre></pre></div>`;$('pre',res).textContent=j.message||'';return}
       if(j.status!=='done'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(j.message||'Something went wrong')}</div>${j.stdout?'<pre class="so"></pre>':''}${j.stderr?'<pre class="se"></pre>':''}</div>`;if(j.stdout)$('.so',res).textContent=j.stdout;if(j.stderr)$('.se',res).textContent=j.stderr;return}
       const r=j.result;
       if(r.status!=='ok'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(r.message||'Error')}</div></div>`;return}
-      const all=r.passed===r.total;
-      let h=`<div class="res"><div class="rh ${all?'ok':'bad'}"><span>${r.passed} / ${r.total} ${mode==='submit'?'tests':'examples'} passed</span><small>compile ${fmtMs(j.compileMs||0)} · run ${fmtMs(j.runMs||0)}</small></div>`;
+      const all=r.passed===r.total;fx(all?'ok':'bad');
+      let h=`<div class="res"><div class="rh ${all?'ok':'bad'}"><span>${r.passed} / ${r.total} ${mode==='submit'?'tests':'examples'} passed</span><small>${j.via?'Kotlin Playground · '+fmtMs(j.compileMs||0)+' total':`compile ${fmtMs(j.compileMs||0)} · run ${fmtMs(j.runMs||0)}`}</small></div>`;
       for(const t of r.tests){const show=t.visible||t.status!=='pass';
         h+=`<div class="tr"><div class="tn"><span>${esc(t.name)}${t.visible?'':' <small style="color:var(--muted)">(hidden)</small>'}</span><span class="tc ${t.status}">${t.status==='pass'?'Pass':t.status==='fail'?'Wrong answer':t.status==='timeout'?'Too slow':t.status==='skipped'?'Skipped':'Error'}${t.ms!=null&&t.status!=='skipped'?' · '+t.ms+' ms':''}</span></div>`;
         if(show&&t.status!=='skipped')h+=`<div class="kv"><b>input</b><span>${esc(t.input||'')}</span><b>expected</b><span>${esc(t.expected||'')}</span>${t.got!=null?`<b>got</b><span>${esc(t.got)}</span>`:''}${t.error?`<b>error</b><span>${esc(t.error)}</span>`:''}</div>`;
@@ -1647,13 +1896,14 @@ function mountProblem(el,id,pid){
       const w=$('#why',res);if(w&&r.firstFail)w.onclick=()=>{const f=r.firstFail;chat.send(`My code fails a test. Explain WHY in terms of my logic and give the smallest hint toward a fix. Do not write the fixed code.\nTest: ${f.name}\nInput: ${f.input}\nExpected: ${f.expected}\nGot: ${f.got??'(none)'}\nError: ${f.error??'(none)'}\n\nMY CODE (Kotlin):\n${ta.value}`,`Why does "${f.name}" fail?`,false);w.disabled=true};
     }
     async function exec(mode){
-      if(!CAN_RUN){toast(CONN.token?'Server not reachable right now':'Connect your server to run code');return}
+      if(!CAN_RUN&&!navigator.onLine){toast('Offline: running Kotlin needs a connection');return}
       bR.disabled=bS.disabled=true;res.innerHTML=`<div class="res"><div class="rh wait">${mode==='submit'?'Compiling and running all tests…':'Compiling and running the examples…'}<small>Kotlin compiles in a few seconds</small></div></div>`;
-      try{const r=await api('/run',{method:'POST',body:JSON.stringify({problem:pid,code:ta.value,mode})});
+      try{if(!CAN_RUN){const j=await runPlayground(pid,ta.value,mode);renderRes(j,mode);if(mode==='submit'&&j.status==='done'&&j.result.passed===j.result.total)solve('tests');return}
+        const r=await api('/run',{method:'POST',body:JSON.stringify({problem:pid,code:ta.value,mode})});
         if(r.status===401){needSetup('The server rejected the token.');return}
         const j=await r.json();renderRes(j,mode);
         if(mode==='submit'&&j.status==='done'&&j.result&&j.result.status==='ok'&&j.result.passed===j.result.total)solve('tests');
-      }catch(e){res.innerHTML=`<div class="res"><div class="rh bad">Could not reach the server.</div></div>`}
+      }catch(e){res.innerHTML=`<div class="res"><div class="rh bad">${CAN_RUN?'Could not reach the server.':'Could not reach the Kotlin Playground server. Check your connection and try again.'}</div></div>`}
       finally{bR.disabled=bS.disabled=false}
     }
     bR.onclick=()=>exec('run');bS.onclick=()=>exec('submit');
