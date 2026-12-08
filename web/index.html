@@ -2375,28 +2375,28 @@ powmod(o={}){const x=o.x??3,n=Math.max(0,Math.min(1000,o.n??13)),m=Math.max(2,Ma
  F.push({rows:[{label:'result',cells:[r],hi:{0:'ok'}}],note:`Done in ${n.toString(2).length} rounds instead of ${n} multiplications.`,stat:'done'});return F},
 trieviz(o={}){const ws=String(o.w||'car cart cat dog').split(/[\s,]+/).filter(Boolean).slice(0,5).map(w=>w.slice(0,5)),F=[];let id=0;const root={c:{},id:'r'};const nodes={};
  const draw=(hi,note,stat)=>{const cols=[];const walk=(n,d)=>{for(const ch of Object.keys(n.c).sort()){const x=n.c[ch];(cols[d]=cols[d]||[]).push({id:x.id,b:ch,s:x.end?'end':''});walk(x,d+1)}};walk(root,0);F.push({cols:cols.length?cols:[[{id:'e',b:'∅'}]],hi,note,stat})};
- draw({},'An empty trie: just a root.','0 words');
+ draw({},_T('An empty trie: just a root.','Un trie gol: doar o rădăcină.'),_T('0 words','0 cuvinte'));
  ws.forEach((w,k)=>{let n=root;const hi={};let made=0;for(const ch of w){if(!n.c[ch]){n.c[ch]={c:{},id:'n'+(id++)};made++}n=n.c[ch];hi[n.id]='act'}n.end=true;
-  draw(hi,`insert "${w}": ${made?`${made} new node${made>1?'s':''}`:'path already existed'}${w.length-made>0&&made?`, ${w.length-made} shared`:''}. Mark the last node as a word end.`,`${k+1} words`)});
+  draw(hi,_T(`insert "${w}": ${made?`${made} new node${made>1?'s':''}`:'path already existed'}${w.length-made>0&&made?`, ${w.length-made} shared`:''}. Mark the last node as a word end.`,`insert "${w}": ${made?`${made} ${made>1?'noduri noi':'nod nou'}`:'drumul exista deja'}${w.length-made>0&&made?`, ${w.length-made} comune`:''}. Marchezi ultimul nod ca final de cuvânt.`),_T(`${k+1} words`,`${k+1} cuvinte`))});
  const q=ws[0].slice(0,Math.max(1,ws[0].length-1));let n=root;const hi={};for(const ch of q){n=n.c[ch];hi[n.id]='copy'}
- draw(hi,`search "${q}": path exists${n.end?' and ends a word: true':', but no end flag: false. startsWith would be true.'}`,'query');return F},
+ draw(hi,_T(`search "${q}": path exists${n.end?' and ends a word: true':', but no end flag: false. startsWith would be true.'}`,`search "${q}": drumul există${n.end?' și încheie un cuvânt: true':', dar fără flag de final: false. startsWith ar fi true.'}`),_T('query','interogare'));return F},
 gridsearch(){const b=['ABCE','SFCS','ADEE'],w='ABCCED',F=[],u=b.map(r=>[...r].map(()=>false));const flat=()=>b.join('').split('');
  const show=(hi,note,stat)=>F.push({rows:b.map((r,i)=>({label:'',cells:[...r],hi:Object.fromEntries([...r].map((_,j)=>[j,hi[i*4+j]||(u[i][j]?'ok':'')]).filter(x=>x[1]))})),note,stat});
- show({},`Find "${w}". Try each cell as a start.`,'k 0');
- const go=(k,r,c)=>{if(k===w.length)return true;if(r<0||c<0||r>=3||c>=4)return false;if(u[r][c]){show({[r*4+c]:'dim'},`(${r},${c}) is already on the path.`,`k ${k}`);return false}
-  if(b[r][c]!==w[k]){if(F.length<40)show({[r*4+c]:'bad'},`(${r},${c}) is '${b[r][c]}', need '${w[k]}'.`,`k ${k}`);return false}
-  u[r][c]=true;show({[r*4+c]:'act'},`'${w[k]}' matches at (${r},${c}). Go deeper.`,`k ${k+1}`);
-  const ok=go(k+1,r+1,c)||go(k+1,r-1,c)||go(k+1,r,c+1)||go(k+1,r,c-1);if(!ok){u[r][c]=false;show({[r*4+c]:'copy'},`Dead end: unmark (${r},${c}) and back up.`,`k ${k}`)}return ok};
- go(0,0,0);show({},`Found "${w}". The highlighted cells are the path.`,'true');return F},
+ show({},_T(`Find "${w}". Try each cell as a start.`,`Găsește "${w}". Încerci fiecare celulă ca start.`),'k 0');
+ const go=(k,r,c)=>{if(k===w.length)return true;if(r<0||c<0||r>=3||c>=4)return false;if(u[r][c]){show({[r*4+c]:'dim'},_T(`(${r},${c}) is already on the path.`,`(${r},${c}) e deja pe drum.`),`k ${k}`);return false}
+  if(b[r][c]!==w[k]){if(F.length<40)show({[r*4+c]:'bad'},_T(`(${r},${c}) is '${b[r][c]}', need '${w[k]}'.`,`(${r},${c}) e '${b[r][c]}', trebuie '${w[k]}'.`),`k ${k}`);return false}
+  u[r][c]=true;show({[r*4+c]:'act'},_T(`'${w[k]}' matches at (${r},${c}). Go deeper.`,`'${w[k]}' se potrivește la (${r},${c}). Cobori.`),`k ${k+1}`);
+  const ok=go(k+1,r+1,c)||go(k+1,r-1,c)||go(k+1,r,c+1)||go(k+1,r,c-1);if(!ok){u[r][c]=false;show({[r*4+c]:'copy'},_T(`Dead end: unmark (${r},${c}) and back up.`,`Fundătură: demarchezi (${r},${c}) și te întorci.`),`k ${k}`)}return ok};
+ go(0,0,0);show({},_T(`Found "${w}". The highlighted cells are the path.`,`Ai găsit "${w}". Celulele evidențiate sunt drumul.`),'true');return F},
 fenwickviz(o={}){const a=(o.a||[3,2,-1,6,5,4,-3,3]).slice(0,8),n=a.length,t=new Array(n+1).fill(0),F=[];
  for(let i=0;i<n;i++)for(let j=i+1;j<=n;j+=j&-j)t[j]+=a[i];
  const rows=(hi={},th={})=>[{label:'a',cells:a,hi},{label:'tree',cells:t.slice(1),hi:th,ptr:Object.fromEntries(range(n,i=>[i,'len '+((i+1)&-(i+1))]))}];
- F.push({rows:rows(),note:'tree[i] holds the sum of a block ending at i; block length = lowest set bit of i (1-based).',stat:'built'});
+ F.push({rows:rows(),note:_T('tree[i] holds the sum of a block ending at i; block length = lowest set bit of i (1-based).','tree[i] ține suma unui bloc care se termină la i; lungimea blocului = cel mai mic bit setat al lui i (de la 1).'),stat:'built'});
  const q=Math.min(n,6);let j=q,s=0;const th={};
- while(j>0){s+=t[j];th[j-1]='act';const hi={};for(let k=j-(j&-j);k<j;k++)hi[k]='copy';F.push({rows:rows(hi,Object.assign({},th)),note:`prefix(${q}): add tree[${j}] = ${t[j]} (covers a[${j-(j&-j)}..${j-1}]). Then remove the lowest bit: ${j} → ${j-(j&-j)}.`,stat:`sum ${s}`});j-=j&-j}
- F.push({rows:rows(Object.fromEntries(range(q,i=>[i,'ok']))),note:`Sum of the first ${q} = ${s} in ${Object.keys(th).length} steps.`,stat:`sum ${s}`});
+ while(j>0){s+=t[j];th[j-1]='act';const hi={};for(let k=j-(j&-j);k<j;k++)hi[k]='copy';F.push({rows:rows(hi,Object.assign({},th)),note:_T(`prefix(${q}): add tree[${j}] = ${t[j]} (covers a[${j-(j&-j)}..${j-1}]). Then remove the lowest bit: ${j} → ${j-(j&-j)}.`,`prefix(${q}): adaugi tree[${j}] = ${t[j]} (acoperă a[${j-(j&-j)}..${j-1}]). Apoi elimini cel mai mic bit: ${j} → ${j-(j&-j)}.`),stat:`sum ${s}`});j-=j&-j}
+ F.push({rows:rows(Object.fromEntries(range(q,i=>[i,'ok']))),note:_T(`Sum of the first ${q} = ${s} in ${Object.keys(th).length} steps.`,`Suma primelor ${q} = ${s} în ${Object.keys(th).length} pași.`),stat:`sum ${s}`});
  const ui=1,d=5;a[ui]+=d;const uh={};for(let k=ui+1;k<=n;k+=k&-k){t[k]+=d;uh[k-1]='act'}
- F.push({rows:rows({[ui]:'act'},uh),note:`update a[${ui}] += ${d}: walk up adding the lowest bit, touching only ${Object.keys(uh).length} cells.`,stat:'updated'});return F},
+ F.push({rows:rows({[ui]:'act'},uh),note:_T(`update a[${ui}] += ${d}: walk up adding the lowest bit, touching only ${Object.keys(uh).length} cells.`,`update a[${ui}] += ${d}: urci adăugând cel mai mic bit, atingând doar ${Object.keys(uh).length} celule.`),stat:'updated'});return F},
 jumpviz(o={}){const a=(o.a||[2,3,1,1,4]).slice(0,12),F=[];let far=0;
  for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:_T(`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,`Indexul ${i} e dincolo de cea mai îndepărtată atingere ${far}. Blocat: false.`),stat:'false'});return F}
   const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:_T(`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,`La ${i}: poți sări ${a[i]}, atingi ${i+a[i]}. Cel mai departe = ${nf}.`),stat:`far ${nf}`});far=nf}
@@ -5100,6 +5100,44 @@ greedyl:[['Algoritm greedy','Face alegerea cea mai bună local la fiecare pas ș
 schedl:[[0,'Alegerea celor mai multe intervale fără suprapuneri: sortezi după momentul de final.']],
 gasl:[['Algoritmul lui Kadane','Maximum subarray, renunțând la suma curentă odată ce devine negativă.']],
 labelsl:[[0,'Parcurgerea o singură dată a pozițiilor sortate, menținând o stare mică.']]
+});
+/* Romanian: DSA World 12 */
+RO.dsa.U[12]={t:'Trie-uri și structuri avansate',k:'Trie-uri, backtracking pe grile, căutare cu wildcard, Fenwick tree'};
+Object.assign(RO.dsa.L,{
+triel:{t:'Trie-uri',cards:`<p>Un <b>trie</b> (arbore de prefixe) stochează șiruri caracter cu caracter. Fiecare nod are până la 26 de copii și un flag <code>end</code> care marchează că un cuvânt se termină acolo. Cuvintele cu prefix comun împart același drum.</p>
+{{K1}}
+<p><b>Cost:</b> inserarea, căutarea și verificarea de prefix sunt O(L) pentru un cuvânt de lungime L, indiferent câte cuvinte sunt stocate. Și un hash set poate verifica cuvinte întregi în O(L), dar nu poate răspunde la „vreun cuvânt care începe cu <i>pre</i>?” fără să parcurgă tot.</p>
+<p><b>Îl folosești pentru:</b> autocomplete, numărarea prefixelor, jocuri de cuvinte pe grilă (cauți toate cuvintele din dicționar deodată), potrivire cu wildcard și maximizare XOR (un trie binar pe biți).</p>
+<p>Compromis de memorie: 26 de pointeri pe nod e risipitor pentru alfabete rare; un <code>HashMap&lt;Char, Node&gt;</code> pe nod economisește memorie cu un cost de viteză.</p>`,
+quiz:[{q:'search("app") după ce ai inserat doar "apple" returnează:',o:[['false: drumul există, dar niciun cuvânt nu se termină în acel nod','De aceea există flag-ul end.'],['true','Asta e startsWith.'],['O excepție','Drumul există.']]},
+{q:'Costul căutării în trie pentru un cuvânt de lungime L:',o:[['O(L), indiferent de numărul de cuvinte','Un pas pe caracter.'],['O(log n)','Nu se compară cuvinte între ele.'],['O(n · L)','Asta e parcurgerea unei liste.']]},
+{q:'Ce poate face un trie și un HashSet<String> nu poate face eficient?',o:[['Răspunde la interogări de prefix','„Vreun cuvânt care începe cu ca?”'],['Verifică apartenența','Amândouă fac asta.'],['Stochează șiruri','Amândouă stochează șiruri.']]}]},
+gridsearchl:{t:'Backtracking pe grile',cards:`<p><b>Word search:</b> există cuvântul ca drum de celule vecine (fără refolosire)? E DFS cu backtracking: marchezi celula, încerci cei patru vecini, <b>demarchezi</b> la întoarcere.</p>
+{{K1}}
+<p>Cazul cel mai rău O(R·C·3ᴸ): fiecare pas are cel mult 3 direcții noi. <b>Pruning ieftin care contează:</b> dacă tabla nu conține destule litere de fiecare fel, returnezi false înainte de căutare; cauți dinspre capătul mai rar al cuvântului (îl inversezi dacă ultima literă e mai rară).</p>
+<p><b>Multe cuvinte deodată</b> (Word Search II): pui dicționarul într-un trie și parcurgi trie-ul în timp ce faci DFS pe tablă. Un singur DFS servește fiecare cuvânt.</p>`,
+quiz:[{q:'De ce demarchezi used[r][c] după explorare?',o:[['Alte drumuri pot folosi legitim acea celulă','Marcajele sunt per drum, nu globale.'],['Ca să economisești memorie','Corectitudine.'],['E opțional','Fără asta, drumuri valide sunt ratate.']]},
+{q:'Tabla are un singur B, dar cuvântul cere doi. Cea mai bună mișcare:',o:[['Returnezi false imediat, dintr-o numărare a literelor','Sari peste o căutare exponențială.'],['Rulezi DFS-ul oricum','Risipitor și poate depăși timpul.'],['Sortezi tabla','Nu are sens.']]},
+{q:'Cauți 1.000 de cuvinte pe o singură tablă; folosești:',o:[['Un trie cu toate cuvintele, parcurs într-un singur DFS','Word Search II.'],['1.000 de rulări DFS separate','Corect, dar lent.'],['Căutare binară','Nu se aplică.']]}]},
+fenwickl:{t:'Sume pe intervale cu actualizări',cards:`<p>Sumele prefix răspund la sume pe intervale în O(1), dar o actualizare costă O(n). Array-urile simple se actualizează în O(1), dar adună în O(n). Un <b>Fenwick tree</b> (binary indexed tree) le face pe <b>amândouă în O(log n)</b>.</p>
+<p>Indexul i (de la 1) stochează suma unui bloc care se termină la i, de lungime egală cu cel mai mic bit setat al lui i, <code>i and -i</code>. Interogarea coboară eliminând acel bit; actualizarea urcă adăugându-l.</p>
+{{K1}}
+<p><b>Segment tree</b>-urile generalizează asta: orice operație asociativă (min, max, gcd), actualizări pe intervale cu lazy propagation. Mai mult cod, mai multă putere. La interviu, un Fenwick tree pentru sume e de obicei de ajuns, iar ideea cheie e să știi de ce un array prefix simplu eșuează.</p>`,
+quiz:[{q:'j and -j dă:',o:[['Cel mai mic bit setat al lui j','Trucul complementului față de doi.'],['Cel mai mare bit setat','Asta e Integer.highestOneBit.'],['j cu biții inversați','Asta e inv().']]},
+{q:'Costurile de actualizare și interogare într-un Fenwick tree:',o:[['Amândouă O(log n)','Un bit pe pas.'],['O(1) și O(n)','Asta e un array simplu.'],['O(n) și O(1)','Asta e un array de sume prefix.']]},
+{q:'Ai nevoie de minimul pe interval cu actualizări. Folosești:',o:[['Un segment tree','Min nu e inversabil, deci trucul prefix al Fenwick eșuează.'],['Un Fenwick tree','Merge pentru sume, nu pentru min pe intervale arbitrare.'],['Un array prefix','Actualizările sunt O(n).']]}]},
+check12:{t:'Verificare: treci testul Unității 12',cards:`<p>Un dicționar care acceptă „.” ca literă wildcard. Rezolv-o cu toate testele trecute și unitatea e terminată.</p>`}
+});
+Object.assign(RO.dsa.P,{
+trie:{t:'Implementează un trie',s:`<p>Implementează un arbore de prefixe pentru cuvinte cu litere mici: inserare, căutare de cuvânt exact și „are vreun cuvânt stocat acest prefix?”.</p>`,c:['Cuvinte: 1 până la 2000 de litere mici','Până la 2·10⁵ operații; O(lungime) fiecare'],e:[['insert apple; search apple; search app; startsWith app; insert app; search app','true, false, true, true',''],['insert hello; search hell; startsWith hell','false, true','']],h:['Fiecare nod are nevoie de copii pentru 26 de litere și de un flag.','Insert parcurge și creează noduri; marchezi ultimul nod ca final de cuvânt.','search are nevoie de flag-ul end; startsWith are nevoie doar ca drumul să existe.']},
+wordsearch:{t:'Word search',s:`<p>Returnează dacă word poate fi trasat pe tablă prin celule vecine pe orizontală sau verticală, folosind fiecare celulă cel mult o dată.</p>`,c:['1 ≤ rânduri, coloane ≤ 6, 1 ≤ |word| ≤ 15','Tablele adversariale cer pruning'],e:[['["ABCE","SFCS","ADEE"], "ABCCED"','true',''],['aceeași tablă, "ABCB"','false','B nu poate fi refolosit']],h:['Încerci fiecare celulă ca start și faci DFS.','Marchezi o celulă cât timp e pe drumul curent și o demarchezi când te retragi.','Înainte de căutare, verifici că tabla are destule litere de fiecare fel.']},
+fenwick:{t:'Sumă pe interval cu actualizări',s:`<p><code>update(i, v)</code> setează a[i] = v. <code>sumRange(l, r)</code> returnează a[l] + … + a[r] (inclusiv).</p>`,c:['1 ≤ n ≤ 10⁵, |a[i]| ≤ 1000','Până la 10⁵ operații: O(log n) fiecare'],e:[['a = [1,3,5]; sum 0 2; update 1 2; sum 0 2','9, 8',''],['a = [-4]; sum 0 0; update 0 7; sum 0 0','-4, 7','']],h:['Un array de sume prefix face actualizările O(n). Un array simplu face sumele O(n).','Un Fenwick tree stochează sume pe blocuri dimensionate după cel mai mic bit setat.','Păstrezi valorile originale, ca update să poată calcula diferența de adăugat.']},
+worddict:{t:'Dicționar de cuvinte cu wildcard',s:`<p>Adaugi cuvinte cu litere mici; cauți un tipar în care „.” se potrivește cu orice literă. O potrivire trebuie să aibă aceeași lungime.</p>`,c:['Cuvinte de până la 25 de litere, cel mult 3 puncte per căutare în teste','Până la 10⁵ operații'],e:[['add bad; add dad; add mad; search pad; search bad; search .ad; search b..','false, true, true, true',''],['add a; search ..; search .','false, true','']],h:['Stochezi cuvintele într-un trie.','O literă urmează un singur copil. Un punct trebuie să încerce fiecare copil.','Recursiv pe (nod, index) și returnezi true imediat ce o ramură se potrivește cu end setat.']}
+});
+Object.assign(RO.terms.dsa,{
+triel:[[0,'Un arbore de caractere în care fiecare drum de la rădăcină la un nod formează un prefix.']],
+gridsearchl:[[0,'Găsirea multor cuvinte din dicționar pe o tablă, parcurgând un trie în timpul DFS-ului.']],
+fenwickl:[[0,'Binary indexed tree: sume prefix cu actualizări în O(log n).'],[0,'Un arbore peste intervale de array care suportă orice interogare asociativă pe interval.']]
 });
 /* ---------- apply Romanian packs over the English content (missing pieces stay English) ---------- */
 (function(){

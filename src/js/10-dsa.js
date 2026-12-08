@@ -1679,28 +1679,28 @@ powmod(o={}){const x=o.x??3,n=Math.max(0,Math.min(1000,o.n??13)),m=Math.max(2,Ma
  F.push({rows:[{label:'result',cells:[r],hi:{0:'ok'}}],note:`Done in ${n.toString(2).length} rounds instead of ${n} multiplications.`,stat:'done'});return F},
 trieviz(o={}){const ws=String(o.w||'car cart cat dog').split(/[\s,]+/).filter(Boolean).slice(0,5).map(w=>w.slice(0,5)),F=[];let id=0;const root={c:{},id:'r'};const nodes={};
  const draw=(hi,note,stat)=>{const cols=[];const walk=(n,d)=>{for(const ch of Object.keys(n.c).sort()){const x=n.c[ch];(cols[d]=cols[d]||[]).push({id:x.id,b:ch,s:x.end?'end':''});walk(x,d+1)}};walk(root,0);F.push({cols:cols.length?cols:[[{id:'e',b:'∅'}]],hi,note,stat})};
- draw({},'An empty trie: just a root.','0 words');
+ draw({},_T('An empty trie: just a root.','Un trie gol: doar o rădăcină.'),_T('0 words','0 cuvinte'));
  ws.forEach((w,k)=>{let n=root;const hi={};let made=0;for(const ch of w){if(!n.c[ch]){n.c[ch]={c:{},id:'n'+(id++)};made++}n=n.c[ch];hi[n.id]='act'}n.end=true;
-  draw(hi,`insert "${w}": ${made?`${made} new node${made>1?'s':''}`:'path already existed'}${w.length-made>0&&made?`, ${w.length-made} shared`:''}. Mark the last node as a word end.`,`${k+1} words`)});
+  draw(hi,_T(`insert "${w}": ${made?`${made} new node${made>1?'s':''}`:'path already existed'}${w.length-made>0&&made?`, ${w.length-made} shared`:''}. Mark the last node as a word end.`,`insert "${w}": ${made?`${made} ${made>1?'noduri noi':'nod nou'}`:'drumul exista deja'}${w.length-made>0&&made?`, ${w.length-made} comune`:''}. Marchezi ultimul nod ca final de cuvânt.`),_T(`${k+1} words`,`${k+1} cuvinte`))});
  const q=ws[0].slice(0,Math.max(1,ws[0].length-1));let n=root;const hi={};for(const ch of q){n=n.c[ch];hi[n.id]='copy'}
- draw(hi,`search "${q}": path exists${n.end?' and ends a word: true':', but no end flag: false. startsWith would be true.'}`,'query');return F},
+ draw(hi,_T(`search "${q}": path exists${n.end?' and ends a word: true':', but no end flag: false. startsWith would be true.'}`,`search "${q}": drumul există${n.end?' și încheie un cuvânt: true':', dar fără flag de final: false. startsWith ar fi true.'}`),_T('query','interogare'));return F},
 gridsearch(){const b=['ABCE','SFCS','ADEE'],w='ABCCED',F=[],u=b.map(r=>[...r].map(()=>false));const flat=()=>b.join('').split('');
  const show=(hi,note,stat)=>F.push({rows:b.map((r,i)=>({label:'',cells:[...r],hi:Object.fromEntries([...r].map((_,j)=>[j,hi[i*4+j]||(u[i][j]?'ok':'')]).filter(x=>x[1]))})),note,stat});
- show({},`Find "${w}". Try each cell as a start.`,'k 0');
- const go=(k,r,c)=>{if(k===w.length)return true;if(r<0||c<0||r>=3||c>=4)return false;if(u[r][c]){show({[r*4+c]:'dim'},`(${r},${c}) is already on the path.`,`k ${k}`);return false}
-  if(b[r][c]!==w[k]){if(F.length<40)show({[r*4+c]:'bad'},`(${r},${c}) is '${b[r][c]}', need '${w[k]}'.`,`k ${k}`);return false}
-  u[r][c]=true;show({[r*4+c]:'act'},`'${w[k]}' matches at (${r},${c}). Go deeper.`,`k ${k+1}`);
-  const ok=go(k+1,r+1,c)||go(k+1,r-1,c)||go(k+1,r,c+1)||go(k+1,r,c-1);if(!ok){u[r][c]=false;show({[r*4+c]:'copy'},`Dead end: unmark (${r},${c}) and back up.`,`k ${k}`)}return ok};
- go(0,0,0);show({},`Found "${w}". The highlighted cells are the path.`,'true');return F},
+ show({},_T(`Find "${w}". Try each cell as a start.`,`Găsește "${w}". Încerci fiecare celulă ca start.`),'k 0');
+ const go=(k,r,c)=>{if(k===w.length)return true;if(r<0||c<0||r>=3||c>=4)return false;if(u[r][c]){show({[r*4+c]:'dim'},_T(`(${r},${c}) is already on the path.`,`(${r},${c}) e deja pe drum.`),`k ${k}`);return false}
+  if(b[r][c]!==w[k]){if(F.length<40)show({[r*4+c]:'bad'},_T(`(${r},${c}) is '${b[r][c]}', need '${w[k]}'.`,`(${r},${c}) e '${b[r][c]}', trebuie '${w[k]}'.`),`k ${k}`);return false}
+  u[r][c]=true;show({[r*4+c]:'act'},_T(`'${w[k]}' matches at (${r},${c}). Go deeper.`,`'${w[k]}' se potrivește la (${r},${c}). Cobori.`),`k ${k+1}`);
+  const ok=go(k+1,r+1,c)||go(k+1,r-1,c)||go(k+1,r,c+1)||go(k+1,r,c-1);if(!ok){u[r][c]=false;show({[r*4+c]:'copy'},_T(`Dead end: unmark (${r},${c}) and back up.`,`Fundătură: demarchezi (${r},${c}) și te întorci.`),`k ${k}`)}return ok};
+ go(0,0,0);show({},_T(`Found "${w}". The highlighted cells are the path.`,`Ai găsit "${w}". Celulele evidențiate sunt drumul.`),'true');return F},
 fenwickviz(o={}){const a=(o.a||[3,2,-1,6,5,4,-3,3]).slice(0,8),n=a.length,t=new Array(n+1).fill(0),F=[];
  for(let i=0;i<n;i++)for(let j=i+1;j<=n;j+=j&-j)t[j]+=a[i];
  const rows=(hi={},th={})=>[{label:'a',cells:a,hi},{label:'tree',cells:t.slice(1),hi:th,ptr:Object.fromEntries(range(n,i=>[i,'len '+((i+1)&-(i+1))]))}];
- F.push({rows:rows(),note:'tree[i] holds the sum of a block ending at i; block length = lowest set bit of i (1-based).',stat:'built'});
+ F.push({rows:rows(),note:_T('tree[i] holds the sum of a block ending at i; block length = lowest set bit of i (1-based).','tree[i] ține suma unui bloc care se termină la i; lungimea blocului = cel mai mic bit setat al lui i (de la 1).'),stat:'built'});
  const q=Math.min(n,6);let j=q,s=0;const th={};
- while(j>0){s+=t[j];th[j-1]='act';const hi={};for(let k=j-(j&-j);k<j;k++)hi[k]='copy';F.push({rows:rows(hi,Object.assign({},th)),note:`prefix(${q}): add tree[${j}] = ${t[j]} (covers a[${j-(j&-j)}..${j-1}]). Then remove the lowest bit: ${j} → ${j-(j&-j)}.`,stat:`sum ${s}`});j-=j&-j}
- F.push({rows:rows(Object.fromEntries(range(q,i=>[i,'ok']))),note:`Sum of the first ${q} = ${s} in ${Object.keys(th).length} steps.`,stat:`sum ${s}`});
+ while(j>0){s+=t[j];th[j-1]='act';const hi={};for(let k=j-(j&-j);k<j;k++)hi[k]='copy';F.push({rows:rows(hi,Object.assign({},th)),note:_T(`prefix(${q}): add tree[${j}] = ${t[j]} (covers a[${j-(j&-j)}..${j-1}]). Then remove the lowest bit: ${j} → ${j-(j&-j)}.`,`prefix(${q}): adaugi tree[${j}] = ${t[j]} (acoperă a[${j-(j&-j)}..${j-1}]). Apoi elimini cel mai mic bit: ${j} → ${j-(j&-j)}.`),stat:`sum ${s}`});j-=j&-j}
+ F.push({rows:rows(Object.fromEntries(range(q,i=>[i,'ok']))),note:_T(`Sum of the first ${q} = ${s} in ${Object.keys(th).length} steps.`,`Suma primelor ${q} = ${s} în ${Object.keys(th).length} pași.`),stat:`sum ${s}`});
  const ui=1,d=5;a[ui]+=d;const uh={};for(let k=ui+1;k<=n;k+=k&-k){t[k]+=d;uh[k-1]='act'}
- F.push({rows:rows({[ui]:'act'},uh),note:`update a[${ui}] += ${d}: walk up adding the lowest bit, touching only ${Object.keys(uh).length} cells.`,stat:'updated'});return F},
+ F.push({rows:rows({[ui]:'act'},uh),note:_T(`update a[${ui}] += ${d}: walk up adding the lowest bit, touching only ${Object.keys(uh).length} cells.`,`update a[${ui}] += ${d}: urci adăugând cel mai mic bit, atingând doar ${Object.keys(uh).length} celule.`),stat:'updated'});return F},
 jumpviz(o={}){const a=(o.a||[2,3,1,1,4]).slice(0,12),F=[];let far=0;
  for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:_T(`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,`Indexul ${i} e dincolo de cea mai îndepărtată atingere ${far}. Blocat: false.`),stat:'false'});return F}
   const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:_T(`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,`La ${i}: poți sări ${a[i]}, atingi ${i+a[i]}. Cel mai departe = ${nf}.`),stat:`far ${nf}`});far=nf}
