@@ -1661,22 +1661,22 @@ ratewin(o={}){const lim=Math.max(1,Math.min(5,o.l||3)),w=Math.max(1,Math.min(200
  ts.forEach((t,i)=>{const dropped=[];while(q.length&&q[0]<=t-w)dropped.push(q.shift());const ok=q.length<lim;if(ok)q.push(t);
   F.push({rows:[{label:'calls',cells:ts,hi:{[i]:ok?'ok':'bad'}},{label:'window',cells:q.length?q.slice():[null],hi:ok?{[q.length-1]:'act'}:{}}],note:`t = ${t}: ${dropped.length?`drop ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accept.`:`${q.length} already: reject (not recorded).`}`,stat:`${q.length} in window`})});return F},
 xorviz(o={}){const a=(o.a||[4,1,2,1,2]).slice(0,8),F=[];let r=0;const b=x=>((x>>>0)&15).toString(2).padStart(4,'0');
- F.push({rows:[{label:'a',cells:a},{label:'acc',cells:[b(0)]}],note:'Start with 0. XOR each value in.',stat:'acc 0'});
- a.forEach((v,i)=>{r^=v;F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'bits',cells:[b(v)]},{label:'acc',cells:[b(r)],hi:{0:'ok'}}],note:`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} appeared twice: it cancelled.`:''}`,stat:`acc ${r}`})});
- F.push({rows:[{label:'single',cells:[r],hi:{0:'ok'}}],note:`Pairs cancelled; ${r} is left.`,stat:'done'});return F},
+ F.push({rows:[{label:'a',cells:a},{label:'acc',cells:[b(0)]}],note:_T('Start with 0. XOR each value in.','Pornești de la 0. Aplici XOR cu fiecare valoare.'),stat:'acc 0'});
+ a.forEach((v,i)=>{r^=v;F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'bits',cells:[b(v)]},{label:'acc',cells:[b(r)],hi:{0:'ok'}}],note:_T(`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} appeared twice: it cancelled.`:''}`,`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} a apărut de două ori: s-a anulat.`:''}`),stat:`acc ${r}`})});
+ F.push({rows:[{label:'single',cells:[r],hi:{0:'ok'}}],note:_T(`Pairs cancelled; ${r} is left.`,`Perechile s-au anulat; a rămas ${r}.`),stat:'done'});return F},
 bitcount(o={}){const n=Math.max(1,Math.min(15,o.n||12)),r=[0],F=[];const bin=x=>x.toString(2);
- F.push({rows:[{label:'i',cells:[0]},{label:'bits',cells:[0]}],note:'r[0] = 0.',stat:'i 0'});
- for(let i=1;i<=n;i++){r[i]=r[i>>1]+(i&1);F.push({rows:[{label:'i',cells:range(i+1,k=>k)},{label:'binary',cells:range(i+1,k=>bin(k))},{label:'bits',cells:r.slice(),hi:{[i]:'act',[i>>1]:'copy'}}],note:`${i} = ${bin(i)}. Drop the last bit → ${i>>1} (${bin(i>>1)}) has ${r[i>>1]}. Add ${i&1}: ${r[i]}.`,stat:`i ${i}`})}
+ F.push({rows:[{label:'i',cells:[0]},{label:'bits',cells:[0]}],note:_T('r[0] = 0.','r[0] = 0.'),stat:'i 0'});
+ for(let i=1;i<=n;i++){r[i]=r[i>>1]+(i&1);F.push({rows:[{label:'i',cells:range(i+1,k=>k)},{label:'binary',cells:range(i+1,k=>bin(k))},{label:'bits',cells:r.slice(),hi:{[i]:'act',[i>>1]:'copy'}}],note:_T(`${i} = ${bin(i)}. Drop the last bit → ${i>>1} (${bin(i>>1)}) has ${r[i>>1]}. Add ${i&1}: ${r[i]}.`,`${i} = ${bin(i)}. Elimini ultimul bit → ${i>>1} (${bin(i>>1)}) are ${r[i>>1]}. Adaugi ${i&1}: ${r[i]}.`),stat:`i ${i}`})}
  return F},
 sieve(o={}){const n=Math.max(10,Math.min(50,o.n||30)),c=new Array(n).fill(false),F=[];c[0]=c[1]=true;
  const show=(hi,note,stat)=>F.push({rows:range(Math.ceil(n/10),r=>({label:String(r*10),cells:range(Math.min(10,n-r*10),k=>r*10+k),hi:Object.fromEntries(range(Math.min(10,n-r*10),k=>{const v=r*10+k;return [k,hi[v]||(c[v]?'dim':'')]}).filter(x=>x[1]))})),note,stat});
- show({},`Numbers below ${n}. 0 and 1 aren't prime.`,'primes 0');let k=0;
- for(let p=2;p<n;p++){if(c[p])continue;k++;if(p*p>=n){continue}const hi={[p]:'ok'};for(let j=p*p;j<n;j+=p){if(!c[j])hi[j]='bad';c[j]=true}show(hi,`${p} is prime. Cross out ${p*p}, ${p*p+p}, … (from ${p}² = ${p*p}).`,`primes ${k}`)}
- const hi={};for(let p=2;p<n;p++)if(!c[p])hi[p]='ok';show(hi,`Once p² ≥ ${n}, everything left is prime: ${Object.keys(hi).length} primes.`,'done');return F},
+ show({},_T(`Numbers below ${n}. 0 and 1 aren't prime.`,`Numerele sub ${n}. 0 și 1 nu sunt prime.`),'primes 0');let k=0;
+ for(let p=2;p<n;p++){if(c[p])continue;k++;if(p*p>=n){continue}const hi={[p]:'ok'};for(let j=p*p;j<n;j+=p){if(!c[j])hi[j]='bad';c[j]=true}show(hi,_T(`${p} is prime. Cross out ${p*p}, ${p*p+p}, … (from ${p}² = ${p*p}).`,`${p} e prim. Tai ${p*p}, ${p*p+p}, … (de la ${p}² = ${p*p}).`),`primes ${k}`)}
+ const hi={};for(let p=2;p<n;p++)if(!c[p])hi[p]='ok';show(hi,_T(`Once p² ≥ ${n}, everything left is prime: ${Object.keys(hi).length} primes.`,`Odată ce p² ≥ ${n}, tot ce a rămas e prim: ${Object.keys(hi).length} numere prime.`),'done');return F},
 powmod(o={}){const x=o.x??3,n=Math.max(0,Math.min(1000,o.n??13)),m=Math.max(2,Math.min(1000,o.m||1000)),F=[];let b=((x%m)+m)%m,e=n,r=1;
- F.push({rows:[{label:'n bits',cells:[...n.toString(2)]}],note:`${x}^${n} mod ${m}. n in binary: ${n.toString(2)}.`,stat:'r 1'});
- while(e>0){const bit=e&1;if(bit)r=r*b%m;F.push({rows:[{label:'e',cells:[e]},{label:'base',cells:[b]},{label:'r',cells:[r],hi:{0:bit?'act':''}}],note:bit?`Low bit is 1: r = r · base mod ${m} = ${r}.`:'Low bit is 0: r unchanged.',stat:`r ${r}`});b=b*b%m;e>>=1}
- F.push({rows:[{label:'result',cells:[r],hi:{0:'ok'}}],note:`Done in ${n.toString(2).length} rounds instead of ${n} multiplications.`,stat:'done'});return F},
+ F.push({rows:[{label:'n bits',cells:[...n.toString(2)]}],note:_T(`${x}^${n} mod ${m}. n in binary: ${n.toString(2)}.`,`${x}^${n} mod ${m}. n în binar: ${n.toString(2)}.`),stat:'r 1'});
+ while(e>0){const bit=e&1;if(bit)r=r*b%m;F.push({rows:[{label:'e',cells:[e]},{label:'base',cells:[b]},{label:'r',cells:[r],hi:{0:bit?'act':''}}],note:_T(bit?`Low bit is 1: r = r · base mod ${m} = ${r}.`:'Low bit is 0: r unchanged.',bit?`Bitul de jos e 1: r = r · base mod ${m} = ${r}.`:'Bitul de jos e 0: r rămâne neschimbat.'),stat:`r ${r}`});b=b*b%m;e>>=1}
+ F.push({rows:[{label:'result',cells:[r],hi:{0:'ok'}}],note:_T(`Done in ${n.toString(2).length} rounds instead of ${n} multiplications.`,`Gata în ${n.toString(2).length} runde în loc de ${n} înmulțiri.`),stat:'done'});return F},
 trieviz(o={}){const ws=String(o.w||'car cart cat dog').split(/[\s,]+/).filter(Boolean).slice(0,5).map(w=>w.slice(0,5)),F=[];let id=0;const root={c:{},id:'r'};const nodes={};
  const draw=(hi,note,stat)=>{const cols=[];const walk=(n,d)=>{for(const ch of Object.keys(n.c).sort()){const x=n.c[ch];(cols[d]=cols[d]||[]).push({id:x.id,b:ch,s:x.end?'end':''});walk(x,d+1)}};walk(root,0);F.push({cols:cols.length?cols:[[{id:'e',b:'∅'}]],hi,note,stat})};
  draw({},_T('An empty trie: just a root.','Un trie gol: doar o rădăcină.'),_T('0 words','0 cuvinte'));
