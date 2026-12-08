@@ -10,6 +10,14 @@ function mountQuiz(el,id){
 }
 
 /* ---------- problems + coach ---------- */
+// A written-answer draft started in the other language keeps that language's template headings: swap them for this language's.
+function relangDraft(saved,p,pid){
+  const r=(RO[CID]&&RO[CID].P[pid])||{};const other=LANG==='ro'?p.fnEn:r.fn;if(!other||other===p.fn)return saved;
+  if(saved.trim()===other.trim())return p.fn;
+  const hd=t=>t.split('\n').map(x=>x.trim()).filter(x=>x&&!/^(-|\d+\.)$/.test(x));
+  const a=hd(other),b=hd(p.fn);if(a.length!==b.length)return saved;
+  const m=new Map(a.map((x,i)=>[x,b[i]]));
+  return saved.split('\n').map(l=>{const k=l.trim();return m.has(k)?l.replace(k,m.get(k)):l}).join('\n')}
 function mountProblem(el,id,pid){
   const p=P[pid],code=M.kind==='code'&&!p.lang,pre=CID+'-';
   el.innerHTML=`<p class="plabel">${M.probWord} · ${T('40 XP, −10 per hint','40 XP, −10 pe indiciu')}</p><h2>${esc(p.t)}</h2>${p.s}${p.c.length?`<p style="margin-bottom:4px"><b>${code?T('Constraints','Constrângeri'):T('Rules','Reguli')}</b></p><ul style="margin-top:0">${p.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${(p.e||[]).map(e=>`<div class="ex">${esc(e[0])}\n→ ${esc(e[1])}${e[2]?'\n  '+esc(e[2]):''}</div>`).join('')}
@@ -22,6 +30,7 @@ function mountProblem(el,id,pid){
   const ta=$('#code',el),ck=pre+'code-'+pid,ap=$('#appr',el),ak=pre+'appr-'+pid;
   if(ap){try{ap.value=localStorage.getItem(ak)||''}catch(e){}ap.addEventListener('input',()=>{try{localStorage.setItem(ak,ap.value)}catch(e){}})}
   let saved=null;try{saved=localStorage.getItem(ck)}catch(e){}
+  if(saved&&!code)saved=relangDraft(saved,p,pid);
   ta.value=saved||p.fn;
   const persist=()=>{try{localStorage.setItem(ck,ta.value)}catch(e){}};
   ta.addEventListener('input',persist);

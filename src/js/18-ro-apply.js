@@ -5,7 +5,7 @@
     (r.o||[]).forEach((ro,j)=>{const o=q.o[j];if(!o||!ro)return;if(ro[0]!=null)o[0]=ro[0];if(ro[1]!=null)o[2]=ro[1]})})};
   [['dsa',DSA_C],['sdv',SDV_C]].forEach(([k,C])=>{const R=RO[k];
     for(const id in R.L){const l=C.L[id],r=R.L[id];if(!l)continue;if(r.t)l.t=r.t;if(r.cards){const pre=l.cards.match(/<pre>[\s\S]*?<\/pre>/g)||[];l.cards=r.cards.replace(/\{\{K(\d+)\}\}/g,(_,n)=>pre[+n-1]||'')}quizMerge(l.quiz,r.quiz)}
-    for(const id in R.P){const p=C.P[id],r=R.P[id];if(!p)continue;['t','s','c','e','h','ref'].forEach(f=>{if(r[f])p[f]=r[f]});if(r.fn&&p.lang)p.fn=r.fn}
+    for(const id in R.P){const p=C.P[id],r=R.P[id];if(!p)continue;['t','s','c','e','h','ref'].forEach(f=>{if(r[f])p[f]=r[f]});if(r.fn&&p.lang){p.fnEn=p.fn;p.fn=r.fn}}
     C.UNITS.forEach(u=>{const r=R.U[u.n];if(r){if(r.t)u.t=r.t;if(r.k)u.k=r.k}});
     if(R.HOWTO)C.HOWTO=R.HOWTO;
     for(const k in (C.VIN||{}))(C.VIN[k].f||[]).forEach(f=>{if(RO.vin&&RO.vin[f[1]])f[1]=RO.vin[f[1]]});
