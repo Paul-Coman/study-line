@@ -1,3 +1,7 @@
+/* Static shell text in Romanian. */
+if(LANG==='ro'){const tx=(sel,t)=>{const e=$(sel);if(e)e.textContent=t},ar=(sel,t)=>{const e=$(sel);if(e)e.setAttribute('aria-label',t)};
+  tx('#xbtn span','Explică');tx('#sheet .shd b','Explicație');tx('#sfu','Pune o întrebare în chatul lecției');ar('#sheet','Explicație');ar('#sx','Închide');ar('#csb','Alege cursul');ar('#csm','Cursuri');ar('.mark','Acasă');
+  const ld=$('#app .lead');if(ld)ld.textContent='Se încarcă…'}
 /* ---------- boot ---------- */
 {
   const btn=$('#csb'),menu=$('#csm'),ACC={dsa:'light-dark(#2f5bea,#7b96ff)',sdv:'light-dark(#0d8a7a,#2dd4bf)'};
@@ -22,7 +26,7 @@ window.addEventListener('hashchange',()=>route());
 route();
 if(IN_CLAUDE){(async()=>{
   claude.use('sample').then(x=>{SAMPLE=x||null;SAMPLE_DONE=true}).catch(()=>{SAMPLE_DONE=true});
-  try{const db=await claude.use('db');if(!db){setSync('Saved on this device');return}DB=db;attachRemote()}catch(e){setSync('Not synced: saved on this device')}
+  try{const db=await claude.use('db');if(!db){setSync(T('Saved on this device','Salvat pe acest dispozitiv'));return}DB=db;attachRemote()}catch(e){setSync(T('Not synced: saved on this device','Nesincronizat: salvat pe acest dispozitiv'))}
 })()}
 else{connect();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 

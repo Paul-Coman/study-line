@@ -11,14 +11,14 @@ const SPR={
  smith:['............','...hhhhhh...','..hhhhhhhh..','..ssssssss..','..sgesgesg..','..ssssssss..','..swwwwwws..','.ccwwwwwwcc.','cccccccccccc','sccccgccccs.','.cccccccccc.','.cccccccccc.','.cccccccccc.','..bb....bb..']
 };
 const HEROES=[
- {id:'rook',name:'Rook Ashveil',role:'Runesmith',motto:'Hammers ideas until they hold.',spr:'hat',pal:{h:'#b8362b',g:'#ffd166',s:'#f3c49b',e:'#1c1d2b',c:'#d9572b',b:'#4a2a1f'}},
- {id:'isla',name:'Isla Marrow',role:'Star cartographer',motto:'Maps every path before taking one.',spr:'hood',pal:{h:'#2f5bd3',g:'#9be7ff',s:'#e9b98f',e:'#1c1d2b',c:'#3c73f0',b:'#22305e'}},
- {id:'bram',name:'Bram Thistlewick',role:'Golem tinkerer',motto:'If it can be built, it can be fixed.',spr:'goggle',pal:{h:'#6b4a2b',g:'#58e1c1',s:'#d9a274',e:'#1c1d2b',c:'#3e9d52',b:'#2b3a22'}},
- {id:'nyx',name:'Nyx Calder',role:'Shadow archivist',motto:'Reads the margins nobody else reads.',spr:'crown',pal:{h:'#3b2766',g:'#ffd166',s:'#c99a7a',e:'#f4f1ff',c:'#7b4fd6',b:'#24183f'}}
+ {id:'rook',name:'Rook Ashveil',role:T('Runesmith','Făurar de rune'),motto:T('Hammers ideas until they hold.','Bate ideile până țin.'),spr:'hat',pal:{h:'#b8362b',g:'#ffd166',s:'#f3c49b',e:'#1c1d2b',c:'#d9572b',b:'#4a2a1f'}},
+ {id:'isla',name:'Isla Marrow',role:T('Star cartographer','Cartograf de stele'),motto:T('Maps every path before taking one.','Desenează fiecare drum înainte să pornească pe unul.'),spr:'hood',pal:{h:'#2f5bd3',g:'#9be7ff',s:'#e9b98f',e:'#1c1d2b',c:'#3c73f0',b:'#22305e'}},
+ {id:'bram',name:'Bram Thistlewick',role:T('Golem tinkerer','Meșter de golemi'),motto:T('If it can be built, it can be fixed.','Ce se poate construi se poate și repara.'),spr:'goggle',pal:{h:'#6b4a2b',g:'#58e1c1',s:'#d9a274',e:'#1c1d2b',c:'#3e9d52',b:'#2b3a22'}},
+ {id:'nyx',name:'Nyx Calder',role:T('Shadow archivist','Arhivar al umbrelor'),motto:T('Reads the margins nobody else reads.','Citește marginile pe care nu le citește nimeni.'),spr:'crown',pal:{h:'#3b2766',g:'#ffd166',s:'#c99a7a',e:'#f4f1ff',c:'#7b4fd6',b:'#24183f'}}
 ];
 const MENTORS={
- dsa:{name:'Archivist Thessaly Quorn',spr:'sage',pal:{h:'#5c4bb5',g:'#ffd166',s:'#efc9a4',e:'#1c1d2b',w:'#e8e6f0',c:'#4a3c94',b:'#2a2250'}},
- sdv:{name:'Artificer Dorrin Vale',spr:'smith',pal:{h:'#8a8f98',g:'#58e1c1',s:'#d8a47c',e:'#1c1d2b',w:'#cfd3da',c:'#a0602e',b:'#3a2414'}}
+ dsa:{name:T('Archivist Thessaly Quorn','Arhivista Thessaly Quorn'),spr:'sage',pal:{h:'#5c4bb5',g:'#ffd166',s:'#efc9a4',e:'#1c1d2b',w:'#e8e6f0',c:'#4a3c94',b:'#2a2250'}},
+ sdv:{name:T('Artificer Dorrin Vale','Meșterul Dorrin Vale'),spr:'smith',pal:{h:'#8a8f98',g:'#58e1c1',s:'#d8a47c',e:'#1c1d2b',w:'#cfd3da',c:'#a0602e',b:'#3a2414'}}
 };
 const heroSprite=(h,cls='')=>`<span class="spr ${cls}">${pixc(SPR[h.spr],h.pal)}</span>`;
 
@@ -86,7 +86,7 @@ function playScene(banner,lines){return new Promise(res0=>{
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   let i=0,typing=null;
   const draw=()=>{const [who,raw]=lines[i],t=raw.replace(/\{h\}/g,first),isM=who==='m',sp=isM?m:hero;
-    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">SKIP</button><button class="btn pri px" data-k="next">${i<lines.length-1?'NEXT':'CONTINUE'} ${PX.play}</button></div></div>`;
+    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">${T('SKIP','SARI PESTE')}</button><button class="btn pri px" data-k="next">${i<lines.length-1?T('NEXT','ÎNAINTE'):T('CONTINUE','CONTINUĂ')} ${PX.play}</button></div></div>`;
     const p=$('.sc-txt p',el);clearInterval(typing);
     if(PREF.mo==='reduce'){p.textContent=t;typing=null}
     else{let k=0;p.textContent='';typing=setInterval(()=>{k+=2;p.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);typing=null}},16)}
@@ -105,7 +105,7 @@ function pickHero(){return new Promise(res0=>{
   closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const cur=heroId()||HEROES[0].id;let sel=cur;
-  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">CHOOSE YOUR APPRENTICE</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">BEGIN ${PX.play}</button></div></div>`;
+  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">${T('CHOOSE YOUR APPRENTICE','ALEGE-ȚI UCENICUL')}</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">${T('BEGIN','ÎNCEPE')} ${PX.play}</button></div></div>`;
     el.querySelector('[data-k=go]').focus()};
   el.onclick=e=>{const h=e.target.closest('[data-h]');if(h){sel=h.dataset.h;fx('tap');draw();return}
     if(e.target.closest('[data-k=go]')){setHero(sel);fx('ok');hideScene(el);res(sel)}};
@@ -118,8 +118,8 @@ function dueScenes(){
   if(!storySeen('pro')){out.push(['pro',st.title.toUpperCase(),st.pro]);
     // Returning players: don't replay every cleared world at once; those chapters stay in the story log.
     UNITS.filter(u=>u.ls.length&&unitDone(u)).forEach(u=>{markSeen('i'+u.n);markSeen('o'+u.n)})}
-  UNITS.filter(u=>u.ls.length).forEach(u=>{const w=st.w[u.n-1];if(!w)return;const name=`WORLD ${u.n} · ${(W[u.n-1]||u.t).toUpperCase()}`;
-    if(unitDone(u)&&!storySeen('o'+u.n)){if(!storySeen('i'+u.n))markSeen('i'+u.n);out.push(['o'+u.n,name+' · CLEAR',w[1]])}
+  UNITS.filter(u=>u.ls.length).forEach(u=>{const w=st.w[u.n-1];if(!w)return;const name=`${T('WORLD','LUMEA')} ${u.n} · ${(W[u.n-1]||u.t).toUpperCase()}`;
+    if(unitDone(u)&&!storySeen('o'+u.n)){if(!storySeen('i'+u.n))markSeen('i'+u.n);out.push(['o'+u.n,name+T(' · CLEAR',' · FINAL'),w[1]])}
     else if(!unitDone(u)&&unitOpen(u)&&u.ls.some(id=>open(id))&&!storySeen('i'+u.n))out.push(['i'+u.n,name,w[0]])});
   // Only the current (lowest) intro: later worlds introduce themselves when you reach them.
   let introShown=false;return out.filter(([k])=>{if(k[0]!=='i')return true;if(introShown)return false;introShown=true;return true});
@@ -157,12 +157,54 @@ function walkHero(fromId,toId){
 }
 
 /* Story view: hero, change button, replay any scene already seen. */
-function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p>No story for this course yet.</p></section>`;
-  const rows=[['pro','Prologue',st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`World ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+' · clear',w[1]]]}));
-  return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title.toUpperCase())}</h1>
-  <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">CHANGE</button></div></div>
-  <p class="sec px">CHAPTERS</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
+function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
+  const rows=[['pro',T('Prologue','Prolog'),st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`${T('World','Lumea')} ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+T(' · clear',' · final'),w[1]]]}));
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title.toUpperCase())}</h1>
+  <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">${T('CHANGE','SCHIMBĂ')}</button></div></div>
+  <p class="sec px">${T('CHAPTERS','CAPITOLE')}</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
 function mountStory(){const st=STORY[CID];if(!st)return;const W=WORLDS[CID]||[];
   const c=$('#chg');if(c)c.onclick=async()=>{await pickHero();$('#app').innerHTML=storyView();mountStory()};
   document.querySelectorAll('.chap [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='pro')return playScene(st.title.toUpperCase(),st.pro);
-    const n=+k.slice(1),w=st.w[n-1];playScene(`WORLD ${n} · ${(W[n-1]||'').toUpperCase()}`,k[0]==='i'?w[0]:w[1])})}
+    const n=+k.slice(1),w=st.w[n-1];playScene(`${T('WORLD','LUMEA')} ${n} · ${(W[n-1]||'').toUpperCase()}`,k[0]==='i'?w[0]:w[1])})}
+
+/* Romanian story. Same structure as STORY; technical terms stay in English. */
+if(LANG==='ro')Object.assign(STORY,{
+dsa:{title:'Indexul Amestecat',
+ pro:[['m','Bun venit la Academia Lumenreach, {h}. Eu sunt Thessaly Quorn, păstrătoarea Marelui Index: cartea care știe unde e scrisă fiecare vrajă.'],['m','Azi-noapte a intrat Încâlceala. O molie făcută din dezordine pură. A sfâșiat Indexul și i-a împrăștiat paginile prin șaisprezece tărâmuri.'],['h','Deci toate vrăjile academiei sunt… pierdute?'],['m','Rătăcite, nu dispărute. Fiecare tărâm ascunde o rună a ordinii. Învață-i meșteșugul, trece proba finală și runa se întoarce acasă. Începe cu câmpiile. Ia-ți un creion.']],
+ w:[
+ [[['m','Câmpiile Array. Aici totul stă în rând și fiecare loc are un număr. Învață să le străbați cu doi pointeri și să privești înapoi cu un prefix.']],[['m','Runa Rândurilor. Ai străbătut câmpiile dintr-o singură trecere, {h}. Indexul arată deja puțin mai drept.']]],
+ [[['m','Pădurea Hash. Fiecare copac are o etichetă, iar o etichetă bună găsește orice copac dintr-un pas. Cu etichete proaste, rătăcești ore întregi.']],[['m','Runa Cheilor. O privire, un răspuns. Încâlceala urăște asta.']]],
+ [[['m','Peșterile Linked List. Fiecare încăpere o știe doar pe următoarea. Pierzi un pointer și pierzi drumul înapoi. Ia cu tine un felinar dummy.']],[['m','Runa Legăturilor. Ai inversat peșterile fără să scapi nicio încăpere.']]],
+ [[['m','Turnul Stack. Ultimul urcat e primul coborât. Turnul ține minte tot ce încă așteaptă un răspuns.']],[['m','Runa Ordinii. Fiecare paranteză închisă, fiecare temperatură mai caldă. Bine urcat.']]],
+ [[['m','Canionul Binary. Împarte canionul în două, apoi încă o dată. Secretul e să știi în care jumătate răspunsul nu poate fi.']],[['m','Runa Jumătăților. Până și stâncile rotite și-au dat secretele.']]],
+ [[['m','Regatul Tree. Fiecare conducător are copii, iar fiecare întrebare coboară sau urcă. Ai încredere în recursivitate, {h}.']],[['m','Runa Rădăcinilor. Liniile de succesiune ale regatului sunt refăcute.']]],
+ [[['m','Vulcanul Heap. Piatra cea mai fierbinte urcă mereu în vârf. Cere doar primele k, niciodată totul.']],[['m','Runa Piscurilor. Ai îmblânzit mediana unui râu în mișcare. Puțini ucenici reușesc.']]],
+ [[['m','Insulele Graph. Poduri peste tot, unele cu sens unic, altele cu taxă. Marchează pe unde ai fost, sau insulele te țin pentru totdeauna.']],[['m','Runa Podurilor. Drumuri minime, ordini sigure, insule unite. Harta e întreagă.']]],
+ [[['m','Labirintul Backtrack. Alegi, explorezi, apoi anulezi alegerea. Labirintul îi pedepsește doar pe cei care uită să facă un pas înapoi.']],[['m','Runa Alegerilor. Până și cele opt regine au acceptat să împartă tabla.']]],
+ [[['m','Citadela DP. Zidurile ei sunt făcute din ziduri mai mici, iar fiecare cărămidă a mai fost pusă o dată. Ține-le minte, {h}.']],[['m','Runa Memoriei. Citadela nu mai rezolvă niciodată aceeași ghicitoare de două ori.']]],
+ [[['m','Bazarul Greedy. Negustorii îți oferă cea mai bună afacere chiar acum. Uneori e înțelepciune. Alteori e o capcană. Învață să demonstrezi care e care.']],[['m','Runa Târgului. Ai știut când să apuci și când să pleci.']]],
+ [[['m','Grădinile Trie. Fiecare gard viu e o literă și fiecare cărare un cuvânt. Grădinarii țin un arbore de sume pentru fântâni.']],[['m','Runa Prefixelor. Cu wildcard-uri cu tot, grădinile îți răspund acum.']]],
+ [[['m','Fabrica de Biți. Mașini de unu și zero, și numere care dau overflow dacă clipești. Măsoară de două ori, deplasează o dată.']],[['m','Runa Biților. Până și o putere de 10 la a 18-a s-a plecat în fața ridicărilor tale la pătrat.']]],
+ [[['m','Portul Obiectelor. Corăbiile sunt făcute din piese care își știu fiecare treaba. Un design bun supraviețuiește următoarei furtuni de cerințe.']],[['m','Runa Formelor. Turnuri de parcare și puțuri de lift, toate în ordine.']]],
+ [[['m','Cerurile Sistemelor. Aici construim pentru un milion de călători deodată. Cache-uri, shard-uri, cozi: fiecare alegere costă ceva. Spune ce anume.']],[['m','Runa Scalei. Cerurile rezistă, chiar și la vârf de trafic.']]],
+ [[['m','Arena Interviului, {h}. Consiliul Examinatorilor te așteaptă. Nicio magie nouă aici: doar ce știi deja, spus limpede, sub ceas.']],[['m','Ultima rună. Marele Index e din nou întreg, iar Încâlceala nu mai are unde să se ascundă.'],['h','Și acum ce urmează?'],['m','Acum intri într-o arenă adevărată. Recapitulează ce se estompează, fă un interviu de probă la câteva zile și vei fi pregătit. Lumenreach e mândră de tine.']]]
+ ]},
+sdv:{title:'Trăsura cu Mecanisme',
+ pro:[['m','Deci tu ești noul ucenic, {h}. Dorrin Vale, meșter artificier. Mașinăria din spatele meu e Wayfarer: trăsura care poartă Lumenreach între tărâmuri.'],['m','Nucleele ei de spirit s-au stins. Core gândește, nucleul Media pictează ferestrele, nucleul IVI vorbește cu pasagerii. Fără ele e doar o cutie foarte grea.'],['h','Le putem trezi?'],['m','Piesă cu piesă. Paisprezece ateliere, de la stația core până la ruinele de sub platformă. Când ai dubii, citește schemele oficiale: trăsura se schimbă în fiecare anotimp.']],
+ w:[
+ [[['m','Stația Core. Mintea trăsurii rulează aici headless, fără mare interpretor, doar servicii suple în bundle-uri sigilate.']],[['m','Nucleul vibrează din nou. Știi ce e un bundle, ce vorbește cu ce și pe ce canal.']]],
+ [[['m','Forja VSIDL. Fiecare serviciu începe ca un contract scris în VSIDL și proto. Forja, vsidlc, transformă contractele în mecanisme.']],[['m','Contracte forjate. Piesele trăsurii sunt în sfârșit de acord asupra a ceea ce își spun.']]],
+ [[['m','Sala Orchestrei. Dirijorul decide cine cântă în ce mod și ce se face când un muzician se împiedică.']],[['m','Orchestra ține ritmul. Moduri, precedență, reîncercări: ai auzit fiecare regulă cântată.']]],
+ [[['m','Minele Rust. Aici jos legea e ownership. Împrumută cu grijă și pereții nu se prăbușesc niciodată.']],[['m','Ai ieșit fără referințe atârnate și fără deadlock-uri. Rar la prima coborâre.']]],
+ [[['m','Golful Cuttlefish. O trăsură întreagă simulată în bălți de maree: compilezi, pornești, citești logurile, urmărești ce e lent.']],[['m','Poți compila, rula și depana trăsura fără să ieși din golf. Asta e putere adevărată.']]],
+ [[['m','Poarta Authz. Paznicii verifică fiecare mesaj: cine l-a trimis, cui și din ce nucleu. Răspunsul implicit: nu.']],[['m','Paznicii lasă să treacă mesajele potrivite, iar tu știi care „încălcări” trebuie refuzate.']]],
+ [[['m','Centrala Electrică. Trăsura doarme și se trezește. Termină treaba importantă înainte să se stingă luminile.']],[['m','Trăsura ațipește și se trezește fără să piardă niciun jurnal de drum.']]],
+ [[['m','Infirmeria. Un vindecător ascultă fiecare heartbeat din nucleu. Tăcerea înseamnă necazuri.']],[['m','Fiecare heartbeat are acum un sens, iar fiecare mesaj întârziat e observat.']]],
+ [[['m','Portul SOME/IP. Golemii ECU bătrâni vorbesc un protocol străvechi. Am construit un broker care traduce și un gateway pentru pasageri.']],[['m','Golemii răspund acum trăsurii, iar pasagerii îi pot vedea.']]],
+ [[['m','Depoul de Update-uri. Piesele noi vin cu caravana. Pregătește, activează, verifică și păstrează piesa veche până ești sigur.']],[['m','Update-urile ajung în siguranță, cu drum de întoarcere dacă nu merg.']]],
+ [[['m','Garajul de Servicii. Calibrări, diagnoză și căldura preferată a scaunului fiecărui pasager.']],[['m','Garajul merge singur. Atelierele îl pot citi, iar pasagerii se simt ca acasă.']]],
+ [[['m','Puntea de Siguranță. Farurile acestea trebuie să lumineze chiar dacă toate celelalte nuclee dorm. Un renderer care nu clipește niciodată.']],[['m','Farurile rezistă. Dacă fereastra pasagerilor îngheață, placeholder-ele preiau, iar avertizările tot se aud.']]],
+ [[['m','Turnul Telemetriei. Urmărește toată caravana fără să cari acasă fiecare citire brută.']],[['m','Turnul raportează doar ce contează. Cloud-ul îți mulțumește.']]],
+ [[['m','Ruinele Platformei. Sub toate: fișiere de build, interfețe înghețate și gărzile SELinux. Magie veche, dar încă de rezistență.']],[['m','Toate trei nucleele sunt treze, {h}. Wayfarer pornește din nou.'],['h','Încotro mai întâi?'],['m','Spre propria ta trăsură. Cea adevărată, de la muncă. Ține schemele aproape; se schimbă în fiecare trimestru.']]]
+ ]}
+});

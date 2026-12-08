@@ -682,6 +682,17 @@ const DOCS='https://source.android.com/docs/automotive/sdv';
 const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const B=(id,b,s)=>({id,b,s});
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
+/* ---------- language ----------
+   UI text is written inline as T('English','Română'). Course content stays in the course
+   modules (English); Romanian packs (RO.*) overlay it at startup, falling back to English
+   for anything not translated yet. Technical terms deliberately stay in English. */
+const LANG_PREF=(()=>{try{return localStorage.getItem('sl-lang')||'system'}catch(e){return 'system'}})();
+const LANG=LANG_PREF==='ro'||(LANG_PREF==='system'&&/^ro\b/i.test(navigator.language||''))?'ro':'en';
+document.documentElement.lang=LANG;
+const LOC=LANG==='ro'?'ro-RO':undefined;
+const T=(en,ro)=>LANG==='ro'&&ro!=null?ro:en;
+const RO={dsa:{L:{},P:{},U:{},W:[]},sdv:{L:{},P:{},U:{},W:[]},terms:{},drills:{},story:{},flows:{}};
+function setLang(v){try{localStorage.setItem('sl-lang',v)}catch(e){}location.reload()}
 const DSA_C=(()=>{
 const UNITS=[
 {n:1,t:'Problem solving & arrays',k:'Interview method, Big-O, amortized cost, two pointers, prefix sums, sliding window',ls:['method','bigo','dynarr','twoptr','prefix','window','check1']},
@@ -4441,6 +4452,23 @@ predict:[
  {l:'authzbasics',q:'A bundle\'s permissions.textproto is missing entirely. Its subscribe attempt is:',o:[['Implicitly denied',1,'Missing files and parse failures are implicit denials.'],['Explicitly denied',0,'Explicit means a valid policy lacks the rule.'],['Allowed with a warning',0,'PermissionsOnly denies.']]},
  {l:'modes',q:'A bundle on VM2 sets custom mode diag-session = ACTIVE. A rule on VM1 uses diag-session. It:',o:[['Sees ACTIVE',1,'Custom modes are global across VMs.'],['Sees Undefined',0,'Orchestrators are per-VM, but custom modes are shared.'],['Sees it only after a reboot',0,'It is re-evaluated on every mode update.']]}
 ]}};
+/* ---------- apply Romanian packs over the English content (missing pieces stay English) ---------- */
+(function(){
+  if(LANG!=='ro')return;
+  const quizMerge=(qs,rq)=>{if(!qs||!rq)return;rq.forEach((r,i)=>{const q=qs[i];if(!q||!r)return;if(r.q)q.q=r.q;if(r.c)q.c=r.c;
+    (r.o||[]).forEach((ro,j)=>{const o=q.o[j];if(!o||!ro)return;if(ro[0]!=null)o[0]=ro[0];if(ro[1]!=null)o[2]=ro[1]})})};
+  [['dsa',DSA_C],['sdv',SDV_C]].forEach(([k,C])=>{const R=RO[k];
+    for(const id in R.L){const l=C.L[id],r=R.L[id];if(!l)continue;if(r.t)l.t=r.t;if(r.cards)l.cards=r.cards;quizMerge(l.quiz,r.quiz)}
+    for(const id in R.P){const p=C.P[id],r=R.P[id];if(!p)continue;['t','s','c','e','h','ref'].forEach(f=>{if(r[f])p[f]=r[f]});if(r.fn&&p.lang)p.fn=r.fn}
+    C.UNITS.forEach(u=>{const r=R.U[u.n];if(r){if(r.t)u.t=r.t;if(r.k)u.k=r.k}});
+    if(R.HOWTO)C.HOWTO=R.HOWTO;
+    C.COACH+='\n\nThe learner uses the app in Romanian: reply in Romanian, but keep technical terms (and all code) in English.';
+    C.REVIEW+='\n\nKeep the first VERDICT line exactly in English as specified. Write everything after it in Romanian; keep technical terms and code in English.';
+  });
+  for(const c in RO.terms)for(const id in RO.terms[c]){const en=TERMS[c]&&TERMS[c][id],ro=RO.terms[c][id];if(!en)continue;ro.forEach((p,i)=>{if(en[i]&&p){if(p[0])en[i][0]=p[0];if(p[1])en[i][1]=p[1]}})}
+  for(const c in RO.drills)for(const kind in RO.drills[c]){const en=DRILLS[c]&&DRILLS[c][kind];if(!en)continue;
+    RO.drills[c][kind].forEach((r,i)=>{const d=en[i];if(!d||!r)return;['p','why','t','fix'].forEach(f=>{if(r[f])d[f]=r[f]});if(r.q)d.q=r.q;if(r.o)quizMerge([d],[{o:r.o}])})}
+})();
 /* ---------- select to explain ---------- */
 let XSEL=null,XCTRL=null;
 function xHide(){const b=$('#xbtn');if(b)b.hidden=true}
@@ -4462,24 +4490,24 @@ function openSheet(){
   const out=$('#sans');out.textContent='';
   const nz=x=>x.toLowerCase().replace(/[.:;!?"'“”]+$/,'').trim(),sv=nz(i.txt);const g=(TERMS[CID][lid]||[]).concat(...Object.values(TERMS[CID])).find(([t])=>{const f=nz(t),h=nz(t.split(',')[0]);return f===sv||h===sv||h.split(' (')[0]===sv});
   $('#sgl').innerHTML=g?`<div class="sg"><b>${esc(g[0])}</b>${esc(g[1])}</div>`:'';
-  $('#sfu').onclick=()=>{closeSheet();const ta=$('#ask textarea');if(ta){ta.value=`About "${i.txt}": `;ta.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>ta.focus(),350)}};
-  if(!SAMPLE){out.textContent=g?'':'The AI buddy needs your server to explain this, and it isn\'t in the key terms.';return}
-  out.textContent='Thinking…';
+  $('#sfu').onclick=()=>{closeSheet();const ta=$('#ask textarea');if(ta){ta.value=T(`About "${i.txt}": `,`Despre „${i.txt}”: `);ta.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>ta.focus(),350)}};
+  if(!SAMPLE){out.textContent=g?'':T('The AI buddy needs your server to explain this, and it isn\'t in the key terms.','Antrenorul AI are nevoie de server ca să explice asta, iar termenul nu e în glosar.');return}
+  out.textContent=T('Thinking…','Mă gândesc…');
   if(XCTRL)XCTRL.abort();XCTRL=new AbortController();
   const plain=document.createElement('div');plain.innerHTML=l.cards;
   const prompt=`${COACH}\n\nThis is an EXPLANATION request, not an exercise: explain fully and directly (the no-solution rule does not apply, but do not solve any exercise or quiz on the page).\nLesson: "${l.t}".\nLesson text (reference): ${plain.textContent.replace(/\s+/g,' ').trim().slice(0,2500)}\n\nThe student highlighted: "${i.txt}"\nIt appears in: "${i.ctx}"\n\nExplain what the highlighted text means here. Start with one plain-language sentence, then why it matters in this lesson, then one tiny concrete example (${CID==='dsa'?'numbers or a few lines of Kotlin':'an automotive or AOSP example'}). Under 150 words, plain text, no headings.`;
-  SAMPLE(prompt,{modelTier:'default',signal:XCTRL.signal,onText:({text})=>{out.textContent=text}}).then(r=>{out.textContent=r.text}).catch(e=>{if(e&&e.name==='AbortError')return;out.textContent=e&&e.code==='rate_limited'?'The coach is rate-limited. Try again in a minute.':'The coach did not answer. Try again.'});
+  SAMPLE(prompt,{modelTier:'default',signal:XCTRL.signal,onText:({text})=>{out.textContent=text}}).then(r=>{out.textContent=r.text}).catch(e=>{if(e&&e.name==='AbortError')return;out.textContent=e&&e.code==='rate_limited'?T('The coach is rate-limited. Try again in a minute.','Antrenorul e limitat momentan. Încearcă peste un minut.'):T('The coach did not answer. Try again.','Antrenorul n-a răspuns. Încearcă din nou.')});
 }
 function closeSheet(){const sh=$('#sheet');sh.classList.remove('on');sh.setAttribute('aria-hidden','true');if(XCTRL){XCTRL.abort();XCTRL=null}}
 /* ---------- course registry ---------- */
 const META={
- dsa:{id:'dsa',name:'DSA',title:'Algorithms &amp; data structures',sub:'Coding interview prep for big tech',goal:80,kind:'code',probWord:'Problem',solveWord:'solve the problem',ask:'e.g. why is amortized different from average?',keys:['Tab','{','}','(',')','[',']','<','>','=','+','-','!','&','|','"',':','.'],indent:'    ',C:DSA_C},
- sdv:{id:'sdv',name:'SDV',title:'Android Automotive SDV',sub:'Service development on AAOS for software-defined vehicles',goal:60,kind:'text',probWord:'Exercise',solveWord:'pass the exercise',ask:'e.g. how is this different from CarService?',keys:['{','}',':','"','-','_','.','#','(',')','=','>','!','&','|'],indent:'  ',C:SDV_C}
+ dsa:{id:'dsa',name:'DSA',title:T('Algorithms &amp; data structures','Algoritmi și structuri de date'),sub:T('Coding interview prep for big tech','Pregătire pentru interviurile tehnice la companii mari'),goal:80,kind:'code',probWord:T('Problem','Problemă'),solveWord:T('solve the problem','rezolvi problema'),ask:T('e.g. why is amortized different from average?','ex. de ce diferă costul amortizat de cel mediu?'),keys:['Tab','{','}','(',')','[',']','<','>','=','+','-','!','&','|','"',':','.'],indent:'    ',C:DSA_C},
+ sdv:{id:'sdv',name:'SDV',title:'Android Automotive SDV',sub:T('Service development on AAOS for software-defined vehicles','Dezvoltare de servicii pe AAOS pentru vehicule definite software'),goal:60,kind:'text',probWord:T('Exercise','Exercițiu'),solveWord:T('pass the exercise','treci exercițiul'),ask:T('e.g. how is this different from CarService?','ex. prin ce diferă de CarService?'),keys:['{','}',':','"','-','_','.','#','(',')','=','>','!','&','|'],indent:'  ',C:SDV_C}
 };
 let CID='dsa',M=META.dsa,UNITS,L,P,FR,COACH,REVIEW,GOAL,KEY;
 const blank=()=>({xp:0,days:{},done:{},quiz:{},hints:{},solved:{},seen:{},rev:null,miss:[],mast:0,iv:{},updated:0});
 let S=blank();
-let DB=null,REF=null,SAMPLE=null,SAMPLE_DONE=false,saving=false,dirty=false,flushT=null,SYNC='Saved on this device',LOADSEQ=0;
+let DB=null,REF=null,SAMPLE=null,SAMPLE_DONE=false,saving=false,dirty=false,flushT=null,SYNC=T('Saved on this device','Salvat pe acest dispozitiv'),LOADSEQ=0;
 
 function useCourse(id){
   if(!META[id])id='dsa';
@@ -4496,28 +4524,28 @@ function useCourse(id){
 }
 async function attachRemote(){
   const seq=++LOADSEQ,id=CID,ref=DB.doc('progress/'+id);
-  const tm=setTimeout(()=>setSync('Sync unreachable, saved on this device'),10000);
+  const tm=setTimeout(()=>setSync(T('Sync unreachable, saved on this device','Sincronizarea nu răspunde, salvat pe acest dispozitiv')),10000);
   try{
     let snap=await ref.get();
     if(!snap.exists&&id==='dsa'){const old=await DB.doc('progress/main').get();if(old.exists)snap={exists:true,data:()=>old.data()}}
     clearTimeout(tm);if(seq!==LOADSEQ||id!==CID)return;
     REF=ref;
     if(snap.exists){const r=snap.data()||{};
-      if((r.updated||0)>(S.updated||0)){for(const k of Object.keys(blank()))if(r[k]!==undefined)S[k]=JSON.parse(JSON.stringify(r[k]));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSync('Synced');route(true);return}
+      if((r.updated||0)>(S.updated||0)){for(const k of Object.keys(blank()))if(r[k]!==undefined)S[k]=JSON.parse(JSON.stringify(r[k]));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSync(T('Synced','Sincronizat'));route(true);return}
       else if((S.updated||0)>(r.updated||0)){dirty=true;flush()}
       else if(!(await ref.get()).exists){dirty=true;flush()}}
     else if(S.updated){dirty=true;flush()}
-    setSync('Synced');
-  }catch(e){clearTimeout(tm);setSync('Not synced: saved on this device')}
+    setSync(T('Synced','Sincronizat'));
+  }catch(e){clearTimeout(tm);setSync(T('Not synced: saved on this device','Nesincronizat: salvat pe acest dispozitiv'))}
 }
 
 /* ---------- state ---------- */
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(flushT);flushT=setTimeout(flush,700)}
-async function flush(){if(!REF||saving||!dirty)return;saving=true;dirty=false;const ref=REF;try{await ref.set(JSON.parse(JSON.stringify(S)));setSync('Synced')}catch(e){setSync('Not synced: saved on this device')}saving=false;if(dirty&&REF===ref)flush()}
+async function flush(){if(!REF||saving||!dirty)return;saving=true;dirty=false;const ref=REF;try{await ref.set(JSON.parse(JSON.stringify(S)));setSync(T('Synced','Sincronizat'))}catch(e){setSync(T('Not synced: saved on this device','Nesincronizat: salvat pe acest dispozitiv'))}saving=false;if(dirty&&REF===ref)flush()}
 function setSync(t){SYNC=t;document.querySelectorAll('[data-sync]').forEach(e=>e.textContent=t)}
 const today=()=>dkey(new Date());
 function streak(){let c=0;const d=new Date();if(!(S.days[dkey(d)]>0))d.setDate(d.getDate()-1);while(S.days[dkey(d)]>0){c++;d.setDate(d.getDate()-1)}return c}
-function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?'LEVEL UP! LV '+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
+function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?T('LEVEL UP! LV ','NIVEL NOU! LV ')+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
 const IC={flame:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.7-1.3 2.4-3.4C17.6 10.4 19 12.7 19 15a7 7 0 1 1-14 0c0-4.6 4.5-7.2 7-13z"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'};
 
@@ -4535,21 +4563,21 @@ const lh=id=>`#${CID}-l-${id}`;
 /* ---------- views ---------- */
 function lessonView(id){
   const l=L[id];if(!l)return home();
-  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">Locked. Finish the previous stop first, or test out of the unit.</p></section>`;
+  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">${T('Locked. Finish the previous stop first, or test out of the unit.','Blocat. Termină mai întâi oprirea anterioară sau trece testul unității.')}</p></section>`;
   const u=unitOf(id),p=l.prob&&P[l.prob];
-  const chips=[['Concept',true]];if(l.viz)chips.push(['Visual',!!S.seen[id]]);if(l.quiz)chips.push(['Quiz',quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
-  let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">Unit ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
-  h+=`<section class="part card"><p class="plabel">Concept</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
-  if(FLOWS[CID]&&FLOWS[CID][id])h+=`<section class="part"><p class="plabel">Live diagram · tap a box or a scenario</p><div id="flow"></div></section>`;
-  if(l.viz)h+=`<section class="part"><p class="plabel">Watch it run</p><div id="viz"></div></section>`;
-  if(l.quiz)h+=`<section class="part"><p class="plabel">Quick check · 10 XP each, first try</p><div id="quiz"></div></section>`;
+  const chips=[[T('Concept','Concept'),true]];if(l.viz)chips.push([T('Visual','Vizual'),!!S.seen[id]]);if(l.quiz)chips.push([T('Quiz','Quiz'),quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${T('Unit','Unitatea')} ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
+  h+=`<section class="part card"><p class="plabel">${T('Concept','Concept')}</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
+  if(FLOWS[CID]&&FLOWS[CID][id])h+=`<section class="part"><p class="plabel">${T('Live diagram · tap a box or a scenario','Diagramă live · atinge o casetă sau un scenariu')}</p><div id="flow"></div></section>`;
+  if(l.viz)h+=`<section class="part"><p class="plabel">${T('Watch it run','Urmărește pas cu pas')}</p><div id="viz"></div></section>`;
+  if(l.quiz)h+=`<section class="part"><p class="plabel">${T('Quick check · 10 XP each, first try','Verificare rapidă · 10 XP fiecare, din prima')}</p><div id="quiz"></div></section>`;
   if(p)h+=`<section class="part" id="prob"></section>`;
-  h+=`<section class="part"><p class="plabel">Ask the coach about this lesson</p><div id="ask"></div></section></section>`;
+  h+=`<section class="part"><p class="plabel">${T('Ask the coach about this lesson','Întreabă antrenorul despre lecție')}</p><div id="ask"></div></section></section>`;
   const ok=canComplete(id),d=S.done[id],nx=nextLesson();
-  h+=`<div class="done-bar"><div class="wrap">${d?`<span class="req">${d==='skip'?'Tested out':'Completed'}</span><a class="btn pri" href="${nx?lh(nx):'#'+CID}">${nx?'Next stop':'Back to the path'}</a>`:`<button class="btn pri" id="complete" ${ok?'':'disabled'}>${l.check?'Complete Unit '+u.n:'Complete lesson +20 XP'}</button><span class="req">${ok?'Ready.':reqText(id)}</span>`}</div></div>`;
+  h+=`<div class="done-bar"><div class="wrap">${d?`<span class="req">${d==='skip'?T('Tested out','Trecut prin test'):T('Completed','Terminat')}</span><a class="btn pri" href="${nx?lh(nx):'#'+CID}">${nx?T('Next stop','Următoarea oprire'):T('Back to the path','Înapoi pe traseu')}</a>`:`<button class="btn pri" id="complete" ${ok?'':'disabled'}>${l.check?T('Complete Unit ','Termină unitatea ')+u.n:T('Complete lesson +20 XP','Termină lecția +20 XP')}</button><span class="req">${ok?T('Ready.','Gata.'):reqText(id)}</span>`}</div></div>`;
   return h;
 }
-function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push('answer every quiz question correctly');if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return 'To finish: '+r.join(' and ')+'.'}
+function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push(T('answer every quiz question correctly','răspunzi corect la toate întrebările'));if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return T('To finish: ','Ca să termini: ')+r.join(T(' and ',' și '))+'.'}
 function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
   if(typeof closeScene==='function')closeScene();
@@ -4566,7 +4594,7 @@ function route(keepScroll){
   document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
 }
 function refreshBar(id){const nb=$('.done-bar');if(!nb)return;const tmp=document.createElement('div');tmp.innerHTML=lessonView(id);nb.replaceWith(tmp.querySelector('.done-bar'));const cr=$('.crumbs');if(cr)cr.replaceWith(tmp.querySelector('.crumbs'));bindComplete(id)}
-function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;const u=unitOf(id);S.done[id]=1;if(L[id].check)for(const x of u.ls)if(!S.done[x])S.done[x]='skip';const lv=addXP(20,true);save();(L[id].quiz||[]).forEach((_,i)=>srsAdd(id,i,false));save();const world=unitDone(u),nx=nextLesson(),nu=UNITS[u.n];try{sessionStorage.setItem('sl-unlock',JSON.stringify({c:CID,from:id,to:nx}))}catch(e){}celebrate({name:L[id].t.replace(/^Checkpoint: /,''),stars:starsOf(id),xp:20,levelUp:lv,world,nextWorld:world&&nu&&nu.ls.length>0,next:world?'#'+CID:nx?lh(nx):null});refreshBar(id)}}
+function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;const u=unitOf(id);S.done[id]=1;if(L[id].check)for(const x of u.ls)if(!S.done[x])S.done[x]='skip';const lv=addXP(20,true);save();(L[id].quiz||[]).forEach((_,i)=>srsAdd(id,i,false));save();const world=unitDone(u),nx=nextLesson(),nu=UNITS[u.n];try{sessionStorage.setItem('sl-unlock',JSON.stringify({c:CID,from:id,to:nx}))}catch(e){}celebrate({name:L[id].t.replace(/^(Checkpoint|Verificare): /,''),stars:starsOf(id),xp:20,levelUp:lv,world,nextWorld:world&&nu&&nu.ls.length>0,next:world?'#'+CID:nx?lh(nx):null});refreshBar(id)}}
 function mountLesson(id){
   const l=L[id];
   if(l.viz)(l.viz==='growth'?mountGrowth:mountViz)($('#viz'),id);
@@ -4602,14 +4630,14 @@ function mountViz(el,id){
   const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
   const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const again='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-  const vin=spec?`<details class="vin"><summary>Try your own input</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph,ty])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'||ty?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">Run it</button><button type="button" class="btn" data-rand>Random</button></div></form></details>`:'';
-  el.innerHTML=`${vin}<div class="viz" tabindex="0" aria-label="Step-by-step visual. Use the left and right arrow keys."><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="Previous step">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
+  const vin=spec?`<details class="vin"><summary>${T('Try your own input','Încearcă propriile date')}</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph,ty])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'||ty?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">${T('Run it','Rulează')}</button><button type="button" class="btn" data-rand>${T('Random','Aleator')}</button></div></form></details>`:'';
+  el.innerHTML=`${vin}<div class="viz" tabindex="0" aria-label="${T('Step-by-step visual. Use the left and right arrow keys.','Vizual pas cu pas. Folosește săgețile stânga și dreapta.')}"><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="${T('Previous step','Pasul anterior')}">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
   const v=$('.viz',el),stage=$('.stage',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);
   function draw(){const f=Fr[i],last=i===Fr.length-1;
     if(f.rows)renderRows(stage,f.rows);else{stage.dataset.sig='';stage.innerHTML=f.code?codeHTML(f):diagHTML(f)}
     $('.vnote',el).textContent=f.note;const vs=$('.vstat',el);vs.textContent=f.stat||'';vs.hidden=!f.stat;
-    $('.ctr',el).textContent=`Step ${i+1} of ${Fr.length}`;$('.vbar span',el).style.width=((i+1)/Fr.length*100)+'%';
-    prev.disabled=i===0;next.innerHTML=last?`${again}<span>Again</span>`:`<span>Next</span>${chevR}`;next.classList.toggle('again',last);
+    $('.ctr',el).textContent=T(`Step ${i+1} of ${Fr.length}`,`Pasul ${i+1} din ${Fr.length}`);$('.vbar span',el).style.width=((i+1)/Fr.length*100)+'%';
+    prev.disabled=i===0;next.innerHTML=last?`${again}<span>${T('Again','Din nou')}</span>`:`<span>${T('Next','Înainte')}</span>${chevR}`;next.classList.toggle('again',last);
     if(last&&!S.seen[id]){S.seen[id]=1;save();refreshBar(id)}}
   const go=d=>{i=Math.max(0,Math.min(Fr.length-1,i+d));draw()};
   prev.onclick=()=>go(-1);
@@ -4622,50 +4650,50 @@ function mountViz(el,id){
     $('[data-rand]',form).onclick=()=>{fill(spec.rand());form.requestSubmit()};
     form.onsubmit=e=>{e.preventDefault();const o={};
       for(const [k,lab,,ty] of spec.f){const raw=form.elements[k].value.trim();
-        if(ty==='words'){if(!/^[a-z]{1,5}([\s,]+[a-z]{1,5}){0,4}$/.test(raw))return fail(lab+': 1 to 5 words of 1 to 5 lowercase letters.');o[k]=raw;continue}
-        if(ty==='word'){if(!/^[a-z]{1,12}$/.test(raw))return fail(lab+': use 1 to 12 lowercase letters.');o[k]=raw;continue}
-        if(ty==='brk'){if(!/^[()\[\]{}]{1,16}$/.test(raw))return fail(lab+': 1 to 16 characters, only ()[]{}.');o[k]=raw;continue}
-        if(ty==='nums'){const nums=raw.split(/[\s,;]+/).filter(Boolean).map(Number);if(!nums.length||nums.length>10||nums.some(x=>!Number.isInteger(x)||Math.abs(x)>999))return fail(lab+': 1 to 10 whole numbers between −999 and 999.');o[k]=nums;continue}
-        if(ty==='digits'){if(!/^[0-9]{1,14}$/.test(raw))return fail(lab+': use 1 to 14 digits.');o[k]=raw;continue}
+        if(ty==='words'){if(!/^[a-z]{1,5}([\s,]+[a-z]{1,5}){0,4}$/.test(raw))return fail(lab+T(': 1 to 5 words of 1 to 5 lowercase letters.',': 1–5 cuvinte de 1–5 litere mici.'));o[k]=raw;continue}
+        if(ty==='word'){if(!/^[a-z]{1,12}$/.test(raw))return fail(lab+T(': use 1 to 12 lowercase letters.',': folosește 1–12 litere mici.'));o[k]=raw;continue}
+        if(ty==='brk'){if(!/^[()\[\]{}]{1,16}$/.test(raw))return fail(lab+T(': 1 to 16 characters, only ()[]{}.',': 1–16 caractere, doar ()[]{}.'));o[k]=raw;continue}
+        if(ty==='nums'){const nums=raw.split(/[\s,;]+/).filter(Boolean).map(Number);if(!nums.length||nums.length>10||nums.some(x=>!Number.isInteger(x)||Math.abs(x)>999))return fail(lab+T(': 1 to 10 whole numbers between −999 and 999.',': 1–10 numere întregi între −999 și 999.'));o[k]=nums;continue}
+        if(ty==='digits'){if(!/^[0-9]{1,14}$/.test(raw))return fail(lab+T(': use 1 to 14 digits.',': folosește 1–14 cifre.'));o[k]=raw;continue}
         if(k==='a'){const parts=raw.split(/[\s,;]+/).filter(Boolean),nums=parts.map(Number);
-          if(nums.some(x=>!Number.isInteger(x)))return fail('Array: use whole numbers separated by commas.');
-          if(nums.length<2||nums.length>12)return fail('Array: use 2 to 12 numbers so it fits on screen.');
-          if(nums.some(x=>Math.abs(x)>999))return fail('Array: keep values between −999 and 999.');
-          if((vz==='hashtable'||vz==='consec')&&nums.some(x=>x<0))return fail('Use non-negative numbers here.');
-          if(vz==='window'&&nums.some(x=>x<=0))return fail('Sliding window needs positive numbers. With negatives the window breaks (see the lesson).');
+          if(nums.some(x=>!Number.isInteger(x)))return fail(T('Array: use whole numbers separated by commas.','Tablou: numere întregi separate prin virgulă.'));
+          if(nums.length<2||nums.length>12)return fail(T('Array: use 2 to 12 numbers so it fits on screen.','Tablou: 2–12 numere, ca să încapă pe ecran.'));
+          if(nums.some(x=>Math.abs(x)>999))return fail(T('Array: keep values between −999 and 999.','Tablou: valori între −999 și 999.'));
+          if((vz==='hashtable'||vz==='consec')&&nums.some(x=>x<0))return fail(T('Use non-negative numbers here.','Aici folosește numere nenegative.'));
+          if(vz==='window'&&nums.some(x=>x<=0))return fail(T('Sliding window needs positive numbers. With negatives the window breaks (see the lesson).','Sliding window are nevoie de numere pozitive. Cu negative fereastra nu mai funcționează (vezi lecția).'));
           o.a=nums}
-        else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+': enter a whole number.');o[k]=x}}
-      if(vz==='partition'&&(o.k<1||o.k>o.a.length))return fail(`k must be between 1 and ${o.a.length}.`);
-      if(vz==='answer'&&(o.a.some(x=>x<1)||o.h<o.a.length||o.h>60))return fail(`Piles must be ≥ 1, and hours between ${o.a.length} (one per pile) and 60.`);
-      if(vz==='robdp'&&o.a.some(x=>x<0))return fail('House values can\'t be negative.');
-      if(vz==='coindp'&&(o.c.some(x=>x<1||x>14)||o.n<1||o.n>14))return fail('Coins between 1 and 14, amount between 1 and 14.');
-      if(vz==='knapdp'&&(o.a.length>6||o.a.some(x=>x<1||x>20)))return fail('Up to 6 values, each between 1 and 20.');
-      if(vz==='lisdp'&&o.a.length>10)return fail('Use at most 10 values.');
-      if(vz==='jumpviz'&&o.a.some(x=>x<0||x>9))return fail('Jump lengths between 0 and 9.');
-      if(vz==='gasviz'&&(o.g.length!==o.c.length||o.g.length<2||[...o.g,...o.c].some(x=>x<0||x>99)))return fail('Gas and cost need the same count (2 to 10), values 0 to 99.');
-      if(vz==='xorviz'&&o.a.some(x=>x<0||x>15))return fail('Use values from 0 to 15 so the bits fit.');
-      if(vz==='bitcount'&&(o.n<1||o.n>15))return fail('n between 1 and 15.');
-      if(vz==='sieve'&&(o.n<10||o.n>50))return fail('n between 10 and 50.');
-      if(vz==='powmod'&&(Math.abs(o.x)>999||o.n<0||o.n>1000||o.m<2||o.m>1000))return fail('Base up to ±999, exponent 0 to 1000, modulus 2 to 1000.');
-      if(vz==='ratewin'&&(o.a.some((x,i)=>x<0||i&&x<o.a[i-1])||o.l<1||o.l>5||o.w<1||o.w>5000))return fail('Times ascending and ≥ 0, limit 1 to 5, window 1 to 5000.');
-      if(vz==='estimate'&&(o.m<1||o.m>10000||o.r<1||o.r>1000))return fail('Writes 1 to 10,000 million per day; reads per write 1 to 1000.');
-      if(vz==='dequeviz'&&(o.k<1||o.k>o.a.length))return fail(`k between 1 and ${o.a.length}.`);
-      if(vz==='choosetree'&&o.a.length>4)return fail('Use at most 4 elements (2⁴ = 16 subsets already).');
-      if(vz==='calltree'&&(o.n<1||o.n>4096))return fail('n between 1 and 4096.');
-      if(vz==='floyd'&&(o.p<-1||o.p>=o.a.length))return fail(`Tail index must be −1 (no cycle) or between 0 and ${o.a.length-1}.`);
-      if(vz==='dynarr'&&(o.n<1||o.n>20))return fail('Use 1 to 20 appends.');
-      if(vz==='prefix'){const n=o.a.length;if(o.l<0||o.r<0||o.l>=n||o.r>=n)return fail(`Query indexes must be between 0 and ${n-1}.`)}
+        else{const x=Number(raw);if(raw===''||!Number.isInteger(x))return fail(lab+T(': enter a whole number.',': introdu un număr întreg.'));o[k]=x}}
+      if(vz==='partition'&&(o.k<1||o.k>o.a.length))return fail(T(`k must be between 1 and ${o.a.length}.`,`k trebuie să fie între 1 și ${o.a.length}.`));
+      if(vz==='answer'&&(o.a.some(x=>x<1)||o.h<o.a.length||o.h>60))return fail(T(`Piles must be ≥ 1, and hours between ${o.a.length} (one per pile) and 60.`,`Grămezile trebuie să fie ≥ 1, iar orele între ${o.a.length} (una pe grămadă) și 60.`));
+      if(vz==='robdp'&&o.a.some(x=>x<0))return fail(T('House values can\'t be negative.','Valorile caselor nu pot fi negative.'));
+      if(vz==='coindp'&&(o.c.some(x=>x<1||x>14)||o.n<1||o.n>14))return fail(T('Coins between 1 and 14, amount between 1 and 14.','Monede între 1 și 14, suma între 1 și 14.'));
+      if(vz==='knapdp'&&(o.a.length>6||o.a.some(x=>x<1||x>20)))return fail(T('Up to 6 values, each between 1 and 20.','Cel mult 6 valori, fiecare între 1 și 20.'));
+      if(vz==='lisdp'&&o.a.length>10)return fail(T('Use at most 10 values.','Cel mult 10 valori.'));
+      if(vz==='jumpviz'&&o.a.some(x=>x<0||x>9))return fail(T('Jump lengths between 0 and 9.','Lungimile salturilor între 0 și 9.'));
+      if(vz==='gasviz'&&(o.g.length!==o.c.length||o.g.length<2||[...o.g,...o.c].some(x=>x<0||x>99)))return fail(T('Gas and cost need the same count (2 to 10), values 0 to 99.','Gas și cost trebuie să aibă același număr de valori (2–10), între 0 și 99.'));
+      if(vz==='xorviz'&&o.a.some(x=>x<0||x>15))return fail(T('Use values from 0 to 15 so the bits fit.','Valori între 0 și 15, ca să încapă biții.'));
+      if(vz==='bitcount'&&(o.n<1||o.n>15))return fail(T('n between 1 and 15.','n între 1 și 15.'));
+      if(vz==='sieve'&&(o.n<10||o.n>50))return fail(T('n between 10 and 50.','n între 10 și 50.'));
+      if(vz==='powmod'&&(Math.abs(o.x)>999||o.n<0||o.n>1000||o.m<2||o.m>1000))return fail(T('Base up to ±999, exponent 0 to 1000, modulus 2 to 1000.','Baza până la ±999, exponentul 0–1000, modulul 2–1000.'));
+      if(vz==='ratewin'&&(o.a.some((x,i)=>x<0||i&&x<o.a[i-1])||o.l<1||o.l>5||o.w<1||o.w>5000))return fail(T('Times ascending and ≥ 0, limit 1 to 5, window 1 to 5000.','Timpi crescători și ≥ 0, limita 1–5, fereastra 1–5000.'));
+      if(vz==='estimate'&&(o.m<1||o.m>10000||o.r<1||o.r>1000))return fail(T('Writes 1 to 10,000 million per day; reads per write 1 to 1000.','Scrieri 1–10.000 milioane pe zi; citiri per scriere 1–1000.'));
+      if(vz==='dequeviz'&&(o.k<1||o.k>o.a.length))return fail(T(`k between 1 and ${o.a.length}.`,`k între 1 și ${o.a.length}.`));
+      if(vz==='choosetree'&&o.a.length>4)return fail(T('Use at most 4 elements (2⁴ = 16 subsets already).','Cel mult 4 elemente (2⁴ = deja 16 submulțimi).'));
+      if(vz==='calltree'&&(o.n<1||o.n>4096))return fail(T('n between 1 and 4096.','n între 1 și 4096.'));
+      if(vz==='floyd'&&(o.p<-1||o.p>=o.a.length))return fail(T(`Tail index must be −1 (no cycle) or between 0 and ${o.a.length-1}.`,`Indexul cozii trebuie să fie −1 (fără ciclu) sau între 0 și ${o.a.length-1}.`));
+      if(vz==='dynarr'&&(o.n<1||o.n>20))return fail(T('Use 1 to 20 appends.','Folosește 1–20 adăugări.'));
+      if(vz==='prefix'){const n=o.a.length;if(o.l<0||o.r<0||o.l>=n||o.r>=n)return fail(T(`Query indexes must be between 0 and ${n-1}.`,`Indicii interogării trebuie să fie între 0 și ${n-1}.`))}
       err.hidden=true;Fr=gen(o);i=0;stage.dataset.sig='';draw();v.scrollIntoView({block:'nearest',behavior:'smooth'})}}
   let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(Fr[i].rows)renderRows(stage,Fr[i].rows)})});ro.observe(stage);
   draw();
 }
 function mountGrowth(el,id){
   const fs=[['O(1)',n=>1],['O(log n)',n=>Math.max(1,Math.log2(n))],['O(n)',n=>n],['O(n log n)',n=>n*Math.max(1,Math.log2(n))],['O(n²)',n=>n*n],['O(2ⁿ)',n=>Math.pow(2,n)]];
-  el.innerHTML=`<div class="viz grow"><p style="margin:0">Input size n = <span class="gn"></span></p><input type="range" min="0" max="60" value="37" aria-label="input size"><div class="rows"></div><p class="vnote" style="font-size:14px;color:var(--muted)">Time assumes about 10⁸ simple operations per second; red is over 1 second. No judge times you in an interview, but this is why an O(n²) brute force on 10⁵ items isn't an acceptable final answer.</p></div>`;
+  el.innerHTML=`<div class="viz grow"><p style="margin:0">${T('Input size','Dimensiunea intrării')} n = <span class="gn"></span></p><input type="range" min="0" max="60" value="37" aria-label="${T('input size','dimensiunea intrării')}"><div class="rows"></div><p class="vnote" style="font-size:14px;color:var(--muted)">${T('Time assumes about 10⁸ simple operations per second; red is over 1 second. No judge times you in an interview, but this is why an O(n²) brute force on 10⁵ items isn\'t an acceptable final answer.','Timpul presupune cam 10⁸ operații simple pe secundă; roșu înseamnă peste 1 secundă. La interviu nu te cronometrează un judge, dar de aceea un brute force O(n²) pe 10⁵ elemente nu e un răspuns final acceptabil.')}</p></div>`;
   const inp=$('input',el);
-  const tf=s=>s<1e-3?(s*1e6).toFixed(s<1e-5?2:0)+' µs':s<1?(s*1e3).toFixed(1)+' ms':s<120?s.toFixed(1)+' s':s<7200?(s/60).toFixed(0)+' min':s<86400*730?(s/3600).toFixed(0)+' h':'> 2 years';
+  const tf=s=>s<1e-3?(s*1e6).toFixed(s<1e-5?2:0)+' µs':s<1?(s*1e3).toFixed(1)+' ms':s<120?s.toFixed(1)+' s':s<7200?(s/60).toFixed(0)+' min':s<86400*730?(s/3600).toFixed(0)+' h':T('> 2 years','> 2 ani');
   function draw(){const k=+inp.value,n=Math.max(1,Math.round(Math.pow(10,k/10)));$('.gn',el).textContent=n.toLocaleString('en');
-    $('.rows',el).innerHTML=fs.map(([lab,f])=>{const ops=f(n),sec=ops/1e8,w=Math.min(100,Math.log10(ops+1)/18*100);return `<div class="gr ${sec>1?'slow':''}"><span class="gl">${lab}</span><span class="gb"><span style="width:${w}%"></span></span><span class="gt">${ops>1e18?'> 10^18 ops':tf(sec)}</span></div>`}).join('');
+    $('.rows',el).innerHTML=fs.map(([lab,f])=>{const ops=f(n),sec=ops/1e8,w=Math.min(100,Math.log10(ops+1)/18*100);return `<div class="gr ${sec>1?'slow':''}"><span class="gl">${lab}</span><span class="gb"><span style="width:${w}%"></span></span><span class="gt">${ops>1e18?T('> 10^18 ops','> 10^18 operații'):tf(sec)}</span></div>`}).join('');
     if(!S.seen[id]&&n>=1e5){S.seen[id]=1;save();refreshBar(id)}}
   inp.oninput=draw;draw();
 }
@@ -4800,7 +4828,8 @@ function mountFlow(el,def){
     k++;busy=false;nx.disabled=false;drawCtl()};
 }
 /* ---------- retro game layer ---------- */
-const WORLDS={dsa:['Array Plains','Hash Forest','Linked Caverns','Stack Tower','Binary Canyon','Tree Kingdom','Heap Volcano','Graph Islands','Backtrack Maze','DP Citadel','Greedy Bazaar','Trie Gardens','Bit Factory','Object Harbor','System Skies','Interview Arena'],
+const WORLDS=LANG==='ro'?{dsa:['Câmpiile Array','Pădurea Hash','Peșterile Linked List','Turnul Stack','Canionul Binary','Regatul Tree','Vulcanul Heap','Insulele Graph','Labirintul Backtrack','Citadela DP','Bazarul Greedy','Grădinile Trie','Fabrica de Biți','Portul Obiectelor','Cerurile Sistemelor','Arena Interviului'],
+ sdv:['Stația Core','Forja VSIDL','Sala Orchestrei','Minele Rust','Golful Cuttlefish','Poarta Authz','Centrala Electrică','Infirmeria','Portul SOME/IP','Depoul de Update-uri','Garajul de Servicii','Puntea de Siguranță','Turnul Telemetriei','Ruinele Platformei']}:{dsa:['Array Plains','Hash Forest','Linked Caverns','Stack Tower','Binary Canyon','Tree Kingdom','Heap Volcano','Graph Islands','Backtrack Maze','DP Citadel','Greedy Bazaar','Trie Gardens','Bit Factory','Object Harbor','System Skies','Interview Arena'],
  sdv:['Core Station','VSIDL Foundry','Orchestra Hall','Rust Mines','Cuttlefish Bay','Authz Gate','Power Plant','Health Ward','SOME/IP Port','Update Depot','Service Garage','Safety Deck','Telemetry Tower','Platform Ruins']};
 function pix(rows){const h=rows.length,w=rows[0].length;let r='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1.04" height="1.04"/>`}));return `<svg viewBox="0 0 ${w} ${h}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 const PX={
@@ -4820,16 +4849,16 @@ function starsOf(id){
   const first=q.filter((_,i)=>S.quiz[id]&&S.quiz[id][i]&&S.quiz[id][i].f).length,miss=q.length-first;
   if(miss===0&&hints===0)return 3;if(miss<=1&&hints<=1)return 2;return 1;
 }
-const starRow=(n,cls='')=>`<span class="stars ${cls}" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">${PX.star}</i>`).join('')}</span>`;
+const starRow=(n,cls='')=>`<span class="stars ${cls}" aria-label="${T(`${n} of 3 stars`,`${n} din 3 stele`)}">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">${PX.star}</i>`).join('')}</span>`;
 function stats(){
   const t=S.days[today()]||0,lv=levelOf(S.xp);
-  $('#stats').innerHTML=`<span class="pill lvp" title="Player level ${lv.L}: ${lv.rest} of ${lv.need} XP to the next level"><b class="px">LV ${lv.L}</b><span class="xpm" aria-hidden="true"><i style="width:${Math.round(lv.rest/lv.need*100)}%"></i></span></span><span class="pill streak" title="Day streak">${PX.flame}<b class="px">${streak()}</b></span><span class="pill quest${t>=GOAL?' done':''}" title="Daily quest: ${GOAL} XP"><b class="px">${Math.min(t,999)}</b><span class="sub px">/${GOAL}</span></span>`;
+  $('#stats').innerHTML=`<span class="pill lvp" title="${T(`Player level ${lv.L}: ${lv.rest} of ${lv.need} XP to the next level`,`Nivelul jucătorului ${lv.L}: ${lv.rest} din ${lv.need} XP până la următorul nivel`)}"><b class="px">LV ${lv.L}</b><span class="xpm" aria-hidden="true"><i style="width:${Math.round(lv.rest/lv.need*100)}%"></i></span></span><span class="pill streak" title="${T('Day streak','Zile la rând')}">${PX.flame}<b class="px">${streak()}</b></span><span class="pill quest${t>=GOAL?' done':''}" title="${T('Daily quest','Misiunea zilei')}: ${GOAL} XP"><b class="px">${Math.min(t,999)}</b><span class="sub px">/${GOAL}</span></span>`;
 }
 function worldMap(u,nx){
   let h='';
   u.ls.forEach((id,i)=>{const d=S.done[id],o=open(id),nxt=id===nx,boss=!!L[id].check;
     const st=d?'done':nxt?'cur':o?'open':'lock',ic=d?PX.check:boss?PX.flag:o?PX.play:PX.lock;
-    h+=`<div class="mrow ${i%2?'r':'l'}${boss?' boss':''}"><div class="mnode">${nxt?`<span class="bub px">START!</span>`:''}<button type="button" class="mn ${st}${boss?' boss':''}" data-id="${id}" aria-label="${esc((boss?'Final: ':'Level '+(i+1)+': ')+L[id].t)}">${ic}</button></div><div class="ml"><b class="px">${boss?'FINAL':'LV '+(i+1)}</b><span>${esc(L[id].t.replace(/^Checkpoint: (.)/,(_,c)=>c.toUpperCase()))}</span>${d?starRow(starsOf(id),'sm'):''}</div></div>`});
+    h+=`<div class="mrow ${i%2?'r':'l'}${boss?' boss':''}"><div class="mnode">${nxt?`<span class="bub px">${T('START!','START!')}</span>`:''}<button type="button" class="mn ${st}${boss?' boss':''}" data-id="${id}" aria-label="${esc((boss?T('Final: ','Final: '):T('Level ','Nivelul ')+(i+1)+': ')+L[id].t)}">${ic}</button></div><div class="ml"><b class="px">${boss?'FINAL':'LV '+(i+1)}</b><span>${esc(L[id].t.replace(/^(?:Checkpoint|Verificare): (.)/,(_,c)=>c.toUpperCase()))}</span>${d?starRow(starsOf(id),'sm'):''}</div></div>`});
   return `<div class="map"><svg class="mpath" aria-hidden="true" shape-rendering="crispEdges"></svg>${h}</div>`;
 }
 /* Connect the nodes with a stepped pixel path that runs only through the gaps between rows. */
@@ -4850,15 +4879,15 @@ function home(){
   const nx=nextLesson(),built=UNITS.flatMap(u=>u.ls),dn=built.filter(x=>S.done[x]).length,lv=levelOf(S.xp),t=S.days[today()]||0;
   const totalStars=built.reduce((a,id)=>a+starsOf(id),0),W=WORLDS[CID]||[];
   let h=`<section class="band wrap"><div class="hcard player"><div class="pl-top"><span class="lvbig px">LV ${lv.L}</span><div class="pl-xp"><p class="px pl-cap">${esc(M.name)} · ${lv.rest}/${lv.need} XP</p><div class="segbar">${range(12,i=>`<i class="${i<Math.round(lv.rest/lv.need*12)?'f':''}"></i>`).join('')}</div></div></div>
-    <div class="pl-stats"><span><b class="px">${PX.star}${totalStars}</b><small>stars</small></span><span><b class="px">${dn}/${built.length}</b><small>levels cleared</small></span><span><b class="px">${PX.flame}${streak()}</b><small>day streak</small></span></div>
-    <div class="quest${t>=GOAL?' done':''}"><p class="px">DAILY QUEST</p><span>Earn ${GOAL} XP today</span><div class="segbar sm">${range(10,i=>`<i class="${i<Math.round(Math.min(1,t/GOAL)*10)?'f':''}"></i>`).join('')}</div><small>${t>=GOAL?'Complete! Come back tomorrow to keep the streak.':`${Math.min(t,GOAL)} / ${GOAL} XP`}</small></div>
-    <div class="row plinks"><a class="btn px" href="#${CID}-stats">STATS</a><a class="btn px" href="#${CID}-drills">DRILLS</a><a class="btn px" href="#${CID}-story">STORY</a><a class="btn px" href="#settings">SETTINGS</a></div><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}${needBackup()?`<div class="nudge"><span>Your progress lives only on this phone. Back it up.</span><a class="btn px" href="#settings">BACK UP</a></div>`:''}</section>`;
+    <div class="pl-stats"><span><b class="px">${PX.star}${totalStars}</b><small>${T('stars','stele')}</small></span><span><b class="px">${dn}/${built.length}</b><small>${T('levels cleared','niveluri trecute')}</small></span><span><b class="px">${PX.flame}${streak()}</b><small>${T('day streak','zile la rând')}</small></span></div>
+    <div class="quest${t>=GOAL?' done':''}"><p class="px">${T('DAILY QUEST','MISIUNEA ZILEI')}</p><span>${T(`Earn ${GOAL} XP today`,`Câștigă ${GOAL} XP azi`)}</span><div class="segbar sm">${range(10,i=>`<i class="${i<Math.round(Math.min(1,t/GOAL)*10)?'f':''}"></i>`).join('')}</div><small>${t>=GOAL?T('Complete! Come back tomorrow to keep the streak.','Gata! Revino mâine ca să păstrezi seria.'):`${Math.min(t,GOAL)} / ${GOAL} XP`}</small></div>
+    <div class="row plinks"><a class="btn px" href="#${CID}-stats">${T('STATS','STATISTICI')}</a><a class="btn px" href="#${CID}-drills">${T('DRILLS','EXERCIȚII')}</a><a class="btn px" href="#${CID}-story">${T('STORY','POVESTE')}</a><a class="btn px" href="#settings">${T('SETTINGS','SETĂRI')}</a></div><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}${needBackup()?`<div class="nudge"><span>${T('Your progress lives only on this phone. Back it up.','Progresul tău e doar pe acest telefon. Fă o copie de rezervă.')}</span><a class="btn px" href="#settings">${T('BACK UP','BACKUP')}</a></div>`:''}</section>`;
   h+=`<section class="wrap" style="padding-bottom:40px">`;
   UNITS.filter(u=>u.ls.length).forEach(u=>{const d=u.ls.filter(x=>S.done[x]).length,cd=unitDone(u),op=unitOpen(u);
-    h+=`<div class="world${cd?' clear':''}${op?'':' locked'}" data-u="${u.n}"><div class="wh"><p class="px wnum">WORLD ${u.n} OF ${UNITS.length}${cd?' · CLEAR':''}</p><h2 class="px">${esc((W[u.n-1]||u.t).toUpperCase())}</h2><p class="topics">${esc(u.t)} · ${esc(u.k)}</p><div class="segbar sm">${u.ls.map(x=>`<i class="${S.done[x]?'f':''}"></i>`).join('')}</div></div>${worldMap(u,nx)}<div class="lvc" aria-live="polite"></div></div>`});
+    h+=`<div class="world${cd?' clear':''}${op?'':' locked'}" data-u="${u.n}"><div class="wh"><p class="px wnum">${T(`WORLD ${u.n} OF ${UNITS.length}`,`LUMEA ${u.n} DIN ${UNITS.length}`)}${cd?T(' · CLEAR',' · TERMINATĂ'):''}</p><h2 class="px">${esc((W[u.n-1]||u.t).toUpperCase())}</h2><p class="topics">${esc(u.t)} · ${esc(u.k)}</p><div class="segbar sm">${u.ls.map(x=>`<i class="${S.done[x]?'f':''}"></i>`).join('')}</div></div>${worldMap(u,nx)}<div class="lvc" aria-live="polite"></div></div>`});
   const probs=UNITS.flatMap(u=>u.ls.filter(id=>L[id].prob).map(id=>[id,L[id].prob]));
-  if(probs.length)h+=`<p class="sec px">${M.probWord.toUpperCase()}S</p><div class="unit"><ol class="stops plain">`+probs.map(([id,pid])=>{const sv=S.solved[pid],o=open(id),cls=sv?'done':o?'open':'lock';const inner=`<span class="dot"><i>${sv?IC.check:o?'':IC.lock}</i></span><span class="tt">${esc(P[pid].t)}<small style="display:block;color:var(--muted);font-weight:400;font-size:13px">${esc(L[id].t)}</small></span><span class="st">${sv?(sv.v==='tests'?'All tests pass':'Passed'):o?'Open':'Locked'}</span>`;return `<li class="stop ${cls}">${o?`<a href="${lh(id)}">${inner}</a>`:`<span class="lk">${inner}</span>`}</li>`}).join('')+`</ol></div>`;
-  if(UNITS.some(u=>!u.ls.length))h+=`<p class="sec px">WORLDS AHEAD</p><div class="soon">`+UNITS.filter(u=>!u.ls.length).map(u=>`<div class="unit locked wt"><div class="uh"><div class="num px">${PX.lock}</div><div><h2 class="px">${esc((W[u.n-1]||u.t).toUpperCase())}</h2><p class="topics">World ${u.n} · ${esc(u.t)}</p></div></div></div>`).join('')+`</div>`;
+  if(probs.length)h+=`<p class="sec px">${T(M.probWord.toUpperCase()+'S',CID==='dsa'?'PROBLEME':'EXERCIȚII')}</p><div class="unit"><ol class="stops plain">`+probs.map(([id,pid])=>{const sv=S.solved[pid],o=open(id),cls=sv?'done':o?'open':'lock';const inner=`<span class="dot"><i>${sv?IC.check:o?'':IC.lock}</i></span><span class="tt">${esc(P[pid].t)}<small style="display:block;color:var(--muted);font-weight:400;font-size:13px">${esc(L[id].t)}</small></span><span class="st">${sv?(sv.v==='tests'?T('All tests pass','Toate testele trec'):T('Passed','Trecut')):o?T('Open','Deschis'):T('Locked','Blocat')}</span>`;return `<li class="stop ${cls}">${o?`<a href="${lh(id)}">${inner}</a>`:`<span class="lk">${inner}</span>`}</li>`}).join('')+`</ol></div>`;
+  if(UNITS.some(u=>!u.ls.length))h+=`<p class="sec px">${T('WORLDS AHEAD','LUMI CE URMEAZĂ')}</p><div class="soon">`+UNITS.filter(u=>!u.ls.length).map(u=>`<div class="unit locked wt"><div class="uh"><div class="num px">${PX.lock}</div><div><h2 class="px">${esc((W[u.n-1]||u.t).toUpperCase())}</h2><p class="topics">${T('World','Lumea')} ${u.n} · ${esc(u.t)}</p></div></div></div>`).join('')+`</div>`;
   h+=`${M.C.HOWTO}</section>`;
   return h;
 }
@@ -4869,15 +4898,15 @@ function mountHome(){
     const u=UNITS[+w.dataset.u-1],card=$('.lvc',w);
     function sel(id){w.querySelectorAll('.mn').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
       const i=u.ls.indexOf(id),l=L[id],d=S.done[id],o=open(id),boss=!!l.check,st=starsOf(id);
-      const status=d?(d==='skip'?'Cleared by passing the final':'Cleared'):id===nx?'Your next level':o?(boss?'Pass it to clear the whole world':'Open'):'Locked: clear the level before it';
-      card.innerHTML=`<div class="lvc-in"><div><p class="px lvc-cap">${boss?'FINAL':'LEVEL '+(i+1)} · WORLD ${u.n}</p><b>${esc(l.t.replace(/^Checkpoint: (.)/,(_,c)=>c.toUpperCase()))}</b><small>${status}</small>${d?starRow(st):''}</div>${o?`<a class="btn pri px" href="${lh(id)}">${d?'REPLAY':'PLAY'} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock} LOCKED</span>`}</div>`}
+      const status=d?(d==='skip'?T('Cleared by passing the final','Trecut prin finala lumii'):T('Cleared','Trecut')):id===nx?T('Your next level','Următorul tău nivel'):o?(boss?T('Pass it to clear the whole world','Trece-o ca să termini toată lumea'):T('Open','Deschis')):T('Locked: clear the level before it','Blocat: trece nivelul dinainte');
+      card.innerHTML=`<div class="lvc-in"><div><p class="px lvc-cap">${boss?'FINAL':T('LEVEL ','NIVELUL ')+(i+1)} · ${T('WORLD','LUMEA')} ${u.n}</p><b>${esc(l.t.replace(/^(?:Checkpoint|Verificare): (.)/,(_,c)=>c.toUpperCase()))}</b><small>${status}</small>${d?starRow(st):''}</div>${o?`<a class="btn pri px" href="${lh(id)}">${d?T('REPLAY','REIA'):T('PLAY','JOACĂ')} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock} ${T('LOCKED','BLOCAT')}</span>`}</div>`}
     w.querySelectorAll('.mn').forEach(b=>b.addEventListener('click',()=>{fx('tap');sel(b.dataset.id)}));
     sel(u.ls.includes(nx)?nx:(u.ls.find(x=>!S.done[x]&&open(x))||u.ls[u.ls.length-1]));
   });
 }
 function celebrate(o){
   let el=$('#cele');if(!el){el=document.createElement('div');el.id='cele';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
-  el.innerHTML=`<div class="cele-card"><p class="px cele-title">${o.world?'WORLD CLEAR!':'LEVEL CLEAR!'}</p><b class="cele-name">${esc(o.name)}</b>${starRow(o.stars,'big')}<p class="px cele-xp">+<b>0</b> XP</p>${o.levelUp?`<p class="px cele-lv">LEVEL UP! LV ${o.levelUp}</p>`:''}${o.world?`<p class="cele-note">${o.nextWorld?'A new world is unlocked.':'Every built world is clear. New ones arrive with app updates.'}</p>`:''}<div class="row cele-btns">${o.next?`<a class="btn pri px" href="${o.next}">${o.world?'CONTINUE':'NEXT LEVEL'} ${PX.play}</a>`:''}${o.world&&o.next?'':`<a class="btn px" href="#${CID}">MAP</a>`}</div></div>`;
+  el.innerHTML=`<div class="cele-card"><p class="px cele-title">${o.world?T('WORLD CLEAR!','LUME TERMINATĂ!'):T('LEVEL CLEAR!','NIVEL TRECUT!')}</p><b class="cele-name">${esc(o.name)}</b>${starRow(o.stars,'big')}<p class="px cele-xp">+<b>0</b> XP</p>${o.levelUp?`<p class="px cele-lv">${T('LEVEL UP!','NIVEL NOU!')} LV ${o.levelUp}</p>`:''}${o.world?`<p class="cele-note">${o.nextWorld?T('A new world is unlocked.','O lume nouă s-a deblocat.'):T('Every built world is clear. New ones arrive with app updates.','Ai terminat toate lumile. Altele noi vin cu actualizările.')}</p>`:''}<div class="row cele-btns">${o.next?`<a class="btn pri px" href="${o.next}">${o.world?T('CONTINUE','CONTINUĂ'):T('NEXT LEVEL','NIVELUL URMĂTOR')} ${PX.play}</a>`:''}${o.world&&o.next?'':`<a class="btn px" href="#${CID}">${T('MAP','HARTA')}</a>`}</div></div>`;
   el.classList.add('on');fx('clear');el.querySelectorAll('.stars.big i.on').forEach((s,i)=>setTimeout(()=>fx('star'),450+i*280));if(o.levelUp)setTimeout(()=>fx('level'),1400);rollNum(el.querySelector('.cele-xp b'),o.xp);
   el.querySelectorAll('.stars.big i').forEach((s,i)=>{s.style.animationDelay=(0.25+i*0.28)+'s'});
   const close=()=>el.classList.remove('on');el.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
@@ -4917,28 +4946,28 @@ function srsAdd(id,i,wrong){if(!S.rev)srsInit();const k=id+':'+i;if(wrong)S.rev[
 function logMiss(id,i,o){S.miss=S.miss||[];S.miss.push({l:id,i,o,t:Date.now()});if(S.miss.length>300)S.miss.splice(0,S.miss.length-300)}
 function dueList(){srsInit();const t=today();return Object.entries(S.rev).filter(([k,v])=>{const [l,i]=k.split(':');return v.d<=t&&L[l]&&L[l].quiz&&L[l].quiz[+i]}).sort((a,b)=>a[1].d<b[1].d?-1:1).map(([k])=>k)}
 function nextDue(){const ds=Object.values(S.rev||{}).map(v=>v.d).sort();return ds[0]||null}
-const fmtDay=d=>{if(!d)return '';const t=today();if(d<=t)return 'today';if(d===addDays(1))return 'tomorrow';const x=new Date(d+'T12:00');return x.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
+const fmtDay=d=>{if(!d)return '';const t=today();if(d<=t)return T('today','azi');if(d===addDays(1))return T('tomorrow','mâine');const x=new Date(d+'T12:00');return x.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})};
 function reviewCard(){
   srsInit();const due=dueList(),items=Object.keys(S.rev).length;
-  if(!items)return `<div class="rq"><p class="px">REVIEW QUEST</p><span>Finish a level and its questions come back here on a schedule, so you remember them for the interview, not just today.</span></div>`;
-  return `<div class="rq${due.length?' on':''}"><div><p class="px">REVIEW QUEST</p><span>${due.length?`<b class="px">${due.length}</b> question${due.length>1?'s':''} due. Short and spaced: this is what makes it stick.`:`All caught up. Next review ${fmtDay(nextDue())}.`}</span><small>${S.mast||0} mastered · ${items} in rotation</small></div>${due.length?`<a class="btn pri px" href="#${CID}-review">REVIEW ${PX.play}</a>`:''}</div>`;
+  if(!items)return `<div class="rq"><p class="px">${T('REVIEW QUEST','MISIUNEA DE RECAPITULARE')}</p><span>${T('Finish a level and its questions come back here on a schedule, so you remember them for the interview, not just today.','Termină un nivel și întrebările lui revin aici la intervale, ca să le ții minte la interviu, nu doar azi.')}</span></div>`;
+  return `<div class="rq${due.length?' on':''}"><div><p class="px">${T('REVIEW QUEST','MISIUNEA DE RECAPITULARE')}</p><span>${due.length?T(`<b class="px">${due.length}</b> question${due.length>1?'s':''} due. Short and spaced: this is what makes it stick.`,`<b class="px">${due.length}</b> ${due.length>1?'întrebări de recapitulat':'întrebare de recapitulat'}. Scurt și la intervale: așa se fixează.`):T(`All caught up. Next review ${fmtDay(nextDue())}.`,`Ești la zi. Următoarea recapitulare: ${fmtDay(nextDue())}.`)}</span><small>${T(`${S.mast||0} mastered · ${items} in rotation`,`${S.mast||0} stăpânite · ${items} în rotație`)}</small></div>${due.length?`<a class="btn pri px" href="#${CID}-review">${T('REVIEW','RECAPITULEAZĂ')} ${PX.play}</a>`:''}</div>`;
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let RV=null;
-function reviewView(){return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)} · spaced review</p><h1>Review quest</h1><div id="rv"></div></section>`}
+function reviewView(){return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)} · ${T('spaced review','recapitulare la intervale')}</p><h1>${T('Review quest','Recapitulare')}</h1><div id="rv"></div></section>`}
 function mountReview(){
   const due=dueList().slice(0,15);RV={q:shuffle(due),i:0,ok:0,xp:0,combo:0};const el=$('#rv');
-  if(!due.length){el.innerHTML=`<div class="part"><p>Nothing due. Next review ${fmtDay(nextDue())||'after your next level'}.</p><a class="btn pri px" href="#${CID}">MAP</a></div>`;return}
+  if(!due.length){el.innerHTML=`<div class="part"><p>${T('Nothing due. Next review','Nimic de recapitulat. Următoarea recapitulare:')} ${fmtDay(nextDue())||T('after your next level','după următorul nivel')}.</p><a class="btn pri px" href="#${CID}">${T('MAP','HARTA')}</a></div>`;return}
   function draw(){
-    if(RV.i>=RV.q.length){fx('clear');el.innerHTML=`<div class="part rvdone"><p class="px cele-title">REVIEW CLEAR!</p><p class="px cele-xp">+<span id="rvx">0</span> XP</p><p>${RV.ok} of ${RV.q.length} right on the first try. Right answers come back later and later; misses come back tomorrow.</p><div class="row"><a class="btn pri px" href="#${CID}">MAP ${PX.play}</a><a class="btn px" href="#${CID}-stats">STATS</a></div></div>`;rollNum($('#rvx'),RV.xp);return}
+    if(RV.i>=RV.q.length){fx('clear');el.innerHTML=`<div class="part rvdone"><p class="px cele-title">${T('REVIEW CLEAR!','RECAPITULARE GATA!')}</p><p class="px cele-xp">+<span id="rvx">0</span> XP</p><p>${T(`${RV.ok} of ${RV.q.length} right on the first try. Right answers come back later and later; misses come back tomorrow.`,`${RV.ok} din ${RV.q.length} corecte din prima. Răspunsurile corecte revin din ce în ce mai rar; greșelile revin mâine.`)}</p><div class="row"><a class="btn pri px" href="#${CID}">${T('MAP','HARTA')} ${PX.play}</a><a class="btn px" href="#${CID}-stats">${T('STATS','STATISTICI')}</a></div></div>`;rollNum($('#rvx'),RV.xp);return}
     const k=RV.q[RV.i],[lid,qi]=k.split(':'),q=L[lid].quiz[+qi],ord=shuffle(q.o.map((_,j)=>j));
-    el.innerHTML=`<div class="rvh"><span class="px">${RV.i+1} / ${RV.q.length}</span><div class="segbar sm">${RV.q.map((_,j)=>`<i class="${j<RV.i?'f':''}"></i>`).join('')}</div></div><div class="part q"><p class="rvsrc">From: <a href="${lh(lid)}">${esc(L[lid].t)}</a></p><p>${esc(q.q)}</p>${q.c?K(q.c):''}<div class="opts">${ord.map((j,n)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCDEF"[n]}</span><span>${esc(q.o[j][0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
+    el.innerHTML=`<div class="rvh"><span class="px">${RV.i+1} / ${RV.q.length}</span><div class="segbar sm">${RV.q.map((_,j)=>`<i class="${j<RV.i?'f':''}"></i>`).join('')}</div></div><div class="part q"><p class="rvsrc">${T('From:','Din:')} <a href="${lh(lid)}">${esc(L[lid].t)}</a></p><p>${esc(q.q)}</p>${q.c?K(q.c):''}<div class="opts">${ord.map((j,n)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCDEF"[n]}</span><span>${esc(q.o[j][0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
     el.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const j=+b.dataset.o,good=!!q.o[j][1],r=S.rev[k]||{s:0};
       el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(q.o[+x.dataset.o][1])x.classList.add('good')});
-      if(good){RV.ok++;RV.combo++;r.s++;if(r.s>=INTV.length){delete S.rev[k];S.mast=(S.mast||0)+1}else{r.d=addDays(INTV[r.s]);S.rev[k]=r}addXP(5,true);RV.xp+=5;fx(RV.combo>=3?'combo':'ok');if(RV.combo>=3)toast('COMBO x'+RV.combo)}
+      if(good){RV.ok++;RV.combo++;r.s++;if(r.s>=INTV.length){delete S.rev[k];S.mast=(S.mast||0)+1}else{r.d=addDays(INTV[r.s]);S.rev[k]=r}addXP(5,true);RV.xp+=5;fx(RV.combo>=3?'combo':'ok');if(RV.combo>=3)toast(T('COMBO x','COMBO x')+RV.combo)}
       else{RV.combo=0;b.classList.add('bad','shake');S.rev[k]={d:addDays(1),s:0};logMiss(lid,+qi,j);fx('bad')}
       save();const cj=q.o.findIndex(o=>o[1]);
-      $('.fbx',el).innerHTML=`<p class="fb ${good?'good':'bad'}"><b>${good?'Correct.':'Not quite.'}</b> ${esc(good?q.o[j][2]:q.o[j][2]+' The right answer: '+q.o[cj][0]+'. '+q.o[cj][2])}</p><p class="rvnext">${good?(S.rev[k]?`Comes back ${fmtDay(S.rev[k].d)}.`:'Mastered: it leaves the rotation.'):'Comes back tomorrow.'}</p><div class="row"><button class="btn pri px" id="rvn">${RV.i+1<RV.q.length?'NEXT':'FINISH'} ${PX.play}</button></div>`;
+      $('.fbx',el).innerHTML=`<p class="fb ${good?'good':'bad'}"><b>${good?T('Correct.','Corect.'):T('Not quite.','Nu chiar.')}</b> ${esc(good?q.o[j][2]:q.o[j][2]+T(' The right answer: ',' Răspunsul corect: ')+q.o[cj][0]+'. '+q.o[cj][2])}</p><p class="rvnext">${good?(S.rev[k]?T(`Comes back ${fmtDay(S.rev[k].d)}.`,`Revine ${fmtDay(S.rev[k].d)}.`):T('Mastered: it leaves the rotation.','Stăpânită: iese din rotație.')):T('Comes back tomorrow.','Revine mâine.')}</p><div class="row"><button class="btn pri px" id="rvn">${RV.i+1<RV.q.length?T('NEXT','ÎNAINTE'):T('FINISH','GATA')} ${PX.play}</button></div>`;
       $('#rvn').onclick=()=>{RV.i++;draw();window.scrollTo({top:0,behavior:PREF.mo==='reduce'?'auto':'smooth'})};$('#rvn').focus({preventScroll:true})};
   }
   draw();
@@ -4950,35 +4979,35 @@ function statsView(){
   let fq=0,fok=0;for(const id of built)for(const [i,r] of Object.entries(S.quiz[id]||{})){fq++;if(r.f)fok++}
   const acc=fq?Math.round(fok/fq*100):null,stars=built.reduce((a,id)=>a+starsOf(id),0);
   const days=range(14,i=>addDays(i-13)),mx=Math.max(GOAL,...days.map(d=>S.days[d]||0));
-  let h=`<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)} · how you're doing</p><h1>Stats</h1>
-  <div class="sgrid"><span><b class="px">LV ${lv.L}</b><small>${S.xp} XP total</small></span><span><b class="px">${acc==null?'–':acc+'%'}</b><small>first-try accuracy</small></span><span><b class="px">${stars}/${built.length*3}</b><small>stars</small></span><span><b class="px">${streak()}</b><small>day streak</small></span></div>
-  <section class="part"><p class="plabel">XP, last 14 days · goal ${GOAL}</p><div class="xpch">${days.map(d=>{const v=S.days[d]||0;return `<div title="${d}: ${v} XP"><i class="${v>=GOAL?'g':''}" style="height:${Math.round(v/mx*100)}%"></i><small>${new Date(d+'T12:00').getDate()}</small></div>`}).join('')}<span class="gl" style="bottom:calc(${Math.round(GOAL/mx*100)}% * .82 + 18px)"></span></div></section>`;
-  h+=`<section class="part"><p class="plabel">Worlds · first-try accuracy and stars</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(((WORLDS[CID]||[])[u.n-1]||u.t))}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} levels · ${st}/${u.ls.length*3} stars</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?'not started':a+'%'}</small></div></div>`}).join('')}</section>`;
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)} · ${T('how you\'re doing','cum stai')}</p><h1>${T('Stats','Statistici')}</h1>
+  <div class="sgrid"><span><b class="px">LV ${lv.L}</b><small>${S.xp} ${T('XP total','XP în total')}</small></span><span><b class="px">${acc==null?'–':acc+'%'}</b><small>${T('first-try accuracy','corecte din prima')}</small></span><span><b class="px">${stars}/${built.length*3}</b><small>${T('stars','stele')}</small></span><span><b class="px">${streak()}</b><small>${T('day streak','zile la rând')}</small></span></div>
+  <section class="part"><p class="plabel">${T(`XP, last 14 days · goal ${GOAL}`,`XP, ultimele 14 zile · obiectiv ${GOAL}`)}</p><div class="xpch">${days.map(d=>{const v=S.days[d]||0;return `<div title="${d}: ${v} XP"><i class="${v>=GOAL?'g':''}" style="height:${Math.round(v/mx*100)}%"></i><small>${new Date(d+'T12:00').getDate()}</small></div>`}).join('')}<span class="gl" style="bottom:calc(${Math.round(GOAL/mx*100)}% * .82 + 18px)"></span></div></section>`;
+  h+=`<section class="part"><p class="plabel">${T('Worlds · first-try accuracy and stars','Lumi · corecte din prima și stele')}</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(((WORLDS[CID]||[])[u.n-1]||u.t))}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} ${T('levels','niveluri')} · ${st}/${u.ls.length*3} ${T('stars','stele')}</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?T('not started','neînceput'):a+'%'}</small></div></div>`}).join('')}</section>`;
   const cnt={};for(const id of built)for(const r of Object.values(S.quiz[id]||{}))if(!r.f)cnt[id]=(cnt[id]||0)+1;for(const m of S.miss||[])if(L[m.l])cnt[m.l]=(cnt[m.l]||0)+1;
   const weak=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  h+=`<section class="part"><p class="plabel">Weak spots · most misses</p>${weak.length?`<ol class="weak">${weak.map(([id,n])=>`<li><a href="${lh(id)}">${esc(L[id].t)}</a><span class="px">${n} miss${n>1?'es':''}</span></li>`).join('')}</ol><p class="meta">Misses already sit in your review quest. Rereading the concept card of your top weak spot is the best 10 minutes you can spend.</p>`:`<p class="meta">No misses yet. They show up here as you go.</p>`}</section>`;
+  h+=`<section class="part"><p class="plabel">${T('Weak spots · most misses','Puncte slabe · cele mai multe greșeli')}</p>${weak.length?`<ol class="weak">${weak.map(([id,n])=>`<li><a href="${lh(id)}">${esc(L[id].t)}</a><span class="px">${T(`${n} miss${n>1?'es':''}`,`${n} ${n>1?'greșeli':'greșeală'}`)}</span></li>`).join('')}</ol><p class="meta">${T('Misses already sit in your review quest. Rereading the concept card of your top weak spot is the best 10 minutes you can spend.','Greșelile sunt deja în recapitulare. Recitirea conceptului de la primul punct slab e cel mai bun mod de a folosi 10 minute.')}</p>`:`<p class="meta">${T('No misses yet. They show up here as you go.','Încă nicio greșeală. Apar aici pe parcurs.')}</p>`}</section>`;
   const recent=(S.miss||[]).slice(-12).reverse().filter(m=>L[m.l]&&L[m.l].quiz&&L[m.l].quiz[m.i]);
-  h+=`<section class="part"><p class="plabel">Mistake log · latest first</p>${recent.length?recent.map(m=>{const q=L[m.l].quiz[m.i],cj=q.o.findIndex(o=>o[1]),w=q.o[m.o];return `<details class="mk"><summary><span>${esc(q.q)}</span><small>${esc(L[m.l].t)} · ${new Date(m.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</small></summary><p class="fb bad"><b>You picked:</b> ${esc(w?w[0]:'?')}. ${esc(w?w[2]:'')}</p><p class="fb good"><b>Right:</b> ${esc(q.o[cj][0])}. ${esc(q.o[cj][2])}</p></details>`}).join(''):`<p class="meta">Every wrong answer from quizzes and reviews lands here, with why it was wrong.</p>`}</section>`;
+  h+=`<section class="part"><p class="plabel">${T('Mistake log · latest first','Jurnalul greșelilor · cele mai noi primele')}</p>${recent.length?recent.map(m=>{const q=L[m.l].quiz[m.i],cj=q.o.findIndex(o=>o[1]),w=q.o[m.o];return `<details class="mk"><summary><span>${esc(q.q)}</span><small>${esc(L[m.l].t)} · ${new Date(m.t).toLocaleDateString(LOC,{day:'numeric',month:'short'})}</small></summary><p class="fb bad"><b>${T('You picked:','Ai ales:')}</b> ${esc(w?w[0]:'?')}. ${esc(w?w[2]:'')}</p><p class="fb good"><b>${T('Right:','Corect:')}</b> ${esc(q.o[cj][0])}. ${esc(q.o[cj][2])}</p></details>`}).join(''):`<p class="meta">${T('Every wrong answer from quizzes and reviews lands here, with why it was wrong.','Fiecare răspuns greșit din quizuri și recapitulări ajunge aici, cu explicația.')}</p>`}</section>`;
   const items=Object.values(S.rev||{}),learn=items.filter(v=>v.s<=1).length,grow=items.length-learn;
-  h+=`<section class="part"><p class="plabel">Memory</p><div class="sgrid three"><span><b class="px">${learn}</b><small>learning</small></span><span><b class="px">${grow}</b><small>getting solid</small></span><span><b class="px">${S.mast||0}</b><small>mastered</small></span></div><p class="meta">${dueList().length} due today. A question is mastered after five correct reviews spread over about three months.</p></section>`;
+  h+=`<section class="part"><p class="plabel">${T('Memory','Memorie')}</p><div class="sgrid three"><span><b class="px">${learn}</b><small>${T('learning','în învățare')}</small></span><span><b class="px">${grow}</b><small>${T('getting solid','se consolidează')}</small></span><span><b class="px">${S.mast||0}</b><small>${T('mastered','stăpânite')}</small></span></div><p class="meta">${T(`${dueList().length} due today. A question is mastered after five correct reviews spread over about three months.`,`${dueList().length} de recapitulat azi. O întrebare e stăpânită după cinci recapitulări corecte, pe parcursul a circa trei luni.`)}</p></section>`;
   const ps=Object.keys(P||{}).filter(pid=>UNITS.some(u=>u.ls.some(id=>L[id].prob===pid)));
-  if(ps.length)h+=`<section class="part"><p class="plabel">${esc(M.probWord)}s</p>${ps.map(pid=>{const s=S.solved[pid],iv=S.iv&&S.iv[pid];const t=iv&&iv.end?fmtClock(iv.end-iv.start):null;return `<div class="wrow"><div><b>${esc(P[pid].t)}</b><small>${s?(s.v==='tests'?'all tests pass':s.v?'confirmed by the coach':'self-checked'):'not solved'} · ${S.hints[pid]||0} hint${(S.hints[pid]||0)===1?'':'s'}${t?' · interview time '+t:''}</small></div><span class="px ${s?'okc':''}">${s?'✓':'–'}</span></div>`}).join('')}</section>`;
+  if(ps.length)h+=`<section class="part"><p class="plabel">${T(esc(M.probWord)+'s',CID==='dsa'?'Probleme':'Exerciții')}</p>${ps.map(pid=>{const s=S.solved[pid],iv=S.iv&&S.iv[pid];const t=iv&&iv.end?fmtClock(iv.end-iv.start):null;return `<div class="wrow"><div><b>${esc(P[pid].t)}</b><small>${s?(s.v==='tests'?T('all tests pass','toate testele trec'):s.v?T('confirmed by the coach','confirmat de antrenor'):T('self-checked','autoverificat')):T('not solved','nerezolvat')} · ${T(`${S.hints[pid]||0} hint${(S.hints[pid]||0)===1?'':'s'}`,`${S.hints[pid]||0} ${(S.hints[pid]||0)===1?'indiciu':'indicii'}`)}${t?T(' · interview time ',' · timp de interviu ')+t:''}</small></div><span class="px ${s?'okc':''}">${s?'✓':'–'}</span></div>`}).join('')}</section>`;
   return h+`</section>`;
 }
 function mountStats(){}
 
 /* ---------- interview mode ---------- */
 const fmtClock=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${pad(s%60)}`};
-const PHASES=['Clarify','Example','Brute force','Optimize','Code','Test by hand'];
+const PHASES=T(['Clarify','Example','Brute force','Optimize','Code','Test by hand'],['Clarifică','Exemplu','Brute force','Optimizează','Cod','Testează de mână']);
 let IVT=null;
 function mountInterview(el,pid){
   const ta=$('#code',el);if(!ta||M.kind!=='code'||P[pid].lang)return;
   const box=document.createElement('div');box.className='ivbox';const anchor=$('#appr',el);(anchor?anchor.previousElementSibling:ta).before(box);
   S.iv=S.iv||{};
   function draw(){const iv=S.iv[pid];clearInterval(IVT);
-    if(!iv){box.innerHTML=`<div class="ivh"><div><p class="px">INTERVIEW MODE</p><small>45-minute clock and the six steps interviewers look for. Your time is saved.</small></div><button class="btn px" id="ivs">START ${PX.play}</button></div>`;$('#ivs',box).onclick=()=>{S.iv[pid]={start:Date.now(),ph:[]};save();fx('unlock');draw()};return}
-    const run=!iv.end;box.innerHTML=`<div class="ivh"><div><p class="px">INTERVIEW ${run?'· LIVE':'· DONE'}</p><b class="px ivc" id="ivc"></b></div>${run?`<button class="btn px" id="ivx">STOP</button>`:`<button class="btn px" id="ivr">RETRY</button>`}</div><div class="ivp">${PHASES.map((p,i)=>`<button type="button" class="seg${iv.ph.includes(i)?' on':''}" data-i="${i}">${i+1}. ${p}</button>`).join('')}</div>`;
-    const c=$('#ivc',box);const tick=()=>{const ms=(iv.end||Date.now())-iv.start,left=45*60000-ms;c.textContent=iv.end?`Solved in ${fmtClock(ms)}`:left>=0?fmtClock(left)+' left':'+'+fmtClock(-left)+' over';c.classList.toggle('over',left<0)};tick();if(run)IVT=setInterval(()=>{if(!document.body.contains(box)){clearInterval(IVT);return}tick()},1000);
+    if(!iv){box.innerHTML=`<div class="ivh"><div><p class="px">${T('INTERVIEW MODE','MOD INTERVIU')}</p><small>${T('45-minute clock and the six steps interviewers look for. Your time is saved.','Ceas de 45 de minute și cei șase pași urmăriți de intervievatori. Timpul tău se salvează.')}</small></div><button class="btn px" id="ivs">${T('START','START')} ${PX.play}</button></div>`;$('#ivs',box).onclick=()=>{S.iv[pid]={start:Date.now(),ph:[]};save();fx('unlock');draw()};return}
+    const run=!iv.end;box.innerHTML=`<div class="ivh"><div><p class="px">${T('INTERVIEW','INTERVIU')} ${run?T('· LIVE','· ÎN DESFĂȘURARE'):T('· DONE','· GATA')}</p><b class="px ivc" id="ivc"></b></div>${run?`<button class="btn px" id="ivx">${T('STOP','STOP')}</button>`:`<button class="btn px" id="ivr">${T('RETRY','DIN NOU')}</button>`}</div><div class="ivp">${PHASES.map((p,i)=>`<button type="button" class="seg${iv.ph.includes(i)?' on':''}" data-i="${i}">${i+1}. ${p}</button>`).join('')}</div>`;
+    const c=$('#ivc',box);const tick=()=>{const ms=(iv.end||Date.now())-iv.start,left=45*60000-ms;c.textContent=iv.end?T(`Solved in ${fmtClock(ms)}`,`Rezolvat în ${fmtClock(ms)}`):left>=0?fmtClock(left)+T(' left',' rămas'):'+'+fmtClock(-left)+T(' over',' peste');c.classList.toggle('over',left<0)};tick();if(run)IVT=setInterval(()=>{if(!document.body.contains(box)){clearInterval(IVT);return}tick()},1000);
     box.querySelector('.ivp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const i=+b.dataset.i,k=iv.ph.indexOf(i);if(k<0){iv.ph.push(i);fx('step')}else iv.ph.splice(k,1);save();b.classList.toggle('on')};
     const x=$('#ivx',box);if(x)x.onclick=()=>{delete S.iv[pid];save();draw()};
     const r=$('#ivr',box);if(r)r.onclick=()=>{S.iv[pid]={start:Date.now(),ph:[]};save();draw()};
@@ -4992,66 +5021,68 @@ const KPG='https://api.kotlinlang.org';
 async function kVersion(){try{const c=localStorage.getItem('sl-kver');if(c){const j=JSON.parse(c);if(Date.now()-j.t<7*864e5)return j.v}}catch(e){}
   try{const r=await fetch(KPG+'/versions');const a=await r.json();const st=a.filter(x=>x.latestStable);const v=(st[st.length-1]||a[a.length-1]).version;localStorage.setItem('sl-kver',JSON.stringify({v,t:Date.now()}));return v}catch(e){return '2.1.0'}}
 async function runPlayground(pid,code,mode){
-  const test=KT[pid];if(!test)return {status:'error',message:'No browser tests for this problem yet.'};
+  const test=KT[pid];if(!test)return {status:'error',message:T('No browser tests for this problem yet.','Încă nu există teste în browser pentru această problemă.')};
   const text=code+'\n\n'+KT._prelude+'\n'+test.replace('__ALL__',mode==='submit'?'true':'false');
   const t0=Date.now(),v=await kVersion();
   const r=await fetch(`${KPG}/api/${v}/compiler/run`,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({args:'',files:[{name:'File.kt',text,publicId:''}],confType:'java'})});
-  if(!r.ok)return {status:'error',message:'The Kotlin Playground server answered '+r.status+'. Try again in a minute.'};
+  if(!r.ok)return {status:'error',message:T('The Kotlin Playground server answered ','Serverul Kotlin Playground a răspuns ')+r.status+T('. Try again in a minute.','. Încearcă din nou peste un minut.')};
   const d=await r.json(),ms=Date.now()-t0;
   const errs=[].concat(...Object.values(d.errors||{})).filter(e=>e.severity==='ERROR');
   const userLines=code.split('\n').length;
-  if(errs.length)return {status:'compile_error',message:errs.map(e=>{const ln=e.interval&&e.interval.start?e.interval.start.line+1:null;return (ln&&ln<=userLines?`line ${ln}: `:ln?'(test file) ':'')+e.message}).join('\n')};
+  if(errs.length)return {status:'compile_error',message:errs.map(e=>{const ln=e.interval&&e.interval.start?e.interval.start.line+1:null;return (ln&&ln<=userLines?T(`line ${ln}: `,`linia ${ln}: `):ln?T('(test file) ','(fișierul de test) '):'')+e.message}).join('\n')};
   const raw=String(d.text||'').replace(/<\/?(outStream|errStream)>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
   const tests=[],out=[];
   for(const line of raw.split('\n')){if(line.startsWith('@@T\t')){const f=line.split('\t');tests.push({name:f[1],visible:f[2]==='true',status:f[3],ms:+f[4],input:f[5],expected:f[6],got:f[7]||null,error:f[8]||null})}else if(line.trim())out.push(line)}
   if(d.exception){const ex=d.exception,msg=(ex.fullName||'')+(ex.message?': '+ex.message:'');
-    if(!tests.length)return {status:'error',message:/Timeout|time limit|interrupt/i.test(msg)?'Took too long on the Playground server (about 10 s for all tests). Probably too slow, or an infinite loop.':'Crashed: '+msg,stdout:out.join('\n')};
-    tests.push({name:'next test',visible:true,status:'error',ms:null,input:'',expected:'',got:null,error:msg})}
+    if(!tests.length)return {status:'error',message:/Timeout|time limit|interrupt/i.test(msg)?T('Took too long on the Playground server (about 10 s for all tests). Probably too slow, or an infinite loop.','A durat prea mult pe serverul Playground (circa 10 s pentru toate testele). Probabil prea lent, sau o buclă infinită.'):T('Crashed: ','S-a oprit cu eroare: ')+msg,stdout:out.join('\n')};
+    tests.push({name:T('next test','testul următor'),visible:true,status:'error',ms:null,input:'',expected:'',got:null,error:msg})}
   const passed=tests.filter(t=>t.status==='pass').length,ff=tests.find(t=>t.status!=='pass');
   return {status:'done',compileMs:ms,runMs:tests.reduce((a,t)=>a+(t.ms||0),0),stdout:out.join('\n').slice(0,4000),result:{status:'ok',passed,total:tests.length,tests,firstFail:ff||null},via:'playground'};
 }
 
 /* ---------- settings + backup ---------- */
-const BKEYS=k=>/^(dsa|sdv)-|^line-|^sl-(prefs|lastbackup|seen-setup)$/.test(k);
+const BKEYS=k=>/^(dsa|sdv)-|^line-|^sl-(prefs|lastbackup|seen-setup|lang|hero)$/.test(k);
 function backupJSON(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKEYS(k))data[k]=localStorage.getItem(k)}return JSON.stringify({app:'study-line',v:1,at:new Date().toISOString(),data})}
 function lastBackup(){try{return +localStorage.getItem('sl-lastbackup')||0}catch(e){return 0}}
 function needBackup(){const any=Object.keys(S.done||{}).length>0;return any&&Date.now()-lastBackup()>7*864e5}
 function settingsView(){
-  return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">Study Line</p><h1>Settings</h1>
-  <section class="part"><p class="plabel">Text size</p><div class="segs" id="ts">${ZN.map((n,i)=>`<button type="button" class="seg${PREF.ts===i?' on':''}" data-v="${i}">${n}</button>`).join('')}</div><p class="meta">Scales everything inside the app, lessons and map included.</p></section>
-  <section class="part"><p class="plabel">Feel</p>
-   <label class="tg"><span><b>Sound effects</b><small>8-bit blips for answers, stars and level ups</small></span><input type="checkbox" id="snd" ${PREF.snd?'checked':''}><i></i></label>
-   <label class="tg"><span><b>Haptics</b><small>Taps and results. Android: full patterns. iPhone (iOS 18+): a single system tap, repeated for big moments.</small></span><input type="checkbox" id="hap" ${PREF.hap?'checked':''}><i></i></label>
-   <label class="tg"><span><b>Reduce motion</b><small>Turns off bouncing, pops and transitions</small></span><input type="checkbox" id="mo" ${PREF.mo==='reduce'?'checked':''}><i></i></label></section>
-  <section class="part"><p class="plabel">Your progress</p><p id="pst" class="meta">Checking storage…</p>
-   <div class="row"><button class="btn pri px" id="exp">EXPORT BACKUP</button><button class="btn px" id="imp">IMPORT</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
-   <p class="meta" id="bst">${lastBackup()?'Last backup: '+new Date(lastBackup()).toLocaleString():'No backup yet.'} The file holds both courses, your code drafts and settings. It never holds your server token.</p><div id="impc"></div></section>
-  <section class="part"><p class="plabel">Server</p><p class="meta"><span data-sync>${esc(SYNC)}</span>. Without a server: lessons, quizzes, review and the Kotlin tests (online, via JetBrains' free Kotlin Playground) all work. The AI coach and cross-device sync need it.</p><a class="btn px" href="#setup">SERVER SETTINGS</a></section></section>`;
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">Study Line</p><h1>${T('Settings','Setări')}</h1>
+  <section class="part"><p class="plabel">${T('Language','Limba')}</p><div class="segs" id="lang">${[['system',T('System','Sistem')],['en','English'],['ro','Română']].map(([v,n])=>`<button type="button" class="seg${LANG_PREF===v?' on':''}" data-v="${v}">${n}</button>`).join('')}</div><p class="meta">${T('System follows your phone\'s language. Technical terms and code stay in English either way; anything not translated yet shows in English.','Sistem urmează limba telefonului. Termenii tehnici și codul rămân în engleză oricum; ce nu e tradus încă apare în engleză.')}</p></section>
+  <section class="part"><p class="plabel">${T('Text size','Dimensiunea textului')}</p><div class="segs" id="ts">${ZN.map((n,i)=>`<button type="button" class="seg${PREF.ts===i?' on':''}" data-v="${i}">${n}</button>`).join('')}</div><p class="meta">${T('Scales everything inside the app, lessons and map included.','Scalează tot ce e în aplicație, inclusiv lecțiile și harta.')}</p></section>
+  <section class="part"><p class="plabel">${T('Feel','Senzație')}</p>
+   <label class="tg"><span><b>${T('Sound effects','Efecte sonore')}</b><small>${T('8-bit blips for answers, stars and level ups','Sunete 8-bit pentru răspunsuri, stele și niveluri noi')}</small></span><input type="checkbox" id="snd" ${PREF.snd?'checked':''}><i></i></label>
+   <label class="tg"><span><b>${T('Haptics','Vibrații')}</b><small>${T('Taps and results. Android: full patterns. iPhone (iOS 18+): a single system tap, repeated for big moments.','La atingeri și rezultate. Android: tipare complete. iPhone (iOS 18+): o atingere de sistem, repetată la momentele importante.')}</small></span><input type="checkbox" id="hap" ${PREF.hap?'checked':''}><i></i></label>
+   <label class="tg"><span><b>${T('Reduce motion','Reduce animațiile')}</b><small>${T('Turns off bouncing, pops and transitions','Oprește sărituri, efecte și tranziții')}</small></span><input type="checkbox" id="mo" ${PREF.mo==='reduce'?'checked':''}><i></i></label></section>
+  <section class="part"><p class="plabel">${T('Your progress','Progresul tău')}</p><p id="pst" class="meta">${T('Checking storage…','Verific spațiul de stocare…')}</p>
+   <div class="row"><button class="btn pri px" id="exp">${T('EXPORT BACKUP','EXPORTĂ BACKUP')}</button><button class="btn px" id="imp">${T('IMPORT','IMPORTĂ')}</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
+   <p class="meta" id="bst">${lastBackup()?T('Last backup: ','Ultimul backup: ')+new Date(lastBackup()).toLocaleString(LOC):T('No backup yet.','Niciun backup încă.')} ${T('The file holds both courses, your code drafts and settings. It never holds your server token.','Fișierul conține ambele cursuri, ciornele de cod și setările. Nu conține niciodată tokenul serverului.')}</p><div id="impc"></div></section>
+  <section class="part"><p class="plabel">${T('Server','Server')}</p><p class="meta"><span data-sync>${esc(SYNC)}</span>. ${T('Without a server: lessons, quizzes, review and the Kotlin tests (online, via JetBrains\' free Kotlin Playground) all work. The AI coach and cross-device sync need it.','Fără server funcționează lecțiile, quizurile, recapitularea și testele Kotlin (online, prin Kotlin Playground, gratuit, de la JetBrains). Antrenorul AI și sincronizarea între dispozitive au nevoie de server.')}</p><a class="btn px" href="#setup">${T('SERVER SETTINGS','SETĂRI SERVER')}</a></section></section>`;
 }
 async function storageStatus(){const el=$('#pst');if(!el)return;
-  if(!navigator.storage||!navigator.storage.persisted){el.textContent='This browser cannot protect storage. Export a backup now and then.';return}
+  if(!navigator.storage||!navigator.storage.persisted){el.textContent=T('This browser cannot protect storage. Export a backup now and then.','Acest browser nu poate proteja datele. Exportă din când în când un backup.');return}
   const p=await navigator.storage.persisted();
-  el.innerHTML=p?'<b style="color:var(--ok)">Protected.</b> The browser will not delete your progress to free space.':'<b style="color:var(--bad)">Not protected yet.</b> The browser may clear it when the phone is low on space. <button class="btn px" id="prot" style="margin-top:8px">PROTECT</button>';
-  const b=$('#prot');if(b)b.onclick=async()=>{const ok=await navigator.storage.persist();toast(ok?'Storage protected':'The browser said no. Install the app, then try again');storageStatus()}}
+  el.innerHTML=p?T('<b style="color:var(--ok)">Protected.</b> The browser will not delete your progress to free space.','<b style="color:var(--ok)">Protejat.</b> Browserul nu-ți va șterge progresul ca să elibereze spațiu.'):T('<b style="color:var(--bad)">Not protected yet.</b> The browser may clear it when the phone is low on space.','<b style="color:var(--bad)">Încă neprotejat.</b> Browserul îl poate șterge când telefonul rămâne fără spațiu.')+` <button class="btn px" id="prot" style="margin-top:8px">${T('PROTECT','PROTEJEAZĂ')}</button>`;
+  const b=$('#prot');if(b)b.onclick=async()=>{const ok=await navigator.storage.persist();toast(ok?T('Storage protected','Date protejate'):T('The browser said no. Install the app, then try again','Browserul a refuzat. Instalează aplicația, apoi încearcă din nou'));storageStatus()}}
 function mountSettings(){
+  $('#lang').onclick=e=>{const b=e.target.closest('.seg');if(!b||b.dataset.v===LANG_PREF)return;fx('tap');setLang(b.dataset.v)};
   $('#ts').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;PREF.ts=+b.dataset.v;savePrefs();fx('tap');document.querySelectorAll('#ts .seg').forEach(x=>x.classList.toggle('on',x===b))};
   $('#snd').onchange=e=>{PREF.snd=e.target.checked;savePrefs();fx('ok')};
   $('#hap').onchange=e=>{PREF.hap=e.target.checked;savePrefs();fx('ok')};
   $('#mo').onchange=e=>{PREF.mo=e.target.checked?'reduce':'full';savePrefs()};
   $('#exp').onclick=async()=>{const js=backupJSON(),name=`study-line-backup-${today()}.json`,file=new File([js],name,{type:'application/json'});
-    let done=false;if(IN_CLAUDE){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:name,data:js});done=true}catch(e){toast('Backup not saved');return}}}
-    if(!done&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Study Line backup'});done=true}catch(e){if(e&&e.name==='AbortError')return}}
-    if(!done&&IN_CLAUDE){toast('Downloads aren\'t available here: use the web app to back up');return}
+    let done=false;if(IN_CLAUDE){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:name,data:js});done=true}catch(e){toast(T('Backup not saved','Backup nesalvat'));return}}}
+    if(!done&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:T('Study Line backup','Backup Study Line')});done=true}catch(e){if(e&&e.name==='AbortError')return}}
+    if(!done&&IN_CLAUDE){toast(T('Downloads aren\'t available here: use the web app to back up','Descărcările nu sunt disponibile aici: folosește aplicația web pentru backup'));return}
     if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-    try{localStorage.setItem('sl-lastbackup',String(Date.now()))}catch(e){}$('#bst').firstChild.textContent='Last backup: '+new Date().toLocaleString()+'.';fx('ok');toast('Backup saved')};
+    try{localStorage.setItem('sl-lastbackup',String(Date.now()))}catch(e){}$('#bst').firstChild.textContent=T('Last backup: ','Ultimul backup: ')+new Date().toLocaleString(LOC)+'.';fx('ok');toast(T('Backup saved','Backup salvat'))};
   $('#imp').onclick=()=>$('#impf').click();
   $('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=$('#impc');
     try{const j=JSON.parse(await f.text());if(j.app!=='study-line'||!j.data)throw 0;const ks=Object.keys(j.data).filter(BKEYS);
-      const sum=id=>{try{const s=JSON.parse(j.data[id+'-v1']||'{}');return `${META[id].name}: ${Object.keys(s.done||{}).length} levels, ${s.xp||0} XP`}catch(e){return ''}};
-      c.innerHTML=`<div class="note"><b>Backup from ${new Date(j.at).toLocaleString()}</b><br>${['dsa','sdv'].map(sum).filter(Boolean).join(' · ')}<br>This replaces the progress on this device.<div class="row" style="margin-top:10px"><button class="btn pri px" id="impy">REPLACE</button><button class="btn px" id="impn">CANCEL</button></div></div>`;
+      const sum=id=>{try{const s=JSON.parse(j.data[id+'-v1']||'{}');return `${META[id].name}: ${Object.keys(s.done||{}).length} ${T('levels','niveluri')}, ${s.xp||0} XP`}catch(e){return ''}};
+      c.innerHTML=`<div class="note"><b>${T('Backup from ','Backup din ')}${new Date(j.at).toLocaleString(LOC)}</b><br>${['dsa','sdv'].map(sum).filter(Boolean).join(' · ')}<br>${T('This replaces the progress on this device.','Asta înlocuiește progresul de pe acest dispozitiv.')}<div class="row" style="margin-top:10px"><button class="btn pri px" id="impy">${T('REPLACE','ÎNLOCUIEȘTE')}</button><button class="btn px" id="impn">${T('CANCEL','ANULEAZĂ')}</button></div></div>`;
       $('#impn').onclick=()=>{c.innerHTML='';e.target.value=''};
-      $('#impy').onclick=()=>{for(const k of ks)localStorage.setItem(k,j.data[k]);fx('clear');toast('Progress restored');UNITS=null;setTimeout(()=>{location.hash='#'+CID;location.reload()},500)};
-    }catch(err){c.innerHTML=`<div class="note" style="border-color:var(--bad)">That file is not a Study Line backup.</div>`;fx('bad')}};
+      $('#impy').onclick=()=>{for(const k of ks)localStorage.setItem(k,j.data[k]);fx('clear');toast(T('Progress restored','Progres restaurat'));UNITS=null;setTimeout(()=>{location.hash='#'+CID;location.reload()},500)};
+    }catch(err){c.innerHTML=`<div class="note" style="border-color:var(--bad)">${T('That file is not a Study Line backup.','Fișierul nu e un backup Study Line.')}</div>`;fx('bad')}};
   storageStatus();
 }
 if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p&&matchMedia('(display-mode: standalone)').matches)navigator.storage.persist()}).catch(()=>{});
@@ -5061,74 +5092,74 @@ function homeUnlock(){let u=null;try{u=JSON.parse(sessionStorage.getItem('sl-unl
   if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},1100)}
   if(u.from&&u.to)walkHero(u.from,u.to);return true}
 /* ---------- drills ---------- */
-const DKIND={pattern:{n:'Pattern spotting',d:'Which technique fits? Quick rounds of 10. Spotting the pattern is most of the interview.',k:10},
- order:{n:'Rebuild the code',d:'Tap shuffled lines into the right order. Builds recall of whole solutions without typing on a phone.',k:4},
- bug:{n:'Find the bug',d:'Tap the broken line, like a code review or an interviewer\'s "is this correct?".',k:5},
- predict:{n:'Predict it',d:'Read code or rules and predict the result before running anything.',k:6}};
+const DKIND={pattern:{n:T('Pattern spotting','Recunoaște tiparul'),d:T('Which technique fits? Quick rounds of 10. Spotting the pattern is most of the interview.','Ce tehnică se potrivește? Runde rapide de 10. Recunoașterea tiparului e cea mai mare parte din interviu.'),k:10},
+ order:{n:T('Rebuild the code','Reconstruiește codul'),d:T('Tap shuffled lines into the right order. Builds recall of whole solutions without typing on a phone.','Atinge liniile amestecate în ordinea corectă. Îți fixezi soluții întregi fără să tastezi pe telefon.'),k:4},
+ bug:{n:T('Find the bug','Găsește bugul'),d:T('Tap the broken line, like a code review or an interviewer\'s "is this correct?".','Atinge linia greșită, ca la un code review sau la întrebarea intervievatorului „e corect?”.'),k:5},
+ predict:{n:T('Predict it','Prezice rezultatul'),d:T('Read code or rules and predict the result before running anything.','Citește codul sau regulile și prezice rezultatul înainte să rulezi ceva.'),k:6}};
 const drillOpen=it=>!it.l||(L[it.l]&&(S.done[it.l]||open(it.l)));
 function drillPool(kind){const D=(DRILLS[CID]||{})[kind]||[];return D.map((it,i)=>({it,i})).filter(x=>drillOpen(x.it))}
 function drillsView(){
   const D=DRILLS[CID]||{};S.drill=S.drill||{best:{},n:{}};
   const cards=Object.keys(DKIND).filter(k=>D[k]&&D[k].length).map(k=>{const pool=drillPool(k),best=S.drill.best[k];
-    return `<div class="dk${pool.length?'':' locked'}"><div><p class="px">${DKIND[k].n.toUpperCase()}</p><span>${DKIND[k].d}</span><small>${pool.length}/${D[k].length} unlocked${best!=null?` · best ${best}%`:''}${k==='pattern'?' · includes patterns from later worlds':''}</small></div>${pool.length?`<a class="btn pri px" href="#${CID}-drill-${k}">PLAY ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`}).join('');
+    return `<div class="dk${pool.length?'':' locked'}"><div><p class="px">${DKIND[k].n.toUpperCase()}</p><span>${DKIND[k].d}</span><small>${pool.length}/${D[k].length} ${T('unlocked','deblocate')}${best!=null?T(` · best ${best}%`,` · record ${best}%`):''}${k==='pattern'?T(' · includes patterns from later worlds',' · include tipare din lumile următoare'):''}</small></div>${pool.length?`<a class="btn pri px" href="#${CID}-drill-${k}">${T('PLAY','JOACĂ')} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`}).join('');
   const probs=CID==='dsa'?UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)):[];
-  const mock=CID==='dsa'?`<div class="dk${probs.length?'':' locked'}"><div><p class="px">MOCK INTERVIEW</p><span>A random problem from the levels you've opened, with the 45-minute clock running and no lesson context.</span><small>${probs.length} problem${probs.length===1?'':'s'} in the pool</small></div>${probs.length?`<a class="btn pri px" href="#${CID}-mock">START ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`:'';
-  return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)} · practice</p><h1>Drills</h1><p class="lead">Short, replayable rounds. +2 XP per right answer.</p>${mock}${cards}</section>`;
+  const mock=CID==='dsa'?`<div class="dk${probs.length?'':' locked'}"><div><p class="px">${T('MOCK INTERVIEW','INTERVIU DE PROBĂ')}</p><span>${T('A random problem from the levels you\'ve opened, with the 45-minute clock running and no lesson context.','O problemă aleatoare din nivelurile deschise, cu ceasul de 45 de minute pornit și fără contextul lecției.')}</span><small>${T(`${probs.length} problem${probs.length===1?'':'s'} in the pool`,`${probs.length} ${probs.length===1?'problemă':'probleme'} disponibile`)}</small></div>${probs.length?`<a class="btn pri px" href="#${CID}-mock">START ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`:'';
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)} · ${T('practice','exersare')}</p><h1>${T('Drills','Exerciții')}</h1><p class="lead">${T('Short, replayable rounds. +2 XP per right answer.','Runde scurte, care se pot relua. +2 XP pentru fiecare răspuns corect.')}</p>${mock}${cards}</section>`;
 }
 function mountDrills(){try{sessionStorage.removeItem('sl-mock')}catch(e){}}
 let DR=null;
-function drillView(kind){return `<section class="band wrap"><a class="back" href="#${CID}-drills">← Drills</a><p class="kick">${esc(M.name)} · drill</p><h1>${esc(DKIND[kind]?DKIND[kind].n:'Drill')}</h1><div id="dr"></div></section>`}
+function drillView(kind){return `<section class="band wrap"><a class="back" href="#${CID}-drills">${T('← Drills','← Exerciții')}</a><p class="kick">${esc(M.name)} · ${T('drill','exercițiu')}</p><h1>${esc(DKIND[kind]?DKIND[kind].n:T('Drill','Exercițiu'))}</h1><div id="dr"></div></section>`}
 function mountDrill(kind){
   const el=$('#dr'),pool=shuffle(drillPool(kind)),k=Math.min(DKIND[kind].k,pool.length);
   S.drill=S.drill||{best:{},n:{}};DR={kind,q:pool.slice(0,k),i:0,ok:0,xp:0,combo:0};
-  if(!k){el.innerHTML='<p class="lead">Nothing unlocked yet. Clear a level first.</p>';return}
+  if(!k){el.innerHTML=`<p class="lead">${T('Nothing unlocked yet. Clear a level first.','Nimic deblocat încă. Trece mai întâi un nivel.')}</p>`;return}
   const head=()=>`<div class="rvh"><span class="px">${DR.i+1} / ${DR.q.length}</span><div class="segbar sm">${DR.q.map((_,j)=>`<i class="${j<DR.i?'f':''}"></i>`).join('')}</div></div>`;
-  const next=()=>`<div class="row"><button class="btn pri px" id="drn">${DR.i+1<DR.q.length?'NEXT':'FINISH'} ${PX.play}</button></div>`;
+  const next=()=>`<div class="row"><button class="btn pri px" id="drn">${DR.i+1<DR.q.length?T('NEXT','ÎNAINTE'):T('FINISH','GATA')} ${PX.play}</button></div>`;
   function result(good,html){if(good){DR.ok++;DR.combo++;addXP(2,true);DR.xp+=2;fx(DR.combo>=3?'combo':'ok');if(DR.combo>=3)toast('COMBO x'+DR.combo)}else{DR.combo=0;fx('bad')}
     S.drill.n[kind+':'+DR.q[DR.i].i]=(S.drill.n[kind+':'+DR.q[DR.i].i]||0)+(good?0:1);save();
     $('.fbx',el).innerHTML=html+next();$('#drn').onclick=()=>{DR.i++;draw();window.scrollTo({top:0,behavior:PREF.mo==='reduce'?'auto':'smooth'})};$('#drn').focus({preventScroll:true})}
   function draw(){
     if(DR.i>=DR.q.length){const pct=Math.round(DR.ok/DR.q.length*100),prev=S.drill.best[kind];const rec=prev==null||pct>prev;if(rec)S.drill.best[kind]=pct;save();fx('clear');
-      el.innerHTML=`<div class="part rvdone"><p class="px cele-title">${pct===100?'PERFECT!':'ROUND CLEAR!'}</p><p class="px cele-xp">+<span id="drx">0</span> XP</p><p>${DR.ok} of ${DR.q.length} right${rec&&prev!=null?' · new best':''}.</p><div class="row"><a class="btn pri px" href="#${CID}-drill-${kind}" id="again">AGAIN ${PX.play}</a><a class="btn px" href="#${CID}-drills">DRILLS</a></div></div>`;
+      el.innerHTML=`<div class="part rvdone"><p class="px cele-title">${pct===100?T('PERFECT!','PERFECT!'):T('ROUND CLEAR!','RUNDĂ TERMINATĂ!')}</p><p class="px cele-xp">+<span id="drx">0</span> XP</p><p>${T(`${DR.ok} of ${DR.q.length} right`,`${DR.ok} din ${DR.q.length} corecte`)}${rec&&prev!=null?T(' · new best',' · record nou'):''}.</p><div class="row"><a class="btn pri px" href="#${CID}-drill-${kind}" id="again">${T('AGAIN','DIN NOU')} ${PX.play}</a><a class="btn px" href="#${CID}-drills">${T('DRILLS','EXERCIȚII')}</a></div></div>`;
       rollNum($('#drx'),DR.xp);$('#again').onclick=e=>{e.preventDefault();mountDrill(kind)};return}
     const it=DR.q[DR.i].it;
     if(kind==='pattern'){const opts=shuffle([it.a,...shuffle(PATTERNS.filter(p=>p!==it.a&&!(it.alt||[]).includes(p))).slice(0,3)]);
       el.innerHTML=head()+`<div class="part q"><p class="dprob">${esc(it.p)}</p><div class="opts">${opts.map((o,n)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[n]}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
       $('.opts',el).onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const good=b.dataset.o===it.a;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o===it.a)x.classList.add('good')});if(!good)b.classList.add('bad','shake');
-        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?'Yes.':'It\'s '+esc(it.a)+'.'}</b> ${esc(it.why)}${it.alt?` Also fine: ${esc(it.alt.join(', '))}.`:''}</p>`)}}
+        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?T('Yes.','Da.'):T('It\'s ','Este ')+esc(it.a)+'.'}</b> ${esc(it.why)}${it.alt?T(` Also fine: ${esc(it.alt.join(', '))}.`,` Merge și: ${esc(it.alt.join(', '))}.`):''}</p>`)}}
     else if(kind==='predict'){const ord=shuffle(it.o.map((_,j)=>j));
       el.innerHTML=head()+`<div class="part q"><p>${esc(it.q)}</p>${it.c?K(it.c):''}<div class="opts">${ord.map((j,n)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCD"[n]}</span><span>${esc(it.o[j][0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
       $('.opts',el).onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const j=+b.dataset.o,good=!!it.o[j][1],cj=it.o.findIndex(o=>o[1]);el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(it.o[+x.dataset.o][1])x.classList.add('good')});if(!good)b.classList.add('bad','shake');
-        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?'Correct.':'Not quite.'}</b> ${esc(good?it.o[j][2]:it.o[j][2]+' Answer: '+it.o[cj][0]+'. '+it.o[cj][2])}</p>`)}}
+        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?T('Correct.','Corect.'):T('Not quite.','Nu chiar.')}</b> ${esc(good?it.o[j][2]:it.o[j][2]+T(' Answer: ',' Răspuns: ')+it.o[cj][0]+'. '+it.o[cj][2])}</p>`)}}
     else if(kind==='bug'){
-      el.innerHTML=head()+`<div class="part q"><p><b>${esc(it.t)}</b><br>Tap the line with the bug.</p><div class="codel">${it.code.map((ln,n)=>`<button type="button" class="cln" data-n="${n}"><i>${n+1}</i><code>${esc(ln)||' '}</code></button>`).join('')}</div><div class="fbx"></div></div>`;
+      el.innerHTML=head()+`<div class="part q"><p><b>${esc(it.t)}</b><br>${T('Tap the line with the bug.','Atinge linia cu bugul.')}</p><div class="codel">${it.code.map((ln,n)=>`<button type="button" class="cln" data-n="${n}"><i>${n+1}</i><code>${esc(ln)||' '}</code></button>`).join('')}</div><div class="fbx"></div></div>`;
       $('.codel',el).onclick=e=>{const b=e.target.closest('.cln');if(!b||b.disabled)return;const n=+b.dataset.n,good=n===it.bug;el.querySelectorAll('.cln').forEach(x=>{x.disabled=true;if(+x.dataset.n===it.bug)x.classList.add('good')});if(!good)b.classList.add('bad','shake');
-        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?'Found it.':'The bug is on line '+(it.bug+1)+'.'}</b> ${esc(it.why)}</p><p class="fixl">Fix: <code>${esc(it.fix)}</code></p>`)}}
+        result(good,`<p class="fb ${good?'good':'bad'}"><b>${good?T('Found it.','L-ai găsit.'):T('The bug is on line ','Bugul e pe linia ')+(it.bug+1)+'.'}</b> ${esc(it.why)}</p><p class="fixl">${T('Fix:','Corectura:')} <code>${esc(it.fix)}</code></p>`)}}
     else if(kind==='order'){
       const exp=it.code,ord=(()=>{let o;do{o=shuffle(exp.map((_,j)=>j))}while(exp.length>2&&o.every((v,j)=>exp[v]===exp[j]));return o})();
       let ans=[],tries=0;
-      el.innerHTML=head()+`<div class="part q"><p><b>${esc(it.t)}</b><br>Tap lines in order. Tap a placed line to send it back.</p><p class="plabel">Your code</p><div class="codel" id="pa"></div><p class="plabel">Lines left</p><div class="codel" id="pp"></div><div class="row"><button class="btn pri px" id="pchk" disabled>CHECK</button></div><div class="fbx"></div></div>`;
+      el.innerHTML=head()+`<div class="part q"><p><b>${esc(it.t)}</b><br>${T('Tap lines in order. Tap a placed line to send it back.','Atinge liniile în ordine. Atinge o linie pusă ca s-o trimiți înapoi.')}</p><p class="plabel">${T('Your code','Codul tău')}</p><div class="codel" id="pa"></div><p class="plabel">${T('Lines left','Linii rămase')}</p><div class="codel" id="pp"></div><div class="row"><button class="btn pri px" id="pchk" disabled>${T('CHECK','VERIFICĂ')}</button></div><div class="fbx"></div></div>`;
       const pa=$('#pa',el),pp=$('#pp',el),chk=$('#pchk',el);
       const line=(j,n,cls='')=>`<button type="button" class="cln ${cls}" data-j="${j}">${n!=null?`<i>${n+1}</i>`:''}<code>${esc(exp[j])||' '}</code></button>`;
-      function render(mark){pa.innerHTML=ans.map((j,n)=>line(j,n,mark&&mark.has(n)?'bad':'')).join('')||'<p class="meta" style="margin:8px">Nothing yet.</p>';pp.innerHTML=ord.filter(j=>!ans.includes(j)).map(j=>line(j,null)).join('')||'';chk.disabled=ans.length!==exp.length}
+      function render(mark){pa.innerHTML=ans.map((j,n)=>line(j,n,mark&&mark.has(n)?'bad':'')).join('')||`<p class="meta" style="margin:8px">${T('Nothing yet.','Nimic încă.')}</p>`;pp.innerHTML=ord.filter(j=>!ans.includes(j)).map(j=>line(j,null)).join('')||'';chk.disabled=ans.length!==exp.length}
       pp.onclick=e=>{const b=e.target.closest('.cln');if(!b)return;ans.push(+b.dataset.j);fx('step');render()};
       pa.onclick=e=>{const b=e.target.closest('.cln');if(!b||chk.dataset.done)return;ans=ans.filter(j=>j!==+b.dataset.j);render()};
       const slotOk=(n)=>{const g=(it.any||[]).find(g=>g.includes(n));if(!g)return exp[ans[n]]===exp[n];const want=g.map(k=>exp[k]).sort().join('\n'),got=g.map(k=>exp[ans[k]]).sort().join('\n');return want===got};
       chk.onclick=()=>{tries++;const bad=new Set(exp.map((_,n)=>n).filter(n=>!slotOk(n)));
-        if(!bad.size){chk.dataset.done=1;chk.hidden=true;render();pa.querySelectorAll('.cln').forEach(x=>x.classList.add('good'));result(tries===1,`<p class="fb good"><b>${tries===1?'Perfect order.':'Fixed it.'}</b> ${tries===1?'':'Counts as a miss for the score, but now it is in your head.'}</p>`);return}
-        if(tries<2){fx('bad');render(bad);$('.fbx',el).innerHTML=`<p class="fb bad"><b>${bad.size} line${bad.size>1?'s are':' is'} out of place</b> (marked). Tap them to send them back and try once more.</p>`;return}
-        chk.dataset.done=1;chk.hidden=true;ans=exp.map((_,j)=>j);render();pa.querySelectorAll('.cln').forEach(x=>x.classList.add('good'));result(false,`<p class="fb bad"><b>Here is the right order.</b> Read it top to bottom once, then try this one again next round.</p>`)};
+        if(!bad.size){chk.dataset.done=1;chk.hidden=true;render();pa.querySelectorAll('.cln').forEach(x=>x.classList.add('good'));result(tries===1,`<p class="fb good"><b>${tries===1?T('Perfect order.','Ordine perfectă.'):T('Fixed it.','Ai corectat.')}</b> ${tries===1?'':T('Counts as a miss for the score, but now it is in your head.','Contează ca greșeală la scor, dar acum o ții minte.')}</p>`);return}
+        if(tries<2){fx('bad');render(bad);$('.fbx',el).innerHTML=`<p class="fb bad">${T(`<b>${bad.size} line${bad.size>1?'s are':' is'} out of place</b> (marked). Tap them to send them back and try once more.`,`<b>${bad.size} ${bad.size>1?'linii sunt':'linie e'} la locul greșit</b> (marcate). Atinge-le ca să le trimiți înapoi și mai încearcă o dată.`)}</p>`;return}
+        chk.dataset.done=1;chk.hidden=true;ans=exp.map((_,j)=>j);render();pa.querySelectorAll('.cln').forEach(x=>x.classList.add('good'));result(false,`<p class="fb bad">${T('<b>Here is the right order.</b> Read it top to bottom once, then try this one again next round.','<b>Iată ordinea corectă.</b> Citește-o o dată de sus în jos, apoi reîncearcă runda viitoare.')}</p>`)};
       render()}
   }
   draw();
 }
-function mockView(){return `<section class="band wrap"><a class="back" href="#${CID}-drills">← Drills</a><p class="kick">Mock interview</p><h1>Your problem</h1><p class="lead">Talk through it out loud as if someone were listening: clarify, example, brute force, then optimize. The clock is running.</p><section class="part" id="prob"></section></section>`}
+function mockView(){return `<section class="band wrap"><a class="back" href="#${CID}-drills">${T('← Drills','← Exerciții')}</a><p class="kick">${T('Mock interview','Interviu de probă')}</p><h1>${T('Your problem','Problema ta')}</h1><p class="lead">${T('Talk through it out loud as if someone were listening: clarify, example, brute force, then optimize. The clock is running.','Gândește cu voce tare, ca și cum te-ar asculta cineva: clarifică, exemplu, brute force, apoi optimizează. Ceasul merge.')}</p><section class="part" id="prob"></section></section>`}
 function mountMock(){
-  const ids=UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)&&(M.kind!=='code'||!P[L[id].prob].lang));if(!ids.length){$('#prob').innerHTML='<p>Open a level with a problem first.</p>';return}
+  const ids=UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)&&(M.kind!=='code'||!P[L[id].prob].lang));if(!ids.length){$('#prob').innerHTML=`<p>${T('Open a level with a problem first.','Deschide mai întâi un nivel cu o problemă.')}</p>`;return}
   let pick;try{pick=sessionStorage.getItem('sl-mock')}catch(e){}if(!ids.includes(pick)){pick=ids[Math.floor(Math.random()*ids.length)];try{sessionStorage.setItem('sl-mock',pick)}catch(e){}}
   const pid=L[pick].prob;S.iv=S.iv||{};S.iv[pid]={start:Date.now(),ph:[]};save();
   mountProblem($('#prob'),pick,pid);mountInterview($('#prob'),pid);enhanceEditor($('#code'),edLang(pid));
-  const lab=$('#prob .plabel');if(lab)lab.textContent='Mock interview · hints cost XP and an interviewer would notice';
+  const lab=$('#prob .plabel');if(lab)lab.textContent=T('Mock interview · hints cost XP and an interviewer would notice','Interviu de probă · indiciile costă XP și un intervievator ar observa');
 }
 /* ---------- code editor: highlighting, line numbers, auto-close ---------- */
 const KW={kotlin:'fun val var if else when for while do return in is as null true false class object interface data private override import package break continue throw try catch finally this super by until downTo step',
@@ -5188,14 +5219,14 @@ const SPR={
  smith:['............','...hhhhhh...','..hhhhhhhh..','..ssssssss..','..sgesgesg..','..ssssssss..','..swwwwwws..','.ccwwwwwwcc.','cccccccccccc','sccccgccccs.','.cccccccccc.','.cccccccccc.','.cccccccccc.','..bb....bb..']
 };
 const HEROES=[
- {id:'rook',name:'Rook Ashveil',role:'Runesmith',motto:'Hammers ideas until they hold.',spr:'hat',pal:{h:'#b8362b',g:'#ffd166',s:'#f3c49b',e:'#1c1d2b',c:'#d9572b',b:'#4a2a1f'}},
- {id:'isla',name:'Isla Marrow',role:'Star cartographer',motto:'Maps every path before taking one.',spr:'hood',pal:{h:'#2f5bd3',g:'#9be7ff',s:'#e9b98f',e:'#1c1d2b',c:'#3c73f0',b:'#22305e'}},
- {id:'bram',name:'Bram Thistlewick',role:'Golem tinkerer',motto:'If it can be built, it can be fixed.',spr:'goggle',pal:{h:'#6b4a2b',g:'#58e1c1',s:'#d9a274',e:'#1c1d2b',c:'#3e9d52',b:'#2b3a22'}},
- {id:'nyx',name:'Nyx Calder',role:'Shadow archivist',motto:'Reads the margins nobody else reads.',spr:'crown',pal:{h:'#3b2766',g:'#ffd166',s:'#c99a7a',e:'#f4f1ff',c:'#7b4fd6',b:'#24183f'}}
+ {id:'rook',name:'Rook Ashveil',role:T('Runesmith','Făurar de rune'),motto:T('Hammers ideas until they hold.','Bate ideile până țin.'),spr:'hat',pal:{h:'#b8362b',g:'#ffd166',s:'#f3c49b',e:'#1c1d2b',c:'#d9572b',b:'#4a2a1f'}},
+ {id:'isla',name:'Isla Marrow',role:T('Star cartographer','Cartograf de stele'),motto:T('Maps every path before taking one.','Desenează fiecare drum înainte să pornească pe unul.'),spr:'hood',pal:{h:'#2f5bd3',g:'#9be7ff',s:'#e9b98f',e:'#1c1d2b',c:'#3c73f0',b:'#22305e'}},
+ {id:'bram',name:'Bram Thistlewick',role:T('Golem tinkerer','Meșter de golemi'),motto:T('If it can be built, it can be fixed.','Ce se poate construi se poate și repara.'),spr:'goggle',pal:{h:'#6b4a2b',g:'#58e1c1',s:'#d9a274',e:'#1c1d2b',c:'#3e9d52',b:'#2b3a22'}},
+ {id:'nyx',name:'Nyx Calder',role:T('Shadow archivist','Arhivar al umbrelor'),motto:T('Reads the margins nobody else reads.','Citește marginile pe care nu le citește nimeni.'),spr:'crown',pal:{h:'#3b2766',g:'#ffd166',s:'#c99a7a',e:'#f4f1ff',c:'#7b4fd6',b:'#24183f'}}
 ];
 const MENTORS={
- dsa:{name:'Archivist Thessaly Quorn',spr:'sage',pal:{h:'#5c4bb5',g:'#ffd166',s:'#efc9a4',e:'#1c1d2b',w:'#e8e6f0',c:'#4a3c94',b:'#2a2250'}},
- sdv:{name:'Artificer Dorrin Vale',spr:'smith',pal:{h:'#8a8f98',g:'#58e1c1',s:'#d8a47c',e:'#1c1d2b',w:'#cfd3da',c:'#a0602e',b:'#3a2414'}}
+ dsa:{name:T('Archivist Thessaly Quorn','Arhivista Thessaly Quorn'),spr:'sage',pal:{h:'#5c4bb5',g:'#ffd166',s:'#efc9a4',e:'#1c1d2b',w:'#e8e6f0',c:'#4a3c94',b:'#2a2250'}},
+ sdv:{name:T('Artificer Dorrin Vale','Meșterul Dorrin Vale'),spr:'smith',pal:{h:'#8a8f98',g:'#58e1c1',s:'#d8a47c',e:'#1c1d2b',w:'#cfd3da',c:'#a0602e',b:'#3a2414'}}
 };
 const heroSprite=(h,cls='')=>`<span class="spr ${cls}">${pixc(SPR[h.spr],h.pal)}</span>`;
 
@@ -5263,7 +5294,7 @@ function playScene(banner,lines){return new Promise(res0=>{
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   let i=0,typing=null;
   const draw=()=>{const [who,raw]=lines[i],t=raw.replace(/\{h\}/g,first),isM=who==='m',sp=isM?m:hero;
-    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">SKIP</button><button class="btn pri px" data-k="next">${i<lines.length-1?'NEXT':'CONTINUE'} ${PX.play}</button></div></div>`;
+    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">${T('SKIP','SARI PESTE')}</button><button class="btn pri px" data-k="next">${i<lines.length-1?T('NEXT','ÎNAINTE'):T('CONTINUE','CONTINUĂ')} ${PX.play}</button></div></div>`;
     const p=$('.sc-txt p',el);clearInterval(typing);
     if(PREF.mo==='reduce'){p.textContent=t;typing=null}
     else{let k=0;p.textContent='';typing=setInterval(()=>{k+=2;p.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);typing=null}},16)}
@@ -5282,7 +5313,7 @@ function pickHero(){return new Promise(res0=>{
   closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const cur=heroId()||HEROES[0].id;let sel=cur;
-  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">CHOOSE YOUR APPRENTICE</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">BEGIN ${PX.play}</button></div></div>`;
+  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">${T('CHOOSE YOUR APPRENTICE','ALEGE-ȚI UCENICUL')}</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">${T('BEGIN','ÎNCEPE')} ${PX.play}</button></div></div>`;
     el.querySelector('[data-k=go]').focus()};
   el.onclick=e=>{const h=e.target.closest('[data-h]');if(h){sel=h.dataset.h;fx('tap');draw();return}
     if(e.target.closest('[data-k=go]')){setHero(sel);fx('ok');hideScene(el);res(sel)}};
@@ -5295,8 +5326,8 @@ function dueScenes(){
   if(!storySeen('pro')){out.push(['pro',st.title.toUpperCase(),st.pro]);
     // Returning players: don't replay every cleared world at once; those chapters stay in the story log.
     UNITS.filter(u=>u.ls.length&&unitDone(u)).forEach(u=>{markSeen('i'+u.n);markSeen('o'+u.n)})}
-  UNITS.filter(u=>u.ls.length).forEach(u=>{const w=st.w[u.n-1];if(!w)return;const name=`WORLD ${u.n} · ${(W[u.n-1]||u.t).toUpperCase()}`;
-    if(unitDone(u)&&!storySeen('o'+u.n)){if(!storySeen('i'+u.n))markSeen('i'+u.n);out.push(['o'+u.n,name+' · CLEAR',w[1]])}
+  UNITS.filter(u=>u.ls.length).forEach(u=>{const w=st.w[u.n-1];if(!w)return;const name=`${T('WORLD','LUMEA')} ${u.n} · ${(W[u.n-1]||u.t).toUpperCase()}`;
+    if(unitDone(u)&&!storySeen('o'+u.n)){if(!storySeen('i'+u.n))markSeen('i'+u.n);out.push(['o'+u.n,name+T(' · CLEAR',' · FINAL'),w[1]])}
     else if(!unitDone(u)&&unitOpen(u)&&u.ls.some(id=>open(id))&&!storySeen('i'+u.n))out.push(['i'+u.n,name,w[0]])});
   // Only the current (lowest) intro: later worlds introduce themselves when you reach them.
   let introShown=false;return out.filter(([k])=>{if(k[0]!=='i')return true;if(introShown)return false;introShown=true;return true});
@@ -5334,35 +5365,77 @@ function walkHero(fromId,toId){
 }
 
 /* Story view: hero, change button, replay any scene already seen. */
-function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p>No story for this course yet.</p></section>`;
-  const rows=[['pro','Prologue',st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`World ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+' · clear',w[1]]]}));
-  return `<section class="band wrap"><a class="back" href="#${CID}">← Back to map</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title.toUpperCase())}</h1>
-  <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">CHANGE</button></div></div>
-  <p class="sec px">CHAPTERS</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
+function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
+  const rows=[['pro',T('Prologue','Prolog'),st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`${T('World','Lumea')} ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+T(' · clear',' · final'),w[1]]]}));
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title.toUpperCase())}</h1>
+  <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">${T('CHANGE','SCHIMBĂ')}</button></div></div>
+  <p class="sec px">${T('CHAPTERS','CAPITOLE')}</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
 function mountStory(){const st=STORY[CID];if(!st)return;const W=WORLDS[CID]||[];
   const c=$('#chg');if(c)c.onclick=async()=>{await pickHero();$('#app').innerHTML=storyView();mountStory()};
   document.querySelectorAll('.chap [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='pro')return playScene(st.title.toUpperCase(),st.pro);
-    const n=+k.slice(1),w=st.w[n-1];playScene(`WORLD ${n} · ${(W[n-1]||'').toUpperCase()}`,k[0]==='i'?w[0]:w[1])})}
+    const n=+k.slice(1),w=st.w[n-1];playScene(`${T('WORLD','LUMEA')} ${n} · ${(W[n-1]||'').toUpperCase()}`,k[0]==='i'?w[0]:w[1])})}
+
+/* Romanian story. Same structure as STORY; technical terms stay in English. */
+if(LANG==='ro')Object.assign(STORY,{
+dsa:{title:'Indexul Amestecat',
+ pro:[['m','Bun venit la Academia Lumenreach, {h}. Eu sunt Thessaly Quorn, păstrătoarea Marelui Index: cartea care știe unde e scrisă fiecare vrajă.'],['m','Azi-noapte a intrat Încâlceala. O molie făcută din dezordine pură. A sfâșiat Indexul și i-a împrăștiat paginile prin șaisprezece tărâmuri.'],['h','Deci toate vrăjile academiei sunt… pierdute?'],['m','Rătăcite, nu dispărute. Fiecare tărâm ascunde o rună a ordinii. Învață-i meșteșugul, trece proba finală și runa se întoarce acasă. Începe cu câmpiile. Ia-ți un creion.']],
+ w:[
+ [[['m','Câmpiile Array. Aici totul stă în rând și fiecare loc are un număr. Învață să le străbați cu doi pointeri și să privești înapoi cu un prefix.']],[['m','Runa Rândurilor. Ai străbătut câmpiile dintr-o singură trecere, {h}. Indexul arată deja puțin mai drept.']]],
+ [[['m','Pădurea Hash. Fiecare copac are o etichetă, iar o etichetă bună găsește orice copac dintr-un pas. Cu etichete proaste, rătăcești ore întregi.']],[['m','Runa Cheilor. O privire, un răspuns. Încâlceala urăște asta.']]],
+ [[['m','Peșterile Linked List. Fiecare încăpere o știe doar pe următoarea. Pierzi un pointer și pierzi drumul înapoi. Ia cu tine un felinar dummy.']],[['m','Runa Legăturilor. Ai inversat peșterile fără să scapi nicio încăpere.']]],
+ [[['m','Turnul Stack. Ultimul urcat e primul coborât. Turnul ține minte tot ce încă așteaptă un răspuns.']],[['m','Runa Ordinii. Fiecare paranteză închisă, fiecare temperatură mai caldă. Bine urcat.']]],
+ [[['m','Canionul Binary. Împarte canionul în două, apoi încă o dată. Secretul e să știi în care jumătate răspunsul nu poate fi.']],[['m','Runa Jumătăților. Până și stâncile rotite și-au dat secretele.']]],
+ [[['m','Regatul Tree. Fiecare conducător are copii, iar fiecare întrebare coboară sau urcă. Ai încredere în recursivitate, {h}.']],[['m','Runa Rădăcinilor. Liniile de succesiune ale regatului sunt refăcute.']]],
+ [[['m','Vulcanul Heap. Piatra cea mai fierbinte urcă mereu în vârf. Cere doar primele k, niciodată totul.']],[['m','Runa Piscurilor. Ai îmblânzit mediana unui râu în mișcare. Puțini ucenici reușesc.']]],
+ [[['m','Insulele Graph. Poduri peste tot, unele cu sens unic, altele cu taxă. Marchează pe unde ai fost, sau insulele te țin pentru totdeauna.']],[['m','Runa Podurilor. Drumuri minime, ordini sigure, insule unite. Harta e întreagă.']]],
+ [[['m','Labirintul Backtrack. Alegi, explorezi, apoi anulezi alegerea. Labirintul îi pedepsește doar pe cei care uită să facă un pas înapoi.']],[['m','Runa Alegerilor. Până și cele opt regine au acceptat să împartă tabla.']]],
+ [[['m','Citadela DP. Zidurile ei sunt făcute din ziduri mai mici, iar fiecare cărămidă a mai fost pusă o dată. Ține-le minte, {h}.']],[['m','Runa Memoriei. Citadela nu mai rezolvă niciodată aceeași ghicitoare de două ori.']]],
+ [[['m','Bazarul Greedy. Negustorii îți oferă cea mai bună afacere chiar acum. Uneori e înțelepciune. Alteori e o capcană. Învață să demonstrezi care e care.']],[['m','Runa Târgului. Ai știut când să apuci și când să pleci.']]],
+ [[['m','Grădinile Trie. Fiecare gard viu e o literă și fiecare cărare un cuvânt. Grădinarii țin un arbore de sume pentru fântâni.']],[['m','Runa Prefixelor. Cu wildcard-uri cu tot, grădinile îți răspund acum.']]],
+ [[['m','Fabrica de Biți. Mașini de unu și zero, și numere care dau overflow dacă clipești. Măsoară de două ori, deplasează o dată.']],[['m','Runa Biților. Până și o putere de 10 la a 18-a s-a plecat în fața ridicărilor tale la pătrat.']]],
+ [[['m','Portul Obiectelor. Corăbiile sunt făcute din piese care își știu fiecare treaba. Un design bun supraviețuiește următoarei furtuni de cerințe.']],[['m','Runa Formelor. Turnuri de parcare și puțuri de lift, toate în ordine.']]],
+ [[['m','Cerurile Sistemelor. Aici construim pentru un milion de călători deodată. Cache-uri, shard-uri, cozi: fiecare alegere costă ceva. Spune ce anume.']],[['m','Runa Scalei. Cerurile rezistă, chiar și la vârf de trafic.']]],
+ [[['m','Arena Interviului, {h}. Consiliul Examinatorilor te așteaptă. Nicio magie nouă aici: doar ce știi deja, spus limpede, sub ceas.']],[['m','Ultima rună. Marele Index e din nou întreg, iar Încâlceala nu mai are unde să se ascundă.'],['h','Și acum ce urmează?'],['m','Acum intri într-o arenă adevărată. Recapitulează ce se estompează, fă un interviu de probă la câteva zile și vei fi pregătit. Lumenreach e mândră de tine.']]]
+ ]},
+sdv:{title:'Trăsura cu Mecanisme',
+ pro:[['m','Deci tu ești noul ucenic, {h}. Dorrin Vale, meșter artificier. Mașinăria din spatele meu e Wayfarer: trăsura care poartă Lumenreach între tărâmuri.'],['m','Nucleele ei de spirit s-au stins. Core gândește, nucleul Media pictează ferestrele, nucleul IVI vorbește cu pasagerii. Fără ele e doar o cutie foarte grea.'],['h','Le putem trezi?'],['m','Piesă cu piesă. Paisprezece ateliere, de la stația core până la ruinele de sub platformă. Când ai dubii, citește schemele oficiale: trăsura se schimbă în fiecare anotimp.']],
+ w:[
+ [[['m','Stația Core. Mintea trăsurii rulează aici headless, fără mare interpretor, doar servicii suple în bundle-uri sigilate.']],[['m','Nucleul vibrează din nou. Știi ce e un bundle, ce vorbește cu ce și pe ce canal.']]],
+ [[['m','Forja VSIDL. Fiecare serviciu începe ca un contract scris în VSIDL și proto. Forja, vsidlc, transformă contractele în mecanisme.']],[['m','Contracte forjate. Piesele trăsurii sunt în sfârșit de acord asupra a ceea ce își spun.']]],
+ [[['m','Sala Orchestrei. Dirijorul decide cine cântă în ce mod și ce se face când un muzician se împiedică.']],[['m','Orchestra ține ritmul. Moduri, precedență, reîncercări: ai auzit fiecare regulă cântată.']]],
+ [[['m','Minele Rust. Aici jos legea e ownership. Împrumută cu grijă și pereții nu se prăbușesc niciodată.']],[['m','Ai ieșit fără referințe atârnate și fără deadlock-uri. Rar la prima coborâre.']]],
+ [[['m','Golful Cuttlefish. O trăsură întreagă simulată în bălți de maree: compilezi, pornești, citești logurile, urmărești ce e lent.']],[['m','Poți compila, rula și depana trăsura fără să ieși din golf. Asta e putere adevărată.']]],
+ [[['m','Poarta Authz. Paznicii verifică fiecare mesaj: cine l-a trimis, cui și din ce nucleu. Răspunsul implicit: nu.']],[['m','Paznicii lasă să treacă mesajele potrivite, iar tu știi care „încălcări” trebuie refuzate.']]],
+ [[['m','Centrala Electrică. Trăsura doarme și se trezește. Termină treaba importantă înainte să se stingă luminile.']],[['m','Trăsura ațipește și se trezește fără să piardă niciun jurnal de drum.']]],
+ [[['m','Infirmeria. Un vindecător ascultă fiecare heartbeat din nucleu. Tăcerea înseamnă necazuri.']],[['m','Fiecare heartbeat are acum un sens, iar fiecare mesaj întârziat e observat.']]],
+ [[['m','Portul SOME/IP. Golemii ECU bătrâni vorbesc un protocol străvechi. Am construit un broker care traduce și un gateway pentru pasageri.']],[['m','Golemii răspund acum trăsurii, iar pasagerii îi pot vedea.']]],
+ [[['m','Depoul de Update-uri. Piesele noi vin cu caravana. Pregătește, activează, verifică și păstrează piesa veche până ești sigur.']],[['m','Update-urile ajung în siguranță, cu drum de întoarcere dacă nu merg.']]],
+ [[['m','Garajul de Servicii. Calibrări, diagnoză și căldura preferată a scaunului fiecărui pasager.']],[['m','Garajul merge singur. Atelierele îl pot citi, iar pasagerii se simt ca acasă.']]],
+ [[['m','Puntea de Siguranță. Farurile acestea trebuie să lumineze chiar dacă toate celelalte nuclee dorm. Un renderer care nu clipește niciodată.']],[['m','Farurile rezistă. Dacă fereastra pasagerilor îngheață, placeholder-ele preiau, iar avertizările tot se aud.']]],
+ [[['m','Turnul Telemetriei. Urmărește toată caravana fără să cari acasă fiecare citire brută.']],[['m','Turnul raportează doar ce contează. Cloud-ul îți mulțumește.']]],
+ [[['m','Ruinele Platformei. Sub toate: fișiere de build, interfețe înghețate și gărzile SELinux. Magie veche, dar încă de rezistență.']],[['m','Toate trei nucleele sunt treze, {h}. Wayfarer pornește din nou.'],['h','Încotro mai întâi?'],['m','Spre propria ta trăsură. Cea adevărată, de la muncă. Ține schemele aproape; se schimbă în fiecare trimestru.']]]
+ ]}
+});
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
   const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;
   el.innerHTML=Q.map((q,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${esc(q.q)}</p>${q.c?K(q.c):''}<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCDEF"[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`).join('');
-  function showOk(i){const box=el.querySelector(`[data-q="${i}"]`),q=Q[i],j=q.o.findIndex(o=>o[1]);box.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add('good')});box.querySelector('.fbx').innerHTML=`<p class="fb good"><b>Correct.</b> ${esc(q.o[j][2])}</p>`}
+  function showOk(i){const box=el.querySelector(`[data-q="${i}"]`),q=Q[i],j=q.o.findIndex(o=>o[1]);box.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add('good')});box.querySelector('.fbx').innerHTML=`<p class="fb good"><b>${T('Correct.','Corect.')}</b> ${esc(q.o[j][2])}</p>`}
   Q.forEach((q,i)=>{const r=S.quiz[id][i];if(r&&r.ok)showOk(i)});
   el.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const box=b.closest('.q'),i=+box.dataset.q,j=+b.dataset.o,q=Q[i],good=!!q.o[j][1];
     let r=S.quiz[id][i];const first=!r;if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;if(!good){logMiss(id,i,j);srsAdd(id,i,true)}if(first){combo=good?combo+1:0;if(good&&combo>=3){addXP(5,true);toast('COMBO x'+combo+'! +5 XP')}}save();fx(good?(first&&combo>=3?'combo':'ok'):'bad');if(!good){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
-    if(good){showOk(i);refreshBar(id)}else{box.querySelectorAll('.opt').forEach(x=>x.classList.remove('bad'));b.classList.add('bad');box.querySelector('.fbx').innerHTML=`<p class="fb bad"><b>Not quite.</b> ${esc(q.o[j][2])} Try again.</p>`}};
+    if(good){showOk(i);refreshBar(id)}else{box.querySelectorAll('.opt').forEach(x=>x.classList.remove('bad'));b.classList.add('bad');box.querySelector('.fbx').innerHTML=`<p class="fb bad"><b>${T('Not quite.','Nu chiar.')}</b> ${esc(q.o[j][2])} ${T('Try again.','Mai încearcă.')}</p>`}};
 }
 
 /* ---------- problems + coach ---------- */
 function mountProblem(el,id,pid){
   const p=P[pid],code=M.kind==='code'&&!p.lang,pre=CID+'-';
-  el.innerHTML=`<p class="plabel">${M.probWord} · 40 XP, −10 per hint</p><h2>${esc(p.t)}</h2>${p.s}${p.c.length?`<p style="margin-bottom:4px"><b>${code?'Constraints':'Rules'}</b></p><ul style="margin-top:0">${p.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${(p.e||[]).map(e=>`<div class="ex">${esc(e[0])}\n→ ${esc(e[1])}${e[2]?'\n  '+esc(e[2]):''}</div>`).join('')}
+  el.innerHTML=`<p class="plabel">${M.probWord} · ${T('40 XP, −10 per hint','40 XP, −10 pe indiciu')}</p><h2>${esc(p.t)}</h2>${p.s}${p.c.length?`<p style="margin-bottom:4px"><b>${code?T('Constraints','Constrângeri'):T('Rules','Reguli')}</b></p><ul style="margin-top:0">${p.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${(p.e||[]).map(e=>`<div class="ex">${esc(e[0])}\n→ ${esc(e[1])}${e[2]?'\n  '+esc(e[2]):''}</div>`).join('')}
   <div id="hints"></div><div class="row" style="margin:8px 0 20px"><button class="btn" id="hbtn"></button></div>
-  ${code?`<p class="plabel">Your approach, as you'd say it out loud</p><textarea id="appr" rows="4" placeholder="Brute force and its cost, the idea that beats it, then time and space. 3–5 sentences." aria-label="Your approach"></textarea><p class="plabel" style="margin-top:14px">Your Kotlin</p>`:`<p class="plabel">Your answer <span class="lang">· ${esc(p.lang||'')}</span></p>`}
+  ${code?`<p class="plabel">${T('Your approach, as you\'d say it out loud','Abordarea ta, cum ai spune-o cu voce tare')}</p><textarea id="appr" rows="4" placeholder="${T('Brute force and its cost, the idea that beats it, then time and space. 3–5 sentences.','Brute force și costul lui, ideea care îl bate, apoi timpul și spațiul. 3–5 propoziții.')}" aria-label="${T('Your approach','Abordarea ta')}"></textarea><p class="plabel" style="margin-top:14px">${T('Your Kotlin','Codul tău Kotlin')}</p>`:`<p class="plabel">${T('Your answer','Răspunsul tău')} <span class="lang">· ${esc(p.lang||'')}</span></p>`}
   <div class="keys" id="keys">${M.keys.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
-  <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your answer"></textarea>
-  <div class="row" style="margin-top:10px">${code?'<button class="btn" id="runx">Run examples</button><button class="btn pri" id="subt">Submit</button><button class="btn" id="submit">Interview feedback</button>':'<button class="btn pri" id="submit">Submit for review</button>'}${!code&&p.ref?'<button class="btn" id="model">Model answer</button>':''}<button class="btn" id="reset">Reset</button><button class="btn" id="self" hidden>Mark ${code?'solved':'passed'} myself</button></div>
+  <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="${T('Your answer','Răspunsul tău')}"></textarea>
+  <div class="row" style="margin-top:10px">${code?`<button class="btn" id="runx">${T('Run examples','Rulează exemplele')}</button><button class="btn pri" id="subt">${T('Submit','Trimite')}</button><button class="btn" id="submit">${T('Interview feedback','Feedback de interviu')}</button>`:`<button class="btn pri" id="submit">${T('Submit for review','Trimite la evaluare')}</button>`}${!code&&p.ref?`<button class="btn" id="model">${T('Model answer','Răspuns model')}</button>`:''}<button class="btn" id="reset">${T('Reset','Resetează')}</button><button class="btn" id="self" hidden>${code?T('Mark solved myself','Marchez singur ca rezolvat'):T('Mark passed myself','Marchez singur ca trecut')}</button></div>
   <div id="res"></div><div id="solvedbox"></div><div id="pchat"></div>`;
   const ta=$('#code',el),ck=pre+'code-'+pid,ap=$('#appr',el),ak=pre+'appr-'+pid;
   if(ap){try{ap.value=localStorage.getItem(ak)||''}catch(e){}ap.addEventListener('input',()=>{try{localStorage.setItem(ak,ap.value)}catch(e){}})}
@@ -5374,48 +5447,48 @@ function mountProblem(el,id,pid){
   ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ins(M.indent)}else if(e.key==='Enter'){const line=ta.value.slice(0,ta.selectionStart).split('\n').pop();const ind=line.match(/^\s*/)[0]+(/[{(\[]\s*$/.test(line)?M.indent:'');e.preventDefault();ins('\n'+ind)}});
   $('#keys',el).onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)ins(k==='Tab'?M.indent:k)};
   $('#reset',el).onclick=()=>{ta.value=p.fn;persist()};
-  const mb=$('#model',el);if(mb)mb.onclick=()=>{if(ta.value.trim().length<p.fn.trim().length+40)return toast('Write your own answer first: comparing is where the learning happens');
-    const box=$('#res',el);box.innerHTML=`<div class="res model"><div class="rh">Model answer and grading notes</div><p></p><p class="req">Compare point by point. If you covered the essentials, mark it passed.</p></div>`;$('p',box).textContent=p.ref;$('#self',el).hidden=false;$('#self',el).onclick=()=>solve(false);fx('hint');box.scrollIntoView({behavior:'smooth',block:'nearest'})};
-  function drawHints(){const n=S.hints[pid]||0;$('#hints',el).innerHTML=p.h.slice(0,n).map((h,i)=>`<div class="hint"><b>Hint ${i+1}</b>${esc(h)}</div>`).join('');const b=$('#hbtn',el);if(n>=p.h.length)b.hidden=true;else{b.hidden=false;b.textContent=`Show hint ${n+1} of ${p.h.length}${S.solved[pid]?'':' (−10 XP)'}`}}
+  const mb=$('#model',el);if(mb)mb.onclick=()=>{if(ta.value.trim().length<p.fn.trim().length+40)return toast(T('Write your own answer first: comparing is where the learning happens','Scrie mai întâi răspunsul tău: din comparație înveți'));
+    const box=$('#res',el);box.innerHTML=`<div class="res model"><div class="rh">${T('Model answer and grading notes','Răspuns model și note de evaluare')}</div><p></p><p class="req">${T('Compare point by point. If you covered the essentials, mark it passed.','Compară punct cu punct. Dacă ai acoperit esențialul, marchează-l ca trecut.')}</p></div>`;$('p',box).textContent=p.ref;$('#self',el).hidden=false;$('#self',el).onclick=()=>solve(false);fx('hint');box.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  function drawHints(){const n=S.hints[pid]||0;$('#hints',el).innerHTML=p.h.slice(0,n).map((h,i)=>`<div class="hint"><b>${T('Hint','Indiciul')} ${i+1}</b>${esc(h)}</div>`).join('');const b=$('#hbtn',el);if(n>=p.h.length)b.hidden=true;else{b.hidden=false;b.textContent=T(`Show hint ${n+1} of ${p.h.length}`,`Arată indiciul ${n+1} din ${p.h.length}`)+(S.solved[pid]?'':' (−10 XP)')}}
   $('#hbtn',el).onclick=()=>{S.hints[pid]=(S.hints[pid]||0)+1;save();fx('hint');drawHints()};drawHints();
-  function drawSolved(){const s=S.solved[pid];$('#solvedbox',el).innerHTML=s?`<div class="solved">${code?'Solved':'Passed'}${s.v==='tests'?': all tests pass':s.v?', confirmed by the coach':' (self-checked)'}. You can keep refining it or ask follow-ups.</div>`:''}
+  function drawSolved(){const s=S.solved[pid];$('#solvedbox',el).innerHTML=s?`<div class="solved">${code?T('Solved','Rezolvat'):T('Passed','Trecut')}${s.v==='tests'?T(': all tests pass',': toate testele trec'):s.v?T(', confirmed by the coach',', confirmat de antrenor'):T(' (self-checked)',' (autoverificat)')}. ${T('You can keep refining it or ask follow-ups.','Poți continua să-l îmbunătățești sau să pui întrebări.')}</div>`:''}
   drawSolved();
   const solve=v=>{if(S.solved[pid])return;S.solved[pid]={v,at:Date.now()};if(mountInterview.done)mountInterview.done();addXP(Math.max(10,40-10*(S.hints[pid]||0)));save();drawSolved();refreshBar(id)};
   const txt=(()=>{const d=document.createElement('div');d.innerHTML=(code?'':(L[id].cards||''))+p.s;return d.textContent.replace(/\s+/g,' ').trim()})();
   const ctx=`${COACH}\n\n${code?'PROBLEM':'EXERCISE'}: ${p.t}\n${txt}\n${code?'Constraints':'Rules'}: ${p.c.join('; ')}\n${(p.e||[]).length?'Examples: '+p.e.map(e=>e[0]+' -> '+e[1]).join(' | ')+'\n':''}${p.ref?`\nREFERENCE and grading notes (never reveal the expected answer):\n${p.ref}\n`:''}\n`;
-  const chat=mountChat($('#pchat',el),'prob-'+pid,{context:ctx,placeholder:code?'Stuck? Ask for a nudge, or explain your idea first':'Stuck? Ask for a nudge, or explain your reasoning',code:()=>ta.value,onReply:(t,sub)=>{if(sub&&/^\s*VERDICT:\s*CORRECT/i.test(t))solve(true)},onRestore:d=>{if(d.code&&!saved){ta.value=d.code;persist()}}});
-  $('#submit',el).onclick=()=>{const c=ta.value.trim();if(!c||c===p.fn.trim())return toast(code?'Write some code first':'Write your answer first');
-    if(code){const ex=ap.value.trim();if(ex.length<20){ap.focus();return toast('Explain your approach first: interviewers grade it')}chat.send(`${REVIEW}\nHints seen: ${S.hints[pid]||0} of 3.\n\nCANDIDATE'S EXPLANATION:\n${ex}\n\nCANDIDATE'S CODE (Kotlin):\n${c}`,'Submitted my approach and code for review.',true)}
-    else chat.send(`${REVIEW}\nHints seen: ${S.hints[pid]||0} of 3.\n\nSUBMISSION:\n${c}`,'Submitted for review.',true)};
+  const chat=mountChat($('#pchat',el),'prob-'+pid,{context:ctx,placeholder:code?T('Stuck? Ask for a nudge, or explain your idea first','Te-ai blocat? Cere un mic impuls sau explică-ți întâi ideea'):T('Stuck? Ask for a nudge, or explain your reasoning','Te-ai blocat? Cere un mic impuls sau explică-ți raționamentul'),code:()=>ta.value,onReply:(t,sub)=>{if(sub&&/^\s*VERDICT:\s*CORRECT/i.test(t))solve(true)},onRestore:d=>{if(d.code&&!saved){ta.value=d.code;persist()}}});
+  $('#submit',el).onclick=()=>{const c=ta.value.trim();if(!c||c===p.fn.trim())return toast(code?T('Write some code first','Scrie mai întâi niște cod'):T('Write your answer first','Scrie mai întâi răspunsul'));
+    if(code){const ex=ap.value.trim();if(ex.length<20){ap.focus();return toast(T('Explain your approach first: interviewers grade it','Explică-ți întâi abordarea: intervievatorii o notează'))}chat.send(`${REVIEW}\nHints seen: ${S.hints[pid]||0} of 3.\n\nCANDIDATE'S EXPLANATION:\n${ex}\n\nCANDIDATE'S CODE (Kotlin):\n${c}`,T('Submitted my approach and code for review.','Am trimis abordarea și codul la evaluare.'),true)}
+    else chat.send(`${REVIEW}\nHints seen: ${S.hints[pid]||0} of 3.\n\nSUBMISSION:\n${c}`,T('Submitted for review.','Trimis la evaluare.'),true)};
 
   if(code){
     const res=$('#res',el),bR=$('#runx',el),bS=$('#subt',el);
     const fmtMs=ms=>ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms';
     function renderRes(j,mode){
-      if(j.status==='compile_error'){fx('bad');res.innerHTML=`<div class="res"><div class="rh bad">Compile error</div><pre></pre></div>`;$('pre',res).textContent=j.message||'';return}
-      if(j.status!=='done'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(j.message||'Something went wrong')}</div>${j.stdout?'<pre class="so"></pre>':''}${j.stderr?'<pre class="se"></pre>':''}</div>`;if(j.stdout)$('.so',res).textContent=j.stdout;if(j.stderr)$('.se',res).textContent=j.stderr;return}
+      if(j.status==='compile_error'){fx('bad');res.innerHTML=`<div class="res"><div class="rh bad">${T('Compile error','Eroare de compilare')}</div><pre></pre></div>`;$('pre',res).textContent=j.message||'';return}
+      if(j.status!=='done'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(j.message||T('Something went wrong','Ceva n-a mers'))}</div>${j.stdout?'<pre class="so"></pre>':''}${j.stderr?'<pre class="se"></pre>':''}</div>`;if(j.stdout)$('.so',res).textContent=j.stdout;if(j.stderr)$('.se',res).textContent=j.stderr;return}
       const r=j.result;
-      if(r.status!=='ok'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(r.message||'Error')}</div></div>`;return}
+      if(r.status!=='ok'){res.innerHTML=`<div class="res"><div class="rh bad">${esc(r.message||T('Error','Eroare'))}</div></div>`;return}
       const all=r.passed===r.total;fx(all?'ok':'bad');
-      let h=`<div class="res"><div class="rh ${all?'ok':'bad'}"><span>${r.passed} / ${r.total} ${mode==='submit'?'tests':'examples'} passed</span><small>${j.via?'Kotlin Playground · '+fmtMs(j.compileMs||0)+' total':`compile ${fmtMs(j.compileMs||0)} · run ${fmtMs(j.runMs||0)}`}</small></div>`;
+      let h=`<div class="res"><div class="rh ${all?'ok':'bad'}"><span>${r.passed} / ${r.total} ${mode==='submit'?T('tests passed','teste trecute'):T('examples passed','exemple trecute')}</span><small>${j.via?'Kotlin Playground · '+fmtMs(j.compileMs||0)+T(' total',' în total'):T(`compile ${fmtMs(j.compileMs||0)} · run ${fmtMs(j.runMs||0)}`,`compilare ${fmtMs(j.compileMs||0)} · rulare ${fmtMs(j.runMs||0)}`)}</small></div>`;
       for(const t of r.tests){const show=t.visible||t.status!=='pass';
-        h+=`<div class="tr"><div class="tn"><span>${esc(t.name)}${t.visible?'':' <small style="color:var(--muted)">(hidden)</small>'}</span><span class="tc ${t.status}">${t.status==='pass'?'Pass':t.status==='fail'?'Wrong answer':t.status==='timeout'?'Too slow':t.status==='skipped'?'Skipped':'Error'}${t.ms!=null&&t.status!=='skipped'?' · '+t.ms+' ms':''}</span></div>`;
-        if(show&&t.status!=='skipped')h+=`<div class="kv"><b>input</b><span>${esc(t.input||'')}</span><b>expected</b><span>${esc(t.expected||'')}</span>${t.got!=null?`<b>got</b><span>${esc(t.got)}</span>`:''}${t.error?`<b>error</b><span>${esc(t.error)}</span>`:''}</div>`;
+        h+=`<div class="tr"><div class="tn"><span>${esc(t.name)}${t.visible?'':` <small style="color:var(--muted)">${T('(hidden)','(ascuns)')}</small>`}</span><span class="tc ${t.status}">${t.status==='pass'?T('Pass','Trece'):t.status==='fail'?T('Wrong answer','Răspuns greșit'):t.status==='timeout'?T('Too slow','Prea lent'):t.status==='skipped'?T('Skipped','Omis'):T('Error','Eroare')}${t.ms!=null&&t.status!=='skipped'?' · '+t.ms+' ms':''}</span></div>`;
+        if(show&&t.status!=='skipped')h+=`<div class="kv"><b>${T('input','intrare')}</b><span>${esc(t.input||'')}</span><b>${T('expected','așteptat')}</b><span>${esc(t.expected||'')}</span>${t.got!=null?`<b>${T('got','primit')}</b><span>${esc(t.got)}</span>`:''}${t.error?`<b>${T('error','eroare')}</b><span>${esc(t.error)}</span>`:''}</div>`;
         h+=`</div>`}
       if(j.stdout)h+=`<pre class="so"></pre>`;
-      if(!all&&SAMPLE)h+=`<div class="row"><button class="btn" id="why">Ask the buddy why it fails</button></div>`;
-      res.innerHTML=h+`</div>`;if(j.stdout)$('.so',res).textContent='Your output:\n'+j.stdout;
-      const w=$('#why',res);if(w&&r.firstFail)w.onclick=()=>{const f=r.firstFail;chat.send(`My code fails a test. Explain WHY in terms of my logic and give the smallest hint toward a fix. Do not write the fixed code.\nTest: ${f.name}\nInput: ${f.input}\nExpected: ${f.expected}\nGot: ${f.got??'(none)'}\nError: ${f.error??'(none)'}\n\nMY CODE (Kotlin):\n${ta.value}`,`Why does "${f.name}" fail?`,false);w.disabled=true};
+      if(!all&&SAMPLE)h+=`<div class="row"><button class="btn" id="why">${T('Ask the buddy why it fails','Întreabă antrenorul de ce pică')}</button></div>`;
+      res.innerHTML=h+`</div>`;if(j.stdout)$('.so',res).textContent=T('Your output:\n','Ieșirea ta:\n')+j.stdout;
+      const w=$('#why',res);if(w&&r.firstFail)w.onclick=()=>{const f=r.firstFail;chat.send(`My code fails a test. Explain WHY in terms of my logic and give the smallest hint toward a fix. Do not write the fixed code.\nTest: ${f.name}\nInput: ${f.input}\nExpected: ${f.expected}\nGot: ${f.got??'(none)'}\nError: ${f.error??'(none)'}\n\nMY CODE (Kotlin):\n${ta.value}`,T(`Why does "${f.name}" fail?`,`De ce pică „${f.name}”?`),false);w.disabled=true};
     }
     async function exec(mode){
-      if(!CAN_RUN&&!navigator.onLine){toast('Offline: running Kotlin needs a connection');return}
-      bR.disabled=bS.disabled=true;res.innerHTML=`<div class="res"><div class="rh wait">${mode==='submit'?'Compiling and running all tests…':'Compiling and running the examples…'}<small>Kotlin compiles in a few seconds</small></div></div>`;
+      if(!CAN_RUN&&!navigator.onLine){toast(T('Offline: running Kotlin needs a connection','Offline: rularea Kotlin are nevoie de conexiune'));return}
+      bR.disabled=bS.disabled=true;res.innerHTML=`<div class="res"><div class="rh wait">${mode==='submit'?T('Compiling and running all tests…','Compilez și rulez toate testele…'):T('Compiling and running the examples…','Compilez și rulez exemplele…')}<small>${T('Kotlin compiles in a few seconds','Kotlin compilează în câteva secunde')}</small></div></div>`;
       try{if(!CAN_RUN){const j=await runPlayground(pid,ta.value,mode);renderRes(j,mode);if(mode==='submit'&&j.status==='done'&&j.result.passed===j.result.total)solve('tests');return}
         const r=await api('/run',{method:'POST',body:JSON.stringify({problem:pid,code:ta.value,mode})});
-        if(r.status===401){needSetup('The server rejected the token.');return}
+        if(r.status===401){needSetup(T('The server rejected the token.','Serverul a respins tokenul.'));return}
         const j=await r.json();renderRes(j,mode);
         if(mode==='submit'&&j.status==='done'&&j.result&&j.result.status==='ok'&&j.result.passed===j.result.total)solve('tests');
-      }catch(e){res.innerHTML=`<div class="res"><div class="rh bad">${CAN_RUN?'Could not reach the server.':'Could not reach the Kotlin Playground server. Check your connection and try again.'}</div></div>`}
+      }catch(e){res.innerHTML=`<div class="res"><div class="rh bad">${CAN_RUN?T('Could not reach the server.','Serverul nu răspunde.'):T('Could not reach the Kotlin Playground server. Check your connection and try again.','Serverul Kotlin Playground nu răspunde. Verifică conexiunea și încearcă din nou.')}</div></div>`}
       finally{bR.disabled=bS.disabled=false}
     }
     bR.onclick=()=>exec('run');bS.onclick=()=>exec('submit');
@@ -5423,11 +5496,11 @@ function mountProblem(el,id,pid){
   chat.ready.then(ok=>{if(!ok){$('#submit',el).hidden=true;if(!code||!CAN_RUN){const sb=$('#self',el);sb.hidden=false;sb.onclick=()=>solve(false)}}});
 }
 function mountChat(el,key,cfg){
-  el.innerHTML=`<div class="log"></div><form class="row" style="align-items:stretch"><textarea rows="2" placeholder="${esc(cfg.placeholder||'Ask a question')}" aria-label="Message to coach" style="flex:1 1 220px"></textarea><button class="btn" type="submit">Ask</button></form><p class="req" hidden data-off>The AI buddy needs your server (with an Anthropic API key). <a href="#setup">Connect</a></p>`;
+  el.innerHTML=`<div class="log"></div><form class="row" style="align-items:stretch"><textarea rows="2" placeholder="${esc(cfg.placeholder||T('Ask a question','Pune o întrebare'))}" aria-label="${T('Message to coach','Mesaj pentru antrenor')}" style="flex:1 1 220px"></textarea><button class="btn" type="submit">${T('Ask','Întreabă')}</button></form><p class="req" hidden data-off>${T('The AI buddy needs your server (with an Anthropic API key).','Antrenorul AI are nevoie de serverul tău (cu o cheie API Anthropic).')} <a href="#setup">${T('Connect','Conectează')}</a></p>`;
   const log=$('.log',el),form=$('form',el),inp=$('textarea',form),cid=CID,ck=cid+'-chat-'+key,dk='chats/'+cid+'-'+key;
   let msgs=[];try{msgs=JSON.parse(localStorage.getItem(ck)||'[]')}catch(e){}
   let busy=false;
-  function coachInto(d,t){d.textContent='';const mm=t.match(/^\s*VERDICT:\s*([A-Z ]+?)\s*(\n|$)/i);if(mm){const b=document.createElement('span');b.className='verdict'+(/CORRECT/i.test(mm[1])?' good':'');b.textContent=mm[1].trim().toUpperCase();d.appendChild(b);d.appendChild(document.createElement('br'));t=t.slice(mm[0].length)}d.appendChild(document.createTextNode(t))}
+  function coachInto(d,t){d.textContent='';const mm=t.match(/^\s*VERDICT:\s*([A-Z ]+?)\s*(\n|$)/i);if(mm){const b=document.createElement('span');b.className='verdict'+(/CORRECT/i.test(mm[1])?' good':'');b.textContent=T(mm[1].trim().toUpperCase(),({CORRECT:'CORECT',WRONG:'GREȘIT','TOO SLOW':'PREA LENT',INCOMPLETE:'INCOMPLET'})[mm[1].trim().toUpperCase()]||mm[1].trim().toUpperCase());d.appendChild(b);d.appendChild(document.createElement('br'));t=t.slice(mm[0].length)}d.appendChild(document.createTextNode(t))}
   function draw(){log.innerHTML='';for(const m of msgs){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'me':'coach');if(m.role==='user')d.textContent=m.show||m.content;else coachInto(d,m.content);log.appendChild(d)}}
   function persist(){try{localStorage.setItem(ck,JSON.stringify(msgs))}catch(e){}if(DB){const body={msgs,updated:Date.now()};if(cfg.code)body.code=cfg.code();DB.doc(dk).set(body).catch(()=>{})}}
   draw();
@@ -5435,12 +5508,12 @@ function mountChat(el,key,cfg){
     if(DB&&!msgs.length){try{let s=await DB.doc(dk).get();if(!s.exists&&cid==='dsa')s=await DB.doc('chats/'+key).get();if(s.exists){const d=s.data()||{};if(Array.isArray(d.msgs)&&!msgs.length){msgs=d.msgs.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string');draw()}if(cfg.onRestore)cfg.onRestore(d)}}catch(e){}}
     return true})();
   async function send(content,show,isSubmit){
-    if(busy)return;if(!SAMPLE)return toast('Coach not available here');busy=true;
+    if(busy)return;if(!SAMPLE)return toast(T('Coach not available here','Antrenorul nu e disponibil aici'));busy=true;
     const first=msgs.length===0;msgs.push({role:'user',content:(first?cfg.context:'')+content,show});draw();
-    const d=document.createElement('div');d.className='msg coach';d.textContent='Thinking…';log.appendChild(d);d.scrollIntoView({block:'nearest',behavior:'smooth'});
+    const d=document.createElement('div');d.className='msg coach';d.textContent=T('Thinking…','Mă gândesc…');log.appendChild(d);d.scrollIntoView({block:'nearest',behavior:'smooth'});
     let hist=msgs.map(m=>({role:m.role,content:m.content}));if(hist.length>15)hist=hist.slice(0,2).concat(hist.slice(-13));
     try{const r=await SAMPLE(hist,{modelTier:'complex',cache:false,onText:({text})=>coachInto(d,text)});msgs.push({role:'assistant',content:r.text});coachInto(d,r.text);persist();if(cfg.onReply)cfg.onReply(r.text,isSubmit)}
-    catch(e){msgs.pop();d.remove();draw();toast(e&&e.code==='rate_limited'?'Coach is rate-limited, try again in a minute':'Coach did not answer, try again')}
+    catch(e){msgs.pop();d.remove();draw();toast(e&&e.code==='rate_limited'?T('Coach is rate-limited, try again in a minute','Antrenorul e limitat momentan, încearcă peste un minut'):T('Coach did not answer, try again','Antrenorul n-a răspuns, încearcă din nou'))}
     busy=false;
   }
   form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value='';send(q,q,false)};
@@ -5455,7 +5528,7 @@ function api(p,o={},conn=CONN){return fetch(apiBase(conn.url)+p,{...o,headers:{'
 async function apiCoach(input,opts={}){
   const messages=typeof input==='string'?[{role:'user',content:input}]:input;
   let r;try{r=await api('/coach',{method:'POST',body:JSON.stringify({messages,tier:opts.modelTier}),signal:opts.signal})}catch(e){if(e&&e.name==='AbortError')throw e;throw {code:'unavailable'}}
-  if(r.status===401){needSetup('The server rejected the token.');throw {code:'not_granted'}}
+  if(r.status===401){needSetup(T('The server rejected the token.','Serverul a respins tokenul.'));throw {code:'not_granted'}}
   if(r.status===429)throw {code:'rate_limited'};if(!r.ok)throw {code:'unavailable'};
   const rd=r.body.getReader(),dec=new TextDecoder();let text='';
   for(;;){const {done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});if(opts.onText)opts.onText({text})}
@@ -5465,34 +5538,38 @@ const DBSHIM={doc:p=>{const key=p.toLowerCase().replace(/[^a-z0-9-]/g,'-');retur
   get:async()=>{const r=await api('/state/'+key);if(r.status===404)return {exists:false,data:()=>undefined};if(!r.ok)throw {code:'unavailable'};const j=await r.json();return {exists:true,data:()=>j}},
   set:async o=>{const r=await api('/state/'+key,{method:'PUT',body:JSON.stringify(o)});if(!r.ok)throw {code:'unavailable'}}}}};
 async function connect(){
-  if(!CONN.token){SAMPLE_DONE=true;setSync('Not connected: saved on this device');return}
+  if(!CONN.token){SAMPLE_DONE=true;setSync(T('Not connected: saved on this device','Neconectat: salvat pe acest dispozitiv'));return}
   try{const r=await api('/health');const j=await r.json();
-    if(!j.authed){SAMPLE_DONE=true;needSetup('The server rejected the token.');return}
+    if(!j.authed){SAMPLE_DONE=true;needSetup(T('The server rejected the token.','Serverul a respins tokenul.'));return}
     SAMPLE=j.coach?apiCoach:null;SAMPLE_DONE=true;CAN_RUN=true;DB=DBSHIM;attachRemote();
-  }catch(e){SAMPLE_DONE=true;setSync('Offline: saved on this device')}
+  }catch(e){SAMPLE_DONE=true;setSync(T('Offline: saved on this device','Offline: salvat pe acest dispozitiv'))}
 }
 function needSetup(msg){try{sessionStorage.setItem('sl-msg',msg||'')}catch(e){}location.hash='#setup'}
 function setupView(){
   let msg='';try{msg=sessionStorage.getItem('sl-msg')||'';sessionStorage.removeItem('sl-msg')}catch(e){}
-  return `<section class="band wrap"><div class="hcard" style="grid-template-columns:1fr"><div><p class="eyebrow">Connection</p><h1>Connect your server</h1>
-  <p class="sub">Lessons, quizzes and visuals work offline. Running Kotlin, the AI buddy and syncing between devices need your Study Line server.</p>
+  return `<section class="band wrap"><div class="hcard" style="grid-template-columns:1fr"><div><p class="eyebrow">${T('Connection','Conexiune')}</p><h1>${T('Connect your server','Conectează serverul')}</h1>
+  <p class="sub">${T('Lessons, quizzes and visuals work offline. Running Kotlin, the AI buddy and syncing between devices need your Study Line server.','Lecțiile, quizurile și vizualurile merg offline. Rularea Kotlin, antrenorul AI și sincronizarea între dispozitive au nevoie de serverul Study Line.')}</p>
   ${msg?`<div class="note" style="border-color:var(--bad);background:var(--badsoft)">${esc(msg)}</div>`:''}
-  <form id="cf"><div class="field"><label for="cu">Server URL</label><input id="cu" type="url" inputmode="url" autocomplete="url" placeholder="https://study.example.com" value="${esc(CONN.url)}"><small>Leave empty if this app is served by the server itself.</small></div>
-  <div class="field"><label for="ct">Access token</label><input id="ct" type="password" autocomplete="current-password" value="${esc(CONN.token)}"><small>The APP_TOKEN from the server's .env file.</small></div>
-  <div class="row"><button class="btn pri" type="submit">Connect</button><a class="btn" href="#${CID}">Continue offline</a>${CONN.token?'<button class="btn" type="button" id="cout">Disconnect</button>':''}</div><p class="meta" id="cst"></p></form></div></div></section>`;
+  <form id="cf"><div class="field"><label for="cu">${T('Server URL','URL server')}</label><input id="cu" type="url" inputmode="url" autocomplete="url" placeholder="https://study.example.com" value="${esc(CONN.url)}"><small>${T('Leave empty if this app is served by the server itself.','Lasă gol dacă aplicația e servită chiar de server.')}</small></div>
+  <div class="field"><label for="ct">${T('Access token','Token de acces')}</label><input id="ct" type="password" autocomplete="current-password" value="${esc(CONN.token)}"><small>${T('The APP_TOKEN from the server\'s .env file.','APP_TOKEN din fișierul .env al serverului.')}</small></div>
+  <div class="row"><button class="btn pri" type="submit">${T('Connect','Conectează')}</button><a class="btn" href="#${CID}">${T('Continue offline','Continuă offline')}</a>${CONN.token?`<button class="btn" type="button" id="cout">${T('Disconnect','Deconectează')}</button>`:''}</div><p class="meta" id="cst"></p></form></div></div></section>`;
 }
 function mountSetup(){
   const f=$('#cf');if(!f)return;
-  f.onsubmit=async e=>{e.preventDefault();const c={url:$('#cu').value.trim(),token:$('#ct').value.trim()};const st=$('#cst');st.textContent='Checking…';
-    try{const r=await api('/health',{},c);const j=await r.json();if(!j.authed){st.textContent='Connected, but the token is wrong.';return}
-      CONN.url=c.url;CONN.token=c.token;localStorage.setItem('sl-conn',JSON.stringify(CONN));st.textContent=j.coach?'Connected.':'Connected (no Anthropic key on the server, so the coach is off).';
+  f.onsubmit=async e=>{e.preventDefault();const c={url:$('#cu').value.trim(),token:$('#ct').value.trim()};const st=$('#cst');st.textContent=T('Checking…','Verific…');
+    try{const r=await api('/health',{},c);const j=await r.json();if(!j.authed){st.textContent=T('Connected, but the token is wrong.','Conectat, dar tokenul e greșit.');return}
+      CONN.url=c.url;CONN.token=c.token;localStorage.setItem('sl-conn',JSON.stringify(CONN));st.textContent=j.coach?T('Connected.','Conectat.'):T('Connected (no Anthropic key on the server, so the coach is off).','Conectat (serverul n-are cheie Anthropic, deci antrenorul e oprit).');
       LOADSEQ++;UNITS=null;connect();setTimeout(()=>{location.hash='#'+CID},400)}
-    catch(err){st.textContent='Could not reach '+(c.url||location.origin)+'. Check the URL and that the server allows this origin (ALLOWED_ORIGINS).'}};
+    catch(err){st.textContent=T('Could not reach ','Nu pot ajunge la ')+(c.url||location.origin)+T('. Check the URL and that the server allows this origin (ALLOWED_ORIGINS).','. Verifică URL-ul și dacă serverul permite această origine (ALLOWED_ORIGINS).')}};
   const o=$('#cout');if(o)o.onclick=()=>{CONN.token='';localStorage.setItem('sl-conn',JSON.stringify(CONN));DB=null;REF=null;SAMPLE=null;CAN_RUN=false;location.hash='#'+CID};
 }
 
 /* ---------- app-like touch behavior ---------- */
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+/* Static shell text in Romanian. */
+if(LANG==='ro'){const tx=(sel,t)=>{const e=$(sel);if(e)e.textContent=t},ar=(sel,t)=>{const e=$(sel);if(e)e.setAttribute('aria-label',t)};
+  tx('#xbtn span','Explică');tx('#sheet .shd b','Explicație');tx('#sfu','Pune o întrebare în chatul lecției');ar('#sheet','Explicație');ar('#sx','Închide');ar('#csb','Alege cursul');ar('#csm','Cursuri');ar('.mark','Acasă');
+  const ld=$('#app .lead');if(ld)ld.textContent='Se încarcă…'}
 /* ---------- boot ---------- */
 {
   const btn=$('#csb'),menu=$('#csm'),ACC={dsa:'light-dark(#2f5bea,#7b96ff)',sdv:'light-dark(#0d8a7a,#2dd4bf)'};
@@ -5517,7 +5594,7 @@ window.addEventListener('hashchange',()=>route());
 route();
 if(IN_CLAUDE){(async()=>{
   claude.use('sample').then(x=>{SAMPLE=x||null;SAMPLE_DONE=true}).catch(()=>{SAMPLE_DONE=true});
-  try{const db=await claude.use('db');if(!db){setSync('Saved on this device');return}DB=db;attachRemote()}catch(e){setSync('Not synced: saved on this device')}
+  try{const db=await claude.use('db');if(!db){setSync(T('Saved on this device','Salvat pe acest dispozitiv'));return}DB=db;attachRemote()}catch(e){setSync(T('Not synced: saved on this device','Nesincronizat: salvat pe acest dispozitiv'))}
 })()}
 else{connect();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
