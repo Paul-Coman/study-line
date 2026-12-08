@@ -1186,12 +1186,12 @@ pubsub(){const cols=[[B('pub','TireMonitor','publisher'),B('cli','SeatUi','clien
  fr(['cli','cp','vp'],_T('The same client code with channel passenger-seat reaches the other instance.','Același cod de client, cu channel-ul passenger-seat, ajunge la cealaltă instanță.'))]},
 pipeline(){const cols=[[B('cat','Catalog','.proto · .vsidl · Android.bp')],[B('vs','vsidlc','-c cat -o out --services --apex')],[B('gen','generated/','rust · apex · vm · services'),B('hwc','hwc/services/…/main.rs','your Rust')],[B('img','Image','PRODUCT_PACKAGES · m')],[B('run','Cuttlefish','sdv-cf create · instance')]];
  const all=cols.flat().map(x=>x.id);const fr=(on,note,tags={})=>({cols,hi:Object.fromEntries(all.map(i=>[i,on.includes(i)?'act':'dim'])),tags,note});
- return [fr(['cat'],'Start with the catalog: messages and services in .proto, bundles in architecture.vsidl, and an Android.bp whose filegroup lists every file.'),
- fr(['cat','vs'],'vsidlc validates the catalog (E5xx and E6xx errors for bad references, E10B for missing filegroup entries) and generates middleware.'),
- fr(['gen','hwc'],'Generated bindings go under generated/. Your logic goes in main.rs. Re-running writes main.rs.new instead of overwriting.',{hwc:'TODO'}),
- fr(['img'],'Add the APEX, VSIDL config and orchestration modules to PRODUCT_PACKAGES, then run m.'),
- fr(['run'],'Boot the device with sdv-cf. Start the bundle with sdv_service_bundle start, or let the Orchestrator do it.',{run:'started'}),
- fr(['hwc','img','run'],'Iterating on logic only: rebuild the APEX module, push it, reboot. Orchestration config in /system/etc/orch/ needs a system rebuild or remount.')]},
+ return [fr(['cat'],_T('Start with the catalog: messages and services in .proto, bundles in architecture.vsidl, and an Android.bp whose filegroup lists every file.','Pornești de la catalog: mesaje și servicii în .proto, bundles în architecture.vsidl și un Android.bp al cărui filegroup listează fiecare fișier.')),
+ fr(['cat','vs'],_T('vsidlc validates the catalog (E5xx and E6xx errors for bad references, E10B for missing filegroup entries) and generates middleware.','vsidlc validează catalogul (erori E5xx și E6xx pentru referințe greșite, E10B pentru intrări lipsă din filegroup) și generează middleware-ul.')),
+ fr(['gen','hwc'],_T('Generated bindings go under generated/. Your logic goes in main.rs. Re-running writes main.rs.new instead of overwriting.','Binding-urile generate merg sub generated/. Logica ta merge în main.rs. O nouă rulare scrie main.rs.new în loc să suprascrie.'),{hwc:'TODO'}),
+ fr(['img'],_T('Add the APEX, VSIDL config and orchestration modules to PRODUCT_PACKAGES, then run m.','Adaugi modulele APEX, de configurare VSIDL și de orchestrare în PRODUCT_PACKAGES, apoi rulezi m.')),
+ fr(['run'],_T('Boot the device with sdv-cf. Start the bundle with sdv_service_bundle start, or let the Orchestrator do it.','Pornești dispozitivul cu sdv-cf. Pornești bundle-ul cu sdv_service_bundle start, sau lași Orchestrator-ul s-o facă.'),{run:'started'}),
+ fr(['hwc','img','run'],_T('Iterating on logic only: rebuild the APEX module, push it, reboot. Orchestration config in /system/etc/orch/ needs a system rebuild or remount.','Dacă iterezi doar pe logică: reconstruiești modulul APEX, îl împingi, repornești. Configurarea orchestrării din /system/etc/orch/ cere reconstruirea sistemului sau un remount.'))]},
 lint(){const code=`package: "com.example.tires"
 service_bundle {
   name: "TireMonitor"
@@ -1213,10 +1213,10 @@ service_bundle {
   }
 }`.split('\n');
  const fr=(hi,note)=>({code,hi,note});
- return [fr({0:'ok'},'package is required at the top: OK.'),fr({2:'ok'},'Bundle name: PascalCase, not reserved: OK.'),fr({5:'ok'},'topic: lowercase dash-case: OK.'),
- fr({6:'bad'},'capacity: 3. The queue size must be even and ≥ 2. Error.'),fr({13:'bad'},'topic "front_left": underscore, so not dash-case. It also does not match the publisher\'s "front-left", so E504.'),
- fr({16:'act',17:'act'},'client on channel tire-alerts: valid only if some bundle declares server { channel: "tire-alerts" }. None does here, so error.'),
- fr({6:'bad',13:'bad',17:'bad'},'Three errors. The validator checks names, numbers and cross-references across the whole catalog, not one bundle at a time.')]},
+ return [fr({0:'ok'},_T('package is required at the top: OK.','package e obligatoriu la început: OK.')),fr({2:'ok'},_T('Bundle name: PascalCase, not reserved: OK.','Numele bundle-ului: PascalCase, nu e rezervat: OK.')),fr({5:'ok'},_T('topic: lowercase dash-case: OK.','topic: dash-case cu litere mici: OK.')),
+ fr({6:'bad'},_T('capacity: 3. The queue size must be even and ≥ 2. Error.','capacity: 3. Mărimea cozii trebuie să fie pară și ≥ 2. Eroare.')),fr({13:'bad'},_T('topic "front_left": underscore, so not dash-case. It also does not match the publisher\'s "front-left", so E504.','topic "front_left": underscore, deci nu e dash-case. Nici nu corespunde cu "front-left" al publisher-ului, deci E504.')),
+ fr({16:'act',17:'act'},_T('client on channel tire-alerts: valid only if some bundle declares server { channel: "tire-alerts" }. None does here, so error.','client pe channel-ul tire-alerts: valid doar dacă vreun bundle declară server { channel: "tire-alerts" }. Aici niciunul, deci eroare.')),
+ fr({6:'bad',13:'bad',17:'bad'},_T('Three errors. The validator checks names, numbers and cross-references across the whole catalog, not one bundle at a time.','Trei erori. Validatorul verifică nume, numere și referințe încrucișate în tot catalogul, nu câte un bundle.'))]},
 modes(){const cols=[[B('pw','power'),B('vh','vehicle')],[B('ra','power == ON → start media'),B('rb','vehicle == PARKED → start ota'),B('rc','vehicle == DRIVING → destroy ota')],[B('m','media'),B('o','ota')]];
  const fr=(t,hi,note)=>({cols,tags:t,hi,note});
  return [fr({pw:'—',vh:'—',m:'destroyed',o:'destroyed'},{ra:'dim',rb:'dim',rc:'dim'},'Boot: no mode reported yet. Every condition is Undefined, so false. No active state means destroyed.'),
