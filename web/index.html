@@ -620,7 +620,7 @@ textarea,input,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .spr{display:inline-block;width:30px;height:35px;line-height:0}
 .spr svg{width:100%;height:100%;display:block}
 .spr.big{width:52px;height:60px}
-#scene{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(8,10,24,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+#scene{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(8,10,24,.55);opacity:0;pointer-events:none;transition:opacity .2s}
 #scene.on{opacity:1;pointer-events:auto}
 .sc-card{width:100%;max-width:560px;background:var(--panel);border:3px solid var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.35);border-radius:6px;padding:14px 14px 12px;transform:translateY(16px);transition:transform .2s}
 #scene.on .sc-card{transform:none}
@@ -632,13 +632,16 @@ textarea,input,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .sc-bub{flex:1;min-width:0}
 .sc-bub b{display:block;font-size:9px;color:var(--muted);margin-bottom:6px;font-weight:400}
 .sc-row.me .sc-bub{text-align:right}
-.sc-bub p{margin:0;font-size:15.5px;line-height:1.5;min-height:4.5em;overflow-wrap:anywhere}
+.sc-txt{display:grid}
+.sc-txt>*{grid-area:1/1;margin:0;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.sc-txt .ghost,.motto .ghost{visibility:hidden}
 .sc-btns{justify-content:flex-end;margin-top:12px;gap:8px}
 .pick .heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .hcard-p{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;background:var(--soft);border:2px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
 .hcard-p b{font-size:14px}.hcard-p small{font-size:12px;color:var(--muted)}
 .hcard-p.on{border-color:var(--acc);background:var(--accsoft);box-shadow:0 0 0 3px var(--accsoft)}
-.pick .motto{text-align:center;font-style:italic;color:var(--muted);margin:12px 0 0;font-size:14px}
+.pick .motto{display:grid;margin:12px 0 0}
+.pick .motto p{grid-area:1/1;margin:0;text-align:center;font-style:italic;color:var(--muted);font-size:14px}
 .mhero{position:absolute;left:0;top:0;z-index:2;pointer-events:none;width:30px;height:35px;will-change:transform}
 .mhero .spr{animation:hidle 1.6s steps(2) infinite}
 .mhero.walk .spr{animation:hwalk .22s steps(2) infinite}
@@ -5260,15 +5263,15 @@ function playScene(banner,lines){return new Promise(res0=>{
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   let i=0,typing=null;
   const draw=()=>{const [who,raw]=lines[i],t=raw.replace(/\{h\}/g,first),isM=who==='m',sp=isM?m:hero;
-    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><p aria-live="polite"></p></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">SKIP</button><button class="btn pri px" data-k="next">${i<lines.length-1?'NEXT':'CONTINUE'} ${PX.play}</button></div></div>`;
-    const p=$('.sc-bub p',el);clearInterval(typing);
+    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">SKIP</button><button class="btn pri px" data-k="next">${i<lines.length-1?'NEXT':'CONTINUE'} ${PX.play}</button></div></div>`;
+    const p=$('.sc-txt p',el);clearInterval(typing);
     if(PREF.mo==='reduce'){p.textContent=t;typing=null}
     else{let k=0;p.textContent='';typing=setInterval(()=>{k+=2;p.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);typing=null}},16)}
     el.querySelector('[data-k=next]').focus()};
   const finish=()=>{clearInterval(typing);hideScene(el);res(true)};
   el.onclick=e=>{const b=e.target.closest('[data-k]');
     if(b&&b.dataset.k==='skip'){fx('tap');finish();return}
-    if(typing){clearInterval(typing);typing=null;const [,raw]=lines[i];$('.sc-bub p',el).textContent=raw.replace(/\{h\}/g,first);return}
+    if(typing){clearInterval(typing);typing=null;const [,raw]=lines[i];$('.sc-txt p',el).textContent=raw.replace(/\{h\}/g,first);return}
     if(b||e.target.closest('.sc-card')){fx('tap');if(i<lines.length-1){i++;draw()}else finish()}};
   el.onkeydown=e=>{if(e.key==='Escape')finish()};
   draw();showScene(el);
@@ -5279,7 +5282,7 @@ function pickHero(){return new Promise(res0=>{
   closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const cur=heroId()||HEROES[0].id;let sel=cur;
-  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">CHOOSE YOUR APPRENTICE</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><p class="motto">“${esc(HEROES.find(h=>h.id===sel).motto)}”</p><div class="row sc-btns"><button class="btn pri px" data-k="go">BEGIN ${PX.play}</button></div></div>`;
+  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">CHOOSE YOUR APPRENTICE</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">BEGIN ${PX.play}</button></div></div>`;
     el.querySelector('[data-k=go]').focus()};
   el.onclick=e=>{const h=e.target.closest('[data-h]');if(h){sel=h.dataset.h;fx('tap');draw();return}
     if(e.target.closest('[data-k=go]')){setHero(sel);fx('ok');hideScene(el);res(sel)}};
