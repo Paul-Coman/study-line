@@ -2451,27 +2451,27 @@ knapdp(o={}){const a=(o.a||[1,5,11,5]).filter(x=>x>0).slice(0,6),T=a.reduce((x,y
   F.push({rows:show(nw),note:`Item ${v} (t from ${h} down to ${v}): ${Object.keys(nw).length?'new sums '+Object.keys(nw).sort((x,y)=>x-y).join(', '):'no new sums'}. Downward, so ${v} is used at most once.`,stat:`item ${k+1}/${a.length}`})});
  F.push({rows:show({[h]:d[h]?'ok':'dim'}),note:d[h]?`${h} is reachable: the array splits into two halves of ${h}.`:`${h} is not reachable: no equal split.`,stat:'done'});return F},
 calltree(o={}){const n=Math.max(1,Math.min(12,o.n||10)),F=[];const calls=[];(function p(k,d){calls.push([k,d]);if(k>0)p(k>>1,d+1)})(n,0);
- F.push({rows:[{label:'n',cells:calls.map(c=>c[0])}],note:`power(x, ${n}) calls power(x, ${n>>1}), and so on: n halves every time.`,stat:`${calls.length} calls`});
- calls.forEach((c,i)=>F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:{[i]:i===calls.length-1?'ok':'act'}}],note:c[0]===0?'Base case: n = 0 returns 1 directly.':`power(x, ${c[0]}) needs power(x, ${c[0]>>1})${c[0]%2?', then one extra × x (odd)':''}.`,stat:`depth ${c[1]}`}));
- F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:Object.fromEntries(calls.map((_,i)=>[i,'ok']))}],note:`Results flow back up, squaring each time. ${calls.length} calls instead of ${n} multiplications: O(log n).`,stat:'done'});return F},
+ F.push({rows:[{label:'n',cells:calls.map(c=>c[0])}],note:_T(`power(x, ${n}) calls power(x, ${n>>1}), and so on: n halves every time.`,`power(x, ${n}) îl apelează pe power(x, ${n>>1}) și tot așa: n se înjumătățește de fiecare dată.`),stat:`${calls.length} calls`});
+ calls.forEach((c,i)=>F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:{[i]:i===calls.length-1?'ok':'act'}}],note:_T(c[0]===0?'Base case: n = 0 returns 1 directly.':`power(x, ${c[0]}) needs power(x, ${c[0]>>1})${c[0]%2?', then one extra × x (odd)':''}.`,c[0]===0?'Cazul de bază: n = 0 returnează direct 1.':`power(x, ${c[0]}) are nevoie de power(x, ${c[0]>>1})${c[0]%2?', apoi încă o înmulțire cu x (impar)':''}.`),stat:`depth ${c[1]}`}));
+ F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:Object.fromEntries(calls.map((_,i)=>[i,'ok']))}],note:_T(`Results flow back up, squaring each time. ${calls.length} calls instead of ${n} multiplications: O(log n).`,`Rezultatele urcă înapoi, ridicându-se la pătrat de fiecare dată. ${calls.length} apeluri în loc de ${n} înmulțiri: O(log n).`),stat:'done'});return F},
 choosetree(o={}){const a=(o.a||[1,2,3]).slice(0,4),F=[],out=[],cur=[];
  const rows=(i,hl)=>[{label:'a',cells:a,hi:i<a.length?{[i]:hl}:{}},{label:'cur',cells:cur.length?cur.slice():[null]},{label:'found',cells:[out.length]}];
- (function go(i){if(i===a.length){out.push(cur.slice());F.push({rows:rows(i,''),note:`Reached the end: record [${cur.join(', ')}].`,stat:`subsets ${out.length}`});return}
-  F.push({rows:rows(i,'dim'),note:`a[${i}] = ${a[i]}: first, skip it.`,stat:`subsets ${out.length}`});go(i+1);
-  cur.push(a[i]);F.push({rows:rows(i,'act'),note:`Now take ${a[i]}.`,stat:`subsets ${out.length}`});go(i+1);cur.pop();
-  F.push({rows:rows(i,'copy'),note:`Undo: remove ${a[i]} before returning.`,stat:`subsets ${out.length}`})})(0);
- F.push({rows:[{label:'found',cells:out.map(s=>s.length?s.join(''):'∅')}],note:`${out.length} = 2^${a.length} subsets.`,stat:'done'});return F},
+ (function go(i){if(i===a.length){out.push(cur.slice());F.push({rows:rows(i,''),note:_T(`Reached the end: record [${cur.join(', ')}].`,`Ai ajuns la final: notezi [${cur.join(', ')}].`),stat:`subsets ${out.length}`});return}
+  F.push({rows:rows(i,'dim'),note:_T(`a[${i}] = ${a[i]}: first, skip it.`,`a[${i}] = ${a[i]}: întâi îl sari.`),stat:`subsets ${out.length}`});go(i+1);
+  cur.push(a[i]);F.push({rows:rows(i,'act'),note:_T(`Now take ${a[i]}.`,`Acum îl iei pe ${a[i]}.`),stat:`subsets ${out.length}`});go(i+1);cur.pop();
+  F.push({rows:rows(i,'copy'),note:_T(`Undo: remove ${a[i]} before returning.`,`Anulezi: scoți ${a[i]} înainte să revii.`),stat:`subsets ${out.length}`})})(0);
+ F.push({rows:[{label:'found',cells:out.map(s=>s.length?s.join(''):'∅')}],note:_T(`${out.length} = 2^${a.length} subsets.`,`${out.length} = 2^${a.length} submulțimi.`),stat:'done'});return F},
 permtree(){const a=[1,2,3],F=[],used=[0,0,0],cur=[],out=[];
  const rows=(hi={})=>[{label:'a',cells:a,hi},{label:'cur',cells:cur.length?cur.slice():[null]},{label:'found',cells:out.length?out.map(p=>p.join('')):[null]}];
- (function go(){if(cur.length===3){out.push(cur.slice());F.push({rows:rows(),note:`Complete: ${cur.join('')}.`,stat:`${out.length}/6`});return}
-  for(let i=0;i<3;i++)if(!used[i]){used[i]=1;cur.push(a[i]);F.push({rows:rows(Object.fromEntries(used.map((u,j)=>[j,u?'act':'']))),note:`Position ${cur.length}: use ${a[i]} (marked used).`,stat:`${out.length}/6`});go();cur.pop();used[i]=0}})();
- F.push({rows:rows(),note:'3! = 6 permutations. Each position tried every unused element.',stat:'done'});return F},
+ (function go(){if(cur.length===3){out.push(cur.slice());F.push({rows:rows(),note:_T(`Complete: ${cur.join('')}.`,`Completă: ${cur.join('')}.`),stat:`${out.length}/6`});return}
+  for(let i=0;i<3;i++)if(!used[i]){used[i]=1;cur.push(a[i]);F.push({rows:rows(Object.fromEntries(used.map((u,j)=>[j,u?'act':'']))),note:_T(`Position ${cur.length}: use ${a[i]} (marked used).`,`Poziția ${cur.length}: folosești ${a[i]} (marcat ca folosit).`),stat:`${out.length}/6`});go();cur.pop();used[i]=0}})();
+ F.push({rows:rows(),note:_T('3! = 6 permutations. Each position tried every unused element.','3! = 6 permutări. Fiecare poziție a încercat fiecare element nefolosit.'),stat:'done'});return F},
 queens(o={}){const n=Math.max(4,Math.min(6,o.n||4)),F=[],q=[];let sols=0;
  const board=()=>{const c=[];for(let r=0;r<n;r++)for(let k=0;k<n;k++)c.push(q[r]===k?'Q':'·');return c};
  const ok=(r,c)=>q.every((qc,qr)=>qc!==c&&Math.abs(qc-c)!==r-qr);
- (function go(r){if(r===n){sols++;F.push({rows:[{label:'board',cells:board(),hi:Object.fromEntries(q.map((c,rr)=>[rr*n+c,'ok']))}],note:`Solution #${sols}.`,stat:`solutions ${sols}`});return}
-  for(let c=0;c<n;c++){if(!ok(r,c)){continue}q.push(c);F.push({rows:[{label:'board',cells:board(),hi:{[r*n+c]:'act'}}],note:`Row ${r}: column ${c} is safe. Place and go deeper.`,stat:`solutions ${sols}`});go(r+1);q.pop()}
-  if(F.length<200)F.push({rows:[{label:'board',cells:board(),hi:{}}],note:`Row ${r}: no more safe columns. Backtrack.`,stat:`solutions ${sols}`})})(0);
+ (function go(r){if(r===n){sols++;F.push({rows:[{label:'board',cells:board(),hi:Object.fromEntries(q.map((c,rr)=>[rr*n+c,'ok']))}],note:_T(`Solution #${sols}.`,`Soluția #${sols}.`),stat:`solutions ${sols}`});return}
+  for(let c=0;c<n;c++){if(!ok(r,c)){continue}q.push(c);F.push({rows:[{label:'board',cells:board(),hi:{[r*n+c]:'act'}}],note:_T(`Row ${r}: column ${c} is safe. Place and go deeper.`,`Rândul ${r}: coloana ${c} e sigură. Pui regina și cobori.`),stat:`solutions ${sols}`});go(r+1);q.pop()}
+  if(F.length<200)F.push({rows:[{label:'board',cells:board(),hi:{}}],note:_T(`Row ${r}: no more safe columns. Backtrack.`,`Rândul ${r}: nu mai sunt coloane sigure. Backtrack.`),stat:`solutions ${sols}`})})(0);
  return F.slice(0,160)},
 graphbfs(){const n=7,E=[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5],[5,6],[2,6]];const g=range(n,()=>[]);for(const [a,b] of E){g[a].push(b);g[b].push(a)}const F=[],dist=range(n,()=>null),q=[0];dist[0]=0;
  const rows=(hi={})=>[{label:'node',cells:range(n,i=>i),hi},{label:'dist',cells:dist.map(d=>d??'·')},{label:'queue',cells:q.length?q.slice():[null]}];
@@ -4939,6 +4939,54 @@ grids:[[0,'Vizitarea fiecărei celule conectate la o celulă de start.'],['BFS c
 topo:[['Ordine topologică','O ordine în care fiecare nod vine după toate precondițiile lui.'],[0,'Numărul de muchii care intră într-un nod.'],[0,'Directed acyclic graph: muchii orientate, fără cicluri.']],
 unionfind:[[0,'O structură care ține evidența elementelor aflate în aceeași mulțime, cu find și union.'],[0,'În timpul lui find, nodurile sunt legate mai aproape de rădăcină, aplatizând arborele.']],
 dijkstra:[['Relaxare','Actualizarea celei mai bune distanțe a unui nod când se găsește un traseu mai scurt printr-un vecin.'],['Ștergere leneșă (lazy deletion)','Lași intrările învechite în heap și le sari când sunt scoase.']]
+});
+/* Romanian: DSA World 9 */
+RO.dsa.U[9]={t:'Recursivitate și backtracking',k:'Submulțimi, permutări, combinări, pruning'};
+Object.assign(RO.dsa.L,{
+recursion:{t:'Gândire recursivă',cards:`<p>O funcție recursivă rezolvă o problemă rezolvând versiuni mai mici ale ei înseși. Două părți, mereu: <b>cazul de bază</b> (destul de mic ca să răspunzi direct) și <b>pasul recursiv</b> (micșorezi problema și ai încredere în apel).</p>
+{{K1}}
+<p><b>Ai încredere în recursivitate.</b> Nu urmări fiecare apel în minte: presupune că <code>power(x, n/2)</code> e corect și verifică doar că îl combini corect. Asta e inducție, și așa ar trebui să explici codul recursiv la interviu.</p>
+<p><b>Cost = numărul de apeluri × munca pe apel.</b> Înjumătățirea dă log n apeluri. Ramificarea dublă pe n − 1 (ca la Fibonacci naiv) dă 2ⁿ apeluri: cazul clasic în care <b>memoizarea</b> (memorarea rezultatelor) transformă exponențialul în liniar. E poarta spre programarea dinamică.</p>
+<p><b>Adâncimea stivei</b> e egală cu adâncimea recursivității: în regulă la log n, riscant la 10⁵ pe JVM.</p>`,
+quiz:[{q:'Apelurile făcute de power(x, n) cu înjumătățire:',o:[['O(log n)','n se înjumătățește la fiecare apel.'],['O(n)','Asta e înmulțirea cu x de n ori.'],['O(2ⁿ)','Doar un apel recursiv pe nivel.']]},
+{q:'fib(n) = fib(n−1) + fib(n−2) naiv e lent pentru că:',o:[['Recalculează aceleași subprobleme de un număr exponențial de ori','Memoizează ca să-l faci O(n).'],['Recursivitatea e lentă pe JVM','Numărul de apeluri e problema.'],['Depășește stiva la n = 40','Adâncimea e doar n.']]},
+{q:'Orice funcție recursivă are nevoie de:',o:[['Un caz de bază care oprește recursivitatea','Altfel se apelează la nesfârșit.'],['Două apeluri recursive','Multe au unul singur.'],['O variabilă globală','Deloc nu e nevoie.']]}]},
+subsetsl:{t:'Submulțimi: iei sau sari',cards:`<p>Backtracking-ul construiește răspunsurile câte o decizie odată și <b>anulează</b> fiecare decizie înainte s-o încerce pe următoarea. La submulțimi, decizia pentru fiecare element e binară: <b>îl sari sau îl iei</b>.</p>
+{{K1}}
+<p>Există 2ⁿ submulțimi, iar fiecare costă până la n la copiere: <b>O(n · 2ⁿ)</b>. E optim: chiar rezultatul are dimensiunea asta.</p>
+<p><b>Cele două buguri clasice:</b> adaugi chiar <code>cur</code> în loc de o copie (fiecare listă stocată ajunge să fie același obiect, gol la final); și uiți să anulezi alegerea după ce apelul revine.</p>
+<p><b>Alternativa iterativă:</b> bitmask-uri. Submulțimea cu numărul m îl conține pe a[i] când bitul i din m e setat. Utilă pentru n ≤ 20.</p>`,
+quiz:[{q:'Scrii out.add(cur) în loc de out.add(ArrayList(cur)). Rezultatul:',o:[['Fiecare intrare e același obiect listă, gol la final','Stochează un instantaneu.'],['Merge, dar e mai lent','E greșit, nu lent.'],['O eroare de compilare','Compilează fără probleme.']]},
+{q:'Timpul de generare a tuturor submulțimilor a n elemente:',o:[['O(n · 2ⁿ)','2ⁿ submulțimi, fiecare cu până la n elemente de copiat.'],['O(n²)','Există 2ⁿ submulțimi.'],['O(n!)','Asta e la permutări.']]},
+{q:'De ce cur.removeAt(cur.size − 1) după apelul cu „iei”?',o:[['Ca să anulezi alegerea înainte să revii și să explorezi alte ramuri','Ăsta e „back”-ul din backtracking.'],['Ca să eliberezi memorie','Restaurează starea.'],['E opțional','Fără el, ramurile următoare văd alegeri vechi.']]}]},
+permutl:{t:'Permutări și combinări',cards:`<p><b>Permutări:</b> pe fiecare poziție încerci fiecare element încă nefolosit. Un array <code>used</code> ține evidența celor luate. n! rezultate, fiecare de lungime n: <b>O(n · n!)</b>.</p>
+{{K1}}
+<p><b>Combinări</b> (ordinea nu contează): transmiți un index <code>start</code> și alegi doar de la <code>start</code> încolo, ca [2,3] și [3,2] să nu poată apărea amândouă. Dacă un element poate fi refolosit (combination sum), intri recursiv cu același index <code>i</code>; dacă nu, cu <code>i + 1</code>.</p>
+<p><b>Duplicate în intrare</b> ([1,1,2]): sortezi întâi, apoi sari un element egal cu cel anterior la aceeași adâncime, cu excepția cazului în care cel anterior e folosit. Intervievatorii adoră întrebarea asta de continuare.</p>`,
+quiz:[{q:'Combinări vs permutări, structural:',o:[['Combinările transmit un index de start, ca elementele anterioare să nu fie revizitate','Asta face ordinea irelevantă.'],['Permutările folosesc un index de start','Au nevoie de fiecare element nefolosit pe fiecare poziție.'],['Nicio diferență','Una evită reordonările, cealaltă le enumeră.']]},
+{q:'Combination sum permite refolosirea unui candidat. Apelul recursiv folosește:',o:[['go(i, left − c[i]): același index','Ca c[i] să poată fi luat din nou.'],['go(i + 1, …)','Asta interzice refolosirea.'],['go(0, …)','Asta produce duplicate în ordini diferite.']]},
+{q:'Numărul de permutări a 8 elemente distincte:',o:[['40.320 (8!)','n! crește repede: 12! e deja 479 de milioane.'],['256 (2⁸)','Asta e la submulțimi.'],['64 (8²)','Asta e n², mult mai mic decât n!.']]}]},
+pruning:{t:'Pruning: tăierea căutării',cards:`<p>Backtracking-ul explorează un arbore de alegeri. <b>Pruning</b>-ul taie ramurile care nu pot duce la un răspuns valid și e ceea ce face căutările exponențiale practice.</p>
+<p>• <b>Sortezi și faci break:</b> la combination sum cu candidați sortați, odată ce <code>c[i] &gt; left</code>, orice candidat următor e și el prea mare: <code>break</code>, nu <code>continue</code>.<br>
+• <b>Verificări de constrângeri înainte de recursivitate:</b> la N-Queens, pui o regină doar unde nicio regină anterioară nu atacă: nu construiești niciodată o tablă completă invalidă.<br>
+• <b>Stare rapidă:</b> ții coloanele și diagonalele folosite în set-uri sau bitmask-uri, ca fiecare verificare să fie O(1). La N-Queens, cele două diagonale sunt <code>row + col</code> și <code>row − col</code>.</p>
+<p>Pruning-ul rareori schimbă big-O-ul în cazul cel mai rău, dar schimbă munca reală cu ordine de mărime. La interviu, enunți limita brute force, apoi spui ce ramuri tai și de ce e sigur să le tai.</p>`,
+quiz:[{q:'Candidații sunt sortați și c[i] > ținta rămasă. Ar trebui să:',o:[['Faci break: orice candidat următor e și mai mare','Sortarea face tăietura sigură.'],['Continui la următorul candidat','Corect, dar risipitor.'],['Returnezi drumul curent','Nu dă suma țintă.']]},
+{q:'N-Queens: ce celule sunt pe aceeași diagonală „/”?',o:[['Celulele cu același row + col','Iar diagonalele „\\” au același row − col.'],['Celulele cu același row × col','Produsul nu e constant de-a lungul unei diagonale.'],['Celulele cu același col','Aia e o coloană.']]},
+{q:'De obicei, pruning-ul:',o:[['Reduce masiv munca reală, fără să schimbe limita pentru cazul cel mai rău','Spune-le pe amândouă la interviu.'],['Face backtracking-ul polinomial','Cazul cel mai rău rămâne de obicei exponențial.'],['E nesigur','E sigur când ramurile tăiate demonstrabil nu pot reuși.']]}]},
+check9:{t:'Verificare: treci testul Unității 9',cards:`<p>Căutarea clasică cu constrângeri. Numără toate soluțiile destul de repede pentru n = 13. Rezolv-o cu toate testele trecute și unitatea e terminată.</p>`}
+});
+Object.assign(RO.dsa.P,{
+subsets:{t:'Submulțimi',s:`<p>Valorile sunt distincte. Returnează toate submulțimile posibile (inclusiv cea goală), în orice ordine.</p>`,c:['0 ≤ n ≤ 16','Țintă: O(n · 2ⁿ)'],e:[['[1,2,3]','[[], [1], [2], [1,2], [3], [1,3], [2,3], [1,2,3]]','orice ordine'],['[0]','[[], [0]]','']],h:['Pentru fiecare element există exact două alegeri.','Recursiv pe indici: sari a[i], sau îl iei și apoi anulezi.','La final adaugi o copie a listei curente, nu lista însăși.']},
+permute:{t:'Permutări',s:`<p>Valorile sunt distincte. Returnează toate permutările, în orice ordine.</p>`,c:['1 ≤ n ≤ 8','Țintă: O(n · n!)'],e:[['[1,2,3]','6 permutări',''],['[0,1]','[[0,1],[1,0]]','']],h:['Construiești permutarea câte o poziție odată.','Pe fiecare poziție încerci fiecare element încă nefolosit.','Ține un array used; marchezi, intri recursiv, apoi demarchezi și scoți.']},
+combsum:{t:'Combination sum',s:`<p>Candidați pozitivi distincți. Returnează fiecare combinație unică ce dă suma țintă; un candidat poate fi folosit de oricâte ori. Ordinea din interiorul unei combinații și ordinea combinațiilor nu contează.</p>`,c:['1 ≤ candidați ≤ 30, 1 ≤ target ≤ 100','Răspunsurile pot fi numeroase: fă pruning'],e:[['[2,3,6,7], 7','[[2,2,3],[7]]',''],['[2,3,5], 8','[[2,2,2,2],[2,3,3],[3,5]]','']],h:['Cum eviți să produci și [2,3], și [3,2]?','Alegi doar candidați cu indexul ≥ celui ales ultima dată. Refolosirea înseamnă recursivitate cu același index.','Sortezi întâi; când un candidat depășește ce a rămas, faci break.']},
+nqueens:{t:'N-Queens (numărare)',s:`<p>Returnează în câte moduri pot fi puse n regine pe o tablă n×n astfel încât nicio două să nu se atace (același rând, aceeași coloană sau aceeași diagonală).</p>`,c:['1 ≤ n ≤ 13','n = 13 are 73.712 soluții: verificările trebuie să fie O(1)'],e:[['n = 4','2',''],['n = 1','1','']],h:['Pui o regină pe rând. Ce face o alegere de coloană invalidă?','Ții evidența coloanelor folosite și a ambelor direcții diagonale: row + col și row − col.','Bitmask-urile fac fiecare verificare un singur AND: free = ~(cols | d1 | d2), deplasând măștile diagonale la fiecare rând.']}
+});
+Object.assign(RO.terms.dsa,{
+recursion:[['Caz de bază','Intrarea destul de mică pentru a răspunde direct, care încheie recursivitatea.'],['Memoizare','Memorarea rezultatelor apelurilor, ca subproblemele repetate să fie calculate o singură dată.']],
+subsetsl:[[0,'Construiești o soluție pas cu pas și anulezi fiecare pas înainte să încerci următoarea opțiune.'],[0,'Un întreg ai cărui biți marchează elementele alese.']],
+permutl:[['Permutare','O ordonare a tuturor elementelor.'],['Combinare','O selecție în care ordinea nu contează.']],
+pruning:[[0,'Sari peste ramurile unei căutări care demonstrabil nu pot produce un răspuns valid.']]
 });
 /* ---------- apply Romanian packs over the English content (missing pieces stay English) ---------- */
 (function(){

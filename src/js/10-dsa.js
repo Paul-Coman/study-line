@@ -1755,27 +1755,27 @@ knapdp(o={}){const a=(o.a||[1,5,11,5]).filter(x=>x>0).slice(0,6),T=a.reduce((x,y
   F.push({rows:show(nw),note:`Item ${v} (t from ${h} down to ${v}): ${Object.keys(nw).length?'new sums '+Object.keys(nw).sort((x,y)=>x-y).join(', '):'no new sums'}. Downward, so ${v} is used at most once.`,stat:`item ${k+1}/${a.length}`})});
  F.push({rows:show({[h]:d[h]?'ok':'dim'}),note:d[h]?`${h} is reachable: the array splits into two halves of ${h}.`:`${h} is not reachable: no equal split.`,stat:'done'});return F},
 calltree(o={}){const n=Math.max(1,Math.min(12,o.n||10)),F=[];const calls=[];(function p(k,d){calls.push([k,d]);if(k>0)p(k>>1,d+1)})(n,0);
- F.push({rows:[{label:'n',cells:calls.map(c=>c[0])}],note:`power(x, ${n}) calls power(x, ${n>>1}), and so on: n halves every time.`,stat:`${calls.length} calls`});
- calls.forEach((c,i)=>F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:{[i]:i===calls.length-1?'ok':'act'}}],note:c[0]===0?'Base case: n = 0 returns 1 directly.':`power(x, ${c[0]}) needs power(x, ${c[0]>>1})${c[0]%2?', then one extra × x (odd)':''}.`,stat:`depth ${c[1]}`}));
- F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:Object.fromEntries(calls.map((_,i)=>[i,'ok']))}],note:`Results flow back up, squaring each time. ${calls.length} calls instead of ${n} multiplications: O(log n).`,stat:'done'});return F},
+ F.push({rows:[{label:'n',cells:calls.map(c=>c[0])}],note:_T(`power(x, ${n}) calls power(x, ${n>>1}), and so on: n halves every time.`,`power(x, ${n}) îl apelează pe power(x, ${n>>1}) și tot așa: n se înjumătățește de fiecare dată.`),stat:`${calls.length} calls`});
+ calls.forEach((c,i)=>F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:{[i]:i===calls.length-1?'ok':'act'}}],note:_T(c[0]===0?'Base case: n = 0 returns 1 directly.':`power(x, ${c[0]}) needs power(x, ${c[0]>>1})${c[0]%2?', then one extra × x (odd)':''}.`,c[0]===0?'Cazul de bază: n = 0 returnează direct 1.':`power(x, ${c[0]}) are nevoie de power(x, ${c[0]>>1})${c[0]%2?', apoi încă o înmulțire cu x (impar)':''}.`),stat:`depth ${c[1]}`}));
+ F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:Object.fromEntries(calls.map((_,i)=>[i,'ok']))}],note:_T(`Results flow back up, squaring each time. ${calls.length} calls instead of ${n} multiplications: O(log n).`,`Rezultatele urcă înapoi, ridicându-se la pătrat de fiecare dată. ${calls.length} apeluri în loc de ${n} înmulțiri: O(log n).`),stat:'done'});return F},
 choosetree(o={}){const a=(o.a||[1,2,3]).slice(0,4),F=[],out=[],cur=[];
  const rows=(i,hl)=>[{label:'a',cells:a,hi:i<a.length?{[i]:hl}:{}},{label:'cur',cells:cur.length?cur.slice():[null]},{label:'found',cells:[out.length]}];
- (function go(i){if(i===a.length){out.push(cur.slice());F.push({rows:rows(i,''),note:`Reached the end: record [${cur.join(', ')}].`,stat:`subsets ${out.length}`});return}
-  F.push({rows:rows(i,'dim'),note:`a[${i}] = ${a[i]}: first, skip it.`,stat:`subsets ${out.length}`});go(i+1);
-  cur.push(a[i]);F.push({rows:rows(i,'act'),note:`Now take ${a[i]}.`,stat:`subsets ${out.length}`});go(i+1);cur.pop();
-  F.push({rows:rows(i,'copy'),note:`Undo: remove ${a[i]} before returning.`,stat:`subsets ${out.length}`})})(0);
- F.push({rows:[{label:'found',cells:out.map(s=>s.length?s.join(''):'∅')}],note:`${out.length} = 2^${a.length} subsets.`,stat:'done'});return F},
+ (function go(i){if(i===a.length){out.push(cur.slice());F.push({rows:rows(i,''),note:_T(`Reached the end: record [${cur.join(', ')}].`,`Ai ajuns la final: notezi [${cur.join(', ')}].`),stat:`subsets ${out.length}`});return}
+  F.push({rows:rows(i,'dim'),note:_T(`a[${i}] = ${a[i]}: first, skip it.`,`a[${i}] = ${a[i]}: întâi îl sari.`),stat:`subsets ${out.length}`});go(i+1);
+  cur.push(a[i]);F.push({rows:rows(i,'act'),note:_T(`Now take ${a[i]}.`,`Acum îl iei pe ${a[i]}.`),stat:`subsets ${out.length}`});go(i+1);cur.pop();
+  F.push({rows:rows(i,'copy'),note:_T(`Undo: remove ${a[i]} before returning.`,`Anulezi: scoți ${a[i]} înainte să revii.`),stat:`subsets ${out.length}`})})(0);
+ F.push({rows:[{label:'found',cells:out.map(s=>s.length?s.join(''):'∅')}],note:_T(`${out.length} = 2^${a.length} subsets.`,`${out.length} = 2^${a.length} submulțimi.`),stat:'done'});return F},
 permtree(){const a=[1,2,3],F=[],used=[0,0,0],cur=[],out=[];
  const rows=(hi={})=>[{label:'a',cells:a,hi},{label:'cur',cells:cur.length?cur.slice():[null]},{label:'found',cells:out.length?out.map(p=>p.join('')):[null]}];
- (function go(){if(cur.length===3){out.push(cur.slice());F.push({rows:rows(),note:`Complete: ${cur.join('')}.`,stat:`${out.length}/6`});return}
-  for(let i=0;i<3;i++)if(!used[i]){used[i]=1;cur.push(a[i]);F.push({rows:rows(Object.fromEntries(used.map((u,j)=>[j,u?'act':'']))),note:`Position ${cur.length}: use ${a[i]} (marked used).`,stat:`${out.length}/6`});go();cur.pop();used[i]=0}})();
- F.push({rows:rows(),note:'3! = 6 permutations. Each position tried every unused element.',stat:'done'});return F},
+ (function go(){if(cur.length===3){out.push(cur.slice());F.push({rows:rows(),note:_T(`Complete: ${cur.join('')}.`,`Completă: ${cur.join('')}.`),stat:`${out.length}/6`});return}
+  for(let i=0;i<3;i++)if(!used[i]){used[i]=1;cur.push(a[i]);F.push({rows:rows(Object.fromEntries(used.map((u,j)=>[j,u?'act':'']))),note:_T(`Position ${cur.length}: use ${a[i]} (marked used).`,`Poziția ${cur.length}: folosești ${a[i]} (marcat ca folosit).`),stat:`${out.length}/6`});go();cur.pop();used[i]=0}})();
+ F.push({rows:rows(),note:_T('3! = 6 permutations. Each position tried every unused element.','3! = 6 permutări. Fiecare poziție a încercat fiecare element nefolosit.'),stat:'done'});return F},
 queens(o={}){const n=Math.max(4,Math.min(6,o.n||4)),F=[],q=[];let sols=0;
  const board=()=>{const c=[];for(let r=0;r<n;r++)for(let k=0;k<n;k++)c.push(q[r]===k?'Q':'·');return c};
  const ok=(r,c)=>q.every((qc,qr)=>qc!==c&&Math.abs(qc-c)!==r-qr);
- (function go(r){if(r===n){sols++;F.push({rows:[{label:'board',cells:board(),hi:Object.fromEntries(q.map((c,rr)=>[rr*n+c,'ok']))}],note:`Solution #${sols}.`,stat:`solutions ${sols}`});return}
-  for(let c=0;c<n;c++){if(!ok(r,c)){continue}q.push(c);F.push({rows:[{label:'board',cells:board(),hi:{[r*n+c]:'act'}}],note:`Row ${r}: column ${c} is safe. Place and go deeper.`,stat:`solutions ${sols}`});go(r+1);q.pop()}
-  if(F.length<200)F.push({rows:[{label:'board',cells:board(),hi:{}}],note:`Row ${r}: no more safe columns. Backtrack.`,stat:`solutions ${sols}`})})(0);
+ (function go(r){if(r===n){sols++;F.push({rows:[{label:'board',cells:board(),hi:Object.fromEntries(q.map((c,rr)=>[rr*n+c,'ok']))}],note:_T(`Solution #${sols}.`,`Soluția #${sols}.`),stat:`solutions ${sols}`});return}
+  for(let c=0;c<n;c++){if(!ok(r,c)){continue}q.push(c);F.push({rows:[{label:'board',cells:board(),hi:{[r*n+c]:'act'}}],note:_T(`Row ${r}: column ${c} is safe. Place and go deeper.`,`Rândul ${r}: coloana ${c} e sigură. Pui regina și cobori.`),stat:`solutions ${sols}`});go(r+1);q.pop()}
+  if(F.length<200)F.push({rows:[{label:'board',cells:board(),hi:{}}],note:_T(`Row ${r}: no more safe columns. Backtrack.`,`Rândul ${r}: nu mai sunt coloane sigure. Backtrack.`),stat:`solutions ${sols}`})})(0);
  return F.slice(0,160)},
 graphbfs(){const n=7,E=[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5],[5,6],[2,6]];const g=range(n,()=>[]);for(const [a,b] of E){g[a].push(b);g[b].push(a)}const F=[],dist=range(n,()=>null),q=[0];dist[0]=0;
  const rows=(hi={})=>[{label:'node',cells:range(n,i=>i),hi},{label:'dist',cells:dist.map(d=>d??'·')},{label:'queue',cells:q.length?q.slice():[null]}];
