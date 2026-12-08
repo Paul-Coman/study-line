@@ -3750,20 +3750,20 @@ qospresets(){const code=['# /product/etc/lifecycle_config.textproto (OEM)','NORM
  {code,hi:{6:'act'},note:_T('Your bundle only names a preset. The OEM can downgrade it before signing the APEX.','Bundle-ul tău doar numește un preset. OEM-ul îl poate retrograda înainte să semneze APEX-ul.')},
  {code,hi:{6:'ok'},note:_T('The Lifecycle Manager applies the nice value with setpriority before the SELinux transition. Thread-level settings are metadata unless the bundle is privileged.','Lifecycle Manager-ul aplică valoarea nice cu setpriority înainte de tranziția SELinux. Setările la nivel de thread sunt metadate, cu excepția bundle-urilor privilegiate.')}]},
 someipflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('sb','Service bundle','SDV comms')],[B('br','SOME/IP broker','RTTI')],[B('st','ISomeIpStack','wire protocol')],[B('ecu','ECU','AUTOSAR')]];
- return [{cols,hi:{sb:'act'},note:'A bundle calls an RPC or subscribes to a topic like any SDV service.',stat:'SDV side'},
- {cols,hi:{br:'act'},tags:{br:'catalog'},note:'The broker looks up the mapping and types from the VSIDL catalog provider and translates proto ↔ SOME/IP.',stat:'translate'},
- {cols,hi:{st:'act'},note:'The stack handles discovery and framing. Payloads stay opaque blobs here.',stat:'transport'},
- {cols,hi:{ecu:'ok'},note:'The ECU sees a normal SOME/IP client. Events flow back the same way.',stat:'ECU'}]},
+ return [{cols,hi:{sb:'act'},note:_T('A bundle calls an RPC or subscribes to a topic like any SDV service.','Un bundle apelează un RPC sau se abonează la un topic ca la orice serviciu SDV.'),stat:'SDV side'},
+ {cols,hi:{br:'act'},tags:{br:'catalog'},note:_T('The broker looks up the mapping and types from the VSIDL catalog provider and translates proto ↔ SOME/IP.','Brokerul caută maparea și tipurile la furnizorul de catalog VSIDL și traduce proto ↔ SOME/IP.'),stat:'translate'},
+ {cols,hi:{st:'act'},note:_T('The stack handles discovery and framing. Payloads stay opaque blobs here.','Stiva se ocupă de discovery și încadrare. Payload-urile rămân aici blob-uri opace.'),stat:'transport'},
+ {cols,hi:{ecu:'ok'},note:_T('The ECU sees a normal SOME/IP client. Events flow back the same way.','ECU-ul vede un client SOME/IP obișnuit. Evenimentele se întorc pe același drum.'),stat:'ECU'}]},
 someipmapviz(){const code=['someip_service_mapping {','  someip_service_id: 0x1001  version_major: 1','  instance { instance_id: 1','    sdv_service_unit_parameterization { key: "unit" value: "speed_sensor_unit" }','    sdv_topic_parameterization { key: "t" value { topic: "speed-topic" capacity: 10 } } }','  instance_impl { offered_event {','    group_id: 1  event_id: 0x8001','    simple_event { service_unit: "unit"  topic: "t" } } }','}'];
- return [{code,hi:{1:'act'},note:'The ECU\'s service ID and major version.'},
- {code,hi:{2:'act',3:'act',4:'act'},note:'Per instance ID, name the SDV service unit and topic (with queue capacity). Keys are referenced below.'},
- {code,hi:{6:'act'},note:'The SOME/IP event and its event group.'},
- {code,hi:{7:'ok'},note:'…become an SDV publication on "speed-topic". Field and type details are simplified here; see the AOSP page for full syntax.'}]},
+ return [{code,hi:{1:'act'},note:_T('The ECU\'s service ID and major version.','Service ID-ul și versiunea major a ECU-ului.')},
+ {code,hi:{2:'act',3:'act',4:'act'},note:_T('Per instance ID, name the SDV service unit and topic (with queue capacity). Keys are referenced below.','Pentru fiecare instance ID, numești service unit-ul și topicul SDV (cu capacitatea cozii). Cheile sunt referite mai jos.')},
+ {code,hi:{6:'act'},note:_T('The SOME/IP event and its event group.','Evenimentul SOME/IP și event group-ul lui.')},
+ {code,hi:{7:'ok'},note:_T('…become an SDV publication on "speed-topic". Field and type details are simplified here; see the AOSP page for full syntax.','…devin o publicație SDV pe "speed-topic". Detaliile de câmpuri și tipuri sunt simplificate aici; vezi pagina AOSP pentru sintaxa completă.')}]},
 gatewayflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('app','Privileged app','SdvGatewayClient')],[B('jni','JNI → C API','libsdvgatewayclient')],[B('gw','SDV Gateway','ISdvGateway')],[B('svc','SDV service','other VM')]];
- return [{cols,hi:{app:'act'},note:'A privileged IVI app uses the Java client.',stat:'app'},
- {cols,hi:{jni:'act'},note:'Calls go through JNI to the C API. Native services (like a VHAL) can use the C API or ISdvGateway directly.',stat:'native'},
- {cols,hi:{gw:'act'},tags:{gw:'TLS if LOCKED'},note:'The gateway does discovery, RPC and pub/sub. RPC uses the SDV-RPC VLAN.',stat:'gateway'},
- {cols,hi:{svc:'ok'},note:'The SDV service answers. Authorization policies still apply on the SDV side.',stat:'service'}]},
+ return [{cols,hi:{app:'act'},note:_T('A privileged IVI app uses the Java client.','O aplicație IVI privilegiată folosește clientul Java.'),stat:'app'},
+ {cols,hi:{jni:'act'},note:_T('Calls go through JNI to the C API. Native services (like a VHAL) can use the C API or ISdvGateway directly.','Apelurile trec prin JNI către API-ul C. Serviciile native (ca un VHAL) pot folosi direct API-ul C sau ISdvGateway.'),stat:'native'},
+ {cols,hi:{gw:'act'},tags:{gw:'TLS if LOCKED'},note:_T('The gateway does discovery, RPC and pub/sub. RPC uses the SDV-RPC VLAN.','Gateway-ul face discovery, RPC și pub/sub. RPC-ul folosește VLAN-ul SDV-RPC.'),stat:'gateway'},
+ {cols,hi:{svc:'ok'},note:_T('The SDV service answers. Authorization policies still apply on the SDV side.','Serviciul SDV răspunde. Politicile de autorizare se aplică în continuare pe partea SDV.'),stat:'service'}]},
 apexrules(){const code=['apex_manifest.json  name: "com.acme.tires.Alerts"   (same)','version: 13   > pre-installed 12   (pre-installed ≠ 0)','signing key: same pair as pre-installed','','brand-new APEX?  key in /<part>/etc/brand_new_apex/','blocked?        name in blocklist.json','','takes effect: after reboot'];
  return [{code,hi:{0:'act'},note:'The package name must match the pre-installed APEX.'},{code,hi:{1:'act'},note:'Version code must go up.'},{code,hi:{2:'act'},note:'Same key pair, or it\'s rejected.'},{code,hi:{4:'act',5:'act'},note:'Brand-new packages need a pre-installed public key, and can be blocklisted by a system update.'},{code,hi:{7:'ok'},note:'Nothing changes until reboot.'}]},
 umstates(){const S=['READY','PREPARE','ACTIVATE','reboot','verify','COMMIT'];const row=hi=>({label:'state',cells:S,hi});
@@ -5862,6 +5862,55 @@ Object.assign(RO.terms.sdv,{
 hmbasics:[[0,'Raportul per VM: toate bundle-urile monitorizate sănătoase, toate în viață, violări QoS detectate.'],[0,'Notificarea Binder când moare procesul de la distanță.']],
 heartbeats:[[0,'Mesajul de viață pe care îl publică o instanță, cu un timestamp.'],[0,'initial_delay_ms, period_ms, num_periods, task_duration_ms.']],
 qosmon:[[0,'Publicat de un ascultător pentru fiecare mesaj primit, cu propriul timestamp și cu cel al datelor.'],['Valoarea nice','Ponderea CPU din Linux pentru SCHED_OTHER: −20 (cel mai mult) până la 19 (cel mai puțin).']]
+});
+/* Romanian: SDV Unit 9 */
+RO.sdv.U[9]={t:'SOME/IP și legătura cu IVI',k:'Brokerul SOME/IP, ISomeIpStack, ISdvGateway, maparea VHAL'};
+Object.assign(RO.sdv.L,{
+someipbasics:{t:'SOME/IP în SDV',cards:`<p>Majoritatea ECU-urilor dintr-o mașină vorbesc <b>SOME/IP</b> (AUTOSAR Classic și Adaptive). SDV face legătura cu ele, ca serviciile SDV să poată apela metodele ECU-urilor și să primească evenimentele lor, iar ECU-urile să poată consuma servicii SDV, cu definițiile de servicii mapate din <b>ARXML sau Franca IDL</b> în VSIDL.</p>
+<p><b>Trei părți:</b><br>
+• <b>Agentul broker SOME/IP:</b> face proxy pentru trafic între comunicațiile SDV și SOME/IP. Folosește arhetipuri (RPC, data tunnel) și <b>informații de tip la runtime</b> (RTTI), pentru că trebuie să traducă tipuri pe care nu le știa la compilare.<br>
+• <b>Stiva SOME/IP:</b> protocolul de transmisie și rețeaua, în spatele interfeței AIDL <code>ISomeIpStack</code>. Parsează încadrarea SOME/IP, dar transmite payload-urile ca blob-uri opace către broker. Îți aduci propria stivă sau folosești wrapper-ul de referință peste <b>vsomeip</b> de la COVESA (nu pentru producție, doar <code>sdv_core_cf</code>/<code>sdv_core_arm64</code>).<br>
+• <b>Furnizorul de catalog VSIDL:</b> oferă RTTI-ul și mapările.</p>
+<p><code>ISomeIpStack</code> acoperă disponibilitatea (<code>monitor_service</code>, callback-uri de disponibilitate), RPC (<code>rpc_transact</code> așteaptă, <code>rpc_oneway</code> nu) și evenimentele (<code>subscribe</code>, <code>publish</code>, callback-uri de notificare). Parametrii de service discovery (adresa multicast, portul) stau în configurația stivei, de ex. JSON-ul vsomeip, și au nevoie de o rețea care permite multicast UDP.</p>`,
+quiz:[{q:'De ce are nevoie brokerul de RTTI?',o:[['Traduce date de servicii ale căror tipuri nu sunt cunoscute la compilare','Tipurile vin din catalog la runtime.'],['Pentru serializare mai rapidă','E vorba de flexibilitate.'],['Ca să autentifice ECU-urile','Nu are legătură.']]},
+{q:'Cine parsează conținutul payload-urilor SOME/IP?',o:[['Nu stiva: ea transmite payload-urile ca blob-uri opace către broker','Brokerul traduce cu RTTI.'],['Stiva, complet','Ea tratează doar încadrarea de pe fir.'],['ECU-ul','Suntem pe partea SDV.']]},
+{q:'Stiva vsomeip de referință e potrivită pentru:',o:[['Dezvoltare pe sdv_core_cf / sdv_core_arm64; nu e pentru producție','Adu o stivă de producție.'],['Producție pe orice target','Documentația o numește non-producție.'],['Doar IVI','Se livrează pe target-urile Core.']]}]},
+someipmap:{t:'Maparea SOME/IP în VSIDL',cards:`<p>Mapările stau în câmpul <code>some_ip_mapping</code> al unei intrări <code>.vsidl</code>, lângă <code>package</code>, <code>vhal_mapping</code> și <code>service_bundle</code>. Identificatorii de pe fiecare parte:</p>
+<p>• Serviciul SOME/IP: service ID (uint16), instance ID (uint16), versiune major (uint8) și minor (uint32). Metodele au un method ID; evenimentele au un event ID și un <b>event group</b>.<br>
+• SDV: FQIN (VM, pachet, serviciu, instanță), <b>tipul</b> proto, <b>topicul</b> pentru pub/sub, <b>channel</b> + metodă pentru RPC.</p>
+<p><b>Opțiunea 1, <code>sdv_type_mapping</code>:</b> expui un tip SDV existent prin SOME/IP: îi dai un service ID și mapezi publicațiile (topic → event ID, grup, instanță) sau metodele RPC (procedură → method ID, channel → instanță).<br>
+<b>Opțiunea 2, <code>someip_service_mapping</code>:</b> aduci un serviciu ECU brut în SDV: îi mapezi evenimentele pe topicuri SDV (cu capacity) și metodele pe channel-uri RPC, opțional cu <code>sd_behavior</code> pentru potrivirea versiunilor.</p>
+<p><b>Cazuri limită:</b> un eveniment SOME/IP împărțit în mai multe topicuri SDV (<code>group_event</code> cu <code>field_name_mapping</code>); metodele <b>fire-and-forget</b> nu au echivalent RPC în SDV, așa că sunt declanșate prin publicarea pe un topic (<code>someip_ff_methods: true</code>). Nu folosi <code>0</code> ca cheie de instanță și evită câmpurile depreciate <code>interface_type</code>/<code>service_unit_mapping</code>.</p>`,
+quiz:[{q:'Un ECU oferă un serviciu de încuiere a ușilor pe care vrei să-l apelezi din SDV. Ce mapare?',o:[['someip_service_mapping: aduci serviciul SOME/IP brut în SDV','Opțiunea 2 mapează serviciile ECU pe unit-uri SDV.'],['sdv_type_mapping','Asta expune un tip SDV prin SOME/IP.'],['vhal_mapping','Asta e pentru VHAL.']]},
+{q:'O metodă SOME/IP fire-and-forget e atinsă din SDV prin:',o:[['Publicarea pe un topic mapat','F&F nu are echivalent RPC în SDV.'],['Un RPC SDV fără răspuns','Nu e suportat pentru F&F.'],['Un apel direct ISomeIpStack din bundle','Bundle-urile trec prin broker.']]},
+{q:'La evenimentele SOME/IP te abonezi per:',o:[['Event group','Evenimentele sunt grupate pentru abonare.'],['Method ID','Metodele sunt RPC.'],['Versiune major','Versiunile identifică serviciul.']]}]},
+gatewayl:{t:'Accesul la SDV din IVI',cards:`<p>Aplicațiile Android și serviciile native din <b>VM-ul IVI</b> ajung la serviciile SDV prin <b>SDV Gateway</b>. Interfața lui e API-ul AIDL <code>ISdvGateway</code>; SDK-ul îl împachetează ca API C (<code>libsdvgatewayclient</code>) și ca o clasă Java, <code>SdvGatewayClient</code> (Java → JNI → API C).</p>
+<p>Suportă service discovery, RPC (găsirea/înregistrarea serverelor după nume) și pub/sub (<code>createPublication</code>, <code>subscribeToPublicationByName</code>), plus un data tunnel. Un <b>VHAL proxy</b> de referință folosește data tunnel-ul ca să alimenteze proprietățile vehiculului cu date SDV, folosind <code>vhal_mapping</code>-ul din VSIDL.</p>
+<p><b>Reguli practice:</b><br>
+• Doar aplicații de sistem și privilegiate. O aplicație privilegiată are nevoie de o intrare <code>privapp-permissions</code>; RPC-ul SDV are nevoie de <code>INTERNET</code> și <code>CONNECTIVITY_USE_RESTRICTED_NETWORKS</code> (pub/sub prin data tunnel nu are nevoie de niciuna).<br>
+• Clienți nativi: serviciu init cu <code>group inet</code>, pornit după <code>sdv_gateway</code>; SELinux prin <code>sdv_gateway_client_domain(...)</code>.<br>
+• Traficul RPC folosește un VLAN SDV-RPC dedicat; TLS când SDV Boot Mode e <code>LOCKED</code>, nesecurizat când e <code>UNLOCKED</code>: nu livra presupuneri de debug.</p>`,
+quiz:[{q:'O aplicație terță din Play Store vrea date SDV prin gateway. E permis?',o:[['Nu: gateway-ul e pentru aplicații de sistem și privilegiate','Expune în schimb datele printr-un API Android.'],['Da, cu permisiunea INTERNET','Nu ajunge: doar privilegiate.'],['Da, prin JNI','Tot nu e privilegiată.']]},
+{q:'Clientul tău nativ de gateway nu poate ajunge la alte VM-uri. Primul lucru de verificat:',o:[['Serviciul lui init are group inet și pornește după sdv_gateway','inet e necesar pentru traficul între VM-uri.'],['Configurația VHAL','Nu are legătură cu un client nativ.'],['Maparea SOME/IP','Alt subsistem.']]},
+{q:'RPC-ul prin gateway e criptat cu TLS când:',o:[['SDV Boot Mode e LOCKED','UNLOCKED folosește transport nesecurizat.'],['Mereu','Nu în modul UNLOCKED.'],['Niciodată','LOCKED folosește TLS.']]}]},
+c9:{t:'Verificare: conectează un ECU de uși',cards:`<p>Adu serviciul SOME/IP al unui ECU în SDV și expune-l unei aplicații IVI. Când coach-ul îți confirmă planul, unitatea e terminată.</p>`}
+});
+Object.assign(RO.sdv.P,{
+someipplan:{t:'Conectează ECU-ul de uși',s:`<p>Un ECU de caroserie oferă serviciul SOME/IP <code>0x2100</code> v1.0, instanța <code>0x0001</code>: metoda <code>Lock</code> (ID <code>0x0001</code>, request/response), evenimentul <code>DoorState</code> (event <code>0x8001</code>, grupul 1) și metoda fire-and-forget <code>Chirp</code> (ID <code>0x0010</code>). O aplicație IVI privilegiată trebuie să arate starea ușilor și să ofere un buton de încuiere.</p><p>Planifică maparea și tot drumul.</p>`,c:['Numește opțiunea de mapare și câmpurile','Tratează corect metoda fire-and-forget','Acoperă permisiunile IVI și securitatea transportului'],e:[],h:['Serviciu ECU brut adus în SDV sau tip SDV expus în SOME/IP?','Chirp nu are niciun răspuns. Cum declanșează SDV o metodă fără echivalent RPC?','Aplicația e pe IVI: ce API de client, ce permisiuni Android și cum rămâne cu TLS?'],
+fn:`1. Tipul de mapare și câmpurile cheie (ID-uri → nume SDV):
+
+2. Evenimente și fire-and-forget:
+
+3. Drumul de la aplicația IVI la ECU (fiecare hop):
+
+4. Permisiuni, SELinux, rețea și securitate:
+`,
+ref:'Plan bun: someip_service_mapping (serviciul ECU adus în SDV) pentru serviciul 0x2100, version_major 1, version_minor 0, instanța 0x0001 (cheia de instanță ≠ 0) cu sdv_service_unit_parameterization / sdv_topic_parameterization; offered_interface: sdv_unit_type pentru RPC, service_unit (nume de channel) de ex. "door_control_unit", procedura Lock → method_id 0x0001; offered_event: group_id 1, event_id 0x8001, simple_event cu sdv_unit_type, topic de ex. "door-state" cu capacity, message_translation_mode REFLECTION. Chirp e fire-and-forget: fără echivalent RPC în SDV → mapare de publicație cu someip_ff_methods: true și fire_and_forget_method {service_id 0x2100, instance 0x0001, version, method_id 0x0010} sub topic_mapping; publicarea pe acel topic o declanșează. Drum: aplicația IVI → SdvGatewayClient (Java→JNI→API C/ISdvGateway) → comunicațiile SDV (RPC peste VLAN-ul SDV-RPC / pub-sub) → agentul broker SOME/IP (RTTI de la furnizorul de catalog VSIDL) → implementarea ISomeIpStack → rețea → ECU; evenimentele se întorc pe același drum. Puncte: aplicație privilegiată cu privapp-permissions, INTERNET + CONNECTIVITY_USE_RESTRICTED_NETWORKS pentru RPC; politici authz pentru client pe unit-urile brokerului; TLS doar când Boot Mode e LOCKED; configurația stivei pentru SD multicast/UDP; o stivă de producție, nu referința vsomeip. Marchează WRONG dacă Chirp e mapat ca RPC normal sau dacă aplicația vorbește direct cu ISomeIpStack.'}
+});
+Object.assign(RO.terms.sdv,{
+someipbasics:[[0,'Scalable service-Oriented MiddlewarE over IP: protocolul de servicii AUTOSAR.'],[0,'Implementarea SOME/IP open source de la COVESA.']],
+someipmap:[[0,'Un set de evenimente SOME/IP la care te abonezi împreună.'],[0,'Un apel de metodă SOME/IP fără răspuns.']],
+gatewayl:[[0,'API-ul AIDL pe care clienții IVI îl folosesc ca să ajungă la serviciile SDV.'],[0,'Calea pub/sub a gateway-ului, folosită de VHAL proxy-ul de referință.']]
 });
 /* ---------- apply Romanian packs over the English content (missing pieces stay English) ---------- */
 (function(){

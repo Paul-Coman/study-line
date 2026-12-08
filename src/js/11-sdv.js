@@ -935,20 +935,20 @@ qospresets(){const code=['# /product/etc/lifecycle_config.textproto (OEM)','NORM
  {code,hi:{6:'act'},note:_T('Your bundle only names a preset. The OEM can downgrade it before signing the APEX.','Bundle-ul tău doar numește un preset. OEM-ul îl poate retrograda înainte să semneze APEX-ul.')},
  {code,hi:{6:'ok'},note:_T('The Lifecycle Manager applies the nice value with setpriority before the SELinux transition. Thread-level settings are metadata unless the bundle is privileged.','Lifecycle Manager-ul aplică valoarea nice cu setpriority înainte de tranziția SELinux. Setările la nivel de thread sunt metadate, cu excepția bundle-urilor privilegiate.')}]},
 someipflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('sb','Service bundle','SDV comms')],[B('br','SOME/IP broker','RTTI')],[B('st','ISomeIpStack','wire protocol')],[B('ecu','ECU','AUTOSAR')]];
- return [{cols,hi:{sb:'act'},note:'A bundle calls an RPC or subscribes to a topic like any SDV service.',stat:'SDV side'},
- {cols,hi:{br:'act'},tags:{br:'catalog'},note:'The broker looks up the mapping and types from the VSIDL catalog provider and translates proto ↔ SOME/IP.',stat:'translate'},
- {cols,hi:{st:'act'},note:'The stack handles discovery and framing. Payloads stay opaque blobs here.',stat:'transport'},
- {cols,hi:{ecu:'ok'},note:'The ECU sees a normal SOME/IP client. Events flow back the same way.',stat:'ECU'}]},
+ return [{cols,hi:{sb:'act'},note:_T('A bundle calls an RPC or subscribes to a topic like any SDV service.','Un bundle apelează un RPC sau se abonează la un topic ca la orice serviciu SDV.'),stat:'SDV side'},
+ {cols,hi:{br:'act'},tags:{br:'catalog'},note:_T('The broker looks up the mapping and types from the VSIDL catalog provider and translates proto ↔ SOME/IP.','Brokerul caută maparea și tipurile la furnizorul de catalog VSIDL și traduce proto ↔ SOME/IP.'),stat:'translate'},
+ {cols,hi:{st:'act'},note:_T('The stack handles discovery and framing. Payloads stay opaque blobs here.','Stiva se ocupă de discovery și încadrare. Payload-urile rămân aici blob-uri opace.'),stat:'transport'},
+ {cols,hi:{ecu:'ok'},note:_T('The ECU sees a normal SOME/IP client. Events flow back the same way.','ECU-ul vede un client SOME/IP obișnuit. Evenimentele se întorc pe același drum.'),stat:'ECU'}]},
 someipmapviz(){const code=['someip_service_mapping {','  someip_service_id: 0x1001  version_major: 1','  instance { instance_id: 1','    sdv_service_unit_parameterization { key: "unit" value: "speed_sensor_unit" }','    sdv_topic_parameterization { key: "t" value { topic: "speed-topic" capacity: 10 } } }','  instance_impl { offered_event {','    group_id: 1  event_id: 0x8001','    simple_event { service_unit: "unit"  topic: "t" } } }','}'];
- return [{code,hi:{1:'act'},note:'The ECU\'s service ID and major version.'},
- {code,hi:{2:'act',3:'act',4:'act'},note:'Per instance ID, name the SDV service unit and topic (with queue capacity). Keys are referenced below.'},
- {code,hi:{6:'act'},note:'The SOME/IP event and its event group.'},
- {code,hi:{7:'ok'},note:'…become an SDV publication on "speed-topic". Field and type details are simplified here; see the AOSP page for full syntax.'}]},
+ return [{code,hi:{1:'act'},note:_T('The ECU\'s service ID and major version.','Service ID-ul și versiunea major a ECU-ului.')},
+ {code,hi:{2:'act',3:'act',4:'act'},note:_T('Per instance ID, name the SDV service unit and topic (with queue capacity). Keys are referenced below.','Pentru fiecare instance ID, numești service unit-ul și topicul SDV (cu capacitatea cozii). Cheile sunt referite mai jos.')},
+ {code,hi:{6:'act'},note:_T('The SOME/IP event and its event group.','Evenimentul SOME/IP și event group-ul lui.')},
+ {code,hi:{7:'ok'},note:_T('…become an SDV publication on "speed-topic". Field and type details are simplified here; see the AOSP page for full syntax.','…devin o publicație SDV pe "speed-topic". Detaliile de câmpuri și tipuri sunt simplificate aici; vezi pagina AOSP pentru sintaxa completă.')}]},
 gatewayflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('app','Privileged app','SdvGatewayClient')],[B('jni','JNI → C API','libsdvgatewayclient')],[B('gw','SDV Gateway','ISdvGateway')],[B('svc','SDV service','other VM')]];
- return [{cols,hi:{app:'act'},note:'A privileged IVI app uses the Java client.',stat:'app'},
- {cols,hi:{jni:'act'},note:'Calls go through JNI to the C API. Native services (like a VHAL) can use the C API or ISdvGateway directly.',stat:'native'},
- {cols,hi:{gw:'act'},tags:{gw:'TLS if LOCKED'},note:'The gateway does discovery, RPC and pub/sub. RPC uses the SDV-RPC VLAN.',stat:'gateway'},
- {cols,hi:{svc:'ok'},note:'The SDV service answers. Authorization policies still apply on the SDV side.',stat:'service'}]},
+ return [{cols,hi:{app:'act'},note:_T('A privileged IVI app uses the Java client.','O aplicație IVI privilegiată folosește clientul Java.'),stat:'app'},
+ {cols,hi:{jni:'act'},note:_T('Calls go through JNI to the C API. Native services (like a VHAL) can use the C API or ISdvGateway directly.','Apelurile trec prin JNI către API-ul C. Serviciile native (ca un VHAL) pot folosi direct API-ul C sau ISdvGateway.'),stat:'native'},
+ {cols,hi:{gw:'act'},tags:{gw:'TLS if LOCKED'},note:_T('The gateway does discovery, RPC and pub/sub. RPC uses the SDV-RPC VLAN.','Gateway-ul face discovery, RPC și pub/sub. RPC-ul folosește VLAN-ul SDV-RPC.'),stat:'gateway'},
+ {cols,hi:{svc:'ok'},note:_T('The SDV service answers. Authorization policies still apply on the SDV side.','Serviciul SDV răspunde. Politicile de autorizare se aplică în continuare pe partea SDV.'),stat:'service'}]},
 apexrules(){const code=['apex_manifest.json  name: "com.acme.tires.Alerts"   (same)','version: 13   > pre-installed 12   (pre-installed ≠ 0)','signing key: same pair as pre-installed','','brand-new APEX?  key in /<part>/etc/brand_new_apex/','blocked?        name in blocklist.json','','takes effect: after reboot'];
  return [{code,hi:{0:'act'},note:'The package name must match the pre-installed APEX.'},{code,hi:{1:'act'},note:'Version code must go up.'},{code,hi:{2:'act'},note:'Same key pair, or it\'s rejected.'},{code,hi:{4:'act',5:'act'},note:'Brand-new packages need a pre-installed public key, and can be blocklisted by a system update.'},{code,hi:{7:'ok'},note:'Nothing changes until reboot.'}]},
 umstates(){const S=['READY','PREPARE','ACTIVATE','reboot','verify','COMMIT'];const row=hi=>({label:'state',cells:S,hi});
