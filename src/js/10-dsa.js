@@ -1724,36 +1724,36 @@ labelsviz(o={}){const s=String(o.s||'ababcbacadefegdehijhklij').slice(0,24),F=[]
   if(done){parts.push(end-st+1);for(let j=st;j<=i;j++)cut[j]=parts.length%2?'ok':'dim';st=i+1}}
  F.push({rows:[{label:'sizes',cells:parts}],note:`Parts: ${parts.join(', ')}.`,stat:'done'});return F},
 robdp(o={}){const a=(o.a||[2,7,9,3,1]).slice(0,10),F=[],d=[];
- F.push({rows:[{label:'a',cells:a},{label:'best',cells:a.map(()=>null)}],note:'best[i] = most money from houses 0..i.',stat:'start'});
+ F.push({rows:[{label:'a',cells:a},{label:'best',cells:a.map(()=>null)}],note:_T('best[i] = most money from houses 0..i.','best[i] = cei mai mulți bani din casele 0..i.'),stat:'start'});
  a.forEach((v,i)=>{const skip=i?d[i-1]:0,take=(i>1?d[i-2]:0)+v;d.push(Math.max(skip,take));
   F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'best',cells:a.map((_,j)=>j<=i?d[j]:null),hi:{[i]:take>=skip?'ok':'copy',...(i>0?{[i-1]:'dim'}:{}),...(i>1?{[i-2]:'dim'}:{})}}],
-  note:`House ${i}: skip → ${skip}, rob → ${i>1?d[i-2]:0} + ${v} = ${take}. Keep ${d[i]}.`,stat:`best ${d[i]}`})});
- F.push({rows:[{label:'best',cells:d,hi:{[d.length-1]:'ok'}}],note:`Answer: ${d[d.length-1]}. Only the last two cells were ever read, so two variables suffice.`,stat:'done'});return F},
+  note:_T(`House ${i}: skip → ${skip}, rob → ${i>1?d[i-2]:0} + ${v} = ${take}. Keep ${d[i]}.`,`Casa ${i}: sari → ${skip}, jefuiești → ${i>1?d[i-2]:0} + ${v} = ${take}. Păstrezi ${d[i]}.`),stat:`best ${d[i]}`})});
+ F.push({rows:[{label:'best',cells:d,hi:{[d.length-1]:'ok'}}],note:_T(`Answer: ${d[d.length-1]}. Only the last two cells were ever read, so two variables suffice.`,`Răspuns: ${d[d.length-1]}. Au fost citite doar ultimele două celule, deci ajung două variabile.`),stat:'done'});return F},
 coindp(o={}){const c=(o.c||[1,3,4]).filter(x=>x>0).slice(0,5),n=Math.max(1,Math.min(14,o.n||6)),F=[],d=[0];
  const show=(hi={})=>[{label:'s',cells:range(n+1,i=>i)},{label:'coins',cells:d.map(x=>x===Infinity?'∞':x).concat(range(n+1-d.length,()=>null)),hi}];
- F.push({rows:show({0:'ok'}),note:`Coins ${c.join(', ')}. d[0] = 0: zero coins make 0.`,stat:'start'});
+ F.push({rows:show({0:'ok'}),note:_T(`Coins ${c.join(', ')}. d[0] = 0: zero coins make 0.`,`Monede ${c.join(', ')}. d[0] = 0: zero monede fac 0.`),stat:'start'});
  for(let s=1;s<=n;s++){let b=Infinity,w=null;for(const v of c)if(v<=s&&d[s-v]+1<b){b=d[s-v]+1;w=v}d.push(b);
-  F.push({rows:show({[s]:b===Infinity?'dim':'act',...(w!==null?{[s-w]:'ok'}:{})}),note:b===Infinity?`d[${s}]: no coin fits a reachable amount. ∞.`:`d[${s}] = d[${s-w}] + 1 = ${b} (last coin ${w}).`,stat:`d[${s}] ${b===Infinity?'∞':b}`})}
- F.push({rows:show({[n]:'ok'}),note:d[n]===Infinity?`${n} is unreachable: answer −1.`:`Answer: ${d[n]} coins.`,stat:'done'});return F},
+  F.push({rows:show({[s]:b===Infinity?'dim':'act',...(w!==null?{[s-w]:'ok'}:{})}),note:_T(b===Infinity?`d[${s}]: no coin fits a reachable amount. ∞.`:`d[${s}] = d[${s-w}] + 1 = ${b} (last coin ${w}).`,b===Infinity?`d[${s}]: nicio monedă nu duce la o sumă accesibilă. ∞.`:`d[${s}] = d[${s-w}] + 1 = ${b} (ultima monedă ${w}).`),stat:`d[${s}] ${b===Infinity?'∞':b}`})}
+ F.push({rows:show({[n]:'ok'}),note:_T(d[n]===Infinity?`${n} is unreachable: answer −1.`:`Answer: ${d[n]} coins.`,d[n]===Infinity?`${n} e inaccesibil: răspuns −1.`:`Răspuns: ${d[n]} monede.`),stat:'done'});return F},
 lisdp(o={}){const a=(o.a||[10,9,2,5,3,7,101,18]).slice(0,10),F=[],t=[];
- F.push({rows:[{label:'a',cells:a},{label:'tails',cells:[null]}],note:'tails[k] = smallest tail of an increasing run of length k + 1.',stat:'LIS 0'});
+ F.push({rows:[{label:'a',cells:a},{label:'tails',cells:[null]}],note:_T('tails[k] = smallest tail of an increasing run of length k + 1.','tails[k] = cea mai mică coadă a unui șir crescător de lungime k + 1.'),stat:'LIS 0'});
  a.forEach((v,i)=>{let lo=0,hi=t.length;while(lo<hi){const m=(lo+hi)>>1;if(t[m]<v)lo=m+1;else hi=m}const app=lo===t.length,old=t[lo];t[lo]=v;
-  F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'tails',cells:t.slice(),hi:{[lo]:app?'ok':'copy'}}],note:app?`${v} is bigger than every tail: extend to length ${t.length}.`:`${v} replaces ${old} at length ${lo+1}: a smaller tail keeps more options open.`,stat:`LIS ${t.length}`})});
- F.push({rows:[{label:'tails',cells:t.slice(),hi:Object.fromEntries(t.map((_,i)=>[i,'ok']))}],note:`Answer: ${t.length}. tails itself isn't necessarily a real subsequence; only its length counts.`,stat:'done'});return F},
+  F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'tails',cells:t.slice(),hi:{[lo]:app?'ok':'copy'}}],note:_T(app?`${v} is bigger than every tail: extend to length ${t.length}.`:`${v} replaces ${old} at length ${lo+1}: a smaller tail keeps more options open.`,app?`${v} e mai mare decât orice coadă: extinzi la lungimea ${t.length}.`:`${v} îl înlocuiește pe ${old} la lungimea ${lo+1}: o coadă mai mică lasă mai multe opțiuni.`),stat:`LIS ${t.length}`})});
+ F.push({rows:[{label:'tails',cells:t.slice(),hi:Object.fromEntries(t.map((_,i)=>[i,'ok']))}],note:_T(`Answer: ${t.length}. tails itself isn't necessarily a real subsequence; only its length counts.`,`Răspuns: ${t.length}. tails nu e neapărat un subșir real; contează doar lungimea lui.`),stat:'done'});return F},
 editdp(o={}){const a=String(o.a||'horse').slice(0,7),b=String(o.b||'ros').slice(0,7),F=[],d=range(a.length+1,i=>range(b.length+1,j=>i===0?j:j===0?i:null));
  const rows=(hi)=>[{label:'',cells:['ε',...b]}].concat(d.map((r,i)=>({label:i?a[i-1]:'ε',cells:r.slice(),hi:hi[i]||{}})));
- F.push({rows:rows({}),note:`Row ε and column ε: turning a prefix into "" (or back) costs its length.`,stat:'base'});
+ F.push({rows:rows({}),note:_T(`Row ε and column ε: turning a prefix into "" (or back) costs its length.`,`Rândul ε și coloana ε: transformarea unui prefix în \"\" (sau invers) costă lungimea lui.`),stat:'base'});
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const m=a[i-1]===b[j-1];d[i][j]=m?d[i-1][j-1]:1+Math.min(d[i-1][j-1],d[i-1][j],d[i][j-1]);
-  F.push({rows:rows({[i]:{[j]:'act',...(m?{}:{[j-1]:'dim'})},[i-1]:m?{[j-1]:'ok'}:{[j-1]:'dim',[j]:'dim'}}),note:m?`'${a[i-1]}' = '${b[j-1]}': copy the diagonal, ${d[i][j]}.`:`'${a[i-1]}' ≠ '${b[j-1]}': 1 + min(replace ${d[i-1][j-1]}, delete ${d[i-1][j]}, insert ${d[i][j-1]}) = ${d[i][j]}.`,stat:`d[${i}][${j}] ${d[i][j]}`})}
- F.push({rows:rows({[a.length]:{[b.length]:'ok'}}),note:`Edit distance "${a}" → "${b}" = ${d[a.length][b.length]}.`,stat:'done'});return F},
+  F.push({rows:rows({[i]:{[j]:'act',...(m?{}:{[j-1]:'dim'})},[i-1]:m?{[j-1]:'ok'}:{[j-1]:'dim',[j]:'dim'}}),note:_T(m?`'${a[i-1]}' = '${b[j-1]}': copy the diagonal, ${d[i][j]}.`:`'${a[i-1]}' ≠ '${b[j-1]}': 1 + min(replace ${d[i-1][j-1]}, delete ${d[i-1][j]}, insert ${d[i][j-1]}) = ${d[i][j]}.`,m?`'${a[i-1]}' = '${b[j-1]}': copiezi diagonala, ${d[i][j]}.`:`'${a[i-1]}' ≠ '${b[j-1]}': 1 + min(înlocuire ${d[i-1][j-1]}, ștergere ${d[i-1][j]}, inserare ${d[i][j-1]}) = ${d[i][j]}.`),stat:`d[${i}][${j}] ${d[i][j]}`})}
+ F.push({rows:rows({[a.length]:{[b.length]:'ok'}}),note:_T(`Edit distance "${a}" → "${b}" = ${d[a.length][b.length]}.`,`Edit distance \"${a}\" → \"${b}\" = ${d[a.length][b.length]}.`),stat:'done'});return F},
 knapdp(o={}){const a=(o.a||[1,5,11,5]).filter(x=>x>0).slice(0,6),T=a.reduce((x,y)=>x+y,0),F=[];
- if(T%2){return [{rows:[{label:'a',cells:a}],note:`Total ${T} is odd: no equal split. Answer false, no table needed.`,stat:'done'}]}
+ if(T%2){return [{rows:[{label:'a',cells:a}],note:_T(`Total ${T} is odd: no equal split. Answer false, no table needed.`,`Totalul ${T} e impar: nicio împărțire egală. Răspuns false, fără tabel.`),stat:'done'}]}
  const h=Math.min(T/2,20),d=range(h+1,i=>i===0);
  const show=(hi={})=>[{label:'t',cells:range(h+1,i=>i)},{label:'ok',cells:d.map(x=>x?'✓':'·'),hi}];
- F.push({rows:show({0:'ok'}),note:`Target ${T/2}. d[0] = true: the empty set sums to 0.`,stat:'start'});
+ F.push({rows:show({0:'ok'}),note:_T(`Target ${T/2}. d[0] = true: the empty set sums to 0.`,`Ținta ${T/2}. d[0] = true: mulțimea vidă are suma 0.`),stat:'start'});
  a.forEach((v,k)=>{const nw={};for(let t=h;t>=v;t--)if(d[t-v]&&!d[t]){d[t]=true;nw[t]='act'}
-  F.push({rows:show(nw),note:`Item ${v} (t from ${h} down to ${v}): ${Object.keys(nw).length?'new sums '+Object.keys(nw).sort((x,y)=>x-y).join(', '):'no new sums'}. Downward, so ${v} is used at most once.`,stat:`item ${k+1}/${a.length}`})});
- F.push({rows:show({[h]:d[h]?'ok':'dim'}),note:d[h]?`${h} is reachable: the array splits into two halves of ${h}.`:`${h} is not reachable: no equal split.`,stat:'done'});return F},
+  F.push({rows:show(nw),note:_T(`Item ${v} (t from ${h} down to ${v}): ${Object.keys(nw).length?'new sums '+Object.keys(nw).sort((x,y)=>x-y).join(', '):'no new sums'}. Downward, so ${v} is used at most once.`,`Obiectul ${v} (t de la ${h} în jos până la ${v}): ${Object.keys(nw).length?'sume noi '+Object.keys(nw).sort((x,y)=>x-y).join(', '):'nicio sumă nouă'}. Descrescător, deci ${v} e folosit cel mult o dată.`),stat:`item ${k+1}/${a.length}`})});
+ F.push({rows:show({[h]:d[h]?'ok':'dim'}),note:_T(d[h]?`${h} is reachable: the array splits into two halves of ${h}.`:`${h} is not reachable: no equal split.`,d[h]?`${h} e accesibil: array-ul se împarte în două jumătăți de ${h}.`:`${h} nu e accesibil: nicio împărțire egală.`),stat:'done'});return F},
 calltree(o={}){const n=Math.max(1,Math.min(12,o.n||10)),F=[];const calls=[];(function p(k,d){calls.push([k,d]);if(k>0)p(k>>1,d+1)})(n,0);
  F.push({rows:[{label:'n',cells:calls.map(c=>c[0])}],note:_T(`power(x, ${n}) calls power(x, ${n>>1}), and so on: n halves every time.`,`power(x, ${n}) îl apelează pe power(x, ${n>>1}) și tot așa: n se înjumătățește de fiecare dată.`),stat:`${calls.length} calls`});
  calls.forEach((c,i)=>F.push({rows:[{label:'n',cells:calls.map(c=>c[0]),hi:{[i]:i===calls.length-1?'ok':'act'}}],note:_T(c[0]===0?'Base case: n = 0 returns 1 directly.':`power(x, ${c[0]}) needs power(x, ${c[0]>>1})${c[0]%2?', then one extra × x (odd)':''}.`,c[0]===0?'Cazul de bază: n = 0 returnează direct 1.':`power(x, ${c[0]}) are nevoie de power(x, ${c[0]>>1})${c[0]%2?', apoi încă o înmulțire cu x (impar)':''}.`),stat:`depth ${c[1]}`}));
