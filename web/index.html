@@ -2398,27 +2398,27 @@ fenwickviz(o={}){const a=(o.a||[3,2,-1,6,5,4,-3,3]).slice(0,8),n=a.length,t=new 
  const ui=1,d=5;a[ui]+=d;const uh={};for(let k=ui+1;k<=n;k+=k&-k){t[k]+=d;uh[k-1]='act'}
  F.push({rows:rows({[ui]:'act'},uh),note:`update a[${ui}] += ${d}: walk up adding the lowest bit, touching only ${Object.keys(uh).length} cells.`,stat:'updated'});return F},
 jumpviz(o={}){const a=(o.a||[2,3,1,1,4]).slice(0,12),F=[];let far=0;
- for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,stat:'false'});return F}
-  const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,stat:`far ${nf}`});far=nf}
- F.push({rows:[{label:'a',cells:a,hi:{[a.length-1]:'ok'}}],note:'Every index was reachable: true.',stat:'true'});return F},
+ for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:_T(`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,`Indexul ${i} e dincolo de cea mai îndepărtată atingere ${far}. Blocat: false.`),stat:'false'});return F}
+  const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:_T(`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,`La ${i}: poți sări ${a[i]}, atingi ${i+a[i]}. Cel mai departe = ${nf}.`),stat:`far ${nf}`});far=nf}
+ F.push({rows:[{label:'a',cells:a,hi:{[a.length-1]:'ok'}}],note:_T('Every index was reachable: true.','Fiecare index a fost accesibil: true.'),stat:'true'});return F},
 schedviz(){const iv=[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11]],F=[];const s=iv.slice().sort((p,q)=>p[1]-q[1]);let end=-Infinity;const kept=[];
- const lab=s.map(v=>`${v[0]}–${v[1]}`);F.push({rows:[{label:'by end',cells:lab}],note:'Sorted by end time. Earliest finish leaves the most room.',stat:'kept 0'});
+ const lab=s.map(v=>`${v[0]}–${v[1]}`);F.push({rows:[{label:'by end',cells:lab}],note:_T('Sorted by end time. Earliest finish leaves the most room.','Sortate după final. Finalul cel mai devreme lasă cel mai mult loc.'),stat:'kept 0'});
  const st={};s.forEach((v,i)=>{const ok=v[0]>=end;if(ok){kept.push(v);end=v[1]}st[i]=ok?'ok':'bad';
-  F.push({rows:[{label:'by end',cells:lab,hi:Object.assign({},st,{[i]:ok?'act':'bad'})}],note:ok?`${lab[i]} starts at ${v[0]} ≥ ${kept.length>1?kept[kept.length-2][1]:'−∞'}: keep it. End = ${end}.`:`${lab[i]} starts at ${v[0]} < ${end}: overlaps. Remove.`,stat:`kept ${kept.length}`})});
- F.push({rows:[{label:'kept',cells:kept.map(v=>`${v[0]}–${v[1]}`),hi:Object.fromEntries(kept.map((_,i)=>[i,'ok']))}],note:`Kept ${kept.length}, removed ${iv.length-kept.length}.`,stat:'done'});return F},
+  F.push({rows:[{label:'by end',cells:lab,hi:Object.assign({},st,{[i]:ok?'act':'bad'})}],note:_T(ok?`${lab[i]} starts at ${v[0]} ≥ ${kept.length>1?kept[kept.length-2][1]:'−∞'}: keep it. End = ${end}.`:`${lab[i]} starts at ${v[0]} < ${end}: overlaps. Remove.`,ok?`${lab[i]} începe la ${v[0]} ≥ ${kept.length>1?kept[kept.length-2][1]:'−∞'}: îl păstrezi. Final = ${end}.`:`${lab[i]} începe la ${v[0]} < ${end}: se suprapune. Îl elimini.`),stat:`kept ${kept.length}`})});
+ F.push({rows:[{label:'kept',cells:kept.map(v=>`${v[0]}–${v[1]}`),hi:Object.fromEntries(kept.map((_,i)=>[i,'ok']))}],note:_T(`Kept ${kept.length}, removed ${iv.length-kept.length}.`,`Păstrate ${kept.length}, eliminate ${iv.length-kept.length}.`),stat:'done'});return F},
 gasviz(o={}){const g=(o.g||[1,2,3,4,5]).slice(0,10),c=(o.c||[3,4,5,1,2]).slice(0,g.length),F=[];let tot=0,tank=0,st=0;
  const rows=(hi)=>[{label:'gas',cells:g},{label:'cost',cells:c},{label:'net',cells:g.map((x,i)=>x-c[i]),hi}];
- F.push({rows:rows({}),note:'net = gas − cost for each leg.',stat:'start 0'});
+ F.push({rows:rows({}),note:_T('net = gas − cost for each leg.','net = gas − cost pentru fiecare segment.'),stat:'start 0'});
  for(let i=0;i<g.length;i++){const d=g[i]-c[i];tot+=d;tank+=d;const neg=tank<0;
-  F.push({rows:rows({[i]:neg?'bad':'act',[st]:'copy'}),note:neg?`Tank ${tank} < 0 at ${i}. No start in ${st}..${i} works: move the start to ${i+1}.`:`Tank ${tank} after station ${i}.`,stat:`start ${neg?i+1:st}`});if(neg){st=i+1;tank=0}}
- F.push({rows:rows(tot<0?{}:{[st]:'ok'}),note:tot<0?`Total ${tot} < 0: impossible, −1.`:`Total ${tot} ≥ 0: start at ${st}.`,stat:'done'});return F},
+  F.push({rows:rows({[i]:neg?'bad':'act',[st]:'copy'}),note:_T(neg?`Tank ${tank} < 0 at ${i}. No start in ${st}..${i} works: move the start to ${i+1}.`:`Tank ${tank} after station ${i}.`,neg?`Rezervor ${tank} < 0 la ${i}. Niciun start din ${st}..${i} nu merge: muți startul la ${i+1}.`:`Rezervor ${tank} după stația ${i}.`),stat:`start ${neg?i+1:st}`});if(neg){st=i+1;tank=0}}
+ F.push({rows:rows(tot<0?{}:{[st]:'ok'}),note:_T(tot<0?`Total ${tot} < 0: impossible, −1.`:`Total ${tot} ≥ 0: start at ${st}.`,tot<0?`Total ${tot} < 0: imposibil, −1.`:`Total ${tot} ≥ 0: pornești din ${st}.`),stat:'done'});return F},
 labelsviz(o={}){const s=String(o.s||'ababcbacadefegdehijhklij').slice(0,24),F=[],last={};[...s].forEach((ch,i)=>last[ch]=i);let st=0,end=0;const parts=[],cut={};
- F.push({rows:[{label:'s',cells:[...s]}],note:'First pass: remember the last index of every letter.',stat:'parts 0'});
+ F.push({rows:[{label:'s',cells:[...s]}],note:_T('First pass: remember the last index of every letter.','Prima trecere: reții ultimul index al fiecărei litere.'),stat:'parts 0'});
  for(let i=0;i<s.length;i++){end=Math.max(end,last[s[i]]);const done=i===end;
   const hi=Object.assign({},cut);for(let j=st;j<=i;j++)hi[j]='act';if(end>i)hi[end]='copy';
-  F.push({rows:[{label:'s',cells:[...s],hi}],note:done?`i = ${i} reaches the end: cut a part of ${end-st+1}.`:`'${s[i]}' last appears at ${last[s[i]]}. Part must reach ${end}.`,stat:`parts ${parts.length+(done?1:0)}`});
+  F.push({rows:[{label:'s',cells:[...s],hi}],note:_T(done?`i = ${i} reaches the end: cut a part of ${end-st+1}.`:`'${s[i]}' last appears at ${last[s[i]]}. Part must reach ${end}.`,done?`i = ${i} atinge finalul: tai o parte de ${end-st+1}.`:`'${s[i]}' apare ultima dată la ${last[s[i]]}. Partea trebuie să ajungă la ${end}.`),stat:`parts ${parts.length+(done?1:0)}`});
   if(done){parts.push(end-st+1);for(let j=st;j<=i;j++)cut[j]=parts.length%2?'ok':'dim';st=i+1}}
- F.push({rows:[{label:'sizes',cells:parts}],note:`Parts: ${parts.join(', ')}.`,stat:'done'});return F},
+ F.push({rows:[{label:'sizes',cells:parts}],note:_T(`Parts: ${parts.join(', ')}.`,`Părți: ${parts.join(', ')}.`),stat:'done'});return F},
 robdp(o={}){const a=(o.a||[2,7,9,3,1]).slice(0,10),F=[],d=[];
  F.push({rows:[{label:'a',cells:a},{label:'best',cells:a.map(()=>null)}],note:_T('best[i] = most money from houses 0..i.','best[i] = cei mai mulți bani din casele 0..i.'),stat:'start'});
  a.forEach((v,i)=>{const skip=i?d[i-1]:0,take=(i>1?d[i-2]:0)+v;d.push(Math.max(skip,take));
@@ -5049,6 +5049,57 @@ coindp:[['Knapsack nelimitat','Fiecare obiect poate fi folosit de oricâte ori.'
 lisdp:[['Subșir','Elemente păstrate în ordine, nu neapărat vecine.'],[0,'Tehnica array-ului tails pentru LIS în O(n log n).']],
 dp2d:[[0,'Numărul minim de inserări, ștergeri și înlocuiri care transformă un șir în altul (Levenshtein).']],
 knapsack:[['Pseudo-polinomial','Polinomial într-o valoare numerică (de ex. o sumă țintă), nu în mărimea intrării în biți.']]
+});
+/* Romanian: DSA World 11 */
+RO.dsa.U[11]={t:'Greedy',k:'Argumente de interschimbare, jump game, programare de intervale'};
+Object.assign(RO.dsa.L,{
+greedyl:{t:'Când funcționează greedy',cards:`<p>Un algoritm greedy face alegerea cea mai bună local la fiecare pas și nu o mai revizuiește. E rapid și scurt, și <b>adesea greșit</b>. Priceperea e să știi când e sigur.</p>
+<p><b>Jump game:</b> ții evidența celui mai îndepărtat index accesibil până acum. Dacă ajungi vreodată pe un index dincolo de el, ești blocat. O singură trecere, spațiu O(1).</p>
+{{K1}}
+<p><b>Cum justifici greedy (argument de interschimbare):</b> iei orice soluție optimă, arăți că poți înlocui prima ei alegere cu alegerea greedy fără s-o înrăutățești, apoi repeți. Dacă nu poți construi argumentul ăsta, bănuiește un contraexemplu și încearcă cazuri mici. Coin change cu [1,3,4] e exemplul standard în care greedy eșuează.</p>
+<p>La interviu, spune-o cu voce tare: „Greedy merge aici pentru că…”. Dacă nu poți termina propoziția, treci la DP.</p>`,
+quiz:[{q:'Starea greedy la jump game:',o:[['Cel mai îndepărtat index accesibil până acum','Dacă i îl depășește, ești blocat.'],['Numărul de sărituri','Asta e jump game II.'],['Un tabel DP de booleene','Merge, dar e O(n²).']]},
+{q:'Un argument de interschimbare arată că:',o:[['Înlocuirea alegerii unei soluții optime cu cea greedy nu o înrăutățește niciodată','Deci greedy e optim.'],['Greedy e mereu rapid','Viteza nu înseamnă corectitudine.'],['Două rulări greedy dau același rezultat','Irelevant.']]},
+{q:'Nu poți justifica alegerea greedy. Cea mai bună mișcare:',o:[['Testezi contraexemple mici, apoi treci la DP','Greedy fără demonstrație e un pariu.'],['Trimiți și speri','Intervievatorii observă.'],['Sortezi intrarea','Sortarea nu face greedy corect.']]}]},
+schedl:{t:'Programarea intervalelor',cards:`<p><b>Activity selection:</b> păstrezi cât mai multe intervale care nu se suprapun (echivalent, elimini cât mai puține).</p>
+<p><b>Greedy:</b> sortezi după <b>momentul de final</b>; iei fiecare interval care începe la sau după ultimul final păstrat.</p>
+{{K1}}
+<p><b>De ce după final?</b> Intervalul care se termină primul lasă cel mai mult loc pentru tot restul. Argument de interschimbare: primul interval al oricărei programări optime poate fi înlocuit cu cel care se termină cel mai devreme, fără conflicte.</p>
+<p><b>Capcane:</b> sortarea după început eșuează ([1,100] începe primul și blochează tot); și sortarea după lungime eșuează. Dacă capetele care se ating ([1,2],[2,3]) se suprapun depinde de problemă: citește enunțul.</p>`,
+quiz:[{q:'După ce sortezi intervalele pentru maximul fără suprapuneri?',o:[['Momentul de final','Finalul cel mai devreme lasă cel mai mult loc.'],['Momentul de început','Un interval lung timpuriu blochează tot.'],['Lungime','Un interval scurt poate intra totuși în conflict cu două.']]},
+{q:'Numărul minim de eliminări este egal cu:',o:[['n − maximul de intervale păstrate fără suprapuneri','Același greedy, altă formă a răspunsului.'],['Numărul de perechi care se suprapun','Un interval se poate suprapune cu multe.'],['n − 1','Multe intervale pot coexista fără suprapunere.']]},
+{q:'De ce pornești end de la Long.MIN_VALUE și nu de la 0?',o:[['Intervalele pot avea coordonate negative','0 le-ar respinge greșit.'],['Pentru viteză','Corectitudine.'],['Trebuie să fie Long','Ideea e valoarea minimă.']]}]},
+gasl:{t:'Sold curent: gas station',cards:`<p>Traseu circular; stația i dă <code>gas[i]</code>, iar segmentul următor costă <code>cost[i]</code>. Găsește startul care completează bucla, sau −1.</p>
+<p><b>Două fapte îl fac O(n):</b><br>
+1. Dacă totalul de benzină ≥ totalul costurilor, un start funcționează (iar răspunsul e unic aici).<br>
+2. Dacă pornești din s și rămâi fără benzină înainte de j, <b>nicio stație dintre s și j nu funcționează nici ea</b>: fiecare a fost atinsă cu ≥ 0 combustibil și tot a eșuat. Deci muți startul la j + 1.</p>
+{{K1}}
+<p>Aceeași formă de „reset când suma curentă devine negativă” ca la maximum subarray al lui Kadane. Să recunoști tiparul e jumătate din luptă.</p>`,
+quiz:[{q:'Rezervorul devine negativ la stația j (start în s). Următorul start:',o:[['j + 1','Nimic din s..j nu poate funcționa.'],['s + 1','Corect, dar O(n²).'],['0','A eșuat deja.']]},
+{q:'Dacă totalul de benzină < totalul costurilor:',o:[['Niciun start nu merge: returnezi −1','Nu poți crea combustibil.'],['Pornești din stația cea mai mare','Tot nu e destul combustibil în total.'],['Pornești din 0','Orice start eșuează fără destul combustibil total.']]},
+{q:'Ce algoritm clasic are aceeași formă de reset la negativ?',o:[['Maximum subarray al lui Kadane','Renunți la un prefix odată ce e negativ.'],['Dijkstra','Altă idee.'],['Căutare binară','Nu există aici un spațiu de căutare sortat.']]}]},
+labelsl:{t:'Greedy cu privire înainte',cards:`<p>Unii algoritmi greedy au nevoie întâi de o precalculare rapidă. <b>Partition labels:</b> împarți un șir în cât mai multe părți astfel încât fiecare literă să apară într-o singură parte.</p>
+<p>1. Notezi <b>ultimul index</b> al fiecărei litere.<br>
+2. Parcurgi, extinzând finalul părții curente la <code>max(end, last[c])</code>.<br>
+3. Când <code>i == end</code>, fiecare literă văzută s-a terminat: tai aici.</p>
+<p>E interval merging deghizat: fiecare literă acoperă [first, last], iar părțile sunt grupurile unite. Multe probleme „greedy” sunt de fapt sortare + sweep, sau precalculare + sweep.</p>
+<p><b>Alte tipare greedy de știut:</b> codarea Huffman (unești cele două minime cu un heap), task scheduler (întâi sarcina cea mai frecventă, numeri sloturile libere) și minimum platforms / meeting rooms (sweep pe momentele de început și final sortate).</p>`,
+quiz:[{q:'Când poți închide partea curentă?',o:[['Când i e egal cu cea mai îndepărtată ultimă apariție văzută în parte','Toate literele ei s-au terminat.'],['Când o literă se repetă','Atunci trebuie să rămână în parte.'],['La fiecare 26 de caractere','Mărimea părții depinde de întinderea literelor.']]},
+{q:'Partition labels seamănă cel mai mult cu:',o:[['Unirea intervalelor [first, last] ale fiecărei litere','Aceeași structură.'],['Edit distance','Nu are legătură.'],['Căutare binară','Nu se caută nimic prin înjumătățire.']]},
+{q:'Complexitatea în timp:',o:[['O(n): două treceri','Ultimele poziții, apoi sweep-ul.'],['O(n log n)','Nu e nevoie de sortare.'],['O(26ⁿ)','Nu se enumeră nimic; e o parcurgere.']]}]},
+check11:{t:'Verificare: treci testul Unității 11',cards:`<p>Împarte șirul în cât mai multe părți, fără ca vreo literă să treacă peste o graniță. Rezolv-o cu toate testele trecute și unitatea e terminată.</p>`}
+});
+Object.assign(RO.dsa.P,{
+canjump:{t:'Jump game',s:`<p>Pornești de la indexul 0; <code>a[i]</code> e lungimea maximă a săriturii din i. Poți ajunge la ultimul index?</p>`,c:['1 ≤ n ≤ 10⁵, 0 ≤ a[i] ≤ 10⁵','Țintă: O(n), spațiu O(1)'],e:[['[2,3,1,1,4]','true','0 → 1 → 4'],['[3,2,1,0,4]','false','orice drum aterizează pe 0']],h:['Nu ai nevoie de drum, doar dacă există.','Ține evidența celui mai îndepărtat index la care poți ajunge.','Dacă indexul curent e dincolo de el, ești blocat.']},
+eraseoverlap:{t:'Intervale fără suprapuneri',s:`<p>Returnează numărul minim de intervale de eliminat astfel încât restul să nu se suprapună. Capetele care se ating ([1,2] și [2,3]) nu se suprapun.</p>`,c:['1 ≤ n ≤ 10⁵','Țintă: O(n log n)'],e:[['[[1,2],[2,3],[3,4],[1,3]]','1','elimini [1,3]'],['[[1,2],[1,2],[1,2]]','2','']],h:['Întoarce problema: păstrează cât mai multe.','Ce interval ar trebui păstrat primul?','Sortezi după final; păstrezi orice interval care începe la sau după ultimul final păstrat.']},
+gas:{t:'Gas station',s:`<p>Stații pe o buclă. La i primești <code>gas[i]</code>; drumul până la i + 1 costă <code>cost[i]</code>. Returnează indexul de start care completează bucla pornind cu rezervorul gol, sau −1. Răspunsul e unic dacă există.</p>`,c:['1 ≤ n ≤ 10⁵','Țintă: O(n); încercarea fiecărui start depășește timpul'],e:[['gas [1,2,3,4,5], cost [3,4,5,1,2]','3',''],['gas [2,3,4], cost [3,4,3]','-1','']],h:['Când e imposibil indiferent de unde pornești?','Dacă rămâi fără benzină între s și j, ar putea funcționa vreo stație dintre ele?','Resetezi startul la i + 1 ori de câte ori rezervorul devine negativ; verifici totalul la final.']},
+labels:{t:'Partition labels',s:`<p>Împarte s (litere mici) în cât mai multe părți astfel încât fiecare literă să apară în cel mult o parte. Returnează mărimile părților, în ordine.</p>`,c:['1 ≤ |s| ≤ 5·10⁵','Țintă: O(n)'],e:[['"ababcbacadefegdehijhklij"','[9,7,8]',''],['"eccbbbbdec"','[10]','']],h:['O parte trebuie să includă fiecare apariție a fiecărei litere pe care o conține.','Precalculează ultimul index al fiecărei litere.','Extinzi finalul în timp ce parcurgi; tai când i ajunge la el.']}
+});
+Object.assign(RO.terms.dsa,{
+greedyl:[['Algoritm greedy','Face alegerea cea mai bună local la fiecare pas și nu o anulează niciodată.'],['Argument de interschimbare','O demonstrație că înlocuirea alegerii unei soluții optime cu cea greedy nu o înrăutățește.']],
+schedl:[[0,'Alegerea celor mai multe intervale fără suprapuneri: sortezi după momentul de final.']],
+gasl:[['Algoritmul lui Kadane','Maximum subarray, renunțând la suma curentă odată ce devine negativă.']],
+labelsl:[[0,'Parcurgerea o singură dată a pozițiilor sortate, menținând o stare mică.']]
 });
 /* ---------- apply Romanian packs over the English content (missing pieces stay English) ---------- */
 (function(){

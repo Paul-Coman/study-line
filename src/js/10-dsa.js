@@ -1702,27 +1702,27 @@ fenwickviz(o={}){const a=(o.a||[3,2,-1,6,5,4,-3,3]).slice(0,8),n=a.length,t=new 
  const ui=1,d=5;a[ui]+=d;const uh={};for(let k=ui+1;k<=n;k+=k&-k){t[k]+=d;uh[k-1]='act'}
  F.push({rows:rows({[ui]:'act'},uh),note:`update a[${ui}] += ${d}: walk up adding the lowest bit, touching only ${Object.keys(uh).length} cells.`,stat:'updated'});return F},
 jumpviz(o={}){const a=(o.a||[2,3,1,1,4]).slice(0,12),F=[];let far=0;
- for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,stat:'false'});return F}
-  const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,stat:`far ${nf}`});far=nf}
- F.push({rows:[{label:'a',cells:a,hi:{[a.length-1]:'ok'}}],note:'Every index was reachable: true.',stat:'true'});return F},
+ for(let i=0;i<a.length;i++){if(i>far){F.push({rows:[{label:'a',cells:a,hi:{[i]:'bad',...Object.fromEntries(range(i,j=>[j,'dim']))}}],note:_T(`Index ${i} is beyond the farthest reach ${far}. Stuck: false.`,`Indexul ${i} e dincolo de cea mai îndepărtată atingere ${far}. Blocat: false.`),stat:'false'});return F}
+  const nf=Math.max(far,i+a[i]);F.push({rows:[{label:'a',cells:a,hi:{[i]:'act',...Object.fromEntries(range(Math.min(nf,a.length-1)-i,j=>[i+j+1,'ok']))}}],note:_T(`At ${i}: can jump ${a[i]}, reach ${i+a[i]}. Farthest = ${nf}.`,`La ${i}: poți sări ${a[i]}, atingi ${i+a[i]}. Cel mai departe = ${nf}.`),stat:`far ${nf}`});far=nf}
+ F.push({rows:[{label:'a',cells:a,hi:{[a.length-1]:'ok'}}],note:_T('Every index was reachable: true.','Fiecare index a fost accesibil: true.'),stat:'true'});return F},
 schedviz(){const iv=[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11]],F=[];const s=iv.slice().sort((p,q)=>p[1]-q[1]);let end=-Infinity;const kept=[];
- const lab=s.map(v=>`${v[0]}–${v[1]}`);F.push({rows:[{label:'by end',cells:lab}],note:'Sorted by end time. Earliest finish leaves the most room.',stat:'kept 0'});
+ const lab=s.map(v=>`${v[0]}–${v[1]}`);F.push({rows:[{label:'by end',cells:lab}],note:_T('Sorted by end time. Earliest finish leaves the most room.','Sortate după final. Finalul cel mai devreme lasă cel mai mult loc.'),stat:'kept 0'});
  const st={};s.forEach((v,i)=>{const ok=v[0]>=end;if(ok){kept.push(v);end=v[1]}st[i]=ok?'ok':'bad';
-  F.push({rows:[{label:'by end',cells:lab,hi:Object.assign({},st,{[i]:ok?'act':'bad'})}],note:ok?`${lab[i]} starts at ${v[0]} ≥ ${kept.length>1?kept[kept.length-2][1]:'−∞'}: keep it. End = ${end}.`:`${lab[i]} starts at ${v[0]} < ${end}: overlaps. Remove.`,stat:`kept ${kept.length}`})});
- F.push({rows:[{label:'kept',cells:kept.map(v=>`${v[0]}–${v[1]}`),hi:Object.fromEntries(kept.map((_,i)=>[i,'ok']))}],note:`Kept ${kept.length}, removed ${iv.length-kept.length}.`,stat:'done'});return F},
+  F.push({rows:[{label:'by end',cells:lab,hi:Object.assign({},st,{[i]:ok?'act':'bad'})}],note:_T(ok?`${lab[i]} starts at ${v[0]} ≥ ${kept.length>1?kept[kept.length-2][1]:'−∞'}: keep it. End = ${end}.`:`${lab[i]} starts at ${v[0]} < ${end}: overlaps. Remove.`,ok?`${lab[i]} începe la ${v[0]} ≥ ${kept.length>1?kept[kept.length-2][1]:'−∞'}: îl păstrezi. Final = ${end}.`:`${lab[i]} începe la ${v[0]} < ${end}: se suprapune. Îl elimini.`),stat:`kept ${kept.length}`})});
+ F.push({rows:[{label:'kept',cells:kept.map(v=>`${v[0]}–${v[1]}`),hi:Object.fromEntries(kept.map((_,i)=>[i,'ok']))}],note:_T(`Kept ${kept.length}, removed ${iv.length-kept.length}.`,`Păstrate ${kept.length}, eliminate ${iv.length-kept.length}.`),stat:'done'});return F},
 gasviz(o={}){const g=(o.g||[1,2,3,4,5]).slice(0,10),c=(o.c||[3,4,5,1,2]).slice(0,g.length),F=[];let tot=0,tank=0,st=0;
  const rows=(hi)=>[{label:'gas',cells:g},{label:'cost',cells:c},{label:'net',cells:g.map((x,i)=>x-c[i]),hi}];
- F.push({rows:rows({}),note:'net = gas − cost for each leg.',stat:'start 0'});
+ F.push({rows:rows({}),note:_T('net = gas − cost for each leg.','net = gas − cost pentru fiecare segment.'),stat:'start 0'});
  for(let i=0;i<g.length;i++){const d=g[i]-c[i];tot+=d;tank+=d;const neg=tank<0;
-  F.push({rows:rows({[i]:neg?'bad':'act',[st]:'copy'}),note:neg?`Tank ${tank} < 0 at ${i}. No start in ${st}..${i} works: move the start to ${i+1}.`:`Tank ${tank} after station ${i}.`,stat:`start ${neg?i+1:st}`});if(neg){st=i+1;tank=0}}
- F.push({rows:rows(tot<0?{}:{[st]:'ok'}),note:tot<0?`Total ${tot} < 0: impossible, −1.`:`Total ${tot} ≥ 0: start at ${st}.`,stat:'done'});return F},
+  F.push({rows:rows({[i]:neg?'bad':'act',[st]:'copy'}),note:_T(neg?`Tank ${tank} < 0 at ${i}. No start in ${st}..${i} works: move the start to ${i+1}.`:`Tank ${tank} after station ${i}.`,neg?`Rezervor ${tank} < 0 la ${i}. Niciun start din ${st}..${i} nu merge: muți startul la ${i+1}.`:`Rezervor ${tank} după stația ${i}.`),stat:`start ${neg?i+1:st}`});if(neg){st=i+1;tank=0}}
+ F.push({rows:rows(tot<0?{}:{[st]:'ok'}),note:_T(tot<0?`Total ${tot} < 0: impossible, −1.`:`Total ${tot} ≥ 0: start at ${st}.`,tot<0?`Total ${tot} < 0: imposibil, −1.`:`Total ${tot} ≥ 0: pornești din ${st}.`),stat:'done'});return F},
 labelsviz(o={}){const s=String(o.s||'ababcbacadefegdehijhklij').slice(0,24),F=[],last={};[...s].forEach((ch,i)=>last[ch]=i);let st=0,end=0;const parts=[],cut={};
- F.push({rows:[{label:'s',cells:[...s]}],note:'First pass: remember the last index of every letter.',stat:'parts 0'});
+ F.push({rows:[{label:'s',cells:[...s]}],note:_T('First pass: remember the last index of every letter.','Prima trecere: reții ultimul index al fiecărei litere.'),stat:'parts 0'});
  for(let i=0;i<s.length;i++){end=Math.max(end,last[s[i]]);const done=i===end;
   const hi=Object.assign({},cut);for(let j=st;j<=i;j++)hi[j]='act';if(end>i)hi[end]='copy';
-  F.push({rows:[{label:'s',cells:[...s],hi}],note:done?`i = ${i} reaches the end: cut a part of ${end-st+1}.`:`'${s[i]}' last appears at ${last[s[i]]}. Part must reach ${end}.`,stat:`parts ${parts.length+(done?1:0)}`});
+  F.push({rows:[{label:'s',cells:[...s],hi}],note:_T(done?`i = ${i} reaches the end: cut a part of ${end-st+1}.`:`'${s[i]}' last appears at ${last[s[i]]}. Part must reach ${end}.`,done?`i = ${i} atinge finalul: tai o parte de ${end-st+1}.`:`'${s[i]}' apare ultima dată la ${last[s[i]]}. Partea trebuie să ajungă la ${end}.`),stat:`parts ${parts.length+(done?1:0)}`});
   if(done){parts.push(end-st+1);for(let j=st;j<=i;j++)cut[j]=parts.length%2?'ok':'dim';st=i+1}}
- F.push({rows:[{label:'sizes',cells:parts}],note:`Parts: ${parts.join(', ')}.`,stat:'done'});return F},
+ F.push({rows:[{label:'sizes',cells:parts}],note:_T(`Parts: ${parts.join(', ')}.`,`Părți: ${parts.join(', ')}.`),stat:'done'});return F},
 robdp(o={}){const a=(o.a||[2,7,9,3,1]).slice(0,10),F=[],d=[];
  F.push({rows:[{label:'a',cells:a},{label:'best',cells:a.map(()=>null)}],note:_T('best[i] = most money from houses 0..i.','best[i] = cei mai mulți bani din casele 0..i.'),stat:'start'});
  a.forEach((v,i)=>{const skip=i?d[i-1]:0,take=(i>1?d[i-2]:0)+v;d.push(Math.max(skip,take));
