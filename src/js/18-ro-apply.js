@@ -8,6 +8,7 @@
     for(const id in R.P){const p=C.P[id],r=R.P[id];if(!p)continue;['t','s','c','e','h','ref'].forEach(f=>{if(r[f])p[f]=r[f]});if(r.fn&&p.lang)p.fn=r.fn}
     C.UNITS.forEach(u=>{const r=R.U[u.n];if(r){if(r.t)u.t=r.t;if(r.k)u.k=r.k}});
     if(R.HOWTO)C.HOWTO=R.HOWTO;
+    for(const k in (C.VIN||{}))(C.VIN[k].f||[]).forEach(f=>{if(RO.vin&&RO.vin[f[1]])f[1]=RO.vin[f[1]]});
     C.COACH+='\n\nThe learner uses the app in Romanian: reply in Romanian, but keep technical terms (and all code) in English.';
     C.REVIEW+='\n\nKeep the first VERDICT line exactly in English as specified. Write everything after it in Romanian; keep technical terms and code in English.';
   });

@@ -103,7 +103,7 @@ function mountFlow(el,def){
     const cx=(Math.max(a.x,b.x)+Math.min(a.x+a.w,b.x+b.w))/2+(o.dx||0);
     return b.y>a.y?`M${cx} ${a.y+a.h}L${cx} ${b.y-3}`:`M${cx} ${a.y}L${cx} ${b.y+b.h+3}`};
   const adj={};for(const [id,[f,t]] of Object.entries(def.edges)){(adj[f]=adj[f]||new Set).add(t);(adj[t]=adj[t]||new Set).add(f)}
-  let svg=`<svg viewBox="0 0 380 ${def.h}" role="img" aria-label="Interactive diagram"><defs><marker id="fa-${def.h}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" class="fam"/></marker></defs>`;
+  let svg=`<svg viewBox="0 0 380 ${def.h}" role="img" aria-label="${T('Interactive diagram','Diagramă interactivă')}"><defs><marker id="fa-${def.h}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" class="fam"/></marker></defs>`;
   for(const [y,l] of def.sec||[])svg+=`<text class="fsec" x="14" y="${y}">${esc(l)}</text>`;
   for(const [id,[f,t,o]] of Object.entries(def.edges))svg+=`<path class="fe${o&&o.resp?' resp':''}" data-e="${id}" data-f="${f}" data-t="${t}" d="${route(B[f],B[t],o||{})}" marker-end="url(#fa-${def.h})"/>`;
   for(const [id,b] of Object.entries(B))svg+=`<g class="fn ${b.k}" data-n="${id}" tabindex="0" role="button" aria-label="${esc(b.t)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"/><text class="ft" x="${b.x+b.w/2}" y="${b.y+(b.s?b.h/2-7:b.h/2)}">${esc(b.t)}</text>${b.s!=null?`<text class="fs" x="${b.x+b.w/2}" y="${b.y+b.h/2+9}">${esc(b.s)}</text>`:''}</g>`;
@@ -120,7 +120,7 @@ function mountFlow(el,def){
     const c=document.createElementNS(NS,'circle');c.setAttribute('r',5.5);c.setAttribute('class','fdot '+cls);dots.appendChild(c);const L=p.getTotalLength(),t0=performance.now(),dur=reduce?1:750;
     (function f(t){const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pt=p.getPointAtLength(L*(rev?1-e:e));c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);if(k<1)requestAnimationFrame(f);else{c.remove();p.classList.remove('lit');res()}})(t0)})))}
   let cur=null,k=0,busy=false;
-  function drawCtl(){const n=cur.s.length;$('.ctr',root).textContent=k===0?`${n} steps`:`Step ${k} of ${n}`;$('.vbar span',root).style.width=(k/n*100)+'%';nx.innerHTML=k>=n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span>':`<span>${k===0?'Start':'Next'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;nx.classList.toggle('again',k>=n)}
+  function drawCtl(){const n=cur.s.length;$('.ctr',root).textContent=k===0?T(`${n} steps`,`${n} pași`):T(`Step ${k} of ${n}`,`Pasul ${k} din ${n}`);$('.vbar span',root).style.width=(k/n*100)+'%';nx.innerHTML=k>=n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>'+T('Replay','Din nou')+'</span>':`<span>${k===0?T('Start','Pornește'):T('Next','Înainte')}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;nx.classList.toggle('again',k>=n)}
   root.querySelectorAll('.fsc').forEach(b=>b.onclick=()=>{if(busy)return;root.querySelectorAll('.fsc').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cur=def.sc[+b.dataset.s];k=0;reset();ctl.hidden=false;info.textContent=cur.t+': tap Start to run it step by step.';drawCtl()});
   nx.onclick=async()=>{if(busy||!cur)return;if(k>=cur.s.length){k=0;reset();info.textContent=cur.t+': tap Start to run it step by step.';drawCtl();return}
     const st=cur.s[k];busy=true;nx.disabled=true;info.textContent=st.say;nodes.forEach(g=>g.classList.remove('dim'));
@@ -128,3 +128,9 @@ function mountFlow(el,def){
     for(const [id,[txt,cls]] of Object.entries(st.set||{})){const g=S2.querySelector(`[data-n="${id}"]`),s=sub(id);if(s)s.textContent=txt;g.classList.remove('st-on','st-ok','st-bad');g.classList.add('st-'+(cls||'on'))}
     k++;busy=false;nx.disabled=false;drawCtl()};
 }
+
+/* Romanian overlay for the flows (RO is defined earlier; missing pieces stay English) */
+if(typeof LANG!=='undefined'&&LANG==='ro'&&RO.flows)for(const c in RO.flows)for(const id in RO.flows[c]){const f=FLOWS[c]&&FLOWS[c][id],r=RO.flows[c][id];if(!f)continue;
+  if(r.sec&&f.sec)r.sec.forEach((t,i)=>{if(f.sec[i]&&t)f.sec[i][1]=t});
+  if(r.info)for(const k in r.info)if(f.info&&f.info[k]!=null)f.info[k]=r.info[k];
+  (r.sc||[]).forEach((s,i)=>{const e=f.sc&&f.sc[i];if(!e)return;if(s.t)e.t=s.t;(s.s||[]).forEach((x,j)=>{if(e.s[j]&&x)e.s[j].say=x})})}
