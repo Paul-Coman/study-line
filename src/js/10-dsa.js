@@ -1619,32 +1619,32 @@ ladderviz(){const g={hit:['hot'],hot:['dot','lot'],dot:['dog','lot'],lot:['log',
   F.push({cols,hi,note:i===0?'Start at "hit". Neighbours differ by one letter.':i===layers.length-1?`Reached "cog" in layer ${i+1}: answer ${i+1} words.`:`Layer ${i+1}: ${l.join(', ')}. Each was marked seen when enqueued.`,stat:`layer ${i+1}`})});return F},
 estimate(o={}){const d=Math.max(1,Math.min(10000,o.m||100)),rw=Math.max(1,Math.min(1000,o.r||100)),F=[];const w=d*1e6/86400,r=w*rw,st=d*1e6*365*500/1e12;
  const f=x=>x>=1000?Math.round(x).toLocaleString('en-US'):x.toFixed(1);
- F.push({rows:[{label:'input',cells:[`${d}M writes/day`,`${rw}:1 reads`]}],note:'Turn the product numbers into load numbers.',stat:'step 1'});
- F.push({rows:[{label:'writes/s',cells:[f(w)],hi:{0:'act'}}],note:`${d}·10⁶ / 86,400 s ≈ ${f(w)} writes per second. Peak: plan for 2–5× that.`,stat:'step 2'});
- F.push({rows:[{label:'writes/s',cells:[f(w)]},{label:'reads/s',cells:[f(r)],hi:{0:'act'}}],note:`× ${rw} reads per write ≈ ${f(r)} reads per second: the read path is the hot path.`,stat:'step 3'});
- F.push({rows:[{label:'writes/s',cells:[f(w)]},{label:'reads/s',cells:[f(r)]},{label:'TB/year',cells:[st.toFixed(1)],hi:{0:'ok'}}],note:`At ~500 bytes per record: ${st.toFixed(1)} TB per year. ${st<5?'Fits on a few machines.':'Plan to shard.'}`,stat:'done'});return F},
+ F.push({rows:[{label:'input',cells:[`${d}M writes/day`,`${rw}:1 reads`]}],note:_T('Turn the product numbers into load numbers.','Transformi cifrele de produs în cifre de încărcare.'),stat:'step 1'});
+ F.push({rows:[{label:'writes/s',cells:[f(w)],hi:{0:'act'}}],note:_T(`${d}·10⁶ / 86,400 s ≈ ${f(w)} writes per second. Peak: plan for 2–5× that.`,`${d}·10⁶ / 86.400 s ≈ ${f(w)} scrieri pe secundă. Vârf: planifici de 2–5× pe atât.`),stat:'step 2'});
+ F.push({rows:[{label:'writes/s',cells:[f(w)]},{label:'reads/s',cells:[f(r)],hi:{0:'act'}}],note:_T(`× ${rw} reads per write ≈ ${f(r)} reads per second: the read path is the hot path.`,`× ${rw} citiri per scriere ≈ ${f(r)} citiri pe secundă: drumul de citire e drumul fierbinte.`),stat:'step 3'});
+ F.push({rows:[{label:'writes/s',cells:[f(w)]},{label:'reads/s',cells:[f(r)]},{label:'TB/year',cells:[st.toFixed(1)],hi:{0:'ok'}}],note:_T(`At ~500 bytes per record: ${st.toFixed(1)} TB per year. ${st<5?'Fits on a few machines.':'Plan to shard.'}`,`La ~500 de octeți pe înregistrare: ${st.toFixed(1)} TB pe an. ${st<5?'Încape pe câteva mașini.':'Planifică sharding.'}`),stat:'done'});return F},
 cacheflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('c','Client')],[B('s','Service')],[B('k','Cache','Redis')],[B('d','Database')]];
- return [{cols,hi:{c:'act',s:'act'},note:'A read request arrives.',stat:'read'},
- {cols,hi:{s:'act',k:'ok'},tags:{k:'hit'},note:'Cache hit: answer in about a millisecond. The database never sees it.',stat:'hit'},
- {cols,hi:{s:'act',k:'dim',d:'act'},tags:{k:'miss'},note:'Cache miss: read the database, then put the value in the cache with a TTL.',stat:'miss'},
- {cols,hi:{s:'act',d:'act'},tags:{d:'write'},note:'A write goes to the database first…',stat:'write'},
- {cols,hi:{k:'bad'},tags:{k:'delete'},note:'…then the cache key is deleted. The next read repopulates it with fresh data.',stat:'invalidate'}]},
+ return [{cols,hi:{c:'act',s:'act'},note:_T('A read request arrives.','Sosește o cerere de citire.'),stat:'read'},
+ {cols,hi:{s:'act',k:'ok'},tags:{k:'hit'},note:_T('Cache hit: answer in about a millisecond. The database never sees it.','Cache hit: răspunzi în aproximativ o milisecundă. Baza de date nu o vede niciodată.'),stat:'hit'},
+ {cols,hi:{s:'act',k:'dim',d:'act'},tags:{k:'miss'},note:_T('Cache miss: read the database, then put the value in the cache with a TTL.','Cache miss: citești din baza de date, apoi pui valoarea în cache cu un TTL.'),stat:'miss'},
+ {cols,hi:{s:'act',d:'act'},tags:{d:'write'},note:_T('A write goes to the database first…','O scriere merge întâi în baza de date…'),stat:'write'},
+ {cols,hi:{k:'bad'},tags:{k:'delete'},note:_T('…then the cache key is deleted. The next read repopulates it with fresh data.','…apoi cheia din cache e ștearsă. Următoarea citire o repopulează cu date proaspete.'),stat:'invalidate'}]},
 ringviz(o={}){const nodes=String(o.w||'A B C').split(/[\s,]+/).filter(Boolean).slice(0,4).map(x=>x.toUpperCase().slice(0,3)),rep=2,F=[];
  const h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x%100};
  const pts=[];nodes.forEach(n=>{for(let i=0;i<rep;i++)pts.push([h(n+'#'+i),n])});pts.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1));
  const keys=['ann','bob','cat','dan','eve','fay'];const own=k=>{const p=h(k);return (pts.find(q=>q[0]>=p)||pts[0])[1]};
  const ring=()=>({label:'ring',cells:pts.map(p=>p[0]+' '+p[1])});
- F.push({rows:[ring()],note:`Each node sits at ${rep} positions (0–99 here). Sorted clockwise.`,stat:`${pts.length} points`});
- keys.forEach(k=>{const p=h(k),i=pts.findIndex(q=>q[0]>=p);F.push({rows:[ring(),{label:'key',cells:[`${k} @ ${p}`]}].map((r,j)=>j===0?Object.assign(r,{hi:{[i<0?0:i]:'act'}}):r),note:`"${k}" hashes to ${p}. First point clockwise: ${pts[i<0?0:i][0]}${i<0?' (wrapped)':''} → node ${own(k)}.`,stat:k})});
+ F.push({rows:[ring()],note:_T(`Each node sits at ${rep} positions (0–99 here). Sorted clockwise.`,`Fiecare nod stă în ${rep} poziții (0–99 aici). Sortate în sensul acelor de ceasornic.`),stat:`${pts.length} points`});
+ keys.forEach(k=>{const p=h(k),i=pts.findIndex(q=>q[0]>=p);F.push({rows:[ring(),{label:'key',cells:[`${k} @ ${p}`]}].map((r,j)=>j===0?Object.assign(r,{hi:{[i<0?0:i]:'act'}}):r),note:_T(`"${k}" hashes to ${p}. First point clockwise: ${pts[i<0?0:i][0]}${i<0?' (wrapped)':''} → node ${own(k)}.`,`\"${k}\" are hash-ul ${p}. Primul punct în sens orar: ${pts[i<0?0:i][0]}${i<0?' (după revenire)':''} → nodul ${own(k)}.`),stat:k})});
  if(nodes.length>1){const gone=nodes[0],before=keys.map(own);const keep=pts.filter(p=>p[1]!==gone);pts.length=0;pts.push(...keep);const after=keys.map(own);const moved=keys.filter((_,i)=>before[i]!==after[i]);
-  F.push({rows:[ring(),{label:'moved',cells:moved.length?moved:['none']}],note:`Remove ${gone}: only its keys move (${moved.length} of ${keys.length}). Everything else stays put.`,stat:'removed'})}
+  F.push({rows:[ring(),{label:'moved',cells:moved.length?moved:['none']}],note:_T(`Remove ${gone}: only its keys move (${moved.length} of ${keys.length}). Everything else stays put.`,`Elimini ${gone}: doar cheile lui se mută (${moved.length} din ${keys.length}). Restul rămân pe loc.`),stat:'removed'})}
  return F},
 queueflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('p','Producer','send API')],[B('q','Queue','partitioned')],[B('w','Workers','idempotent')],[B('x','Provider'),B('dl','Dead letters')]];
- return [{cols,hi:{p:'act'},note:'The API accepts the request, stores it, and returns quickly.',stat:'accept'},
- {cols,hi:{q:'act'},note:'The queue absorbs the burst. Workers pull at their own pace.',stat:'buffer'},
- {cols,hi:{w:'act',x:'ok'},note:'A worker sends, then acknowledges. Crash before the ack and the message is redelivered.',stat:'deliver'},
- {cols,hi:{w:'act'},tags:{w:'seen id?'},note:'So workers record processed ids: a redelivered duplicate is skipped.',stat:'dedupe'},
- {cols,hi:{dl:'bad'},tags:{dl:'after N tries'},note:'Repeated failures go to a dead-letter queue instead of blocking everything.',stat:'DLQ'}]},
+ return [{cols,hi:{p:'act'},note:_T('The API accepts the request, stores it, and returns quickly.','API-ul acceptă cererea, o stochează și răspunde rapid.'),stat:'accept'},
+ {cols,hi:{q:'act'},note:_T('The queue absorbs the burst. Workers pull at their own pace.','Coada absoarbe vârful. Worker-ii preiau în ritmul lor.'),stat:'buffer'},
+ {cols,hi:{w:'act',x:'ok'},note:_T('A worker sends, then acknowledges. Crash before the ack and the message is redelivered.','Un worker trimite, apoi confirmă. Dacă pică înainte de confirmare, mesajul e relivrat.'),stat:'deliver'},
+ {cols,hi:{w:'act'},tags:{w:'seen id?'},note:_T('So workers record processed ids: a redelivered duplicate is skipped.','Așa că worker-ii notează id-urile procesate: un duplicat relivrat e sărit.'),stat:'dedupe'},
+ {cols,hi:{dl:'bad'},tags:{dl:'after N tries'},note:_T('Repeated failures go to a dead-letter queue instead of blocking everything.','Eșecurile repetate merg într-o dead-letter queue în loc să blocheze totul.'),stat:'DLQ'}]},
 classdiag(){const B=(id,b,s)=>({id,b,s});const cols=[[B('lot','ParkingLot','levels, park(), leave()')],[B('lvl','Level','free spots by size')],[B('spot','Spot','size, occupant?')],[B('veh','Vehicle','sealed: Car, Bike, Van')]];
  return [{cols,hi:{},note:_T('Start from the nouns in the requirements.','Pornești de la substantivele din cerințe.'),stat:'entities'},
  {cols,hi:{lot:'act',lvl:'act'},tags:{lvl:'has many'},note:_T('A lot has levels: composition. The lot coordinates; levels own their spots.','O parcare are niveluri: compoziție. Parcarea coordonează; nivelurile își dețin locurile.'),stat:'has-a'},
