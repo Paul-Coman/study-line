@@ -994,18 +994,18 @@ chimeq(){const row=(q,hi)=>[{label:'queue',cells:q,hi}];
  {rows:row(['door·P3','fuel·P2','belt·P2'],{0:'act'}),note:_T('A higher-priority chime arrives and plays first.','Sosește un sunet cu prioritate mai mare și se redă primul.'),stat:'priority'},
  {rows:row(['door·P3','belt·P2','fuel·P2→dropped'],{2:'bad'}),note:_T('Queue cap reached: the lowest-priority stream is discarded.','Plafonul cozii e atins: stream-ul cu prioritatea cea mai mică e aruncat.'),stat:'cap'}]},
 telflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('src','Data sources','pub/sub, RPC, registry')],[B('ts','Telemetry service','edge processing')],[B('cl','OEM client','one connection')],[B('cloud','Cloud','MCG, simulation')]];
- return [{cols,hi:{cloud:'act'},note:'Configs are authored in JSON, validated by MCG, and simulated.',stat:'author'},
- {cols,hi:{cl:'act',ts:'act'},note:'The OEM client adds and activates them on the vehicle.',stat:'activate'},
- {cols,hi:{src:'act',ts:'act'},note:'The service collects from sources, evaluates triggers and aggregates on board.',stat:'process'},
- {cols,hi:{cl:'ok'},tags:{cl:'report ready'},note:'Reports wait in memory; the client is notified and fetches them by UUID.',stat:'report'},
- {cols,hi:{cloud:'ok'},note:'The OEM ships reports upstream with its own mechanism: much less data than raw signals.',stat:'upload'}]},
+ return [{cols,hi:{cloud:'act'},note:_T('Configs are authored in JSON, validated by MCG, and simulated.','Configurațiile sunt scrise în JSON, validate de MCG și simulate.'),stat:'author'},
+ {cols,hi:{cl:'act',ts:'act'},note:_T('The OEM client adds and activates them on the vehicle.','Clientul OEM le adaugă și le activează pe vehicul.'),stat:'activate'},
+ {cols,hi:{src:'act',ts:'act'},note:_T('The service collects from sources, evaluates triggers and aggregates on board.','Serviciul colectează din surse, evaluează trigger-ele și agregă la bord.'),stat:'process'},
+ {cols,hi:{cl:'ok'},tags:{cl:'report ready'},note:_T('Reports wait in memory; the client is notified and fetches them by UUID.','Rapoartele așteaptă în memorie; clientul e notificat și le aduce după UUID.'),stat:'report'},
+ {cols,hi:{cloud:'ok'},note:_T('The OEM ships reports upstream with its own mechanism: much less data than raw signals.','OEM-ul trimite rapoartele mai departe cu propriul mecanism: mult mai puține date decât semnalele brute.'),stat:'upload'}]},
 mcfgviz(){const code=['source accel:  SUBSCRIPTION  sub_sampling 20 ms','source state:  SUBSCRIPTION','start trigger: state.value == DRIVING   (on change)','stop trigger:  state.value == PARKED    → final report','cond trigger:  accel.x < -6   glitch filter 200 ms','  aggregate:   count += 1, max(-accel.x)','cond trigger:  accel.x < -9   rising edge → report now'];
- return [{code,hi:{0:'act',1:'act'},note:'Sources: subscribe, with subsampling to bound the rate.'},
- {code,hi:{2:'act',3:'act'},note:'Lifecycle triggers: collect only while driving. Stopping produces a final report: one per trip.'},
- {code,hi:{4:'act',5:'act'},note:'A conditional trigger with a glitch filter: deceleration must hold for 200 ms.'},
- {code,hi:{6:'ok'},note:'A second condition reports immediately for very hard braking. (Simplified notation, not literal MCG JSON.)'}]},
+ return [{code,hi:{0:'act',1:'act'},note:_T('Sources: subscribe, with subsampling to bound the rate.','Surse: abonare, cu eșantionare redusă ca să limitezi rata.')},
+ {code,hi:{2:'act',3:'act'},note:_T('Lifecycle triggers: collect only while driving. Stopping produces a final report: one per trip.','Trigger-e de ciclu de viață: colectezi doar în timpul mersului. Oprirea produce un raport final: unul per călătorie.')},
+ {code,hi:{4:'act',5:'act'},note:_T('A conditional trigger with a glitch filter: deceleration must hold for 200 ms.','Un trigger condițional cu filtru de glitch-uri: decelerația trebuie să se mențină 200 ms.')},
+ {code,hi:{6:'ok'},note:_T('A second condition reports immediately for very hard braking. (Simplified notation, not literal MCG JSON.)','O a doua condiție raportează imediat frânările foarte puternice. (Notație simplificată, nu JSON MCG literal.)')}]},
 srcid(){const code=['"vm-cdc:com.google.android.sdv.pubsub.SomeService/instance1|tire-pressure"','  vm-cdc                                   VM name','  com.google.android.sdv.pubsub            package','  SomeService/instance1                    service / instance','  |tire-pressure                           service unit'];
- return code.slice(1).map((_,i)=>({code,hi:{0:'copy',[i+1]:'act'},note:['The VM that hosts the service.','The VSIDL package.','Service and instance: together with VM and package, the FQIN.','After the pipe: the unit (topic or channel) to read.'][i]}))},
+ return code.slice(1).map((_,i)=>({code,hi:{0:'copy',[i+1]:'act'},note:[_T('The VM that hosts the service.','VM-ul care găzduiește serviciul.'),'The VSIDL package.',_T('Service and instance: together with VM and package, the FQIN.','Serviciul și instanța: împreună cu VM-ul și pachetul, formează FQIN-ul.'),_T('After the pipe: the unit (topic or channel) to read.','După bara verticală: unit-ul (topic sau channel) de citit.')][i]}))},
 bpviz(){const code=['rust_binary {','  name: "com.acme.tires.Alerts",','  srcs: ["src/main.rs"],','  rustlibs: ["libtokio", "libprotobuf"],','  product_specific: true,','}'];
  return [{code,hi:{0:'act'},note:'A Rust executable module.'},{code,hi:{1:'act'},note:'The module name: what you pass to m.'},{code,hi:{3:'act'},note:'Rust library dependencies, also Soong modules.'},{code,hi:{4:'ok'},note:'Install to /product. This also affects SELinux labels and update paths.'}]},
 aidlver(){const row=(c,hi)=>[{label:'versions',cells:c,hi}];
