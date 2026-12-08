@@ -14,6 +14,7 @@ for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){const R=RO[c];totL+=Object.key
   for(const id in R.L){const l=C.L[id],r=R.L[id];if(!l){E(c,`RO lesson ${id}: no such lesson`);continue}roL++;
     if(r.quiz){if(!l.quiz||r.quiz.length!==l.quiz.length)E(c,`RO ${id}: quiz has ${r.quiz.length} questions, English has ${(l.quiz||[]).length}`);
       else r.quiz.forEach((q,i)=>{if(!q.q)E(c,`RO ${id} q${i+1}: missing question`);if(!q.o||q.o.length!==l.quiz[i].o.length)E(c,`RO ${id} q${i+1}: option count differs`);else q.o.forEach((o,j)=>{if(!o[0]||!o[1]||o[1].length<8)E(c,`RO ${id} q${i+1} option ${j+1}: missing text or explanation`)})})}}
+  for(const id in (RO.terms[c]||{})){const en=TERMS[c][id],ro=RO.terms[c][id];if(!en)E(c,`RO terms ${id}: no such lesson`);else if(ro.length!==en.length)E(c,`RO terms ${id}: ${ro.length} entries, English has ${en.length}`);else ro.forEach((p,i)=>{if(!p[1]||p[1].length<15)E(c,`RO terms ${id} #${i+1}: definition missing`)})}
   for(const id in R.P){if(!C.P[id])E(c,`RO problem ${id}: no such problem`);else roP++;const r=R.P[id],p=C.P[id];if(p&&r.h&&r.h.length!==p.h.length)E(c,`RO problem ${id}: hint count differs`);if(p&&r.e&&r.e.length!==p.e.length)E(c,`RO problem ${id}: example count differs`)}}
 
 const plain=h=>String(h||'').replace(/<[^>]+>/g,'');

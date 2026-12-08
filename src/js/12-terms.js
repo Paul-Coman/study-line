@@ -301,4 +301,4 @@ aidlstable:[['Frozen version','A numbered, immutable snapshot of a stable AIDL i
 vhalsel:[['Change mode','STATIC, ON_CHANGE or CONTINUOUS: how a VHAL property updates.'],['avc denial','An SELinux log line: scontext tried a permission on tcontext.']]
 }
 };
-function termsHTML(list){return `<details class="terms"><summary><span>Key terms</span><small>${list.length} explained · tip: select any text to ask about it</small></summary><dl>${list.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
+function termsHTML(list){return `<details class="terms"><summary><span>${T('Key terms','Termeni cheie')}</span><small>${T(`${list.length} explained · tip: select any text to ask about it`,`${list.length} explicați · sfat: selectează orice text ca să întrebi despre el`)}</small></summary><dl>${list.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
