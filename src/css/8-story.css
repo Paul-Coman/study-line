@@ -34,3 +34,6 @@
 .chap .btn{width:100%;justify-content:flex-start;gap:10px;text-align:left}
 .chap .btn svg{width:12px;height:12px;flex:none}
 .chap .btn.dis{opacity:.5}
+html.scene-lock,html.scene-lock body{overflow:hidden;overscroll-behavior:none}
+#scene{overscroll-behavior:contain;touch-action:none}
+#scene .sc-card{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}

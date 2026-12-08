@@ -652,6 +652,9 @@ textarea,input,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .chap .btn{width:100%;justify-content:flex-start;gap:10px;text-align:left}
 .chap .btn svg{width:12px;height:12px;flex:none}
 .chap .btn.dis{opacity:.5}
+html.scene-lock,html.scene-lock body{overflow:hidden;overscroll-behavior:none}
+#scene{overscroll-behavior:contain;touch-action:none}
+#scene .sc-card{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -5241,9 +5244,15 @@ function setHero(id){S.hero=id;save();try{localStorage.setItem('sl-hero',id)}cat
 function storySeen(k){return !!(S.story&&S.story[k])}
 function markSeen(k){S.story=S.story||{};S.story[k]=1;save()}
 
+/* Freeze the page behind a scene. position:fixed is what actually stops iOS Safari from scrolling the body. */
+let SCROLL_Y=null;
+function lockPage(){if(SCROLL_Y!==null)return;SCROLL_Y=window.scrollY;const b=document.body.style;b.position='fixed';b.top=`-${SCROLL_Y}px`;b.left='0';b.right='0';b.width='100%';document.documentElement.classList.add('scene-lock')}
+function unlockPage(){if(SCROLL_Y===null)return;const y=SCROLL_Y;SCROLL_Y=null;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';document.documentElement.classList.remove('scene-lock');window.scrollTo(0,y)}
+function showScene(el){el.classList.add('on');lockPage()}
+function hideScene(el){el.classList.remove('on');unlockPage()}
 let SCENE_DONE=null;
 /* Close any open scene (route change); resolves whoever is waiting on it. */
-function closeScene(){const el=$('#scene');if(el)el.classList.remove('on');if(SCENE_DONE){const f=SCENE_DONE;SCENE_DONE=null;f(null)}}
+function closeScene(){const el=$('#scene');if(el)hideScene(el);if(SCENE_DONE){const f=SCENE_DONE;SCENE_DONE=null;f(null)}}
 /* Dialogue overlay. lines: [[speaker,text]], banner: small caption. Resolves when closed. */
 function playScene(banner,lines){return new Promise(res0=>{
   closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
@@ -5256,13 +5265,13 @@ function playScene(banner,lines){return new Promise(res0=>{
     if(PREF.mo==='reduce'){p.textContent=t;typing=null}
     else{let k=0;p.textContent='';typing=setInterval(()=>{k+=2;p.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);typing=null}},16)}
     el.querySelector('[data-k=next]').focus()};
-  const finish=()=>{clearInterval(typing);el.classList.remove('on');res(true)};
+  const finish=()=>{clearInterval(typing);hideScene(el);res(true)};
   el.onclick=e=>{const b=e.target.closest('[data-k]');
     if(b&&b.dataset.k==='skip'){fx('tap');finish();return}
     if(typing){clearInterval(typing);typing=null;const [,raw]=lines[i];$('.sc-bub p',el).textContent=raw.replace(/\{h\}/g,first);return}
     if(b||e.target.closest('.sc-card')){fx('tap');if(i<lines.length-1){i++;draw()}else finish()}};
   el.onkeydown=e=>{if(e.key==='Escape')finish()};
-  draw();el.classList.add('on');
+  draw();showScene(el);
 })}
 
 /* Hero picker. Resolves with the chosen id. */
@@ -5273,8 +5282,8 @@ function pickHero(){return new Promise(res0=>{
   const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">CHOOSE YOUR APPRENTICE</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><p class="motto">“${esc(HEROES.find(h=>h.id===sel).motto)}”</p><div class="row sc-btns"><button class="btn pri px" data-k="go">BEGIN ${PX.play}</button></div></div>`;
     el.querySelector('[data-k=go]').focus()};
   el.onclick=e=>{const h=e.target.closest('[data-h]');if(h){sel=h.dataset.h;fx('tap');draw();return}
-    if(e.target.closest('[data-k=go]')){setHero(sel);fx('ok');el.classList.remove('on');res(sel)}};
-  el.onkeydown=null;draw();el.classList.add('on');
+    if(e.target.closest('[data-k=go]')){setHero(sel);fx('ok');hideScene(el);res(sel)}};
+  el.onkeydown=null;draw();showScene(el);
 })}
 
 /* Which scenes are due on the map, in order. */
