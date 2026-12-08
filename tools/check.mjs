@@ -3,10 +3,19 @@ import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';
 const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const rd=p=>fs.readFileSync(path.join(root,p),'utf8');
 const files=fs.readdirSync(path.join(root,'src/js')).sort().filter(f=>/^(0|1|30-)/.test(f));
-const src=files.map(f=>rd('src/js/'+f)).join('\n')+'\n;({DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS})';
-const ctx=vm.createContext({window:{},console});
-const {DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS}=vm.runInContext(src,ctx);
+const LNG=process.env.CHECK_LANG||'en';
+const src=files.map(f=>rd('src/js/'+f)).join('\n')+'\n;({DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS,RO})';
+const ctx=vm.createContext({window:{},console,navigator:{language:'en'},localStorage:{getItem:k=>k==='sl-lang'?LNG:null,setItem(){}},document:{documentElement:{}},location:{}});
+const {DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS,RO}=vm.runInContext(src,ctx);
 const errs=[];const E=(c,m)=>errs.push(`[${c}] ${m}`);
+// Romanian packs must line up with the English content they overlay.
+let roL=0,roP=0,totL=0,totP=0;
+for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){const R=RO[c];totL+=Object.keys(C.L).length;totP+=Object.keys(C.P).length;
+  for(const id in R.L){const l=C.L[id],r=R.L[id];if(!l){E(c,`RO lesson ${id}: no such lesson`);continue}roL++;
+    if(r.quiz){if(!l.quiz||r.quiz.length!==l.quiz.length)E(c,`RO ${id}: quiz has ${r.quiz.length} questions, English has ${(l.quiz||[]).length}`);
+      else r.quiz.forEach((q,i)=>{if(!q.q)E(c,`RO ${id} q${i+1}: missing question`);if(!q.o||q.o.length!==l.quiz[i].o.length)E(c,`RO ${id} q${i+1}: option count differs`);else q.o.forEach((o,j)=>{if(!o[0]||!o[1]||o[1].length<8)E(c,`RO ${id} q${i+1} option ${j+1}: missing text or explanation`)})})}}
+  for(const id in R.P){if(!C.P[id])E(c,`RO problem ${id}: no such problem`);else roP++;const r=R.P[id],p=C.P[id];if(p&&r.h&&r.h.length!==p.h.length)E(c,`RO problem ${id}: hint count differs`);if(p&&r.e&&r.e.length!==p.e.length)E(c,`RO problem ${id}: example count differs`)}}
+
 const plain=h=>String(h||'').replace(/<[^>]+>/g,'');
 function tags(c,where,html){ // rough balance check for common block tags
   for(const t of ['p','ul','ol','li','table','tr','td','th','details','summary','b','code','pre','div','i','small','em','a']){
@@ -52,4 +61,4 @@ for(const [c,D] of Object.entries(DRILLS)){const L=(c==='dsa'?DSA_C:SDV_C).L;
     if(kind==='predict'){const r=(it.o||[]).filter(o=>o[1]).length;if(r!==1)E(c,`${w}: ${r} correct options`);(it.o||[]).forEach((o,j)=>{if(!o[2])E(c,`${w} option ${j+1}: no explanation`)})}
   })}
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} problem(s)`);process.exit(1)}
-console.log(`content ok: ${nl} lessons, ${nq} quiz questions, ${nd} drill items`);
+console.log(`[${LNG}] Romanian packs: ${roL}/${totL} lessons, ${roP}/${totP} problems. `+`content ok: ${nl} lessons, ${nq} quiz questions, ${nd} drill items`);
