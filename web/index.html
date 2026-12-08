@@ -577,6 +577,8 @@ details.mk summary{display:block}
 .back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .opt>span:last-child,.fb,.cln code{min-width:0;overflow-wrap:break-word}
 .vnote{overflow-wrap:break-word}
+/* Romanian labels are longer: two buttons per row on phones */
+@media(max-width:520px){html[lang=ro] .plinks{display:grid;grid-template-columns:1fr 1fr}html[lang=ro] .plinks .btn{font-size:10px;padding:10px 4px}}
 /* ---------- code editor ---------- */
 .ed{display:flex;align-items:flex-start;border:3px solid var(--edge);border-radius:4px;background:#0f1218;max-height:70vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .ed:focus-within{outline:3px solid var(--acc);outline-offset:2px}
