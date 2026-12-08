@@ -1646,20 +1646,20 @@ queueflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('p','Producer','send API
  {cols,hi:{w:'act'},tags:{w:'seen id?'},note:'So workers record processed ids: a redelivered duplicate is skipped.',stat:'dedupe'},
  {cols,hi:{dl:'bad'},tags:{dl:'after N tries'},note:'Repeated failures go to a dead-letter queue instead of blocking everything.',stat:'DLQ'}]},
 classdiag(){const B=(id,b,s)=>({id,b,s});const cols=[[B('lot','ParkingLot','levels, park(), leave()')],[B('lvl','Level','free spots by size')],[B('spot','Spot','size, occupant?')],[B('veh','Vehicle','sealed: Car, Bike, Van')]];
- return [{cols,hi:{},note:'Start from the nouns in the requirements.',stat:'entities'},
- {cols,hi:{lot:'act',lvl:'act'},tags:{lvl:'has many'},note:'A lot has levels: composition. The lot coordinates; levels own their spots.',stat:'has-a'},
- {cols,hi:{spot:'act'},tags:{spot:'has 0..1'},note:'A spot may hold one vehicle. Composition again, not inheritance.',stat:'has-a'},
- {cols,hi:{veh:'act'},tags:{veh:'is-a'},note:'Car, Bike and Van are vehicles: here inheritance (a sealed hierarchy) fits.',stat:'is-a'},
- {cols:cols.concat([[B('fee','FeePolicy','strategy'),B('find','SpotFinder','strategy')]]),hi:{fee:'ok',find:'ok'},note:'Behaviour that varies goes behind interfaces the lot depends on.',stat:'strategies'}]},
+ return [{cols,hi:{},note:_T('Start from the nouns in the requirements.','Pornești de la substantivele din cerințe.'),stat:'entities'},
+ {cols,hi:{lot:'act',lvl:'act'},tags:{lvl:'has many'},note:_T('A lot has levels: composition. The lot coordinates; levels own their spots.','O parcare are niveluri: compoziție. Parcarea coordonează; nivelurile își dețin locurile.'),stat:'has-a'},
+ {cols,hi:{spot:'act'},tags:{spot:'has 0..1'},note:_T('A spot may hold one vehicle. Composition again, not inheritance.','Un loc poate ține un vehicul. Din nou compoziție, nu moștenire.'),stat:'has-a'},
+ {cols,hi:{veh:'act'},tags:{veh:'is-a'},note:_T('Car, Bike and Van are vehicles: here inheritance (a sealed hierarchy) fits.','Car, Bike și Van sunt vehicule: aici moștenirea (o ierarhie sealed) se potrivește.'),stat:'is-a'},
+ {cols:cols.concat([[B('fee','FeePolicy','strategy'),B('find','SpotFinder','strategy')]]),hi:{fee:'ok',find:'ok'},note:_T('Behaviour that varies goes behind interfaces the lot depends on.','Comportamentul care variază stă în spatele interfețelor de care depinde parcarea.'),stat:'strategies'}]},
 patterncode(){const code=['fun interface FeePolicy { fun fee(minutes: Long): Int }','','val hourly = FeePolicy { m -> ((m + 59) / 60).toInt() * 3 }','val weekend = FeePolicy { m -> minOf(20, hourly.fee(m)) }','','class ParkingLot(private val fees: FeePolicy) {','    fun leave(t: Ticket): Int = fees.fee(t.minutes())','}','','val lot = ParkingLot(weekend)   // swap without edits'];
- return [{code,hi:{0:'act'},note:'Strategy: a single-method interface. fun interface allows lambda syntax.'},
- {code,hi:{2:'act',3:'act'},note:'Two policies, each a few lines. weekend reuses hourly and caps it.'},
- {code,hi:{5:'act',6:'act'},note:'ParkingLot depends on the interface, not on any concrete policy.'},
- {code,hi:{9:'ok'},note:'Changing pricing means passing a different policy: no edits to ParkingLot. That\'s open for extension.'}]},
+ return [{code,hi:{0:'act'},note:_T('Strategy: a single-method interface. fun interface allows lambda syntax.','Strategy: o interfață cu o singură metodă. fun interface permite sintaxa lambda.')},
+ {code,hi:{2:'act',3:'act'},note:_T('Two policies, each a few lines. weekend reuses hourly and caps it.','Două politici, fiecare de câteva linii. weekend refolosește hourly și îl plafonează.')},
+ {code,hi:{5:'act',6:'act'},note:_T('ParkingLot depends on the interface, not on any concrete policy.','ParkingLot depinde de interfață, nu de vreo politică concretă.')},
+ {code,hi:{9:'ok'},note:_T('Changing pricing means passing a different policy: no edits to ParkingLot. That\'s open for extension.','Schimbarea prețului înseamnă să transmiți altă politică: nicio editare în ParkingLot. Asta înseamnă deschis pentru extindere.')}]},
 ratewin(o={}){const lim=Math.max(1,Math.min(5,o.l||3)),w=Math.max(1,Math.min(2000,o.w||1000)),ts=(o.a||[0,100,200,300,1000,1050,1200]).slice(0,10),F=[],q=[];
- F.push({rows:[{label:'calls',cells:ts},{label:'window',cells:[null]}],note:`Limit ${lim} accepted calls per ${w} ms.`,stat:'0 in window'});
+ F.push({rows:[{label:'calls',cells:ts},{label:'window',cells:[null]}],note:_T(`Limit ${lim} accepted calls per ${w} ms.`,`Limită de ${lim} apeluri acceptate la ${w} ms.`),stat:'0 in window'});
  ts.forEach((t,i)=>{const dropped=[];while(q.length&&q[0]<=t-w)dropped.push(q.shift());const ok=q.length<lim;if(ok)q.push(t);
-  F.push({rows:[{label:'calls',cells:ts,hi:{[i]:ok?'ok':'bad'}},{label:'window',cells:q.length?q.slice():[null],hi:ok?{[q.length-1]:'act'}:{}}],note:`t = ${t}: ${dropped.length?`drop ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accept.`:`${q.length} already: reject (not recorded).`}`,stat:`${q.length} in window`})});return F},
+  F.push({rows:[{label:'calls',cells:ts,hi:{[i]:ok?'ok':'bad'}},{label:'window',cells:q.length?q.slice():[null],hi:ok?{[q.length-1]:'act'}:{}}],note:_T(`t = ${t}: ${dropped.length?`drop ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accept.`:`${q.length} already: reject (not recorded).`}`,`t = ${t}: ${dropped.length?`elimini ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accepți.`:`deja ${q.length}: respingi (nu se notează).`}`),stat:`${q.length} in window`})});return F},
 xorviz(o={}){const a=(o.a||[4,1,2,1,2]).slice(0,8),F=[];let r=0;const b=x=>((x>>>0)&15).toString(2).padStart(4,'0');
  F.push({rows:[{label:'a',cells:a},{label:'acc',cells:[b(0)]}],note:_T('Start with 0. XOR each value in.','Pornești de la 0. Aplici XOR cu fiecare valoare.'),stat:'acc 0'});
  a.forEach((v,i)=>{r^=v;F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'bits',cells:[b(v)]},{label:'acc',cells:[b(r)],hi:{0:'ok'}}],note:_T(`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} appeared twice: it cancelled.`:''}`,`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} a apărut de două ori: s-a anulat.`:''}`),stat:`acc ${r}`})});

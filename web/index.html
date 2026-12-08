@@ -2342,20 +2342,20 @@ queueflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('p','Producer','send API
  {cols,hi:{w:'act'},tags:{w:'seen id?'},note:'So workers record processed ids: a redelivered duplicate is skipped.',stat:'dedupe'},
  {cols,hi:{dl:'bad'},tags:{dl:'after N tries'},note:'Repeated failures go to a dead-letter queue instead of blocking everything.',stat:'DLQ'}]},
 classdiag(){const B=(id,b,s)=>({id,b,s});const cols=[[B('lot','ParkingLot','levels, park(), leave()')],[B('lvl','Level','free spots by size')],[B('spot','Spot','size, occupant?')],[B('veh','Vehicle','sealed: Car, Bike, Van')]];
- return [{cols,hi:{},note:'Start from the nouns in the requirements.',stat:'entities'},
- {cols,hi:{lot:'act',lvl:'act'},tags:{lvl:'has many'},note:'A lot has levels: composition. The lot coordinates; levels own their spots.',stat:'has-a'},
- {cols,hi:{spot:'act'},tags:{spot:'has 0..1'},note:'A spot may hold one vehicle. Composition again, not inheritance.',stat:'has-a'},
- {cols,hi:{veh:'act'},tags:{veh:'is-a'},note:'Car, Bike and Van are vehicles: here inheritance (a sealed hierarchy) fits.',stat:'is-a'},
- {cols:cols.concat([[B('fee','FeePolicy','strategy'),B('find','SpotFinder','strategy')]]),hi:{fee:'ok',find:'ok'},note:'Behaviour that varies goes behind interfaces the lot depends on.',stat:'strategies'}]},
+ return [{cols,hi:{},note:_T('Start from the nouns in the requirements.','Pornești de la substantivele din cerințe.'),stat:'entities'},
+ {cols,hi:{lot:'act',lvl:'act'},tags:{lvl:'has many'},note:_T('A lot has levels: composition. The lot coordinates; levels own their spots.','O parcare are niveluri: compoziție. Parcarea coordonează; nivelurile își dețin locurile.'),stat:'has-a'},
+ {cols,hi:{spot:'act'},tags:{spot:'has 0..1'},note:_T('A spot may hold one vehicle. Composition again, not inheritance.','Un loc poate ține un vehicul. Din nou compoziție, nu moștenire.'),stat:'has-a'},
+ {cols,hi:{veh:'act'},tags:{veh:'is-a'},note:_T('Car, Bike and Van are vehicles: here inheritance (a sealed hierarchy) fits.','Car, Bike și Van sunt vehicule: aici moștenirea (o ierarhie sealed) se potrivește.'),stat:'is-a'},
+ {cols:cols.concat([[B('fee','FeePolicy','strategy'),B('find','SpotFinder','strategy')]]),hi:{fee:'ok',find:'ok'},note:_T('Behaviour that varies goes behind interfaces the lot depends on.','Comportamentul care variază stă în spatele interfețelor de care depinde parcarea.'),stat:'strategies'}]},
 patterncode(){const code=['fun interface FeePolicy { fun fee(minutes: Long): Int }','','val hourly = FeePolicy { m -> ((m + 59) / 60).toInt() * 3 }','val weekend = FeePolicy { m -> minOf(20, hourly.fee(m)) }','','class ParkingLot(private val fees: FeePolicy) {','    fun leave(t: Ticket): Int = fees.fee(t.minutes())','}','','val lot = ParkingLot(weekend)   // swap without edits'];
- return [{code,hi:{0:'act'},note:'Strategy: a single-method interface. fun interface allows lambda syntax.'},
- {code,hi:{2:'act',3:'act'},note:'Two policies, each a few lines. weekend reuses hourly and caps it.'},
- {code,hi:{5:'act',6:'act'},note:'ParkingLot depends on the interface, not on any concrete policy.'},
- {code,hi:{9:'ok'},note:'Changing pricing means passing a different policy: no edits to ParkingLot. That\'s open for extension.'}]},
+ return [{code,hi:{0:'act'},note:_T('Strategy: a single-method interface. fun interface allows lambda syntax.','Strategy: o interfață cu o singură metodă. fun interface permite sintaxa lambda.')},
+ {code,hi:{2:'act',3:'act'},note:_T('Two policies, each a few lines. weekend reuses hourly and caps it.','Două politici, fiecare de câteva linii. weekend refolosește hourly și îl plafonează.')},
+ {code,hi:{5:'act',6:'act'},note:_T('ParkingLot depends on the interface, not on any concrete policy.','ParkingLot depinde de interfață, nu de vreo politică concretă.')},
+ {code,hi:{9:'ok'},note:_T('Changing pricing means passing a different policy: no edits to ParkingLot. That\'s open for extension.','Schimbarea prețului înseamnă să transmiți altă politică: nicio editare în ParkingLot. Asta înseamnă deschis pentru extindere.')}]},
 ratewin(o={}){const lim=Math.max(1,Math.min(5,o.l||3)),w=Math.max(1,Math.min(2000,o.w||1000)),ts=(o.a||[0,100,200,300,1000,1050,1200]).slice(0,10),F=[],q=[];
- F.push({rows:[{label:'calls',cells:ts},{label:'window',cells:[null]}],note:`Limit ${lim} accepted calls per ${w} ms.`,stat:'0 in window'});
+ F.push({rows:[{label:'calls',cells:ts},{label:'window',cells:[null]}],note:_T(`Limit ${lim} accepted calls per ${w} ms.`,`Limită de ${lim} apeluri acceptate la ${w} ms.`),stat:'0 in window'});
  ts.forEach((t,i)=>{const dropped=[];while(q.length&&q[0]<=t-w)dropped.push(q.shift());const ok=q.length<lim;if(ok)q.push(t);
-  F.push({rows:[{label:'calls',cells:ts,hi:{[i]:ok?'ok':'bad'}},{label:'window',cells:q.length?q.slice():[null],hi:ok?{[q.length-1]:'act'}:{}}],note:`t = ${t}: ${dropped.length?`drop ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accept.`:`${q.length} already: reject (not recorded).`}`,stat:`${q.length} in window`})});return F},
+  F.push({rows:[{label:'calls',cells:ts,hi:{[i]:ok?'ok':'bad'}},{label:'window',cells:q.length?q.slice():[null],hi:ok?{[q.length-1]:'act'}:{}}],note:_T(`t = ${t}: ${dropped.length?`drop ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accept.`:`${q.length} already: reject (not recorded).`}`,`t = ${t}: ${dropped.length?`elimini ${dropped.join(', ')} (≤ ${t-w}). `:''}${ok?`${q.length-1} < ${lim}: accepți.`:`deja ${q.length}: respingi (nu se notează).`}`),stat:`${q.length} in window`})});return F},
 xorviz(o={}){const a=(o.a||[4,1,2,1,2]).slice(0,8),F=[];let r=0;const b=x=>((x>>>0)&15).toString(2).padStart(4,'0');
  F.push({rows:[{label:'a',cells:a},{label:'acc',cells:[b(0)]}],note:_T('Start with 0. XOR each value in.','Pornești de la 0. Aplici XOR cu fiecare valoare.'),stat:'acc 0'});
  a.forEach((v,i)=>{r^=v;F.push({rows:[{label:'a',cells:a,hi:{[i]:'act'}},{label:'bits',cells:[b(v)]},{label:'acc',cells:[b(r)],hi:{0:'ok'}}],note:_T(`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} appeared twice: it cancelled.`:''}`,`acc xor ${v} = ${r}. ${a.slice(0,i+1).filter(x=>x===v).length%2===0?`${v} a apărut de două ori: s-a anulat.`:''}`),stat:`acc ${r}`})});
@@ -5192,6 +5192,75 @@ bitsl:[['Complement față de doi','Codificarea întregilor cu semn în care −
 countbitsl:[[0,'Numărul de biți de 1 dintr-o valoare (Integer.bitCount).']],
 primesl:[['Ciurul lui Eratostene','Găsește toate numerele prime sub n tăind multiplii.'],['Algoritmul lui Euclid','gcd(a, b) = gcd(b, a mod b).']],
 overflowl:[['Exponențiere rapidă','Calculul lui xⁿ cu O(log n) înmulțiri, prin ridicări la pătrat.']]
+});
+/* Romanian: DSA World 14 */
+RO.dsa.U[14]={t:'Design orientat pe obiecte',k:'Modelarea claselor, design patterns, parcare, rate limiter'};
+Object.assign(RO.dsa.L,{
+oopl:{t:'Modelare cu clase',cards:`<p>Interviurile de low-level design („proiectează o parcare”) testează dacă poți transforma cerințe vagi în clase curate și extensibile. Procesul contează mai mult decât diagrama finală.</p>
+<p><b>1. Clarifici scopul:</b> ce funcționalități, câte din fiecare, ce e în afara scopului. <b>2. Găsești entitățile:</b> substantivele devin clase (Lot, Level, Spot, Vehicle, Ticket). <b>3. Atribui responsabilitățile:</b> verbele devin metode pe clasa care deține datele. <b>4. Relațiile:</b> has-a (compoziție) vs is-a (moștenire). <b>5. Parcurgi un caz de utilizare</b> cap-coadă prin clasele tale.</p>
+{{K1}}
+<p><b>Principii pe care le ascultă intervievatorii:</b> responsabilitate unică; depinzi de interfețe, nu de clase concrete; <b>compoziție în loc de moștenire</b> (un Spot <i>are</i> un vehicul; un Car nu e un fel de Spot); deschis pentru extindere (un nou tip de vehicul n-ar trebui să ceară modificări peste tot în cod). În Kotlin, ierarhiile sealed și data class-urile fac aceste modele scurte și exhaustive în <code>when</code>.</p>`,
+quiz:[{q:'Primul pas într-un interviu de design:',o:[['Clarifici cerințele și scopul','Proiectezi pentru problema pe care au cerut-o de fapt.'],['Desenezi diagrama de clase','Prea devreme: încă nu știi scopul.'],['Alegi design patterns','Pattern-urile servesc cerințele, nu invers.']]},
+{q:'Un ParkingSpot ține un Vehicle. Relația este:',o:[['Compoziție (has-a)','Un loc de parcare nu e un fel de vehicul.'],['Moștenire (is-a)','Spot și Vehicle sunt tipuri fără legătură.'],['Un design pattern','E o relație de bază.']]},
+{q:'De ce o interfață sealed pentru Vehicle în Kotlin?',o:[['Un when pe ea e verificat ca exhaustiv','Adăugarea unui tip semnalează fiecare when netratat.'],['E mai rapidă','Performanța e irelevantă aici.'],['Previne data class-urile','Data class-urile o pot implementa.']]}]},
+patternsl:{t:'Pattern-uri care apar',cards:`<p>Nu ai nevoie de tot Gang of Four. Aceste cinci acoperă majoritatea design-urilor de interviu:</p>
+<p>• <b>Strategy:</b> schimbi un algoritm în spatele unei interfețe (reguli de preț, alocarea locurilor). În Kotlin, adesea doar un tip funcție.<br>
+• <b>Observer:</b> abonații sunt notificați de schimbări (panouri de afișaj, evenimente). În Kotlin, <code>Flow</code> e versiunea idiomatică.<br>
+• <b>Factory:</b> centralizezi crearea când tipul concret depinde de intrare.<br>
+• <b>State:</b> un obiect al cărui comportament depinde de starea lui (automat de vânzare, lift, ciclul de viață al unei comenzi); o clasă sealed pe stare păstrează tranzițiile explicite.<br>
+• <b>Singleton:</b> o singură instanță (<code>object</code>). Folosește-l cu măsură: e stare globală și îngreunează testarea; preferă injectarea unei singure instanțe.</p>
+<p><b>Sfat de interviu:</b> numește un pattern doar când rezolvă o cerință pe care ai enunțat-o. „Folosesc un strategy pentru preț pentru că prețurile din zilele lucrătoare și de la evenimente diferă” sună mult mai bine decât o listă de pattern-uri.</p>`,
+quiz:[{q:'Prețul diferă pentru zile lucrătoare, weekend și evenimente. Potrivirea cea mai bună:',o:[['Strategy','O interfață, reguli interschimbabile.'],['Singleton','Nu rezolvă comportamentul variabil.'],['Observer','Ăsta e pentru notificări.']]},
+{q:'Un automat de vânzare se comportă diferit când e inactiv, are bani sau livrează. Pattern:',o:[['State','Comportamentul depinde de starea curentă.'],['Factory','Ăsta e pentru crearea obiectelor.'],['Builder','Ăsta e pentru construcția pas cu pas.']]},
+{q:'Principalul dezavantaj al unui Singleton:',o:[['Stare globală ascunsă care îngreunează testarea','Injectează în schimb o singură instanță.'],['Folosește prea multă memorie','O instanță e ieftină.'],['Kotlin nu-l poate exprima','object face exact asta.']]}]},
+ratelimitl:{t:'Proiectarea unui rate limiter',cards:`<p>Un rate limiter e o problemă mică de design preferată pentru că are compromisuri reale și încape într-o singură clasă.</p>
+<p>• <b>Fixed window</b> (numărare pe secundă calendaristică): cel mai simplu, memorie O(1), dar permite rafale de 2× la marginile ferestrelor.<br>
+• <b>Sliding window log:</b> ții timestamp-urile cererilor acceptate într-un deque; le elimini pe cele mai vechi decât fereastra. Exact, memorie O(limit).<br>
+• <b>Token bucket:</b> token-urile se reîncarcă într-un ritm constant până la o capacitate; fiecare cerere consumă unul. Permite rafale controlate, memorie O(1). Ce folosesc majoritatea API-urilor.</p>
+{{K1}}
+<p><b>Întrebări de continuare la care să te aștepți:</b> limite per utilizator (un map de limitatoare, cu evacuare); thread safety (un lock pe cheie sau atomics pentru un token bucket); limite distribuite (un store partajat ca Redis, cu incrementări atomice, acceptând o oarecare aproximare).</p>`,
+quiz:[{q:'Principalul defect al numărării pe fereastră fixă:',o:[['Rafale de până la 2× limita în jurul granițelor ferestrelor','Finalul unei ferestre plus începutul următoarei.'],['Folosește memorie O(n)','De fapt e O(1).'],['Nu poate respinge cereri','Respinge odată ce numărul atinge limita.']]},
+{q:'Ar trebui stocate cererile respinse în log-ul glisant?',o:[['Nu: doar cererile acceptate contează la limită','Altfel un val de cereri blochează utilizatorul pentru totdeauna.'],['Da, toate cererile','Respingerile ar prelungi blocarea.'],['Doar prima respingere','Arbitrar.']]},
+{q:'Avantajul token bucket:',o:[['Memorie O(1) cu rafale controlate','Capacitatea limitează rafala.'],['Numărări glisante exacte','Asta face log-ul.'],['Fără configurare','Are nevoie de rată și capacitate.']]}]},
+parkingl:{t:'Studiu de caz: parcarea',cards:`<p>Întrebarea clasică de low-level design. Un răspuns solid, în ordine:</p>
+<p><b>Cerințe:</b> mai multe niveluri; mărimi de locuri (mic, normal, mare); tipurile de vehicule corespund mărimilor; emiți un tichet la intrare, calculezi o taxă la ieșire; afișezi locurile libere pe nivel. În afara scopului: integrarea plăților, rezervări.</p>
+<p><b>Clasele de bază:</b> <code>ParkingLot</code> (niveluri, intrare/ieșire), <code>Level</code> (locuri, numărul celor libere), <code>Spot</code> (mărime, ocupant), <code>Vehicle</code> (sealed), <code>Ticket</code> (loc, vehicul, ora intrării), <code>FeePolicy</code> (strategy), <code>SpotFinder</code> (strategy: cel mai apropiat, umple întâi nivelul cel mai de jos).</p>
+<p><b>Decizii cheie de spus cu voce tare:</b> unde stă starea locurilor libere (pe nivel, ca set-uri pe mărime, ca găsirea să fie O(1)); ce se întâmplă când parcarea e plină; concurența la bariere (două mașini nu trebuie să primească același loc: lock sau compare-and-set atomic pe loc); cum se conectează un nou tip de vehicul sau o nouă regulă de preț fără să editezi clasele existente.</p>
+<p>Acum scrie-ți propriul design mai jos. Coach-ul (sau răspunsul model) notează gândirea, nu sintaxa.</p>`,
+quiz:[{q:'Două bariere alocă locuri în același timp. Riscul:',o:[['Ambele mașini primesc același loc','Protejezi revendicarea cu un lock sau CAS.'],['O ieșire mai lentă','Bugul e de corectitudine.'],['Niciunul, e single-threaded','Barierele sunt concurente.']]},
+{q:'Unde ar trebui să stea logica „găsește un loc liber”?',o:[['În spatele unui strategy SpotFinder folosit de parcare','Politică interschimbabilă, testabilă separat.'],['În Vehicle','Vehiculele n-ar trebui să știe de parcări.'],['În Ticket','Responsabilitate greșită.']]}]},
+check14:{t:'Verificare: proiectează un sistem de lifturi',cards:`<p>Un low-level design complet, în condiții de interviu. Acoperă cerințele, clasele, strategia de programare, starea și concurența. Treci de evaluare și unitatea e terminată.</p>`}
+});
+Object.assign(RO.dsa.P,{
+ratelimit:{t:'Rate limiter cu fereastră glisantă',s:`<p><code>allow(t)</code> e apelat cu timestamp-uri nedescrescătoare (ms). Accepți apelul dacă au avut loc mai puțin de <code>limit</code> apeluri acceptate în <code>(t − windowMs, t]</code>; apelurile respinse nu contează.</p>`,c:['1 ≤ limit ≤ 1000, 1 ≤ windowMs ≤ 10⁶','Până la 10⁵ apeluri; O(1) amortizat fiecare'],e:[['limit 3, window 1000: allow 0, 100, 200, 300, 1000','true, true, true, false, true','la 1000, apelul de la 0 a ieșit din fereastră'],['limit 1, window 10: allow 5, 14, 15, 15','true, false, true, false','']],h:['Ce apeluri trecute contează la momentul t?','Doar apelurile acceptate mai noi decât t − windowMs.','Ții timestamp-urile acceptate într-un deque; scoți pe cele vechi din față înainte să decizi.']},
+parking:{t:'Proiectează o parcare',s:`<p>Proiectează clasele pentru o parcare cu mai multe niveluri, cu locuri mici, normale și mari; motociclete, mașini și dube; tichete la intrare și taxe la ieșire; și un număr de locuri libere pe nivel. Folosește semnături în stil Kotlin unde ajută.</p>`,c:['Numește fiecare clasă și ce deține','Explică cum sunt găsite și revendicate locurile','Spune cum ar fi adăugat un nou tip de vehicul sau o nouă regulă de preț'],e:[],h:['Începe cu substantivele: parcare, nivel, loc, vehicul, tichet. Cine deține ce date?','Unde primește răspuns rapid întrebarea „există un loc normal liber pe nivelul 2?”','Două mașini la două bariere: ce le oprește să ia amândouă același loc?'],
+fn:`Cerințe (și ce e în afara scopului):
+
+Clase și responsabilități:
+
+Fluxuri cheie (parcare, plecare):
+
+Concurență și extensibilitate:
+`,
+ref:'Răspuns solid: clarifică scopul (niveluri, mărimi, maparea vehicul→mărime, inclusiv dubă→mare, tichet/taxă, afișarea numărului de locuri; plățile în afara scopului). Clase: ParkingLot (niveluri, park(vehicle): Ticket?, leave(ticket): Fee), Level (locuri grupate pe mărime, cu set-uri/cozi de locuri libere pentru găsire în O(1), numărul celor libere), Spot (id, mărime, ocupant), Vehicle sealed (Motorbike/Car/Van cu mărime; poate o motocicletă să folosească un loc mai mare? enunță regula), Ticket (id, loc, vehicul, ora intrării), strategy FeePolicy (pe oră, weekend), strategy SpotFinder (întâi nivelul cel mai de jos / cel mai apropiat). Fluxuri: park → finder alege locul → revendicare atomică → tichet; leave → taxa din politică și durată → eliberezi locul → actualizezi numărătorile/afișajul (observer). Concurență: revendicarea unui loc trebuie să fie atomică (lock pe nivel sau CAS pe loc); numărătorile consistente. Extensibilitate: vehicul nou = subtip sealed nou + mărime; preț nou = FeePolicy nou, fără să schimbi ParkingLot. Marchează WEAK dacă nu există o poveste de concurență, dacă totul stă într-o singură god class sau dacă Vehicle extinde Spot (sau o moștenire greșită similară).'},
+elevator:{t:'Proiectează un sistem de lifturi',s:`<p>Proiectează sistemul de control pentru o clădire cu N etaje și M lifturi. Pasagerii apasă sus/jos pe un etaj (apeluri de hol) și aleg un etaj în cabină (apeluri de cabină). Explică cum sunt alocate și servite cererile.</p>`,c:['Clase cu responsabilități clare','O strategie de programare numită, cu compromisul ei','Stările liftului și tranzițiile permise','Concurența și ce se întâmplă când un lift e scos din funcțiune'],e:[],h:['Separă decizia (dispatcher-ul) de execuție (controller-ul fiecărui lift).','Caută ideea SCAN/LOOK: continui într-o direcție cât timp există cereri în față.','Modelează starea explicit: inactiv, urcă, coboară, uși deschise, mentenanță.'],
+fn:`Cerințe și presupuneri:
+
+Clase și responsabilități:
+
+Strategia de programare (și de ce):
+
+Starea fiecărui lift și tranzițiile:
+
+Concurență, defecte și extensibilitate:
+`,
+ref:'Răspuns solid: cerințe (N etaje, M cabine, apeluri de hol cu direcție, apeluri de cabină, limită de capacitate, mod de mentenanță; în afara scopului: modurile VIP/incendiu, dacă nu sunt menționate). Clase: ElevatorSystem/Dispatcher (primește apelurile de hol, alocă printr-un DispatchStrategy), Elevator (id, etaj curent, direcție, stare, opriri în așteptare: două set-uri sortate pentru sus/jos sau un TreeSet), ElevatorController (mișcă cabina, deschide ușile), Request (etaj, direcție sau destinație), Door, Display (observer). Strategie: LOOK/SCAN pe cabină (servești opririle în direcția curentă, inversezi când nu mai e nimic în față) ca să eviți înfometarea; alocare după o estimare de cost (distanță + dacă cabina se mișcă spre etaj în aceeași direcție + încărcare); compromis: cea mai apropiată cabină e simplu, dar duce la aglomerare. Mașina de stări: IDLE → MOVING_UP/MOVING_DOWN → DOORS_OPEN → înapoi; MAINTENANCE exclude cabina de la alocare și îi realocă apelurile de hol. Concurență: cererile vin concurent de la multe butoane — folosești o coadă thread-safe sau un singur thread/actor dispatcher; starea fiecărui lift e modificată doar de controller-ul lui. Extensibilitate: interfață strategy pentru alocare (economie de energie, ore de vârf). Marchează WEAK dacă nu există nicio strategie dincolo de FIFO, niciun model de stare sau nicio tratare a unei cabine scoase din funcțiune.'}
+});
+Object.assign(RO.terms.dsa,{
+oopl:[['Compoziție','Construirea unei clase din alte obiecte pe care le deține (has-a), în loc de moștenire.'],['Ierarhie sealed','Un set închis de subtipuri, astfel încât expresiile when sunt verificate ca exhaustive.']],
+patternsl:[[0,'O interfață ale cărei implementări sunt algoritmi interschimbabili.'],[0,'Comportament care depinde de starea curentă a obiectului, câte o clasă pe stare.']],
+ratelimitl:[[0,'Rate limiting prin consumarea de token-uri care se reîncarcă într-un ritm constant.']],
+parkingl:[[0,'Proiectarea claselor, interfețelor și interacțiunilor pentru o singură componentă.']]
 });
 /* ---------- apply Romanian packs over the English content (missing pieces stay English) ---------- */
 (function(){
