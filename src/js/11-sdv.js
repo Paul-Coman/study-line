@@ -916,24 +916,24 @@ ref:`(1) atest runs the test in the shell domain, which can't call arbitrary Bin
 
 const FR={
 hmflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('b1','Bundle A','heartbeats'),B('b2','Bundle B','QoS heartbeats'),B('ag','Agents','linkToDeath')],[B('or','Orchestrator','recovery state')],[B('hm','Health Monitor','per VM')],[B('vh','VmHealth','3 booleans'),B('ls','Listener','OEM decides')]];
- return [{cols,hi:{b1:'act',b2:'act',ag:'act'},note:'Inputs: aliveness heartbeats, QoS heartbeats, and agent deaths via Binder.',stat:'inputs'},
- {cols,hi:{or:'act'},note:'Recovery state of crashed instances comes from the Orchestrator\'s recovery configuration. HM watches; it doesn\'t restart.',stat:'recovery'},
- {cols,hi:{hm:'act'},note:'HM evaluates everything once per report period (100 ms recommended).',stat:'evaluate'},
- {cols,hi:{vh:'ok'},tags:{vh:'published'},note:'It publishes VmHealth: healthy? alive? QoS violations?',stat:'report'},
- {cols,hi:{ls:'ok'},note:'The listener chooses the action: diagnostics, VM restart, telemetry, pause an update. No automatic escalation is defined.',stat:'act'}]},
+ return [{cols,hi:{b1:'act',b2:'act',ag:'act'},note:_T('Inputs: aliveness heartbeats, QoS heartbeats, and agent deaths via Binder.','Intrări: heartbeat-uri de viață, heartbeat-uri QoS și decesele agenților prin Binder.'),stat:'inputs'},
+ {cols,hi:{or:'act'},note:_T('Recovery state of crashed instances comes from the Orchestrator\'s recovery configuration. HM watches; it doesn\'t restart.','Starea de recuperare a instanțelor crăpate vine din configurația de recuperare a Orchestrator-ului. HM urmărește; nu repornește.'),stat:'recovery'},
+ {cols,hi:{hm:'act'},note:_T('HM evaluates everything once per report period (100 ms recommended).','HM evaluează totul o dată pe perioada de raport (recomandat 100 ms).'),stat:'evaluate'},
+ {cols,hi:{vh:'ok'},tags:{vh:'published'},note:_T('It publishes VmHealth: healthy? alive? QoS violations?','Publică VmHealth: sănătos? în viață? violări QoS?'),stat:'report'},
+ {cols,hi:{ls:'ok'},note:_T('The listener chooses the action: diagnostics, VM restart, telemetry, pause an update. No automatic escalation is defined.','Ascultătorul alege acțiunea: diagnoză, repornirea VM-ului, telemetrie, pauză la un update. Nu e definită nicio escaladare automată.'),stat:'act'}]},
 hbtimeline(){const init=300,per=100,np=2,td=50,F=[];const lim=per*np+td;
  const beats=[200,300,400,500,1100];const N=13;const cells=range(N,k=>k*100);
  const hi=(bad,upTo)=>{const h={};beats.filter(b=>b<=upTo).forEach(b=>h[b/100]='ok');if(bad!=null)h[bad]='bad';return h};
- F.push({rows:[{label:'ms',cells}],note:`initial_delay ${init} ms; after that the limit is ${per} × ${np} + ${td} = ${lim} ms since the last heartbeat.`,stat:`limit ${lim}`});
- F.push({rows:[{label:'ms',cells,hi:Object.assign(hi(null,200),{3:'copy'})}],note:`First heartbeat at 200 ms, within the ${init} ms initial delay.`,stat:'start'});
- F.push({rows:[{label:'ms',cells,hi:hi(null,500)}],note:'Regular heartbeats every 100 ms.',stat:'healthy'});
- F.push({rows:[{label:'ms',cells,hi:hi(7,500)}],note:`Then silence. At 500 + ${lim} = ${500+lim} ms the instance becomes unhealthy (marked in the 700 slot).`,stat:'unhealthy'});
- F.push({rows:[{label:'ms',cells,hi:hi(null,1100)}],note:'A heartbeat at 1100 ms: healthy again in the next report.',stat:'recovered'});return F},
+ F.push({rows:[{label:'ms',cells}],note:_T(`initial_delay ${init} ms; after that the limit is ${per} × ${np} + ${td} = ${lim} ms since the last heartbeat.`,`initial_delay ${init} ms; după aceea limita e ${per} × ${np} + ${td} = ${lim} ms de la ultimul heartbeat.`),stat:`limit ${lim}`});
+ F.push({rows:[{label:'ms',cells,hi:Object.assign(hi(null,200),{3:'copy'})}],note:_T(`First heartbeat at 200 ms, within the ${init} ms initial delay.`,`Primul heartbeat la 200 ms, în cele ${init} ms de întârziere inițială.`),stat:'start'});
+ F.push({rows:[{label:'ms',cells,hi:hi(null,500)}],note:_T('Regular heartbeats every 100 ms.','Heartbeat-uri regulate la fiecare 100 ms.'),stat:'healthy'});
+ F.push({rows:[{label:'ms',cells,hi:hi(7,500)}],note:_T(`Then silence. At 500 + ${lim} = ${500+lim} ms the instance becomes unhealthy (marked in the 700 slot).`,`Apoi liniște. La 500 + ${lim} = ${500+lim} ms instanța devine nesănătoasă (marcat în slotul 700).`),stat:'unhealthy'});
+ F.push({rows:[{label:'ms',cells,hi:hi(null,1100)}],note:_T('A heartbeat at 1100 ms: healthy again in the next report.','Un heartbeat la 1100 ms: din nou sănătoasă în următorul raport.'),stat:'recovered'});return F},
 qospresets(){const code=['# /product/etc/lifecycle_config.textproto (OEM)','NORMAL    SCHED_OTHER  nice   0   most services','ELEVATED  SCHED_OTHER  nice -10   core infrastructure','IDLE      SCHED_OTHER  nice  19   background analytics','','# scheduling_config.textproto (your APEX)','scheduling_preset_name: "ELEVATED"'];
- return [{code,hi:{0:'act'},note:'The OEM defines presets in the product partition.'},
- {code,hi:{1:'act',2:'act',3:'act'},note:'Each preset is a nice value for the main thread. Lower nice = more CPU share.'},
- {code,hi:{6:'act'},note:'Your bundle only names a preset. The OEM can downgrade it before signing the APEX.'},
- {code,hi:{6:'ok'},note:'The Lifecycle Manager applies the nice value with setpriority before the SELinux transition. Thread-level settings are metadata unless the bundle is privileged.'}]},
+ return [{code,hi:{0:'act'},note:_T('The OEM defines presets in the product partition.','OEM-ul definește preseturile în partiția product.')},
+ {code,hi:{1:'act',2:'act',3:'act'},note:_T('Each preset is a nice value for the main thread. Lower nice = more CPU share.','Fiecare preset e o valoare nice pentru thread-ul principal. Nice mai mic = mai mult CPU.')},
+ {code,hi:{6:'act'},note:_T('Your bundle only names a preset. The OEM can downgrade it before signing the APEX.','Bundle-ul tău doar numește un preset. OEM-ul îl poate retrograda înainte să semneze APEX-ul.')},
+ {code,hi:{6:'ok'},note:_T('The Lifecycle Manager applies the nice value with setpriority before the SELinux transition. Thread-level settings are metadata unless the bundle is privileged.','Lifecycle Manager-ul aplică valoarea nice cu setpriority înainte de tranziția SELinux. Setările la nivel de thread sunt metadate, cu excepția bundle-urilor privilegiate.')}]},
 someipflow(){const B=(id,b,s)=>({id,b,s});const cols=[[B('sb','Service bundle','SDV comms')],[B('br','SOME/IP broker','RTTI')],[B('st','ISomeIpStack','wire protocol')],[B('ecu','ECU','AUTOSAR')]];
  return [{cols,hi:{sb:'act'},note:'A bundle calls an RPC or subscribes to a topic like any SDV service.',stat:'SDV side'},
  {cols,hi:{br:'act'},tags:{br:'catalog'},note:'The broker looks up the mapping and types from the VSIDL catalog provider and translates proto ↔ SOME/IP.',stat:'translate'},
