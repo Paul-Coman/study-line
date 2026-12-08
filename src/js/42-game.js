@@ -1,7 +1,10 @@
 /* ---------- prefs, sound, haptics ---------- */
-const PREF=Object.assign({ts:1,snd:true,hap:true,mo:'full'},(()=>{try{return JSON.parse(localStorage.getItem('sl-prefs')||'{}')}catch(e){return {}}})());
+const PREF=Object.assign({ts:1,snd:true,hap:true,mo:'full',th:'dark'},(()=>{try{return JSON.parse(localStorage.getItem('sl-prefs')||'{}')}catch(e){return {}}})());
 const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
-function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo}
+const THQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+function themeNow(){return PREF.th==='system'?(THQ&&THQ.matches?'light':'dark'):PREF.th==='light'?'light':'dark'}
+function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#f4efdf':'#121834')}
+if(THQ&&THQ.addEventListener)THQ.addEventListener('change',()=>{if(PREF.th==='system')applyPrefs()});
 function savePrefs(){try{localStorage.setItem('sl-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
 applyPrefs();
 let AC=null;
@@ -132,6 +135,7 @@ function needBackup(){const any=Object.keys(S.done||{}).length>0;return any&&Dat
 function settingsView(){
   return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">Study Line</p><h1>${T('Settings','Setări')}</h1>
   <section class="part"><p class="plabel">${T('Language','Limba')}</p><div class="segs" id="lang">${[['system',T('System','Sistem')],['en','English'],['ro','Română']].map(([v,n])=>`<button type="button" class="seg${LANG_PREF===v?' on':''}" data-v="${v}">${n}</button>`).join('')}</div><p class="meta">${T('System follows your phone\'s language. Technical terms and code stay in English either way; anything not translated yet shows in English.','Sistem urmează limba telefonului. Termenii tehnici și codul rămân în engleză oricum; ce nu e tradus încă apare în engleză.')}</p></section>
+  <section class="part"><p class="plabel">${T('Theme','Temă')}</p><div class="segs" id="th">${[['system',T('System','Sistem')],['dark',T('Dark','Întunecată')],['light',T('Light','Luminoasă')]].map(([v,n])=>`<button type="button" class="seg${PREF.th===v?' on':''}" data-v="${v}">${n}</button>`).join('')}</div><p class="meta">${T('System follows your phone\'s light or dark mode.','Sistem urmează modul luminos sau întunecat al telefonului.')}</p></section>
   <section class="part"><p class="plabel">${T('Text size','Dimensiunea textului')}</p><div class="segs" id="ts">${ZN.map((n,i)=>`<button type="button" class="seg${PREF.ts===i?' on':''}" data-v="${i}">${n}</button>`).join('')}</div><p class="meta">${T('Scales everything inside the app, lessons and map included.','Scalează tot ce e în aplicație, inclusiv lecțiile și harta.')}</p></section>
   <section class="part"><p class="plabel">${T('Feel','Senzație')}</p>
    <label class="tg"><span><b>${T('Sound effects','Efecte sonore')}</b><small>${T('8-bit blips for answers, stars and level ups','Sunete 8-bit pentru răspunsuri, stele și niveluri noi')}</small></span><input type="checkbox" id="snd" ${PREF.snd?'checked':''}><i></i></label>
@@ -149,6 +153,7 @@ async function storageStatus(){const el=$('#pst');if(!el)return;
   const b=$('#prot');if(b)b.onclick=async()=>{const ok=await navigator.storage.persist();toast(ok?T('Storage protected','Date protejate'):T('The browser said no. Install the app, then try again','Browserul a refuzat. Instalează aplicația, apoi încearcă din nou'));storageStatus()}}
 function mountSettings(){
   $('#lang').onclick=e=>{const b=e.target.closest('.seg');if(!b||b.dataset.v===LANG_PREF)return;fx('tap');setLang(b.dataset.v)};
+  $('#th').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;PREF.th=b.dataset.v;savePrefs();fx('tap');document.querySelectorAll('#th .seg').forEach(x=>x.classList.toggle('on',x===b))};
   $('#ts').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;PREF.ts=+b.dataset.v;savePrefs();fx('tap');document.querySelectorAll('#ts .seg').forEach(x=>x.classList.toggle('on',x===b))};
   $('#snd').onchange=e=>{PREF.snd=e.target.checked;savePrefs();fx('ok')};
   $('#hap').onchange=e=>{PREF.hap=e.target.checked;savePrefs();fx('ok')};
