@@ -62,4 +62,5 @@ for(const [c,D] of Object.entries(DRILLS)){const L=(c==='dsa'?DSA_C:SDV_C).L;
     if(kind==='predict'){const r=(it.o||[]).filter(o=>o[1]).length;if(r!==1)E(c,`${w}: ${r} correct options`);(it.o||[]).forEach((o,j)=>{if(!o[2])E(c,`${w} option ${j+1}: no explanation`)})}
   })}
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} problem(s)`);process.exit(1)}
+for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){const mL=Object.keys(C.L).filter(id=>!RO[c].L[id]),mP=Object.keys(C.P).filter(id=>!RO[c].P[id]);if(process.env.CHECK_MISSING&&(mL.length||mP.length))console.log(`[ro] ${c} untranslated: lessons ${mL.join(',')||'-'} | problems ${mP.join(',')||'-'}`)}
 console.log(`[${LNG}] Romanian packs: ${roL}/${totL} lessons, ${roP}/${totP} problems. `+`content ok: ${nl} lessons, ${nq} quiz questions, ${nd} drill items`);
