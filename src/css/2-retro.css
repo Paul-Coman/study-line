@@ -22,7 +22,7 @@ h2{line-height:1.5}
 .csb{border:2px solid var(--line);border-radius:3px;font-family:var(--px);font-size:10px;font-weight:400;height:34px}
 .csm{border:3px solid var(--line);border-radius:4px;box-shadow:0 6px 0 var(--edge)}
 .csi{border-radius:3px}.csi b{font-family:var(--px);font-size:11px;font-weight:400;margin-bottom:4px}
-@media(max-width:420px){.quest.pill{display:none}}
+@media(max-width:440px){.quest.pill{display:none}}
 /* buttons */
 .btn{border:3px solid var(--edge);border-radius:4px;box-shadow:0 4px 0 var(--edge);font-family:var(--px);font-size:11px;font-weight:400;letter-spacing:.02em;text-transform:uppercase;transition:transform .05s,box-shadow .05s;background:var(--soft)}
 .btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
@@ -115,3 +115,6 @@ textarea.code{border:3px solid var(--edge)}
 @media (prefers-reduced-motion:no-preference){.cele-lv{animation:hop .6s steps(2) 3}}
 .cele-note{color:var(--muted);font-size:14px;margin:8px 0 0}
 .cele-btns{justify-content:center;margin-top:20px}
+/* global settings, next to the course switcher: it applies to every course */
+.gear{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border:2px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink)}
+.gear svg{width:18px;height:18px}.gear:hover{border-color:var(--acc)}.gear[aria-current=page]{border-color:var(--acc);color:var(--acc)}

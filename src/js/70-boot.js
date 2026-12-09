@@ -1,6 +1,6 @@
 /* Static shell text in Romanian. */
 if(LANG==='ro'){const tx=(sel,t)=>{const e=$(sel);if(e)e.textContent=t},ar=(sel,t)=>{const e=$(sel);if(e)e.setAttribute('aria-label',t)};
-  tx('#xbtn span','Explică');tx('#sheet .shd b','Explicație');tx('#sfu','Pune o întrebare în chatul lecției');ar('#sheet','Explicație');ar('#sx','Închide');ar('#csb','Alege cursul');ar('#csm','Cursuri');ar('.mark','Acasă');
+  tx('#xbtn span','Explică');tx('#sheet .shd b','Explicație');tx('#sfu','Pune o întrebare în chatul lecției');ar('#sheet','Explicație');ar('#sx','Închide');ar('#csb','Alege cursul');ar('#csm','Cursuri');ar('.mark','Acasă');ar('#gear','Setări');$('#gear').title='Setări';
   const ld=$('#app .lead');if(ld)ld.textContent='Se încarcă…'}
 /* ---------- boot ---------- */
 {

@@ -82,6 +82,7 @@ function route(keepScroll){
   if(typeof closeScene==='function')closeScene();
   if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
   closeSheet();xHide();
+  {const g=document.getElementById('gear');if(g){if(/^#(?:(?:dsa|sdv)-)?settings$/.test(location.hash))g.setAttribute('aria-current','page');else g.removeAttribute('aria-current')}}
   const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings|drills|mock|story|drill-[a-z]+)$/);
   if(sp){document.body.classList.remove('is-lesson');useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock],story:[storyView,mountStory]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
   const {c,l}=parseHash();useCourse(c);
