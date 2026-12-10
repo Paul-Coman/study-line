@@ -145,7 +145,7 @@ th{font-weight:600;color:var(--muted);font-size:13px}
 .gr .gb{height:10px;background:var(--panel);border-radius:99px;overflow:hidden}
 .gr .gb span{display:block;height:100%;background:var(--acc);border-radius:99px}
 .gr.slow .gb span{background:var(--bad)}
-.gr .gt{font:12.5px "Geist Mono",monospace;text-align:right;white-space:nowrap}
+.gr .gt{font:12.5px "Geist Mono",monospace;text-align:right;white-space:nowrap;min-width:0}
 .gr.slow .gt{color:var(--bad);font-weight:600}
 /* quiz */
 .q{padding:18px 0;border-bottom:1px solid var(--line)}.q:last-child{border-bottom:0;padding-bottom:0}.q:first-child{padding-top:0}
@@ -160,7 +160,7 @@ th{font-weight:600;color:var(--muted);font-size:13px}
 .fb{margin:10px 0 0;padding:11px 14px;font-size:14.5px;border-radius:12px}
 .fb.good{background:var(--oksoft)}.fb.bad{background:var(--badsoft)}
 /* problem */
-.ex{font:13.5px/1.55 "Geist Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;white-space:pre-wrap}
+.ex{font:13.5px/1.55 "Geist Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .hint{background:var(--accsoft);border:1px solid var(--accline);padding:12px 14px;margin:8px 0;border-radius:12px;font-size:15px}
 .hint b{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}
 .keys{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
@@ -339,3 +339,5 @@ main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .vrow[data-l=memory] .cell{flex:0 0 34px;max-width:34px}
 @media(max-width:340px){.cell{min-width:21px}.cell b{font-size:11.5px;border-radius:8px}.cells{gap:3px}}
 .fsc svg{width:13px;height:13px;flex:none;opacity:.85}
+/* long tokens (URLs, API names) wrap instead of running out of their box */
+main p,main li,main dd,main dt,main td,main th,main summary,main h1,main h2,main h3{overflow-wrap:break-word}

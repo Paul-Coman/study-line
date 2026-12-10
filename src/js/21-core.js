@@ -193,7 +193,7 @@ function mountGrowth(el,id){
   const inp=$('input',el);
   const tf=s=>s<1e-3?(s*1e6).toFixed(s<1e-5?2:0)+' µs':s<1?(s*1e3).toFixed(1)+' ms':s<120?s.toFixed(1)+' s':s<7200?(s/60).toFixed(0)+' min':s<86400*730?(s/3600).toFixed(0)+' h':T('> 2 years','> 2 ani');
   function draw(){const k=+inp.value,n=Math.max(1,Math.round(Math.pow(10,k/10)));$('.gn',el).textContent=n.toLocaleString('en');
-    $('.rows',el).innerHTML=fs.map(([lab,f])=>{const ops=f(n),sec=ops/1e8,w=Math.min(100,Math.log10(ops+1)/18*100);return `<div class="gr ${sec>1?'slow':''}"><span class="gl">${lab}</span><span class="gb"><span style="width:${w}%"></span></span><span class="gt">${ops>1e18?T('> 10^18 ops','> 10^18 operații'):tf(sec)}</span></div>`}).join('');
+    $('.rows',el).innerHTML=fs.map(([lab,f])=>{const ops=f(n),sec=ops/1e8,w=Math.min(100,Math.log10(ops+1)/18*100);return `<div class="gr ${sec>1?'slow':''}"><span class="gl">${lab}</span><span class="gb"><span style="width:${w}%"></span></span><span class="gt">${ops>1e18?T('> 10^18 ops','> 10^18 op.'):tf(sec)}</span></div>`}).join('');
     if(!S.seen[id]&&n>=1e5){S.seen[id]=1;save();refreshBar(id)}}
   inp.oninput=draw;draw();
 }

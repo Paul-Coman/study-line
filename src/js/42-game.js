@@ -1,5 +1,5 @@
-/* ---------- prefs, sound, haptics ---------- */
-const PREF=Object.assign({ts:1,snd:true,hap:true,mo:'full',th:'dark'},(()=>{try{return JSON.parse(localStorage.getItem('sl-prefs')||'{}')}catch(e){return {}}})());
+/* ---------- prefs and sound ---------- */
+const PREF=Object.assign({ts:1,snd:true,mo:'full',th:'dark'},(()=>{try{return JSON.parse(localStorage.getItem('sl-prefs')||'{}')}catch(e){return {}}})());
 const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
 const THQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 function themeNow(){return PREF.th==='system'?(THQ&&THQ.matches?'light':'dark'):PREF.th==='light'?'light':'dark'}
@@ -11,13 +11,7 @@ let AC=null;
 function tone(seq){if(!PREF.snd||!seq)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime+.01;
   for(const [f,d,type='square',v=.05] of seq){if(f){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}t+=d}}catch(e){}}
 const SFX={tap:[[880,.03,'square',.025]],ok:[[660,.07],[988,.13]],bad:[[196,.11,'sawtooth',.04],[147,.17,'sawtooth',.04]],clear:[[523,.09],[659,.09],[784,.09],[1047,.24]],level:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.08],[1319,.32]],star:[[1319,.07,'square',.035],[1760,.08,'square',.03]],unlock:[[784,.07],[1175,.16]],combo:[[988,.05],[1319,.1]],hint:[[440,.06,'triangle',.07],[554,.1,'triangle',.07]],step:[[1047,.025,'square',.02]]};
-const HAP={tap:6,ok:18,bad:[35,45,35],clear:[20,40,20,40,70],level:[30,40,30,40,30,40,140],star:14,unlock:[18,30,24],combo:[10,25,10],hint:10,step:5};
-const IOSN={bad:3,clear:2,level:3,unlock:2,combo:2};let IOSL=null,IOSLast=0;
-function iosTap(){const t=Date.now();if(t-IOSLast<45)return;IOSLast=t;try{if(!IOSL){IOSL=document.createElement('label');IOSL.setAttribute('aria-hidden','true');IOSL.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;IOSL.appendChild(i);document.body.appendChild(IOSL)}IOSL.click()}catch(e){}}
-function buzz(n){if(!PREF.hap)return;if(navigator.vibrate){try{navigator.vibrate(HAP[n]||0)}catch(e){}return}const k=IOSN[n]||1;for(let i=0;i<k;i++)setTimeout(iosTap,i*90)}
-function fx(n){tone(SFX[n]);buzz(n)}
-document.addEventListener('pointerdown',e=>{if(PREF.hap&&navigator.vibrate&&e.target.closest('.btn,.vbtn,.fsc,.opt,.csb,.csi,.keys button,.seg'))try{navigator.vibrate(5)}catch(e){}},{passive:true});
-document.addEventListener('click',e=>{if(PREF.hap&&!navigator.vibrate&&e.isTrusted&&e.target.closest('.btn,.vbtn,.fsc,.csb,.csi,.keys button,.seg,.mn'))iosTap()},true);
+function fx(n){tone(SFX[n])}
 function enter(){const a=$('#app');if(!a||PREF.mo==='reduce')return;a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
 function rollNum(el,to,ms=650){if(!el)return;if(PREF.mo==='reduce'){el.textContent=to;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
@@ -139,7 +133,6 @@ function settingsView(){
   <section class="part"><p class="plabel">${T('Text size','Dimensiunea textului')}</p><div class="segs" id="ts">${ZN.map((n,i)=>`<button type="button" class="seg${PREF.ts===i?' on':''}" data-v="${i}">${n}</button>`).join('')}</div><p class="meta">${T('Scales everything inside the app, lessons and map included.','Scalează tot ce e în aplicație, inclusiv lecțiile și harta.')}</p></section>
   <section class="part"><p class="plabel">${T('Feel','Senzație')}</p>
    <label class="tg"><span><b>${T('Sound effects','Efecte sonore')}</b><small>${T('8-bit blips for answers, stars and level ups','Sunete 8-bit pentru răspunsuri, stele și niveluri noi')}</small></span><input type="checkbox" id="snd" ${PREF.snd?'checked':''}><i></i></label>
-   <label class="tg"><span><b>${T('Haptics','Vibrații')}</b><small>${T('Taps and results. Android: full patterns. iPhone (iOS 18+): a single system tap, repeated for big moments.','La atingeri și rezultate. Android: tipare complete. iPhone (iOS 18+): o atingere de sistem, repetată la momentele importante.')}</small></span><input type="checkbox" id="hap" ${PREF.hap?'checked':''}><i></i></label>
    <label class="tg"><span><b>${T('Reduce motion','Reduce animațiile')}</b><small>${T('Turns off bouncing, pops and transitions','Oprește sărituri, efecte și tranziții')}</small></span><input type="checkbox" id="mo" ${PREF.mo==='reduce'?'checked':''}><i></i></label></section>
   <section class="part"><p class="plabel">${T('Your progress','Progresul tău')}</p><p id="pst" class="meta">${T('Checking storage…','Verific spațiul de stocare…')}</p>
    <div class="row"><button class="btn pri px" id="exp">${T('EXPORT BACKUP','EXPORTĂ BACKUP')}</button><button class="btn px" id="imp">${T('IMPORT','IMPORTĂ')}</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
@@ -157,7 +150,6 @@ function mountSettings(){
   $('#th').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;PREF.th=b.dataset.v;savePrefs();fx('tap');document.querySelectorAll('#th .seg').forEach(x=>x.classList.toggle('on',x===b))};
   $('#ts').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;PREF.ts=+b.dataset.v;savePrefs();fx('tap');document.querySelectorAll('#ts .seg').forEach(x=>x.classList.toggle('on',x===b))};
   $('#snd').onchange=e=>{PREF.snd=e.target.checked;savePrefs();fx('ok')};
-  $('#hap').onchange=e=>{PREF.hap=e.target.checked;savePrefs();fx('ok')};
   $('#mo').onchange=e=>{PREF.mo=e.target.checked?'reduce':'full';savePrefs()};
   $('#exp').onclick=async()=>{const js=backupJSON(),name=`study-line-backup-${today()}.json`,file=new File([js],name,{type:'application/json'});
     let done=false;if(IN_CLAUDE){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:name,data:js});done=true}catch(e){toast(T('Backup not saved','Backup nesalvat'));return}}}
