@@ -4,13 +4,13 @@ const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const rd=p=>fs.readFileSync(path.join(root,p),'utf8');
 const files=fs.readdirSync(path.join(root,'src/js')).sort().filter(f=>/^(0|1|30-)/.test(f));
 const LNG=process.env.CHECK_LANG||'en';
-const src=files.map(f=>rd('src/js/'+f)).join('\n')+'\n;({DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS,RO})';
+const src=files.map(f=>rd('src/js/'+f)).join('\n')+'\n;({DSA_C,SDV_C,SYS_C,TERMS,FLOWS,DRILLS,PATTERNS,RO})';
 const ctx=vm.createContext({window:{},console,navigator:{language:'en'},localStorage:{getItem:k=>k==='sl-lang'?LNG:null,setItem(){}},document:{documentElement:{}},location:{}});
-const {DSA_C,SDV_C,TERMS,FLOWS,DRILLS,PATTERNS,RO}=vm.runInContext(src,ctx);
-const errs=[];const E=(c,m)=>errs.push(`[${c}] ${m}`);
+const {DSA_C,SDV_C,SYS_C,TERMS,FLOWS,DRILLS,PATTERNS,RO}=vm.runInContext(src,ctx);
+const CS={dsa:DSA_C,sdv:SDV_C,sys:SYS_C};const errs=[];const E=(c,m)=>errs.push(`[${c}] ${m}`);
 // Romanian packs must line up with the English content they overlay.
 let roL=0,roP=0,totL=0,totP=0;
-for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){const R=RO[c];totL+=Object.keys(C.L).length;totP+=Object.keys(C.P).length;
+for(const [c,C] of Object.entries(CS)){const R=RO[c];totL+=Object.keys(C.L).length;totP+=Object.keys(C.P).length;
   for(const id in R.L){const l=C.L[id],r=R.L[id];if(!l){E(c,`RO lesson ${id}: no such lesson`);continue}roL++;
     if(r.quiz){if(!l.quiz||r.quiz.length!==l.quiz.length)E(c,`RO ${id}: quiz has ${r.quiz.length} questions, English has ${(l.quiz||[]).length}`);
       else r.quiz.forEach((q,i)=>{if(!q.q)E(c,`RO ${id} q${i+1}: missing question`);if(!q.o||q.o.length!==l.quiz[i].o.length)E(c,`RO ${id} q${i+1}: option count differs`);else q.o.forEach((o,j)=>{if(!o[0]||!o[1]||o[1].length<8)E(c,`RO ${id} q${i+1} option ${j+1}: missing text or explanation`)})})}}
@@ -25,7 +25,7 @@ function tags(c,where,html){ // rough balance check for common block tags
 const kt=new Set(fs.readdirSync(path.join(root,'runner/playground')).map(f=>f.replace(/\.kt$/,'')));
 const harn=new Set(fs.readdirSync(path.join(root,'runner/src/harness')).map(f=>f.replace(/^Harness_|\.java$/g,'')));
 let nq=0,nl=0;
-for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){
+for(const [c,C] of Object.entries(CS)){
   const {UNITS,L,P}=C,seen=new Set();
   UNITS.forEach((u,i)=>{if(u.n!==i+1)E(c,`unit ${u.t} has n=${u.n}, expected ${i+1}`);
     for(const id of u.ls){if(!L[id])E(c,`unit ${u.n} lists missing lesson "${id}"`);if(seen.has(id))E(c,`lesson "${id}" in two units`);seen.add(id)}
@@ -47,13 +47,13 @@ for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){
         if(c==='dsa'&&p.lang){if(!p.ref)E(c,`problem ${l.prob}: text problem needs ref`)}
         if(c==='dsa'&&!p.lang){if(!kt.has(l.prob))E(c,`problem ${l.prob}: no browser tests in runner/playground/${l.prob}.kt`);if(!harn.has(l.prob))E(c,`problem ${l.prob}: no server harness`);
           if(!fs.existsSync(path.join(root,`runner/test/${l.prob}.kt`)))E(c,`problem ${l.prob}: no reference solution in runner/test`)}}}
-    const hrefs=[...String(l.cards).matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);for(const h of hrefs){const m=h.match(/^(dsa|sdv)-l-(.+)$/);if(m&&!(m[1]==='dsa'?DSA_C:SDV_C).L[m[2]])E(c,`lesson ${id}: link to missing lesson #${h}`)}}
+    const hrefs=[...String(l.cards).matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);for(const h of hrefs){const m=h.match(/^(dsa|sdv|sys)-l-(.+)$/);if(m&&!CS[m[1]].L[m[2]])E(c,`lesson ${id}: link to missing lesson #${h}`)}}
   for(const id of Object.keys(TERMS[c]||{}))if(!L[id])E(c,`TERMS for missing lesson "${id}"`);
   for(const id of Object.keys(FLOWS[c]||{}))if(!L[id])E(c,`FLOWS for missing lesson "${id}"`);
   for(const [id,ts] of Object.entries(TERMS[c]||{}))ts.forEach(([t,d])=>{if(!t||!d||d.length<10)E(c,`TERMS ${id}: "${t}" has no real definition`)});
 }
 let nd=0;
-for(const [c,D] of Object.entries(DRILLS)){const L=(c==='dsa'?DSA_C:SDV_C).L;
+for(const [c,D] of Object.entries(DRILLS)){const L=CS[c].L;
   for(const [kind,items] of Object.entries(D))items.forEach((it,i)=>{nd++;const w=`drill ${kind} #${i+1}`;
     if(it.l&&!L[it.l])E(c,`${w}: unknown lesson "${it.l}"`);
     if(kind==='pattern'){if(!PATTERNS.includes(it.a))E(c,`${w}: answer "${it.a}" not in PATTERNS`);(it.alt||[]).forEach(a=>{if(!PATTERNS.includes(a))E(c,`${w}: alt "${a}" not in PATTERNS`)});if(!it.p||!it.why)E(c,`${w}: needs p and why`)}
@@ -62,5 +62,5 @@ for(const [c,D] of Object.entries(DRILLS)){const L=(c==='dsa'?DSA_C:SDV_C).L;
     if(kind==='predict'){const r=(it.o||[]).filter(o=>o[1]).length;if(r!==1)E(c,`${w}: ${r} correct options`);(it.o||[]).forEach((o,j)=>{if(!o[2])E(c,`${w} option ${j+1}: no explanation`)})}
   })}
 if(errs.length){console.error(errs.join('\n'));console.error(`\n${errs.length} problem(s)`);process.exit(1)}
-for(const [c,C] of [['dsa',DSA_C],['sdv',SDV_C]]){const mL=Object.keys(C.L).filter(id=>!RO[c].L[id]),mP=Object.keys(C.P).filter(id=>!RO[c].P[id]);if(process.env.CHECK_MISSING&&(mL.length||mP.length))console.log(`[ro] ${c} untranslated: lessons ${mL.join(',')||'-'} | problems ${mP.join(',')||'-'}`)}
+for(const [c,C] of Object.entries(CS)){const mL=Object.keys(C.L).filter(id=>!RO[c].L[id]),mP=Object.keys(C.P).filter(id=>!RO[c].P[id]);if(process.env.CHECK_MISSING&&(mL.length||mP.length))console.log(`[ro] ${c} untranslated: lessons ${mL.join(',')||'-'} | problems ${mP.join(',')||'-'}`)}
 console.log(`[${LNG}] Romanian packs: ${roL}/${totL} lessons, ${roP}/${totP} problems. `+`content ok: ${nl} lessons, ${nq} quiz questions, ${nd} drill items`);

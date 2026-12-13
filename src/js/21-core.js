@@ -1,7 +1,8 @@
 /* ---------- course registry ---------- */
 const META={
  dsa:{id:'dsa',name:'DSA',title:T('Algorithms &amp; data structures','Algoritmi și structuri de date'),sub:T('Coding interview prep for big tech','Pregătire pentru interviurile tehnice la companii mari'),goal:80,kind:'code',probWord:T('Problem','Problemă'),solveWord:T('solve the problem','rezolvi problema'),ask:T('e.g. why is amortized different from average?','ex. de ce diferă costul amortizat de cel mediu?'),keys:['Tab','{','}','(',')','[',']','<','>','=','+','-','!','&','|','"',':','.'],indent:'    ',C:DSA_C},
- sdv:{id:'sdv',name:'SDV',title:'Android Automotive SDV',sub:T('Service development on AAOS for software-defined vehicles','Dezvoltare de servicii pe AAOS pentru vehicule definite software'),goal:60,kind:'text',probWord:T('Exercise','Exercițiu'),solveWord:T('pass the exercise','treci exercițiul'),ask:T('e.g. how is this different from CarService?','ex. prin ce diferă de CarService?'),keys:['{','}',':','"','-','_','.','#','(',')','=','>','!','&','|'],indent:'  ',C:SDV_C}
+ sdv:{id:'sdv',name:'SDV',title:'Android Automotive SDV',sub:T('Service development on AAOS for software-defined vehicles','Dezvoltare de servicii pe AAOS pentru vehicule definite software'),goal:60,kind:'text',probWord:T('Exercise','Exercițiu'),solveWord:T('pass the exercise','treci exercițiul'),ask:T('e.g. how is this different from CarService?','ex. prin ce diferă de CarService?'),keys:['{','}',':','"','-','_','.','#','(',')','=','>','!','&','|'],indent:'  ',C:SDV_C},
+ sys:{id:'sys',name:T('Sys Design','Sys Design'),title:T('System design for Android','System design pentru Android'),sub:T('Mobile apps and AOSP platform design, interview style','Design de aplicații mobile și de platformă AOSP, în stil de interviu'),goal:60,kind:'text',probWord:T('Design','Design'),solveWord:T('pass the design review','treci review-ul de design'),ask:T('e.g. why not keep the server as the source of truth?','ex. de ce nu păstrez serverul ca sursă de adevăr?'),keys:['{','}','(',')',':','-','>','<','=','/','.','|','"','#'],indent:'  ',C:SYS_C}
 };
 let CID='dsa',M=META.dsa,UNITS,L,P,FR,COACH,REVIEW,GOAL,KEY;
 const blank=()=>({xp:0,days:{},done:{},quiz:{},hints:{},solved:{},seen:{},rev:null,miss:[],mast:0,iv:{},updated:0});
@@ -77,13 +78,13 @@ function lessonView(id){
   return h;
 }
 function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push(T('answer every quiz question correctly','răspunzi corect la toate întrebările'));if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return T('To finish: ','Ca să termini: ')+r.join(T(' and ',' și '))+'.'}
-function parseHash(){const m=location.hash.match(/^#(dsa|sdv)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
+function parseHash(){const m=location.hash.match(/^#(dsa|sdv|sys)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
   if(typeof closeScene==='function')closeScene();
   if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
   closeSheet();xHide();
-  {const g=document.getElementById('gear');if(g){if(/^#(?:(?:dsa|sdv)-)?settings$/.test(location.hash))g.setAttribute('aria-current','page');else g.removeAttribute('aria-current')}}
-  const sp=location.hash.match(/^#(?:(dsa|sdv)-)?(review|stats|settings|drills|mock|story|drill-[a-z]+)$/);
+  {const g=document.getElementById('gear');if(g){if(/^#(?:(?:dsa|sdv|sys)-)?settings$/.test(location.hash))g.setAttribute('aria-current','page');else g.removeAttribute('aria-current')}}
+  const sp=location.hash.match(/^#(?:(dsa|sdv|sys)-)?(review|stats|settings|drills|mock|story|drill-[a-z]+)$/);
   if(sp){document.body.classList.remove('is-lesson');useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock],story:[storyView,mountStory]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
   const {c,l}=parseHash();useCourse(c);
   document.body.classList.toggle('is-lesson',!!l);

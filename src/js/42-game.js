@@ -123,7 +123,7 @@ async function runPlayground(pid,code,mode){
 }
 
 /* ---------- settings + backup ---------- */
-const BKEYS=k=>/^(dsa|sdv)-|^line-|^sl-(prefs|lastbackup|seen-setup|lang|hero)$/.test(k);
+const BKEYS=k=>/^(dsa|sdv|sys)-|^line-|^sl-(prefs|lastbackup|seen-setup|lang|hero)$/.test(k);
 function backupJSON(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKEYS(k))data[k]=localStorage.getItem(k)}return JSON.stringify({app:'study-line',v:1,at:new Date().toISOString(),data})}
 function lastBackup(){try{return +localStorage.getItem('sl-lastbackup')||0}catch(e){return 0}}
 function needBackup(){const any=Object.keys(S.done||{}).length>0;return any&&Date.now()-lastBackup()>7*864e5}
@@ -162,7 +162,7 @@ function mountSettings(){
   $('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=$('#impc');
     try{const j=JSON.parse(await f.text());if(j.app!=='study-line'||!j.data)throw 0;const ks=Object.keys(j.data).filter(BKEYS);
       const sum=id=>{try{const s=JSON.parse(j.data[id+'-v1']||'{}');return `${META[id].name}: ${Object.keys(s.done||{}).length} ${T('levels','niveluri')}, ${s.xp||0} XP`}catch(e){return ''}};
-      c.innerHTML=`<div class="note"><b>${T('Backup from ','Backup din ')}${new Date(j.at).toLocaleString(LOC)}</b><br>${['dsa','sdv'].map(sum).filter(Boolean).join(' · ')}<br>${T('This replaces the progress on this device.','Asta înlocuiește progresul de pe acest dispozitiv.')}<div class="row" style="margin-top:10px"><button class="btn pri px" id="impy">${T('Replace','Înlocuiește')}</button><button class="btn px" id="impn">${T('Cancel','Anulează')}</button></div></div>`;
+      c.innerHTML=`<div class="note"><b>${T('Backup from ','Backup din ')}${new Date(j.at).toLocaleString(LOC)}</b><br>${Object.keys(META).map(sum).filter(Boolean).join(' · ')}<br>${T('This replaces the progress on this device.','Asta înlocuiește progresul de pe acest dispozitiv.')}<div class="row" style="margin-top:10px"><button class="btn pri px" id="impy">${T('Replace','Înlocuiește')}</button><button class="btn px" id="impn">${T('Cancel','Anulează')}</button></div></div>`;
       $('#impn').onclick=()=>{c.innerHTML='';e.target.value=''};
       $('#impy').onclick=()=>{for(const k of ks)localStorage.setItem(k,j.data[k]);fx('clear');toast(T('Progress restored','Progres restaurat'));UNITS=null;setTimeout(()=>{location.hash='#'+CID;location.reload()},500)};
     }catch(err){c.innerHTML=`<div class="note" style="border-color:var(--bad)">${T('That file is not a Study Line backup.','Fișierul nu e un backup Study Line.')}</div>`;fx('bad')}};

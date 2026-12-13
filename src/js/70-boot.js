@@ -4,7 +4,7 @@ if(LANG==='ro'){const tx=(sel,t)=>{const e=$(sel);if(e)e.textContent=t},ar=(sel,
   const ld=$('#app .lead');if(ld)ld.textContent='Se încarcă…'}
 /* ---------- boot ---------- */
 {
-  const btn=$('#csb'),menu=$('#csm'),ACC={dsa:'light-dark(#2f5bea,#7b96ff)',sdv:'light-dark(#0d8a7a,#2dd4bf)'};
+  const btn=$('#csb'),menu=$('#csm'),ACC={dsa:'light-dark(#d98407,#f5b041)',sdv:'light-dark(#2c78e0,#5aa9ff)',sys:'light-dark(#6a55e8,#a594ff)'};
   const pctOf=id=>{let st={};if(id===CID)st=S;else{try{st=JSON.parse(localStorage.getItem(id+'-v1')||'{}')}catch(e){}}const ls=META[id].C.UNITS.flatMap(u=>u.ls);const d=ls.filter(x=>st.done&&st.done[x]).length;return ls.length?Math.round(d/ls.length*100):0};
   const plainTitle=t=>{const d=document.createElement('div');d.innerHTML=t;return d.textContent};
   function render(){menu.innerHTML=Object.values(META).map(m=>`<button type="button" class="csi" role="option" data-c="${m.id}" aria-selected="${m.id===CID}"><span class="dt" style="background:${ACC[m.id]||'var(--acc)'}"></span><span><b>${esc(m.name)}</b><small>${esc(plainTitle(m.title))}</small></span><span class="pc">${pctOf(m.id)}%</span></button>`).join('')}
