@@ -203,18 +203,7 @@ textarea,.field input{border-radius:14px}
 .tg i::after{top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .tg input:checked+i{background:var(--ok)}.tg input:checked+i::after{transform:translateX(20px)}
 
-/* screen transitions */
-@media (prefers-reduced-motion:no-preference){
- ::view-transition-old(root){animation:vtout .22s cubic-bezier(.4,0,1,1) both}
- ::view-transition-new(root){animation:vtin .36s cubic-bezier(.2,.8,.2,1) both}
- :root.back::view-transition-old(root){animation-name:vtoutb}:root.back::view-transition-new(root){animation-name:vtinb}
- ::view-transition-group(topbar){animation:none}::view-transition-old(topbar),::view-transition-new(topbar){animation:none}
-}
-@keyframes vtout{to{opacity:0;transform:translateX(-24px) scale(.985)}}
-@keyframes vtin{from{opacity:0;transform:translateX(36px)}}
-@keyframes vtoutb{to{opacity:0;transform:translateX(24px) scale(.985)}}
-@keyframes vtinb{from{opacity:0;transform:translateX(-36px)}}
-.top{view-transition-name:topbar}
+
 
 /* drills */
 .dk{background:var(--glass);border:1px solid var(--rim);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}

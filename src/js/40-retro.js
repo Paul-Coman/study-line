@@ -49,10 +49,6 @@ function starsOf(id){
   if(miss===0&&hints===0)return 3;if(miss<=1&&hints<=1)return 2;return 1;
 }
 const starRow=(n,cls='')=>`<span class="stars ${cls}" aria-label="${T(`${n} of 3 stars`,`${n} din 3 stele`)}">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">${PX.star}</i>`).join('')}</span>`;
-function stats(){
-  const t=S.days[today()]||0,lv=levelOf(S.xp);
-  $('#stats').innerHTML=`<span class="pill lvp" title="${T(`Player level ${lv.L}: ${lv.rest} of ${lv.need} XP to the next level`,`Nivelul jucătorului ${lv.L}: ${lv.rest} din ${lv.need} XP până la următorul nivel`)}"><b class="px">${T('Lv','Nv')} ${lv.L}</b><span class="xpm" aria-hidden="true"><i style="width:${Math.round(lv.rest/lv.need*100)}%"></i></span></span><span class="pill streak" title="${T('Day streak','Zile la rând')}">${PX.flame}<b class="px">${streak()}</b></span><span class="pill quest${t>=GOAL?' done':''}" title="${T('Daily quest','Misiunea zilei')}: ${GOAL} XP"><b class="px">${Math.min(t,999)}</b><span class="sub px">/${GOAL}</span></span>`;
-}
 function worldMap(u,nx){
   let h='';
   u.ls.forEach((id,i)=>{const d=S.done[id],o=open(id),nxt=id===nx,boss=!!L[id].check;
@@ -79,9 +75,9 @@ function home(){
   const totalStars=built.reduce((a,id)=>a+starsOf(id),0),W=WORLDS[CID]||[];
   const C=2*Math.PI*48,frac=lv.rest/lv.need,qf=Math.min(1,t/GOAL);
   let h=`<section class="band wrap"><div class="hcard player"><div class="pl-top"><div class="lring" role="img" aria-label="${T(`Level ${lv.L}, ${lv.rest} of ${lv.need} XP`,`Nivelul ${lv.L}, ${lv.rest} din ${lv.need} XP`)}"><svg viewBox="0 0 112 112"><defs><linearGradient id="lrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient></defs><circle class="tr" cx="56" cy="56" r="48"/><circle class="fg" cx="56" cy="56" r="48" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-off="${(C*(1-frac)).toFixed(1)}"/></svg><div class="in"><small>${T('Level','Nivel')}</small><b>${lv.L}</b></div></div>
-    <div class="pl-xp"><p class="pl-cap">${esc(M.name)}</p><p class="pl-sub">${lv.rest} / ${lv.need} XP ${T('to level','până la nivelul')} ${lv.L+1}</p><div class="goal${t>=GOAL?' done':''}"><span>${t>=GOAL?T('Daily goal done','Obiectivul zilei atins'):T('Daily goal','Obiectivul zilei')}</span><b>${Math.min(t,GOAL)}/${GOAL} XP</b></div><div class="bar"><i style="width:0" data-w="${(qf*100).toFixed(0)}%"></i></div></div></div>
+    <div class="pl-xp"><button type="button" class="pl-cap cpick" id="cpick" aria-label="${T('Change course','Schimbă cursul')}">${esc(M.name)}${IC2.chev}</button><p class="pl-sub">${lv.rest} / ${lv.need} XP ${T('to level','până la nivelul')} ${lv.L+1}</p><div class="goal${t>=GOAL?' done':''}"><span>${t>=GOAL?T('Daily goal done','Obiectivul zilei atins'):T('Daily goal','Obiectivul zilei')}</span><b>${Math.min(t,GOAL)}/${GOAL} XP</b></div><div class="bar"><i style="width:0" data-w="${(qf*100).toFixed(0)}%"></i></div></div></div>
     <div class="pl-stats"><span>${PX.star}<b>${totalStars}</b> ${T('stars','stele')}</span><span>${PX.check}<b>${dn}/${built.length}</b> ${T('levels','niveluri')}</span><span>${PX.flame}<b>${streak()}</b> ${T(streak()===1?'day':'days',streak()===1?'zi':'zile')}</span></div>
-    <nav class="plinks" aria-label="${T('More','Mai mult')}"><a class="qa" href="#${CID}-stats"><i>${PX.stats}</i>${T('Stats','Statistici')}</a><a class="qa" href="#${CID}-drills"><i>${PX.drills}</i>${T('Drills','Exerciții')}</a><a class="qa" href="#${CID}-story"><i>${PX.story}</i>${T('Story','Poveste')}</a></nav><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}${needBackup()?`<div class="nudge"><span>${T('Your progress lives only on this phone. Back it up.','Progresul tău e doar pe acest telefon. Fă o copie de rezervă.')}</span><a class="btn" href="#settings">${T('Back up','Fă backup')}</a></div>`:''}</section>`;
+    <nav class="plinks" aria-label="${T('More','Mai mult')}"><a class="qa" href="#${CID}-stats"><i>${PX.stats}</i>${T('Stats','Statistici')}</a><a class="qa" href="#${CID}-drills"><i>${PX.drills}</i>${T('Drills','Exerciții')}</a><a class="qa" href="#${CID}-story"><i>${PX.story}</i>${T('Story','Poveste')}</a></nav><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}</section>`;
   h+=`<section class="wrap" style="padding-bottom:40px">`;
   UNITS.filter(u=>u.ls.length).forEach(u=>{const d=u.ls.filter(x=>S.done[x]).length,cd=unitDone(u),op=unitOpen(u);
     h+=`<div class="world${cd?' clear':''}${op?'':' locked'}" data-u="${u.n}"><div class="wh"><div class="dune">${duneArt(CID+u.n,u.n)}<p class="wnum">${T(`World ${u.n} of ${UNITS.length}`,`Lumea ${u.n} din ${UNITS.length}`)}</p><div class="cap"><h2>${esc(W[u.n-1]||u.t)}</h2><span class="tag">${cd?T('Cleared','Terminată'):`${d} / ${u.ls.length}`}</span></div></div><p class="topics">${esc(u.t)} · ${esc(u.k)}</p><div class="bar"><i style="width:${(d/u.ls.length*100).toFixed(0)}%"></i></div></div>${worldMap(u,nx)}<div class="lvc" aria-live="polite"></div></div>`});
@@ -92,6 +88,7 @@ function home(){
   return h;
 }
 function mountHome(){
+  {const cp=$('#cpick');if(cp)cp.onclick=()=>{fx('tap');openCourseSheet()}}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('.lring .fg').forEach(c=>c.style.strokeDashoffset=c.dataset.off);document.querySelectorAll('.bar i[data-w]').forEach(b=>b.style.width=b.dataset.w)}));
   const nx=nextLesson();
   document.querySelectorAll('.world .map').forEach(m=>{drawMapPath(m);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawMapPath(m));if(window.ResizeObserver){let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>drawMapPath(m))}).observe(m)}});

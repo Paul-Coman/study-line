@@ -1,4 +1,5 @@
 const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const K=s=>`<pre><code>${esc(s.trim())}</code></pre>`;
 const pad=n=>String(n).padStart(2,'0');

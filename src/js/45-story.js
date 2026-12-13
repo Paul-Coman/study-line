@@ -102,8 +102,7 @@ function playScene(banner,lines){return new Promise(res0=>{
   const draw=()=>{const [who,raw]=lines[i],t=raw.replace(/\{h\}/g,first),isM=who==='m',sp=isM?m:hero;
     el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">${T('Skip','Sari peste')}</button><button class="btn pri px" data-k="next">${i<lines.length-1?T('Next','Înainte'):T('Continue','Continuă')} ${PX.play}</button></div></div>`;
     const p=$('.sc-txt p',el);clearInterval(typing);
-    if(PREF.mo==='reduce'){p.textContent=t;typing=null}
-    else{let k=0;p.textContent='';typing=setInterval(()=>{k+=2;p.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);typing=null}},16)}
+    p.textContent=t;typing=null
     el.querySelector('[data-k=next]').focus()};
   const finish=()=>{clearInterval(typing);hideScene(el);res(true)};
   el.onclick=e=>{const b=e.target.closest('[data-k]');

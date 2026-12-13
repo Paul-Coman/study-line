@@ -1,6 +1,6 @@
 /* ---------- select to explain ---------- */
 let XSEL=null,XCTRL=null;
-function xHide(){const b=$('#xbtn');if(b)b.hidden=true}
+function xHide(){const b=$('#xbtn');if(b)b.hidden=true;const n=$('#nbtn');if(n)n.hidden=true}
 function selInfo(){
   const sel=window.getSelection();if(!sel||sel.isCollapsed)return null;
   const txt=sel.toString().replace(/\s+/g,' ').trim();if(txt.length<2||txt.length>700)return null;
@@ -10,7 +10,7 @@ function selInfo(){
   return {txt,ctx:blk.textContent.replace(/\s+/g,' ').trim().slice(0,700)};
 }
 let xT=null;
-document.addEventListener('selectionchange',()=>{clearTimeout(xT);xT=setTimeout(()=>{const i=selInfo();const b=$('#xbtn');if(!b)return;if(i){XSEL=i;b.querySelector('span').textContent=`Explain "${i.txt.length>28?i.txt.slice(0,26)+'…':i.txt}"`;b.hidden=false}else if(!$('#sheet').classList.contains('on'))b.hidden=true},220)});
+document.addEventListener('selectionchange',()=>{clearTimeout(xT);xT=setTimeout(()=>{const i=selInfo();const b=$('#xbtn');if(!b)return;if(i){XSEL=i;b.querySelector('span').textContent=T('Explain','Explică');b.hidden=false;$('#nbtn').hidden=false}else if(!$('#sheet').classList.contains('on'))xHide()},220)});
 function openSheet(){
   const i=XSEL;if(!i)return;xHide();
   const lid=parseHash().l,l=L[lid];if(!l)return;
