@@ -3,15 +3,15 @@
 @media (prefers-reduced-motion:no-preference){#app.enter{animation:enter .22s cubic-bezier(.2,.8,.2,1)}}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}}
 :root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation:none!important;transition:none!important}
-.opt.shake{animation:shake .32s steps(6)}
+.opt.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-.opt.good{animation:okpop .3s steps(3)}
+.opt.good{animation:okpop .45s cubic-bezier(.2,1.4,.3,1)}
 @keyframes okpop{50%{transform:scale(1.03)}}
 
 @keyframes dotpop{50%{transform:scale(1.8)}}
-.mn.unlocking{background:#46506f!important;color:#a8b1d6!important;animation:none!important}
-.mn.unlocked{animation:unl .5s steps(5)!important}
-@keyframes unl{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.mn.unlocking{opacity:.5;filter:grayscale(1)}
+.mn.unlocked{animation:unl .7s cubic-bezier(.2,1.5,.3,1)!important}
+@keyframes unl{0%{transform:scale(.5);opacity:.4}100%{transform:scale(1);opacity:1}}
 .player .segbar i.n{animation:segin .25s steps(2) backwards}
 .player .segbar i:nth-child(2){animation-delay:.04s}.player .segbar i:nth-child(3){animation-delay:.08s}.player .segbar i:nth-child(4){animation-delay:.12s}.player .segbar i:nth-child(5){animation-delay:.16s}.player .segbar i:nth-child(6){animation-delay:.2s}.player .segbar i:nth-child(7){animation-delay:.24s}.player .segbar i:nth-child(8){animation-delay:.28s}.player .segbar i:nth-child(9){animation-delay:.32s}.player .segbar i:nth-child(10){animation-delay:.36s}.player .segbar i:nth-child(11){animation-delay:.4s}.player .segbar i:nth-child(12){animation-delay:.44s}
 @keyframes segin{from{background:var(--soft)}}
