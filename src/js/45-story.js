@@ -20,7 +20,21 @@ const MENTORS={
  dsa:{name:T('Archivist Thessaly Quorn','Arhivista Thessaly Quorn'),spr:'sage',pal:{h:'#5c4bb5',g:'#ffd166',s:'#efc9a4',e:'#1c1d2b',w:'#e8e6f0',c:'#4a3c94',b:'#2a2250'}},
  sdv:{name:T('Artificer Dorrin Vale','Meșterul Dorrin Vale'),spr:'smith',pal:{h:'#8a8f98',g:'#58e1c1',s:'#d8a47c',e:'#1c1d2b',w:'#cfd3da',c:'#a0602e',b:'#3a2414'}}
 };
-const heroSprite=(h,cls='')=>`<span class="spr ${cls}">${pixc(SPR[h.spr],h.pal)}</span>`;
+/* Illustrated avatar: a round portrait drawn from the character's palette and headwear. */
+let AVN=0;
+function avatar(h){const P=h.pal,k='av'+(++AVN),t=h.spr;
+  const skin=P.s,eye=P.e==='#f4f1ff'?'#1c1d2b':P.e,hair=P.h,acc=P.g,cloth=P.c,white=P.w||'#e8e6f0';
+  let back='',front='';
+  if(t==='hat'||t==='sage')front+=`<path d="M14 27 Q32 21 50 27 L46 30 Q32 25 18 30Z" fill="${hair}"/><path d="M19 28 Q25 6 40 2 Q36 12 45 28Z" fill="${hair}"/><path d="M20 25 Q32 21 44 25 L45 28 Q32 24 19 28Z" fill="${acc}"/><circle cx="40" cy="3" r="2.2" fill="${acc}"/>`;
+  if(t==='hood'){back+=`<path d="M14 40 Q12 12 32 10 Q52 12 50 40 Q46 46 32 47 Q18 46 14 40Z" fill="${hair}"/>`;front+=`<path d="M18 30 Q20 14 32 13 Q44 14 46 30 Q40 20 32 20 Q24 20 18 30Z" fill="${hair}"/><circle cx="32" cy="12" r="2" fill="${acc}"/>`}
+  if(t==='goggle'){front+=`<path d="M19 27 Q19 13 32 13 Q45 13 45 27 Q40 22 32 22 Q24 22 19 27Z" fill="${hair}"/><rect x="18" y="23" width="28" height="4" rx="2" fill="${hair}" opacity=".9"/><circle cx="26" cy="25" r="5" fill="${acc}" stroke="#2b2f45" stroke-width="1.6"/><circle cx="38" cy="25" r="5" fill="${acc}" stroke="#2b2f45" stroke-width="1.6"/><circle cx="24.5" cy="23.5" r="1.4" fill="#fff" opacity=".8"/><circle cx="36.5" cy="23.5" r="1.4" fill="#fff" opacity=".8"/>`}
+  if(t==='crown'){back+=`<path d="M17 42 Q14 18 32 16 Q50 18 47 42 Q44 36 44 30 L20 30 Q20 36 17 42Z" fill="${hair}"/>`;front+=`<path d="M19 28 Q21 17 32 17 Q43 17 45 28 Q38 22 32 22 Q26 22 19 28Z" fill="${hair}"/><path d="M22 18 L24 10 L28 15 L32 8 L36 15 L40 10 L42 18Z" fill="${acc}"/><circle cx="32" cy="8" r="1.6" fill="#fff"/>`}
+  if(t==='smith'){front+=`<path d="M19 28 Q19 14 32 14 Q45 14 45 28 Q41 21 32 21 Q23 21 19 28Z" fill="${hair}"/><rect x="19" y="22" width="26" height="3.4" rx="1.7" fill="${acc}"/>`}
+  const beard=(t==='sage'||t==='smith')?`<path d="M22 34 Q23 47 32 48 Q41 47 42 34 Q38 39 32 39 Q26 39 22 34Z" fill="${white}"/>`:'';
+  const eyes=t==='goggle'?'':`<ellipse cx="27" cy="32" rx="1.9" ry="2.4" fill="${eye}"/><ellipse cx="37" cy="32" rx="1.9" ry="2.4" fill="${eye}"/><circle cx="27.6" cy="31.2" r=".7" fill="#fff"/><circle cx="37.6" cy="31.2" r=".7" fill="#fff"/>`;
+  const mouth=beard?'':`<path d="M29 38.5 Q32 41 35 38.5" fill="none" stroke="${eye}" stroke-width="1.4" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${acc}" stop-opacity=".9"/><stop offset="1" stop-color="${cloth}"/></linearGradient><clipPath id="${k}c"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#${k}c)"><rect width="64" height="64" fill="url(#${k})"/>${back}<path d="M8 66 Q10 48 32 47 Q54 48 56 66Z" fill="${cloth}"/><path d="M26 47 L32 53 L38 47Z" fill="${acc}" opacity=".85"/><rect x="28" y="40" width="8" height="8" rx="3" fill="${skin}"/><ellipse cx="32" cy="31" rx="12" ry="13" fill="${skin}"/><ellipse cx="23.5" cy="36" rx="2.4" ry="1.5" fill="#ff8a8a" opacity=".35"/><ellipse cx="40.5" cy="36" rx="2.4" ry="1.5" fill="#ff8a8a" opacity=".35"/>${eyes}${mouth}${beard}${front}</g></svg>`}
+const heroSprite=(h,cls='')=>`<span class="spr ${cls}">${avatar(h)}</span>`;
 
 /* Each course: a prologue, then an intro and an outro per world. {h} is the hero's first name. Lines: [speaker, text], speaker 'm' mentor or 'h' hero. */
 const STORY={
@@ -86,7 +100,7 @@ function playScene(banner,lines){return new Promise(res0=>{
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   let i=0,typing=null;
   const draw=()=>{const [who,raw]=lines[i],t=raw.replace(/\{h\}/g,first),isM=who==='m',sp=isM?m:hero;
-    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">${T('SKIP','SARI PESTE')}</button><button class="btn pri px" data-k="next">${i<lines.length-1?T('NEXT','ÎNAINTE'):T('CONTINUE','CONTINUĂ')} ${PX.play}</button></div></div>`;
+    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">${T('Skip','Sari peste')}</button><button class="btn pri px" data-k="next">${i<lines.length-1?T('Next','Înainte'):T('Continue','Continuă')} ${PX.play}</button></div></div>`;
     const p=$('.sc-txt p',el);clearInterval(typing);
     if(PREF.mo==='reduce'){p.textContent=t;typing=null}
     else{let k=0;p.textContent='';typing=setInterval(()=>{k+=2;p.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typing);typing=null}},16)}
@@ -105,7 +119,7 @@ function pickHero(){return new Promise(res0=>{
   closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
   let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const cur=heroId()||HEROES[0].id;let sel=cur;
-  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">${T('CHOOSE YOUR APPRENTICE','ALEGE-ȚI UCENICUL')}</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">${T('BEGIN','ÎNCEPE')} ${PX.play}</button></div></div>`;
+  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">${T('Choose your apprentice','Alege-ți ucenicul')}</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">${T('Begin','Începe')} ${PX.play}</button></div></div>`;
     el.querySelector('[data-k=go]').focus()};
   el.onclick=e=>{const h=e.target.closest('[data-h]');if(h){sel=h.dataset.h;fx('tap');draw();return}
     if(e.target.closest('[data-k=go]')){setHero(sel);fx('ok');hideScene(el);res(sel)}};
@@ -115,11 +129,11 @@ function pickHero(){return new Promise(res0=>{
 /* Which scenes are due on the map, in order. */
 function dueScenes(){
   const st=STORY[CID];if(!st)return [];const out=[];const W=WORLDS[CID]||[];
-  if(!storySeen('pro')){out.push(['pro',st.title.toUpperCase(),st.pro]);
+  if(!storySeen('pro')){out.push(['pro',st.title,st.pro]);
     // Returning players: don't replay every cleared world at once; those chapters stay in the story log.
     UNITS.filter(u=>u.ls.length&&unitDone(u)).forEach(u=>{markSeen('i'+u.n);markSeen('o'+u.n)})}
-  UNITS.filter(u=>u.ls.length).forEach(u=>{const w=st.w[u.n-1];if(!w)return;const name=`${T('WORLD','LUMEA')} ${u.n} · ${(W[u.n-1]||u.t).toUpperCase()}`;
-    if(unitDone(u)&&!storySeen('o'+u.n)){if(!storySeen('i'+u.n))markSeen('i'+u.n);out.push(['o'+u.n,name+T(' · CLEAR',' · FINAL'),w[1]])}
+  UNITS.filter(u=>u.ls.length).forEach(u=>{const w=st.w[u.n-1];if(!w)return;const name=`${T('World','Lumea')} ${u.n} · ${(W[u.n-1]||u.t)}`;
+    if(unitDone(u)&&!storySeen('o'+u.n)){if(!storySeen('i'+u.n))markSeen('i'+u.n);out.push(['o'+u.n,name+T(' · Clear',' · Final'),w[1]])}
     else if(!unitDone(u)&&unitOpen(u)&&u.ls.some(id=>open(id))&&!storySeen('i'+u.n))out.push(['i'+u.n,name,w[0]])});
   // Only the current (lowest) intro: later worlds introduce themselves when you reach them.
   let introShown=false;return out.filter(([k])=>{if(k[0]!=='i')return true;if(introShown)return false;introShown=true;return true});
@@ -159,13 +173,13 @@ function walkHero(fromId,toId){
 /* Story view: hero, change button, replay any scene already seen. */
 function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
   const rows=[['pro',T('Prologue','Prolog'),st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`${T('World','Lumea')} ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+T(' · clear',' · final'),w[1]]]}));
-  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title.toUpperCase())}</h1>
-  <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">${T('CHANGE','SCHIMBĂ')}</button></div></div>
-  <p class="sec px">${T('CHAPTERS','CAPITOLE')}</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title)}</h1>
+  <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">${T('Change','Schimbă')}</button></div></div>
+  <p class="sec px">${T('Chapters','Capitole')}</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
 function mountStory(){const st=STORY[CID];if(!st)return;const W=WORLDS[CID]||[];
   const c=$('#chg');if(c)c.onclick=async()=>{await pickHero();$('#app').innerHTML=storyView();mountStory()};
-  document.querySelectorAll('.chap [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='pro')return playScene(st.title.toUpperCase(),st.pro);
-    const n=+k.slice(1),w=st.w[n-1];playScene(`${T('WORLD','LUMEA')} ${n} · ${(W[n-1]||'').toUpperCase()}`,k[0]==='i'?w[0]:w[1])})}
+  document.querySelectorAll('.chap [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='pro')return playScene(st.title,st.pro);
+    const n=+k.slice(1),w=st.w[n-1];playScene(`${T('World','Lumea')} ${n} · ${(W[n-1]||'')}`,k[0]==='i'?w[0]:w[1])})}
 
 /* Romanian story. Same structure as STORY; technical terms stay in English. */
 if(LANG==='ro')Object.assign(STORY,{

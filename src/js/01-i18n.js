@@ -8,5 +8,5 @@ document.documentElement.lang=LANG;
 const LOC=LANG==='ro'?'ro-RO':undefined;
 const T=(en,ro)=>LANG==='ro'&&ro!=null?ro:en;
 const _T=T; // used inside visual generators, some of which have a local T (target)
-const RO={dsa:{L:{},P:{},U:{},W:[]},sdv:{L:{},P:{},U:{},W:[]},terms:{},drills:{},story:{},flows:{}};
+const RO={dsa:{L:{},P:{},U:{},W:[]},sdv:{L:{},P:{},U:{},W:[]},sys:{L:{},P:{},U:{},W:[]},terms:{},drills:{},story:{},flows:{}};
 function setLang(v){try{localStorage.setItem('sl-lang',v)}catch(e){}location.reload()}
