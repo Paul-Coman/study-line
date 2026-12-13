@@ -115,7 +115,7 @@ function notesView(){
   return `<section class="band wrap nts"><header class="pg-h"><h1>${T('Notes','Notițe')}</h1>${all.length?`<span class="pg-n">${all.length}</span>`:''}</header>
   ${all.length?`<label class="nsr">${IC2.search}<input type="search" id="nq" placeholder="${T('Search notes','Caută în notițe')}" value="${esc(NF.q)}" enterkeyhint="search" autocomplete="off"></label>
   <div class="nch" role="tablist">${chips.map(([v,n])=>{const k=cnt(v);return (k||v==='all'||v===NF.c)?`<button type="button" class="seg2${NF.c===v?' on':''}" data-c="${v}" role="tab" aria-selected="${NF.c===v}"${CACC[v]?` style="--cc:${CACC[v]}"`:''}>${esc(n)}<small>${k}</small></button>`:''}).join('')}</div>`:''}
-  <div id="nlist"></div></section><a class="fab" href="#note-new" id="nfab" aria-label="${T('New note','Notiță nouă')}">${IC2.plus}<span>${T('New note','Notiță nouă')}</span></a>`;
+  <div id="nlist"></div></section>${all.length?`<a class="fab" href="#note-new" id="nfab" aria-label="${T('New note','Notiță nouă')}">${IC2.plus}<span>${T('New note','Notiță nouă')}</span></a>`:''}`;
 }
 function notesList(){
   const el=$('#nlist');if(!el)return;const all=notesAll(),q=NF.q.trim();
