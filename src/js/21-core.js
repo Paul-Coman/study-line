@@ -62,10 +62,10 @@ const lh=id=>`#${CID}-l-${id}`;
 /* ---------- views ---------- */
 function lessonView(id){
   const l=L[id];if(!l)return home();
-  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">${T('Locked. Finish the previous stop first, or test out of the unit.','Blocat. Termină mai întâi oprirea anterioară sau trece testul unității.')}</p></section>`;
+  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">${T('Locked. Finish the previous stop first, or test out of the unit.','Blocat. Termină mai întâi oprirea anterioară sau trece testul unității.')}</p></section>`;
   const u=unitOf(id),p=l.prob&&P[l.prob];
   const chips=[[T('Concept','Concept'),true]];if(l.viz)chips.push([T('Visual','Vizual'),!!S.seen[id]]);if(l.quiz)chips.push([T('Quiz','Quiz'),quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
-  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${T('Unit','Unitatea')} ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${T('Unit','Unitatea')} ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
   h+=`<section class="part card"><p class="plabel">${T('Concept','Concept')}</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
   if(FLOWS[CID]&&FLOWS[CID][id])h+=`<section class="part"><p class="plabel">${T('Live diagram · tap a box or a scenario','Diagramă live · atinge o casetă sau un scenariu')}</p><div id="flow"></div></section>`;
   if(l.viz)h+=`<section class="part"><p class="plabel">${T('Watch it run','Urmărește pas cu pas')}</p><div id="viz"></div></section>`;

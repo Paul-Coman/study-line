@@ -170,9 +170,9 @@ function walkHero(fromId,toId){
 }
 
 /* Story view: hero, change button, replay any scene already seen. */
-function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
+function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
   const rows=[['pro',T('Prologue','Prolog'),st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`${T('World','Lumea')} ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+T(' · clear',' · final'),w[1]]]}));
-  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title)}</h1>
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title)}</h1>
   <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">${T('Change','Schimbă')}</button></div></div>
   <p class="sec px">${T('Chapters','Capitole')}</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
 function mountStory(){const st=STORY[CID];if(!st)return;const W=WORLDS[CID]||[];

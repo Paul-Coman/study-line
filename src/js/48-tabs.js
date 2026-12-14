@@ -1,5 +1,5 @@
 /* ---------- app shell: bottom tabs, Home overview, notes ---------- */
-const CACC={dsa:'light-dark(#d98407,#f5b041)',sdv:'light-dark(#2c78e0,#5aa9ff)',sys:'light-dark(#6a55e8,#a594ff)'};
+const CACC={dsa:'light-dark(#a35f00,#f5b041)',sdv:'light-dark(#2266c4,#5aa9ff)',sys:'light-dark(#5a45d8,#a594ff)'};
 const SVGI=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CICON={
  dsa:SVGI('<circle cx="12" cy="5" r="2.4"/><circle cx="6" cy="18.5" r="2.4"/><circle cx="18" cy="18.5" r="2.4"/><path d="M10.9 7.2 7.1 16.3M13.1 7.2l3.8 9.1"/>'),
@@ -208,3 +208,6 @@ function lessonNotes(id){
   nb.addEventListener('click',()=>{const i=XSEL,lid=parseHash().l;if(!i||!lid)return;NQUOTE='> '+i.txt;xHide();window.getSelection().removeAllRanges();location.hash='#note-new-'+CID+'-'+lid})}
 /* Counts how many in-app steps there are to go back through, so Back can use history like a native app. */
 let NAVN=0;
+/* Back links behave like a nav bar back button: when the target is the previous screen, go back in history (keeps its scroll, plays the pop transition). */
+document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
+  if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();history.back()}});

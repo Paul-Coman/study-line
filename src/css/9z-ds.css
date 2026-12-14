@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Study Line design system. Loads last, so it is the single source of truth
+   for type, spacing, controls and states. Based on Apple's Human Interface
+   Guidelines: 17 pt body, the Dynamic Type scale, 44 pt hit targets,
+   12 pt between bezeled controls, a press state on everything tappable,
+   4.5:1 contrast for text up to 17 pt (3:1 for bold or 18 pt and up).
+   ========================================================================== */
+:root{
+ /* spacing, 4 pt grid */
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;
+ /* corner radii, by component size */
+ --rs:10px;--rm:14px;--rl:20px;--rxl:26px;
+ /* Dynamic Type, Large (default) */
+ --t-large:700 34px/41px var(--display);
+ --t-title1:700 28px/34px var(--display);
+ --t-title2:700 22px/28px var(--display);
+ --t-title3:600 20px/25px var(--display);
+ --t-headline:600 17px/22px var(--display);
+ --t-body:400 17px/1.55 Geist,ui-sans-serif,system-ui,sans-serif;
+ --t-callout:400 16px/21px Geist,ui-sans-serif,system-ui,sans-serif;
+ --t-subhead:600 15px/20px var(--display);
+ --t-footnote:400 13px/18px Geist,ui-sans-serif,system-ui,sans-serif;
+ --t-caption:500 12px/16px Geist,ui-sans-serif,system-ui,sans-serif;
+ /* text-safe accent: same hue as --acc, always 4.5:1 on the page */
+ --acct:var(--acc2);
+ --press:scale(.97);
+ --ease:cubic-bezier(.32,.72,0,1);
+}
+/* Light: accents dark enough for white labels (≥4.5:1) and for text on white. */
+:root[data-theme=light],:root[data-theme=light][data-course=dsa]{--acc:#a35f00;--acc2:#c97a0a;--acct:#8f5300}
+:root[data-theme=light][data-course=sdv]{--acc:#2266c4;--acc2:#3d83e6;--acct:#1d5aae}
+:root[data-theme=light][data-course=sys]{--acc:#5a45d8;--acc2:#7560ee;--acct:#4e3bc4}
+
+/* ---------- typography ---------- */
+body{font:var(--t-body)}
+h1{font:var(--t-title1);letter-spacing:-.02em;margin:var(--s1) 0 var(--s2)}
+.pg-h h1,.hm-h h1{font:var(--t-large);letter-spacing:-.025em}
+h2{font:var(--t-title2);letter-spacing:-.015em}
+h3{font:var(--t-title3)}
+main .part :is(p,li,dd,td),main .lead,.sc-txt p{font-size:17px;line-height:1.55}
+main .part li+li{margin-top:var(--s1)}
+.lead{color:var(--muted)}
+.kick,.eyebrow{font:var(--t-subhead);font-weight:500;color:var(--muted);margin:var(--s2) 0 var(--s1)}
+.plabel{font:var(--t-subhead);color:var(--muted);margin:0 0 var(--s3)}
+.sec{font:var(--t-headline);color:var(--ink);margin:var(--s7) 0 var(--s3)}
+.meta,.req,.src{font:var(--t-footnote);color:var(--muted)}
+.meta{margin-top:var(--s3)}
+small{font-size:13px;line-height:18px}
+code{font-size:.9em}
+pre,pre code{font-size:14px;line-height:1.55}
+
+/* ---------- layout rhythm ---------- */
+.band{padding-top:var(--s3);padding-bottom:var(--s6)}
+section.part{margin-top:var(--s4);padding:var(--s5);border-radius:var(--rl)}
+@media(max-width:600px){section.part{padding:var(--s4)}}
+.hcard{margin-top:var(--s3);padding:var(--s4);border-radius:var(--rl)}
+:is(p,div,ul,ol,pre,section,blockquote,.q,.opts)+.row{margin-top:var(--s5)}
+.res .row,.row.tight{margin-top:0}
+.row{gap:var(--s3)}
+
+/* ---------- navigation: back button like a nav bar ---------- */
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 var(--s3) 0 0;margin:0 0 var(--s1) -6px;border:0;background:none;box-shadow:none;border-radius:var(--rs);
+ color:var(--acct);font:400 17px/22px Geist,ui-sans-serif,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.back:not(:has(svg))::before{content:"";width:22px;height:22px;flex:none;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
+.back svg{width:22px;height:22px}
+.back:hover{background:none;border:0}
+.ned-bar .back{margin-left:-6px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s5);border-radius:var(--rm);
+ font:var(--t-headline);letter-spacing:-.01em;text-transform:none;cursor:pointer;-webkit-user-select:none;user-select:none;
+ transition:transform .12s var(--ease),opacity .12s,background .2s,box-shadow .2s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.pri{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0)) var(--acc);color:var(--onacc);border:0;box-shadow:0 8px 20px -10px var(--acc)}
+:root[data-theme=dark] .btn.pri{background:linear-gradient(135deg,var(--acc2),var(--acc))}
+.btn:not(.pri){color:var(--ink)}
+.btn.lg,.done-bar .btn,.rvdone .btn,#rvn,#drn{min-height:50px;border-radius:var(--rm)}
+.btn:disabled,.btn.dis,.btn[aria-disabled=true]{opacity:.4;cursor:default;box-shadow:none}
+@media(max-width:600px){
+ .done-bar .wrap{flex-direction:column;align-items:stretch;gap:var(--s2)}
+ .done-bar .btn{width:100%}
+ .done-bar .req{text-align:center}
+ :is(.fbx,.rv,#review) .row>.btn.pri:only-child,#rvn,#drn{width:100%}
+}
+/* round icon buttons */
+.ibtn,.qa i{min-width:44px;min-height:44px}
+
+/* ---------- press and focus states, everywhere ---------- */
+:is(.btn,.opt,.crs,.ncard,.cont,.qa,.mn,.tab,.seg,.seg2,.chip2,.cs-row,.ibtn,.back,.fab,.cpick,.mcard,.dk a,summary):active:not(:disabled){transform:var(--press);opacity:.85}
+.mn:active:not(:disabled){transform:scale(.94)}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--acct);outline-offset:3px;border-radius:var(--rs)}
+
+/* ---------- quiz options ---------- */
+.opt{min-height:52px;padding:var(--s3) var(--s4);gap:var(--s3);border-radius:var(--rm);font:var(--t-callout);line-height:1.4}
+.opt .k{width:28px;height:28px;flex:none;font:600 14px var(--display)}
+.opts{display:grid;gap:var(--s2)}
+.q{padding:var(--s5) 0}
+.q>p:first-child,.q .qq{font:var(--t-headline);margin:0 0 var(--s3)}
+.fb{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--rm);font:var(--t-callout);line-height:1.45}
+
+/* ---------- segmented controls and chips ---------- */
+.segs{padding:3px;gap:2px;border-radius:var(--rm)}
+.seg{min-height:36px;font:600 14px/18px var(--display);border-radius:11px}
+.seg2,.chip2{height:auto;min-height:40px;padding:0 var(--s4);font:600 15px/20px var(--display)}
+.nch,.ned-cs,.hrv-l{gap:var(--s2)}
+
+/* ---------- toggles: list rows ---------- */
+.tg{min-height:56px;padding:var(--s3) 0;gap:var(--s4)}
+.tg b{font:var(--t-headline);font-weight:500}
+.tg small{font:var(--t-footnote);color:var(--muted)}
+
+/* ---------- inputs ---------- */
+input[type=text],input[type=url],input[type=password],input[type=search],textarea,select{font-size:17px}
+.field input,.field textarea,.ask textarea,#ask textarea{min-height:44px;border-radius:var(--rm)}
+
+/* ---------- grouped lists (story chapters) ---------- */
+.chap{gap:0;border-radius:var(--rl);overflow:hidden;border:1px solid var(--rim);background:var(--glass)}
+.chap li+li{border-top:1px solid var(--line)}
+.chap .btn{min-height:52px;border:0;border-radius:0;background:none;box-shadow:none;padding:0 var(--s4);font:var(--t-callout);font-weight:500;justify-content:flex-start}
+.chap .btn svg{width:14px;height:14px}
+
+/* ---------- drills hub and cards ---------- */
+.dk{padding:var(--s4);gap:var(--s4);border-radius:var(--rl)}
+.dk p{font:var(--t-subhead);color:var(--acct)}
+.dk span{font:var(--t-callout)}
+.dk small{font:var(--t-footnote)}
+
+/* ---------- progress header in review and drills ---------- */
+.rvh{gap:var(--s3);margin:var(--s2) 0 var(--s4)}
+.rvh .px{font:var(--t-subhead);color:var(--muted)}
+
+/* ---------- accent-coloured text uses the text-safe accent ---------- */
+.hm-sec a,.ned-go,.snk,.toast .snk,.lvc-cap,.dk p,.ct-cap,.td-cap.done{color:var(--acct)}
+main a:not([class]){color:var(--acct)}
+
+/* ---------- stats ---------- */
+.sgrid{gap:var(--s3)}
+.sgrid b{font:var(--t-title2)}
+.sgrid small{font:var(--t-footnote);color:var(--muted)}
+
+/* ---------- player and home cards ---------- */
+.pl-sub,.td-sub{font:var(--t-footnote);color:var(--muted)}
+.goal span{font:var(--t-footnote)}
+.qa{font:var(--t-caption);font-size:13px}
+.crs small,.cont small,.cs-row small{font:var(--t-footnote);color:var(--muted)}
+
+/* ---------- tab bar ---------- */
+.tab{font:600 11px/13px var(--display)}
+.tab i{width:56px;height:30px}
+
+/* ---------- reduce motion: no slides or scaling, fades only ---------- */
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:root[data-mo=reduce] :is(.btn,.opt,.crs,.ncard,.qa,.mn,.tab):active{transform:none}

@@ -985,6 +985,162 @@ body.no-tabs .tabs{transform:translateY(110%);pointer-events:none}
 #pst+.row{margin-top:18px}
 #pst .btn{display:flex;width:max-content;margin-top:12px}
 .cs-row:focus{outline:none}.cs-row:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* ==========================================================================
+   Study Line design system. Loads last, so it is the single source of truth
+   for type, spacing, controls and states. Based on Apple's Human Interface
+   Guidelines: 17 pt body, the Dynamic Type scale, 44 pt hit targets,
+   12 pt between bezeled controls, a press state on everything tappable,
+   4.5:1 contrast for text up to 17 pt (3:1 for bold or 18 pt and up).
+   ========================================================================== */
+:root{
+ /* spacing, 4 pt grid */
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;
+ /* corner radii, by component size */
+ --rs:10px;--rm:14px;--rl:20px;--rxl:26px;
+ /* Dynamic Type, Large (default) */
+ --t-large:700 34px/41px var(--display);
+ --t-title1:700 28px/34px var(--display);
+ --t-title2:700 22px/28px var(--display);
+ --t-title3:600 20px/25px var(--display);
+ --t-headline:600 17px/22px var(--display);
+ --t-body:400 17px/1.55 Geist,ui-sans-serif,system-ui,sans-serif;
+ --t-callout:400 16px/21px Geist,ui-sans-serif,system-ui,sans-serif;
+ --t-subhead:600 15px/20px var(--display);
+ --t-footnote:400 13px/18px Geist,ui-sans-serif,system-ui,sans-serif;
+ --t-caption:500 12px/16px Geist,ui-sans-serif,system-ui,sans-serif;
+ /* text-safe accent: same hue as --acc, always 4.5:1 on the page */
+ --acct:var(--acc2);
+ --press:scale(.97);
+ --ease:cubic-bezier(.32,.72,0,1);
+}
+/* Light: accents dark enough for white labels (≥4.5:1) and for text on white. */
+:root[data-theme=light],:root[data-theme=light][data-course=dsa]{--acc:#a35f00;--acc2:#c97a0a;--acct:#8f5300}
+:root[data-theme=light][data-course=sdv]{--acc:#2266c4;--acc2:#3d83e6;--acct:#1d5aae}
+:root[data-theme=light][data-course=sys]{--acc:#5a45d8;--acc2:#7560ee;--acct:#4e3bc4}
+
+/* ---------- typography ---------- */
+body{font:var(--t-body)}
+h1{font:var(--t-title1);letter-spacing:-.02em;margin:var(--s1) 0 var(--s2)}
+.pg-h h1,.hm-h h1{font:var(--t-large);letter-spacing:-.025em}
+h2{font:var(--t-title2);letter-spacing:-.015em}
+h3{font:var(--t-title3)}
+main .part :is(p,li,dd,td),main .lead,.sc-txt p{font-size:17px;line-height:1.55}
+main .part li+li{margin-top:var(--s1)}
+.lead{color:var(--muted)}
+.kick,.eyebrow{font:var(--t-subhead);font-weight:500;color:var(--muted);margin:var(--s2) 0 var(--s1)}
+.plabel{font:var(--t-subhead);color:var(--muted);margin:0 0 var(--s3)}
+.sec{font:var(--t-headline);color:var(--ink);margin:var(--s7) 0 var(--s3)}
+.meta,.req,.src{font:var(--t-footnote);color:var(--muted)}
+.meta{margin-top:var(--s3)}
+small{font-size:13px;line-height:18px}
+code{font-size:.9em}
+pre,pre code{font-size:14px;line-height:1.55}
+
+/* ---------- layout rhythm ---------- */
+.band{padding-top:var(--s3);padding-bottom:var(--s6)}
+section.part{margin-top:var(--s4);padding:var(--s5);border-radius:var(--rl)}
+@media(max-width:600px){section.part{padding:var(--s4)}}
+.hcard{margin-top:var(--s3);padding:var(--s4);border-radius:var(--rl)}
+:is(p,div,ul,ol,pre,section,blockquote,.q,.opts)+.row{margin-top:var(--s5)}
+.res .row,.row.tight{margin-top:0}
+.row{gap:var(--s3)}
+
+/* ---------- navigation: back button like a nav bar ---------- */
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 var(--s3) 0 0;margin:0 0 var(--s1) -6px;border:0;background:none;box-shadow:none;border-radius:var(--rs);
+ color:var(--acct);font:400 17px/22px Geist,ui-sans-serif,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.back:not(:has(svg))::before{content:"";width:22px;height:22px;flex:none;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
+.back svg{width:22px;height:22px}
+.back:hover{background:none;border:0}
+.ned-bar .back{margin-left:-6px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s5);border-radius:var(--rm);
+ font:var(--t-headline);letter-spacing:-.01em;text-transform:none;cursor:pointer;-webkit-user-select:none;user-select:none;
+ transition:transform .12s var(--ease),opacity .12s,background .2s,box-shadow .2s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.pri{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0)) var(--acc);color:var(--onacc);border:0;box-shadow:0 8px 20px -10px var(--acc)}
+:root[data-theme=dark] .btn.pri{background:linear-gradient(135deg,var(--acc2),var(--acc))}
+.btn:not(.pri){color:var(--ink)}
+.btn.lg,.done-bar .btn,.rvdone .btn,#rvn,#drn{min-height:50px;border-radius:var(--rm)}
+.btn:disabled,.btn.dis,.btn[aria-disabled=true]{opacity:.4;cursor:default;box-shadow:none}
+@media(max-width:600px){
+ .done-bar .wrap{flex-direction:column;align-items:stretch;gap:var(--s2)}
+ .done-bar .btn{width:100%}
+ .done-bar .req{text-align:center}
+ :is(.fbx,.rv,#review) .row>.btn.pri:only-child,#rvn,#drn{width:100%}
+}
+/* round icon buttons */
+.ibtn,.qa i{min-width:44px;min-height:44px}
+
+/* ---------- press and focus states, everywhere ---------- */
+:is(.btn,.opt,.crs,.ncard,.cont,.qa,.mn,.tab,.seg,.seg2,.chip2,.cs-row,.ibtn,.back,.fab,.cpick,.mcard,.dk a,summary):active:not(:disabled){transform:var(--press);opacity:.85}
+.mn:active:not(:disabled){transform:scale(.94)}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--acct);outline-offset:3px;border-radius:var(--rs)}
+
+/* ---------- quiz options ---------- */
+.opt{min-height:52px;padding:var(--s3) var(--s4);gap:var(--s3);border-radius:var(--rm);font:var(--t-callout);line-height:1.4}
+.opt .k{width:28px;height:28px;flex:none;font:600 14px var(--display)}
+.opts{display:grid;gap:var(--s2)}
+.q{padding:var(--s5) 0}
+.q>p:first-child,.q .qq{font:var(--t-headline);margin:0 0 var(--s3)}
+.fb{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--rm);font:var(--t-callout);line-height:1.45}
+
+/* ---------- segmented controls and chips ---------- */
+.segs{padding:3px;gap:2px;border-radius:var(--rm)}
+.seg{min-height:36px;font:600 14px/18px var(--display);border-radius:11px}
+.seg2,.chip2{height:auto;min-height:40px;padding:0 var(--s4);font:600 15px/20px var(--display)}
+.nch,.ned-cs,.hrv-l{gap:var(--s2)}
+
+/* ---------- toggles: list rows ---------- */
+.tg{min-height:56px;padding:var(--s3) 0;gap:var(--s4)}
+.tg b{font:var(--t-headline);font-weight:500}
+.tg small{font:var(--t-footnote);color:var(--muted)}
+
+/* ---------- inputs ---------- */
+input[type=text],input[type=url],input[type=password],input[type=search],textarea,select{font-size:17px}
+.field input,.field textarea,.ask textarea,#ask textarea{min-height:44px;border-radius:var(--rm)}
+
+/* ---------- grouped lists (story chapters) ---------- */
+.chap{gap:0;border-radius:var(--rl);overflow:hidden;border:1px solid var(--rim);background:var(--glass)}
+.chap li+li{border-top:1px solid var(--line)}
+.chap .btn{min-height:52px;border:0;border-radius:0;background:none;box-shadow:none;padding:0 var(--s4);font:var(--t-callout);font-weight:500;justify-content:flex-start}
+.chap .btn svg{width:14px;height:14px}
+
+/* ---------- drills hub and cards ---------- */
+.dk{padding:var(--s4);gap:var(--s4);border-radius:var(--rl)}
+.dk p{font:var(--t-subhead);color:var(--acct)}
+.dk span{font:var(--t-callout)}
+.dk small{font:var(--t-footnote)}
+
+/* ---------- progress header in review and drills ---------- */
+.rvh{gap:var(--s3);margin:var(--s2) 0 var(--s4)}
+.rvh .px{font:var(--t-subhead);color:var(--muted)}
+
+/* ---------- accent-coloured text uses the text-safe accent ---------- */
+.hm-sec a,.ned-go,.snk,.toast .snk,.lvc-cap,.dk p,.ct-cap,.td-cap.done{color:var(--acct)}
+main a:not([class]){color:var(--acct)}
+
+/* ---------- stats ---------- */
+.sgrid{gap:var(--s3)}
+.sgrid b{font:var(--t-title2)}
+.sgrid small{font:var(--t-footnote);color:var(--muted)}
+
+/* ---------- player and home cards ---------- */
+.pl-sub,.td-sub{font:var(--t-footnote);color:var(--muted)}
+.goal span{font:var(--t-footnote)}
+.qa{font:var(--t-caption);font-size:13px}
+.crs small,.cont small,.cs-row small{font:var(--t-footnote);color:var(--muted)}
+
+/* ---------- tab bar ---------- */
+.tab{font:600 11px/13px var(--display)}
+.tab i{width:56px;height:30px}
+
+/* ---------- reduce motion: no slides or scaling, fades only ---------- */
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:root[data-mo=reduce] :is(.btn,.opt,.crs,.ncard,.qa,.mn,.tab):active{transform:none}
 </style>
 </head>
 <body>
@@ -8828,10 +8984,10 @@ const lh=id=>`#${CID}-l-${id}`;
 /* ---------- views ---------- */
 function lessonView(id){
   const l=L[id];if(!l)return home();
-  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">${T('Locked. Finish the previous stop first, or test out of the unit.','Blocat. Termină mai întâi oprirea anterioară sau trece testul unității.')}</p></section>`;
+  if(!open(id))return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><h1 style="margin-top:14px">${esc(l.t)}</h1><p class="lead">${T('Locked. Finish the previous stop first, or test out of the unit.','Blocat. Termină mai întâi oprirea anterioară sau trece testul unității.')}</p></section>`;
   const u=unitOf(id),p=l.prob&&P[l.prob];
   const chips=[[T('Concept','Concept'),true]];if(l.viz)chips.push([T('Visual','Vizual'),!!S.seen[id]]);if(l.quiz)chips.push([T('Quiz','Quiz'),quizOk(id)]);if(p)chips.push([M.probWord,!!S.solved[l.prob]]);
-  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${T('Unit','Unitatea')} ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${T('Unit','Unitatea')} ${u.n} · ${esc(u.t)}</p><h1>${esc(l.t)}</h1><div class="crumbs">${chips.map(c=>`<span class="chip ${c[1]?'on':''}">${c[1]?'✓ ':''}${c[0]}</span>`).join('')}</div>`;
   h+=`<section class="part card"><p class="plabel">${T('Concept','Concept')}</p>${l.cards}${TERMS[CID]&&TERMS[CID][id]?termsHTML(TERMS[CID][id]):''}</section>`;
   if(FLOWS[CID]&&FLOWS[CID][id])h+=`<section class="part"><p class="plabel">${T('Live diagram · tap a box or a scenario','Diagramă live · atinge o casetă sau un scenariu')}</p><div id="flow"></div></section>`;
   if(l.viz)h+=`<section class="part"><p class="plabel">${T('Watch it run','Urmărește pas cu pas')}</p><div id="viz"></div></section>`;
@@ -9254,7 +9410,7 @@ function reviewCard(){
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let RV=null;
-function reviewView(){return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)} · ${T('spaced review','recapitulare la intervale')}</p><h1>${T('Review quest','Recapitulare')}</h1><div id="rv"></div></section>`}
+function reviewView(){return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)} · ${T('spaced review','recapitulare la intervale')}</p><h1>${T('Review quest','Recapitulare')}</h1><div id="rv"></div></section>`}
 function mountReview(){
   const due=dueList().slice(0,15);RV={q:shuffle(due),i:0,ok:0,xp:0,combo:0};const el=$('#rv');
   if(!due.length){el.innerHTML=`<div class="part"><p>${T('Nothing due. Next review','Nimic de recapitulat. Următoarea recapitulare:')} ${fmtDay(nextDue())||T('after your next level','după următorul nivel')}.</p><a class="btn pri px" href="#${CID}">${T('Map','Harta')}</a></div>`;return}
@@ -9264,7 +9420,7 @@ function mountReview(){
     el.innerHTML=`<div class="rvh"><span class="px">${RV.i+1} / ${RV.q.length}</span><div class="segbar sm">${RV.q.map((_,j)=>`<i class="${j<RV.i?'f':''}"></i>`).join('')}</div></div><div class="part q"><p class="rvsrc">${T('From:','Din:')} <a href="${lh(lid)}">${esc(L[lid].t)}</a></p><p>${esc(q.q)}</p>${q.c?K(q.c):''}<div class="opts">${ord.map((j,n)=>`<button class="opt" data-o="${j}"><span class="k">${"ABCDEF"[n]}</span><span>${esc(q.o[j][0])}</span></button>`).join('')}</div><div class="fbx"></div></div>`;
     el.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const j=+b.dataset.o,good=!!q.o[j][1],r=S.rev[k]||{s:0};
       el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(q.o[+x.dataset.o][1])x.classList.add('good')});
-      if(good){RV.ok++;RV.combo++;r.s++;if(r.s>=INTV.length){delete S.rev[k];S.mast=(S.mast||0)+1}else{r.d=addDays(INTV[r.s]);S.rev[k]=r}addXP(5,true);RV.xp+=5;fx(RV.combo>=3?'combo':'ok');if(RV.combo>=3)toast(T('COMBO x','COMBO x')+RV.combo)}
+      if(good){RV.ok++;RV.combo++;r.s++;if(r.s>=INTV.length){delete S.rev[k];S.mast=(S.mast||0)+1}else{r.d=addDays(INTV[r.s]);S.rev[k]=r}addXP(5,true);RV.xp+=5;fx(RV.combo>=3?'combo':'ok');if(RV.combo>=3)toast(T(`${RV.combo} in a row`,`${RV.combo} la rând`))}
       else{RV.combo=0;b.classList.add('bad','shake');S.rev[k]={d:addDays(1),s:0};logMiss(lid,+qi,j);fx('bad')}
       save();const cj=q.o.findIndex(o=>o[1]);
       $('.fbx',el).innerHTML=`<p class="fb ${good?'good':'bad'}"><b>${good?T('Correct.','Corect.'):T('Not quite.','Nu chiar.')}</b> ${esc(good?q.o[j][2]:q.o[j][2]+T(' The right answer: ',' Răspunsul corect: ')+q.o[cj][0]+'. '+q.o[cj][2])}</p><p class="rvnext">${good?(S.rev[k]?T(`Comes back ${fmtDay(S.rev[k].d)}.`,`Revine ${fmtDay(S.rev[k].d)}.`):T('Mastered: it leaves the rotation.','Stăpânită: iese din rotație.')):T('Comes back tomorrow.','Revine mâine.')}</p><div class="row"><button class="btn pri px" id="rvn">${RV.i+1<RV.q.length?T('Next','Înainte'):T('Finish','Gata')} ${PX.play}</button></div>`;
@@ -9279,7 +9435,7 @@ function statsView(){
   let fq=0,fok=0;for(const id of built)for(const [i,r] of Object.entries(S.quiz[id]||{})){fq++;if(r.f)fok++}
   const acc=fq?Math.round(fok/fq*100):null,stars=built.reduce((a,id)=>a+starsOf(id),0);
   const days=range(14,i=>addDays(i-13)),mx=Math.max(GOAL,...days.map(d=>S.days[d]||0));
-  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)} · ${T('how you\'re doing','cum stai')}</p><h1>${T('Stats','Statistici')}</h1>
+  let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)} · ${T('how you\'re doing','cum stai')}</p><h1>${T('Stats','Statistici')}</h1>
   <div class="sgrid"><span><b class="px">${T("Level","Nivelul")} ${lv.L}</b><small>${S.xp} ${T('XP total','XP în total')}</small></span><span><b class="px">${acc==null?'–':acc+'%'}</b><small>${T('first-try accuracy','corecte din prima')}</small></span><span><b class="px">${stars}/${built.length*3}</b><small>${T('stars','stele')}</small></span><span><b class="px">${streak()}</b><small>${T('day streak','zile la rând')}</small></span></div>
   <section class="part"><p class="plabel">${T(`XP, last 14 days · goal ${GOAL}`,`XP, ultimele 14 zile · obiectiv ${GOAL}`)}</p><div class="xpch">${days.map(d=>{const v=S.days[d]||0;return `<div title="${d}: ${v} XP"><i class="${v>=GOAL?'g':''}" style="height:${Math.round(v/mx*100)}%"></i><small>${new Date(d+'T12:00').getDate()}</small></div>`}).join('')}<span class="gl" style="bottom:calc(${Math.round(GOAL/mx*100)}% * .82 + 18px)"></span></div></section>`;
   h+=`<section class="part"><p class="plabel">${T('Worlds · first-try accuracy and stars','Lumi · corecte din prima și stele')}</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(((WORLDS[CID]||[])[u.n-1]||u.t))}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} ${T('levels','niveluri')} · ${st}/${u.ls.length*3} ${T('stars','stele')}</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?T('not started','neînceput'):a+'%'}</small></div></div>`}).join('')}</section>`;
@@ -9404,19 +9560,19 @@ function drillsView(){
   const cards=Object.keys(DKIND).filter(k=>D[k]&&D[k].length).map(k=>{const pool=drillPool(k),best=S.drill.best[k];
     return `<div class="dk${pool.length?'':' locked'}"><div><p class="px">${DKIND[k].n}</p><span>${DKIND[k].d}</span><small>${pool.length}/${D[k].length} ${T('unlocked','deblocate')}${best!=null?T(` · best ${best}%`,` · record ${best}%`):''}${k==='pattern'?T(' · includes patterns from later worlds',' · include tipare din lumile următoare'):''}</small></div>${pool.length?`<a class="btn pri px" href="#${CID}-drill-${k}">${T('Play','Joacă')} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`}).join('');
   const probs=CID==='dsa'?UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)):[];
-  const mock=CID==='dsa'?`<div class="dk${probs.length?'':' locked'}"><div><p class="px">${T('Mock interview','Interviu de probă')}</p><span>${T('A random problem from the levels you\'ve opened, with the 45-minute clock running and no lesson context.','O problemă aleatoare din nivelurile deschise, cu ceasul de 45 de minute pornit și fără contextul lecției.')}</span><small>${T(`${probs.length} problem${probs.length===1?'':'s'} in the pool`,`${probs.length} ${probs.length===1?'problemă':'probleme'} disponibile`)}</small></div>${probs.length?`<a class="btn pri px" href="#${CID}-mock">START ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`:'';
-  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)} · ${T('practice','exersare')}</p><h1>${T('Drills','Exerciții')}</h1><p class="lead">${T('Short, replayable rounds. +2 XP per right answer.','Runde scurte, care se pot relua. +2 XP pentru fiecare răspuns corect.')}</p>${mock}${cards}</section>`;
+  const mock=CID==='dsa'?`<div class="dk${probs.length?'':' locked'}"><div><p class="px">${T('Mock interview','Interviu de probă')}</p><span>${T('A random problem from the levels you\'ve opened, with the 45-minute clock running and no lesson context.','O problemă aleatoare din nivelurile deschise, cu ceasul de 45 de minute pornit și fără contextul lecției.')}</span><small>${T(`${probs.length} problem${probs.length===1?'':'s'} in the pool`,`${probs.length} ${probs.length===1?'problemă':'probleme'} disponibile`)}</small></div>${probs.length?`<a class="btn pri px" href="#${CID}-mock">${T('Start','Începe')} ${PX.play}</a>`:`<span class="btn px" aria-disabled="true">${PX.lock}</span>`}</div>`:'';
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)} · ${T('practice','exersare')}</p><h1>${T('Drills','Exerciții')}</h1><p class="lead">${T('Short, replayable rounds. +2 XP per right answer.','Runde scurte, care se pot relua. +2 XP pentru fiecare răspuns corect.')}</p>${mock}${cards}</section>`;
 }
 function mountDrills(){try{sessionStorage.removeItem('sl-mock')}catch(e){}}
 let DR=null;
-function drillView(kind){return `<section class="band wrap"><a class="back" href="#${CID}-drills">${T('← Drills','← Exerciții')}</a><p class="kick">${esc(M.name)} · ${T('drill','exercițiu')}</p><h1>${esc(DKIND[kind]?DKIND[kind].n:T('Drill','Exercițiu'))}</h1><div id="dr"></div></section>`}
+function drillView(kind){return `<section class="band wrap"><a class="back" href="#${CID}-drills">${T('Drills','Exerciții')}</a><p class="kick">${esc(M.name)} · ${T('drill','exercițiu')}</p><h1>${esc(DKIND[kind]?DKIND[kind].n:T('Drill','Exercițiu'))}</h1><div id="dr"></div></section>`}
 function mountDrill(kind){
   const el=$('#dr'),pool=shuffle(drillPool(kind)),k=Math.min(DKIND[kind].k,pool.length);
   S.drill=S.drill||{best:{},n:{}};DR={kind,q:pool.slice(0,k),i:0,ok:0,xp:0,combo:0};
   if(!k){el.innerHTML=`<p class="lead">${T('Nothing unlocked yet. Clear a level first.','Nimic deblocat încă. Trece mai întâi un nivel.')}</p>`;return}
   const head=()=>`<div class="rvh"><span class="px">${DR.i+1} / ${DR.q.length}</span><div class="segbar sm">${DR.q.map((_,j)=>`<i class="${j<DR.i?'f':''}"></i>`).join('')}</div></div>`;
   const next=()=>`<div class="row"><button class="btn pri px" id="drn">${DR.i+1<DR.q.length?T('Next','Înainte'):T('Finish','Gata')} ${PX.play}</button></div>`;
-  function result(good,html){if(good){DR.ok++;DR.combo++;addXP(2,true);DR.xp+=2;fx(DR.combo>=3?'combo':'ok');if(DR.combo>=3)toast('COMBO x'+DR.combo)}else{DR.combo=0;fx('bad')}
+  function result(good,html){if(good){DR.ok++;DR.combo++;addXP(2,true);DR.xp+=2;fx(DR.combo>=3?'combo':'ok');if(DR.combo>=3)toast(T(`${DR.combo} in a row`,`${DR.combo} la rând`))}else{DR.combo=0;fx('bad')}
     S.drill.n[kind+':'+DR.q[DR.i].i]=(S.drill.n[kind+':'+DR.q[DR.i].i]||0)+(good?0:1);save();
     $('.fbx',el).innerHTML=html+next();$('#drn').onclick=()=>{DR.i++;draw();window.scrollTo({top:0,behavior:PREF.mo==='reduce'?'auto':'smooth'})};$('#drn').focus({preventScroll:true})}
   function draw(){
@@ -9454,7 +9610,7 @@ function mountDrill(kind){
   }
   draw();
 }
-function mockView(){return `<section class="band wrap"><a class="back" href="#${CID}-drills">${T('← Drills','← Exerciții')}</a><p class="kick">${T('Mock interview','Interviu de probă')}</p><h1>${T('Your problem','Problema ta')}</h1><p class="lead">${T('Talk through it out loud as if someone were listening: clarify, example, brute force, then optimize. The clock is running.','Gândește cu voce tare, ca și cum te-ar asculta cineva: clarifică, exemplu, brute force, apoi optimizează. Ceasul merge.')}</p><section class="part" id="prob"></section></section>`}
+function mockView(){return `<section class="band wrap"><a class="back" href="#${CID}-drills">${T('Drills','Exerciții')}</a><p class="kick">${T('Mock interview','Interviu de probă')}</p><h1>${T('Your problem','Problema ta')}</h1><p class="lead">${T('Talk through it out loud as if someone were listening: clarify, example, brute force, then optimize. The clock is running.','Gândește cu voce tare, ca și cum te-ar asculta cineva: clarifică, exemplu, brute force, apoi optimizează. Ceasul merge.')}</p><section class="part" id="prob"></section></section>`}
 function mountMock(){
   const ids=UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)&&(M.kind!=='code'||!P[L[id].prob].lang));if(!ids.length){$('#prob').innerHTML=`<p>${T('Open a level with a problem first.','Deschide mai întâi un nivel cu o problemă.')}</p>`;return}
   let pick;try{pick=sessionStorage.getItem('sl-mock')}catch(e){}if(!ids.includes(pick)){pick=ids[Math.floor(Math.random()*ids.length)];try{sessionStorage.setItem('sl-mock',pick)}catch(e){}}
@@ -9679,9 +9835,9 @@ function walkHero(fromId,toId){
 }
 
 /* Story view: hero, change button, replay any scene already seen. */
-function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
+function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
   const rows=[['pro',T('Prologue','Prolog'),st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`${T('World','Lumea')} ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+T(' · clear',' · final'),w[1]]]}));
-  return `<section class="band wrap"><a class="back" href="#${CID}">${T('← Back to map','← Înapoi la hartă')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title)}</h1>
+  return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title)}</h1>
   <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">${T('Change','Schimbă')}</button></div></div>
   <p class="sec px">${T('Chapters','Capitole')}</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
 function mountStory(){const st=STORY[CID];if(!st)return;const W=WORLDS[CID]||[];
@@ -9767,7 +9923,7 @@ STORY.sys=LANG==='ro'?{title:'Orașul Semnalelor',
  [[['m','The Update Citadel. The last wall, {h}. The city changes without ever falling: one half new, one half old, and a way back.']],[['m','The towers sing again, {h}. Halcyon Spire survived the Long Static, and it will survive the next one.'],['h','And if another comes?'],['m','Then you draw the blueprint before you lay the first stone. Just like today.']]]
  ]};
 /* ---------- app shell: bottom tabs, Home overview, notes ---------- */
-const CACC={dsa:'light-dark(#d98407,#f5b041)',sdv:'light-dark(#2c78e0,#5aa9ff)',sys:'light-dark(#6a55e8,#a594ff)'};
+const CACC={dsa:'light-dark(#a35f00,#f5b041)',sdv:'light-dark(#2266c4,#5aa9ff)',sys:'light-dark(#5a45d8,#a594ff)'};
 const SVGI=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CICON={
  dsa:SVGI('<circle cx="12" cy="5" r="2.4"/><circle cx="6" cy="18.5" r="2.4"/><circle cx="18" cy="18.5" r="2.4"/><path d="M10.9 7.2 7.1 16.3M13.1 7.2l3.8 9.1"/>'),
@@ -9976,6 +10132,9 @@ function lessonNotes(id){
   nb.addEventListener('click',()=>{const i=XSEL,lid=parseHash().l;if(!i||!lid)return;NQUOTE='> '+i.txt;xHide();window.getSelection().removeAllRanges();location.hash='#note-new-'+CID+'-'+lid})}
 /* Counts how many in-app steps there are to go back through, so Back can use history like a native app. */
 let NAVN=0;
+/* Back links behave like a nav bar back button: when the target is the previous screen, go back in history (keeps its scroll, plays the pop transition). */
+document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
+  if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();history.back()}});
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
   const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;
