@@ -1141,6 +1141,25 @@ main a:not([class]){color:var(--acct)}
 /* ---------- reduce motion: no slides or scaling, fades only ---------- */
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 :root[data-mo=reduce] :is(.btn,.opt,.crs,.ncard,.qa,.mn,.tab):active{transform:none}
+
+/* ---------- scroll performance ----------
+   1. A fixed body background makes Chrome scroll on the main thread and repaint the
+      whole page every frame. The gradient now lives on its own fixed layer.
+   2. No backdrop blur inside scrolling content; only the fixed bars keep a light one.
+   3. No endless animations: they forced a style recalc on every frame, even at rest. */
+body{background-attachment:scroll!important;background-image:none!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:var(--bg);
+ background-image:radial-gradient(1px 1px at 12% 8%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1px 1px at 72% 14%,rgba(255,255,255,.4),transparent 60%),
+ radial-gradient(1px 1px at 38% 26%,rgba(255,255,255,.35),transparent 60%),radial-gradient(1.4px 1.4px at 88% 34%,rgba(255,255,255,.45),transparent 60%),
+ radial-gradient(1px 1px at 24% 46%,rgba(255,255,255,.3),transparent 60%),radial-gradient(1px 1px at 60% 6%,rgba(255,255,255,.5),transparent 60%),
+ radial-gradient(120% 60% at 50% 115%,color-mix(in srgb,var(--acc) 22%,#2a3b7c) 0%,transparent 60%),
+ linear-gradient(180deg,#0a1029 0%,#111a43 55%,#1b2759 100%)}
+:root[data-theme=light] body::before{background-image:radial-gradient(120% 55% at 50% -10%,#ffffff 0%,transparent 60%),radial-gradient(120% 70% at 50% 120%,color-mix(in srgb,var(--acc) 18%,#9fb0dd) 0%,transparent 65%),linear-gradient(180deg,#eef2fb 0%,#d3dcf2 60%,#b9c6e8 100%)}
+.dune .tag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,16,41,.45)}
+.tabs,.done-bar{-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;background:color-mix(in srgb,var(--bg) 86%,transparent)!important}
+.bub,.mhero .spr,.stop.next .dot i{animation:none!important}
+@media (prefers-reduced-motion:no-preference){.mn.cur::after{animation-iteration-count:3!important}.mhero.walk .spr{animation:hwalk .35s ease-in-out infinite!important}}
+.world{contain:layout paint}
 </style>
 </head>
 <body>
