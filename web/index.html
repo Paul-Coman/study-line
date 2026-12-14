@@ -1194,8 +1194,9 @@ body:has(#app .ned)::before{background-image:none}
 body.scrolled .topbar::after{opacity:1}
 main{padding-top:calc(max(env(safe-area-inset-top),6px) + 2px)}
 /* bottom bar gets the matching shadow, cast upwards */
-.tabs{border-top:1px solid var(--barline)!important}
-.tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--barshade));pointer-events:none}
+.tabs{border-top:0!important}
+.tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--barshade));border-bottom:1px solid var(--barline);pointer-events:none;opacity:0;transition:opacity .2s}
+body.more .tabs::before{opacity:1}
 @media (min-width:700px){.tabs::before{display:none}}
 ::view-transition-group(topbar),::view-transition-old(topbar),::view-transition-new(topbar){animation:none}
 </style>
@@ -10208,8 +10209,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||
 /* Top bar under the system status bar: same colour and elevation as the bottom bar.
    Its shadow appears once the content scrolls under it. */
 {const tb=document.createElement('div');tb.className='topbar';tb.setAttribute('aria-hidden','true');document.body.prepend(tb);
- let up=false;const chk=()=>{const s=window.scrollY>2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}};
- window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));chk()}
+ let up=false,dn=null;const chk=()=>{const y=window.scrollY,s=y>2,m=y+innerHeight<document.documentElement.scrollHeight-2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}if(m!==dn){dn=m;document.body.classList.toggle('more',m)}};
+ window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));window.addEventListener('resize',chk,{passive:true});new ResizeObserver(()=>requestAnimationFrame(chk)).observe($('#app'));chk()}
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
   const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;

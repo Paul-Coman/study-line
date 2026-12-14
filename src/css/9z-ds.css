@@ -207,7 +207,8 @@ body:has(#app .ned)::before{background-image:none}
 body.scrolled .topbar::after{opacity:1}
 main{padding-top:calc(max(env(safe-area-inset-top),6px) + 2px)}
 /* bottom bar gets the matching shadow, cast upwards */
-.tabs{border-top:1px solid var(--barline)!important}
-.tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--barshade));pointer-events:none}
+.tabs{border-top:0!important}
+.tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--barshade));border-bottom:1px solid var(--barline);pointer-events:none;opacity:0;transition:opacity .2s}
+body.more .tabs::before{opacity:1}
 @media (min-width:700px){.tabs::before{display:none}}
 ::view-transition-group(topbar),::view-transition-old(topbar),::view-transition-new(topbar){animation:none}

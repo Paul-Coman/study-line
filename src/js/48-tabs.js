@@ -227,5 +227,5 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||
 /* Top bar under the system status bar: same colour and elevation as the bottom bar.
    Its shadow appears once the content scrolls under it. */
 {const tb=document.createElement('div');tb.className='topbar';tb.setAttribute('aria-hidden','true');document.body.prepend(tb);
- let up=false;const chk=()=>{const s=window.scrollY>2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}};
- window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));chk()}
+ let up=false,dn=null;const chk=()=>{const y=window.scrollY,s=y>2,m=y+innerHeight<document.documentElement.scrollHeight-2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}if(m!==dn){dn=m;document.body.classList.toggle('more',m)}};
+ window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));window.addEventListener('resize',chk,{passive:true});new ResizeObserver(()=>requestAnimationFrame(chk)).observe($('#app'));chk()}
