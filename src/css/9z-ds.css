@@ -196,3 +196,18 @@ body:has(#app .ned)::before{background-image:none}
 .tab .ic-f,.tab.on .ic-r{display:none}
 .tab.on .ic-f{display:block}
 .cs-ic svg{width:24px;height:24px}
+
+/* ---------- top bar: an elevated strip under the system status bar ----------
+   Same colour as the status bar (theme-color) and the bottom bar; a soft shadow
+   shows that content scrolls underneath it. */
+:root{--barline:rgba(196,206,255,.10);--barshade:rgba(0,0,0,.42)}
+:root[data-theme=light]{--barline:rgba(17,23,51,.10);--barshade:rgba(17,23,51,.14)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:31;height:max(env(safe-area-inset-top),6px);background:var(--barbg);pointer-events:none;view-transition-name:topbar}
+.topbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--barshade),transparent);border-top:1px solid var(--barline);opacity:0;transition:opacity .2s}
+body.scrolled .topbar::after{opacity:1}
+main{padding-top:calc(max(env(safe-area-inset-top),6px) + 2px)}
+/* bottom bar gets the matching shadow, cast upwards */
+.tabs{border-top:1px solid var(--barline)!important}
+.tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--barshade));pointer-events:none}
+@media (min-width:700px){.tabs::before{display:none}}
+::view-transition-group(topbar),::view-transition-old(topbar),::view-transition-new(topbar){animation:none}

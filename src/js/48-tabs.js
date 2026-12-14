@@ -223,3 +223,9 @@ function fixBack(){
 /* Back links behave like a nav bar back button: when the target is the previous screen, go back in history (keeps its scroll, plays the pop transition). */
 document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
   if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();history.back()}});
+
+/* Top bar under the system status bar: same colour and elevation as the bottom bar.
+   Its shadow appears once the content scrolls under it. */
+{const tb=document.createElement('div');tb.className='topbar';tb.setAttribute('aria-hidden','true');document.body.prepend(tb);
+ let up=false;const chk=()=>{const s=window.scrollY>2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}};
+ window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));chk()}

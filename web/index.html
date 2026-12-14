@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#121834" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121834" media="(prefers-color-scheme: dark)">
 <script>try{var t=(JSON.parse(localStorage.getItem('sl-prefs')||'{}').th)||'dark';if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1183,6 +1183,21 @@ body:has(#app .ned)::before{background-image:none}
 .tab .ic-f,.tab.on .ic-r{display:none}
 .tab.on .ic-f{display:block}
 .cs-ic svg{width:24px;height:24px}
+
+/* ---------- top bar: an elevated strip under the system status bar ----------
+   Same colour as the status bar (theme-color) and the bottom bar; a soft shadow
+   shows that content scrolls underneath it. */
+:root{--barline:rgba(196,206,255,.10);--barshade:rgba(0,0,0,.42)}
+:root[data-theme=light]{--barline:rgba(17,23,51,.10);--barshade:rgba(17,23,51,.14)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:31;height:max(env(safe-area-inset-top),6px);background:var(--barbg);pointer-events:none;view-transition-name:topbar}
+.topbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--barshade),transparent);border-top:1px solid var(--barline);opacity:0;transition:opacity .2s}
+body.scrolled .topbar::after{opacity:1}
+main{padding-top:calc(max(env(safe-area-inset-top),6px) + 2px)}
+/* bottom bar gets the matching shadow, cast upwards */
+.tabs{border-top:1px solid var(--barline)!important}
+.tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--barshade));pointer-events:none}
+@media (min-width:700px){.tabs::before{display:none}}
+::view-transition-group(topbar),::view-transition-old(topbar),::view-transition-new(topbar){animation:none}
 </style>
 </head>
 <body>
@@ -9419,7 +9434,7 @@ const PREF=Object.assign({ts:1,snd:true,mo:'full',th:'dark'},(()=>{try{return JS
 const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
 const THQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 function themeNow(){return PREF.th==='system'?(THQ&&THQ.matches?'light':'dark'):PREF.th==='light'?'light':'dark'}
-function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#e9eef9':'#0b1230')}
+function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#e9eef9':'#121834')}
 if(THQ&&THQ.addEventListener)THQ.addEventListener('change',()=>{if(PREF.th==='system')applyPrefs()});
 function savePrefs(){try{localStorage.setItem('sl-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
 applyPrefs();
@@ -10189,6 +10204,12 @@ function fixBack(){
 /* Back links behave like a nav bar back button: when the target is the previous screen, go back in history (keeps its scroll, plays the pop transition). */
 document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
   if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();history.back()}});
+
+/* Top bar under the system status bar: same colour and elevation as the bottom bar.
+   Its shadow appears once the content scrolls under it. */
+{const tb=document.createElement('div');tb.className='topbar';tb.setAttribute('aria-hidden','true');document.body.prepend(tb);
+ let up=false;const chk=()=>{const s=window.scrollY>2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}};
+ window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));chk()}
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
   const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;
