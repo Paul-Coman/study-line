@@ -190,3 +190,9 @@ html{background:var(--bg)}
 .bsh-x svg{width:18px;height:18px}
 .bsh-t{padding-right:52px;min-height:40px;display:flex;align-items:center;margin-top:0}
 body:has(#app .ned)::before{background-image:none}
+
+/* tab bar icons: outline when idle, filled when selected */
+.tab i svg{width:24px;height:24px}
+.tab .ic-f,.tab.on .ic-r{display:none}
+.tab.on .ic-f{display:block}
+.cs-ic svg{width:24px;height:24px}

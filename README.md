@@ -102,3 +102,7 @@ node tools/check.mjs   # content checks (also run in CI)
 ```
 
 Never edit `web/index.html` by hand: CI fails if it doesn't match `src/`.
+
+## Credits
+
+Tab bar and course icons: [Phosphor Icons](https://phosphoricons.com), MIT License, Copyright (c) 2023 Phosphor Icons.
