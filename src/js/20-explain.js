@@ -20,7 +20,7 @@ function openSheet(){
   const nz=x=>x.toLowerCase().replace(/[.:;!?"'“”]+$/,'').trim(),sv=nz(i.txt);const g=(TERMS[CID][lid]||[]).concat(...Object.values(TERMS[CID])).find(([t])=>{const f=nz(t),h=nz(t.split(',')[0]);return f===sv||h===sv||h.split(' (')[0]===sv});
   $('#sgl').innerHTML=g?`<div class="sg"><b>${esc(g[0])}</b>${esc(g[1])}</div>`:'';
   $('#sfu').onclick=()=>{closeSheet();const ta=$('#ask textarea');if(ta){ta.value=T(`About "${i.txt}": `,`Despre „${i.txt}”: `);ta.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>ta.focus(),350)}};
-  if(!SAMPLE){out.textContent=g?'':T('The AI buddy needs your server to explain this, and it isn\'t in the key terms.','Antrenorul AI are nevoie de server ca să explice asta, iar termenul nu e în glosar.');return}
+  if(!SAMPLE){out.textContent=g?'':T('This term isn\'t in the key terms, and the AI coach is only available when you open Study Line in Claude.','Termenul nu e în glosar, iar antrenorul AI e disponibil doar când deschizi Study Line în Claude.');return}
   out.textContent=T('Thinking…','Mă gândesc…');
   if(XCTRL)XCTRL.abort();XCTRL=new AbortController();
   const plain=document.createElement('div');plain.innerHTML=l.cards;

@@ -3,7 +3,7 @@ const PREF=Object.assign({ts:1,snd:true,mo:'full',th:'dark'},(()=>{try{return JS
 const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
 const THQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 function themeNow(){return PREF.th==='system'?(THQ&&THQ.matches?'light':'dark'):PREF.th==='light'?'light':'dark'}
-function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#f4efdf':'#121834')}
+function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#e9eef9':'#0b1230')}
 if(THQ&&THQ.addEventListener)THQ.addEventListener('change',()=>{if(PREF.th==='system')applyPrefs()});
 function savePrefs(){try{localStorage.setItem('sl-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
 applyPrefs();
@@ -13,7 +13,7 @@ function tone(seq){if(!PREF.snd||!seq)return;try{AC=AC||new (window.AudioContext
 const SFX={tap:[[880,.03,'square',.025]],ok:[[660,.07],[988,.13]],bad:[[196,.11,'sawtooth',.04],[147,.17,'sawtooth',.04]],clear:[[523,.09],[659,.09],[784,.09],[1047,.24]],level:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.08],[1319,.32]],star:[[1319,.07,'square',.035],[1760,.08,'square',.03]],unlock:[[784,.07],[1175,.16]],combo:[[988,.05],[1319,.1]],hint:[[440,.06,'triangle',.07],[554,.1,'triangle',.07]],step:[[1047,.025,'square',.02]]};
 function fx(n){tone(SFX[n])}
 let VT=false;
-function enter(){const a=$('#app');if(!a||PREF.mo==='reduce'||VT)return;a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
+function enter(){if(typeof fixBack==='function')fixBack();const a=$('#app');if(!a||PREF.mo==='reduce'||VT)return;a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
 function rollNum(el,to,ms=650){if(!el)return;if(PREF.mo==='reduce'){el.textContent=to;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---------- spaced review + mistake log ---------- */
@@ -137,8 +137,8 @@ function settingsView(){
    <label class="tg"><span><b>${T('Reduce motion','Reduce animațiile')}</b><small>${T('Turns off bouncing, pops and transitions','Oprește sărituri, efecte și tranziții')}</small></span><input type="checkbox" id="mo" ${PREF.mo==='reduce'?'checked':''}><i></i></label></section>
   <section class="part"><p class="plabel">${T('Your progress','Progresul tău')}</p><p id="pst" class="meta">${T('Checking storage…','Verific spațiul de stocare…')}</p>
    <div class="row"><button class="btn pri px" id="exp">${T('Export backup','Exportă backup')}</button><button class="btn px" id="imp">${T('Import','Importă')}</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
-   <p class="meta" id="bst">${lastBackup()?T('Last backup: ','Ultimul backup: ')+new Date(lastBackup()).toLocaleString(LOC):T('No backup yet.','Niciun backup încă.')} ${T('The file holds every course, your notes, code drafts and settings. It never holds your server token.','Fișierul conține toate cursurile, notițele, ciornele de cod și setările. Nu conține niciodată tokenul serverului.')}</p><div id="impc"></div></section>
-  <section class="part"><p class="plabel">${T('Server','Server')}</p><p class="meta"><span data-sync>${esc(SYNC)}</span>. ${T('Without a server: lessons, quizzes, review and the Kotlin tests (online, via JetBrains\' free Kotlin Playground) all work. The AI coach and cross-device sync need it.','Fără server funcționează lecțiile, quizurile, recapitularea și testele Kotlin (online, prin Kotlin Playground, gratuit, de la JetBrains). Antrenorul AI și sincronizarea între dispozitive au nevoie de server.')}</p><a class="btn px" href="#setup">${T('Server settings','Setări server')}</a></section><p class="meta" id="ver"></p></section>`;
+   <p class="meta" id="bst">${lastBackup()?T('Last backup: ','Ultimul backup: ')+new Date(lastBackup()).toLocaleString(LOC):T('No backup yet.','Niciun backup încă.')} ${T('The file holds every course, your notes, code drafts and settings. ','Fișierul conține toate cursurile, notițele, ciornele de cod și setările.')}</p><div id="impc"></div></section>
+<p class="meta" id="ver"></p></section>`;
 }
 async function storageStatus(){const el=$('#pst');if(!el)return;
   if(!navigator.storage||!navigator.storage.persisted){el.textContent=T('This browser cannot protect storage. Export a backup now and then.','Acest browser nu poate proteja datele. Exportă din când în când un backup.');return}

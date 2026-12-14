@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Study Line</title>
-<meta name="description" content="DSA interview prep, AAOS SDV and system design for Android, with a Kotlin playground and an AI coach">
+<meta name="description" content="DSA interview prep, AAOS SDV and system design for Android">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#0a1029" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a1029" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1230" media="(prefers-color-scheme: dark)">
 <script>try{var t=(JSON.parse(localStorage.getItem('sl-prefs')||'{}').th)||'dark';if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1160,6 +1160,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bub,.mhero .spr,.stop.next .dot i{animation:none!important}
 @media (prefers-reduced-motion:no-preference){.mn.cur::after{animation-iteration-count:3!important}.mhero.walk .spr{animation:hwalk .35s ease-in-out infinite!important}}
 .world{contain:layout paint}
+
+/* ---------- bottom bar reaches the very bottom of the screen ----------
+   One bar colour (--barbg), also used for the system navigation area (theme-color,
+   manifest), and an extension under the bar for gesture areas and overscroll. */
+:root{--barbg:#0b1230}
+:root[data-theme=light]{--barbg:#e9eef9}
+.tabs,.done-bar{background:color-mix(in srgb,var(--barbg) 94%,transparent)!important}
+.tabs::after,.done-bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:var(--barbg)}
+.done-bar{position:sticky}
+@media (min-width:700px){.tabs::after{display:none}}
+html{background:var(--barbg)}
+/* sheet close button (an alternative to tapping outside) */
+.bsh-p{position:absolute}
+.bsh-x{position:absolute;top:10px;right:12px;width:40px;height:40px;min-width:40px;min-height:40px;border:0;background:var(--glass2)}
+.bsh-x svg{width:18px;height:18px}
+.bsh-t{padding-right:52px;min-height:40px;display:flex;align-items:center;margin-top:0}
 </style>
 </head>
 <body>
@@ -8931,7 +8947,7 @@ function openSheet(){
   const nz=x=>x.toLowerCase().replace(/[.:;!?"'“”]+$/,'').trim(),sv=nz(i.txt);const g=(TERMS[CID][lid]||[]).concat(...Object.values(TERMS[CID])).find(([t])=>{const f=nz(t),h=nz(t.split(',')[0]);return f===sv||h===sv||h.split(' (')[0]===sv});
   $('#sgl').innerHTML=g?`<div class="sg"><b>${esc(g[0])}</b>${esc(g[1])}</div>`:'';
   $('#sfu').onclick=()=>{closeSheet();const ta=$('#ask textarea');if(ta){ta.value=T(`About "${i.txt}": `,`Despre „${i.txt}”: `);ta.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>ta.focus(),350)}};
-  if(!SAMPLE){out.textContent=g?'':T('The AI buddy needs your server to explain this, and it isn\'t in the key terms.','Antrenorul AI are nevoie de server ca să explice asta, iar termenul nu e în glosar.');return}
+  if(!SAMPLE){out.textContent=g?'':T('This term isn\'t in the key terms, and the AI coach is only available when you open Study Line in Claude.','Termenul nu e în glosar, iar antrenorul AI e disponibil doar când deschizi Study Line în Claude.');return}
   out.textContent=T('Thinking…','Mă gândesc…');
   if(XCTRL)XCTRL.abort();XCTRL=new AbortController();
   const plain=document.createElement('div');plain.innerHTML=l.cards;
@@ -9021,7 +9037,7 @@ function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push(T('answer 
 function parseHash(){const m=location.hash.match(/^#(dsa|sdv|sys)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
   if(typeof closeScene==='function')closeScene();
-  if(location.hash==='#setup'||(!IN_CLAUDE&&!CONN.token&&!location.hash&&!localStorage.getItem('sl-seen-setup'))){try{localStorage.setItem('sl-seen-setup','1')}catch(e){}if(!UNITS)useCourse(parseHash().c);$('#app').innerHTML=setupView();stats();mountSetup();return}
+  if(location.hash==='#setup'){history.replaceState(null,'','#home')}
   closeSheet();xHide();
   if(typeof NED!=='undefined'&&NED){nPersist();NED=null}
   {const h=location.hash,nm=h.match(/^#note-([a-z0-9-]+)$/),V=h===''||h==='#'||h==='#home'?[homeTabView,mountHomeTab]:h==='#notes'?[notesView,mountNotes]:nm?[()=>noteEditView(nm[1]),mountNoteEdit]:null;
@@ -9396,7 +9412,7 @@ const PREF=Object.assign({ts:1,snd:true,mo:'full',th:'dark'},(()=>{try{return JS
 const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
 const THQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 function themeNow(){return PREF.th==='system'?(THQ&&THQ.matches?'light':'dark'):PREF.th==='light'?'light':'dark'}
-function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#f4efdf':'#121834')}
+function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#e9eef9':'#0b1230')}
 if(THQ&&THQ.addEventListener)THQ.addEventListener('change',()=>{if(PREF.th==='system')applyPrefs()});
 function savePrefs(){try{localStorage.setItem('sl-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
 applyPrefs();
@@ -9406,7 +9422,7 @@ function tone(seq){if(!PREF.snd||!seq)return;try{AC=AC||new (window.AudioContext
 const SFX={tap:[[880,.03,'square',.025]],ok:[[660,.07],[988,.13]],bad:[[196,.11,'sawtooth',.04],[147,.17,'sawtooth',.04]],clear:[[523,.09],[659,.09],[784,.09],[1047,.24]],level:[[392,.08],[523,.08],[659,.08],[784,.08],[1047,.08],[1319,.32]],star:[[1319,.07,'square',.035],[1760,.08,'square',.03]],unlock:[[784,.07],[1175,.16]],combo:[[988,.05],[1319,.1]],hint:[[440,.06,'triangle',.07],[554,.1,'triangle',.07]],step:[[1047,.025,'square',.02]]};
 function fx(n){tone(SFX[n])}
 let VT=false;
-function enter(){const a=$('#app');if(!a||PREF.mo==='reduce'||VT)return;a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
+function enter(){if(typeof fixBack==='function')fixBack();const a=$('#app');if(!a||PREF.mo==='reduce'||VT)return;a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}
 function rollNum(el,to,ms=650){if(!el)return;if(PREF.mo==='reduce'){el.textContent=to;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---------- spaced review + mistake log ---------- */
@@ -9530,8 +9546,8 @@ function settingsView(){
    <label class="tg"><span><b>${T('Reduce motion','Reduce animațiile')}</b><small>${T('Turns off bouncing, pops and transitions','Oprește sărituri, efecte și tranziții')}</small></span><input type="checkbox" id="mo" ${PREF.mo==='reduce'?'checked':''}><i></i></label></section>
   <section class="part"><p class="plabel">${T('Your progress','Progresul tău')}</p><p id="pst" class="meta">${T('Checking storage…','Verific spațiul de stocare…')}</p>
    <div class="row"><button class="btn pri px" id="exp">${T('Export backup','Exportă backup')}</button><button class="btn px" id="imp">${T('Import','Importă')}</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
-   <p class="meta" id="bst">${lastBackup()?T('Last backup: ','Ultimul backup: ')+new Date(lastBackup()).toLocaleString(LOC):T('No backup yet.','Niciun backup încă.')} ${T('The file holds every course, your notes, code drafts and settings. It never holds your server token.','Fișierul conține toate cursurile, notițele, ciornele de cod și setările. Nu conține niciodată tokenul serverului.')}</p><div id="impc"></div></section>
-  <section class="part"><p class="plabel">${T('Server','Server')}</p><p class="meta"><span data-sync>${esc(SYNC)}</span>. ${T('Without a server: lessons, quizzes, review and the Kotlin tests (online, via JetBrains\' free Kotlin Playground) all work. The AI coach and cross-device sync need it.','Fără server funcționează lecțiile, quizurile, recapitularea și testele Kotlin (online, prin Kotlin Playground, gratuit, de la JetBrains). Antrenorul AI și sincronizarea între dispozitive au nevoie de server.')}</p><a class="btn px" href="#setup">${T('Server settings','Setări server')}</a></section><p class="meta" id="ver"></p></section>`;
+   <p class="meta" id="bst">${lastBackup()?T('Last backup: ','Ultimul backup: ')+new Date(lastBackup()).toLocaleString(LOC):T('No backup yet.','Niciun backup încă.')} ${T('The file holds every course, your notes, code drafts and settings. ','Fișierul conține toate cursurile, notițele, ciornele de cod și setările.')}</p><div id="impc"></div></section>
+<p class="meta" id="ver"></p></section>`;
 }
 async function storageStatus(){const el=$('#pst');if(!el)return;
   if(!navigator.storage||!navigator.storage.persisted){el.textContent=T('This browser cannot protect storage. Export a backup now and then.','Acest browser nu poate proteja datele. Exportă din când în când un backup.');return}
@@ -9959,14 +9975,14 @@ const IC2={
 function tabOf(h){h=h||'';
   if(h===''||h==='#'||h==='#home')return 'home';
   if(/^#note/.test(h))return 'notes';
-  if(/^#(?:(?:dsa|sdv|sys)-)?settings$|^#setup$/.test(h))return 'settings';
+  if(/^#(?:(?:dsa|sdv|sys)-)?settings$/.test(h))return 'settings';
   return 'course'}
 function depthOf(h){h=h||'';
-  if(/^#note-/.test(h)||h==='#setup')return 2;
+  if(/^#note-/.test(h))return 2;
   if(/^#(?:[a-z]+-)?drill-/.test(h))return 3;
   if(/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|stats|drills|mock|story)$/.test(h))return 2;
   return 1}
-const focusScreen=h=>/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|mock|drill-[a-z]+)$|^#note-|^#setup$/.test(h||'');
+const focusScreen=h=>/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|mock|drill-[a-z]+)$|^#note-/.test(h||'');
 const lastCourse=()=>{let c='dsa';try{c=localStorage.getItem('line-course')||'dsa'}catch(e){}return META[c]?c:'dsa'};
 const TABLAST={};
 function updTabs(){
@@ -9998,10 +10014,10 @@ function stats(){updTabs()}
 
 /* ----- bottom sheet (course picker and friends) ----- */
 function sheetUp(html,onClick){
-  let el=$('#bsh');if(!el){el=document.createElement('div');el.id='bsh';el.className='bsh';el.innerHTML='<div class="bsh-bg"></div><div class="bsh-p" role="dialog" aria-modal="true"><i class="bsh-h" aria-hidden="true"></i><div class="bsh-c"></div></div>';document.body.appendChild(el)}
+  let el=$('#bsh');if(!el){el=document.createElement('div');el.id='bsh';el.className='bsh';el.innerHTML=`<div class="bsh-bg"></div><div class="bsh-p" role="dialog" aria-modal="true"><i class="bsh-h" aria-hidden="true"></i><button type="button" class="ibtn bsh-x" aria-label="${T('Close','Închide')}">${SVGI('<path d="M6 6l12 12M18 6 6 18"/>',2.4)}</button><div class="bsh-c"></div></div>`;document.body.appendChild(el)}
   $('.bsh-c',el).innerHTML=html;el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
   const close=()=>{el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},260);window.removeEventListener('hashchange',close)};
-  $('.bsh-bg',el).onclick=close;$('.bsh-c',el).onclick=e=>{const r=onClick&&onClick(e);if(r)close()};window.addEventListener('hashchange',close);
+  $('.bsh-bg',el).onclick=close;$('.bsh-x',el).onclick=close;$('.bsh-c',el).onclick=e=>{const r=onClick&&onClick(e);if(r)close()};window.addEventListener('hashchange',close);
   return close;
 }
 function openCourseSheet(){
@@ -10151,6 +10167,19 @@ function lessonNotes(id){
   nb.addEventListener('click',()=>{const i=XSEL,lid=parseHash().l;if(!i||!lid)return;NQUOTE='> '+i.txt;xHide();window.getSelection().removeAllRanges();location.hash='#note-new-'+CID+'-'+lid})}
 /* Counts how many in-app steps there are to go back through, so Back can use history like a native app. */
 let NAVN=0;
+/* Every pushed screen gets a back button named after the screen it returns to, like a nav bar. */
+function screenName(h){h=h||'#home';
+  if(h==='#home'||h==='#')return T('Home','Acasă');if(h==='#notes')return T('Notes','Notițe');if(/^#note-/.test(h))return T('Note','Notița');if(/settings$/.test(h))return T('Settings','Setări');
+  const m=h.match(/^#(dsa|sdv|sys)(?:-(.+))?$/);if(!m)return T('Back','Înapoi');
+  const v=m[2]||'';if(!v)return T('Map','Harta');if(v.startsWith('l-'))return T('Lesson','Lecția');if(v.startsWith('drill-'))return T('Drill','Exercițiu');
+  return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),story:T('Story','Poveste'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
+function fixBack(){
+  if(depthOf(location.hash)<2)return;
+  const prev=typeof HSTACK!=='undefined'&&HSTACK.length>1?HSTACK[HSTACK.length-2]:null;
+  let b=$('#app .back');
+  if(!b){b=document.createElement('a');b.className='back';b.href='#home';const band=$('#app .band')||$('#app');band.prepend(b)}
+  if(prev&&tabOf(prev)===tabOf(location.hash)||prev&&depthOf(prev)<depthOf(location.hash)){if(b.tagName==='A')b.setAttribute('href',prev);const sv=b.querySelector('svg');b.textContent=screenName(prev);if(sv)b.prepend(sv)}
+}
 /* Back links behave like a nav bar back button: when the target is the previous screen, go back in history (keeps its scroll, plays the pop transition). */
 document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
   if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();history.back()}});
@@ -10228,14 +10257,10 @@ function mountProblem(el,id,pid){
       const w=$('#why',res);if(w&&r.firstFail)w.onclick=()=>{const f=r.firstFail;chat.send(`My code fails a test. Explain WHY in terms of my logic and give the smallest hint toward a fix. Do not write the fixed code.\nTest: ${f.name}\nInput: ${f.input}\nExpected: ${f.expected}\nGot: ${f.got??'(none)'}\nError: ${f.error??'(none)'}\n\nMY CODE (Kotlin):\n${ta.value}`,T(`Why does "${f.name}" fail?`,`De ce pică „${f.name}”?`),false);w.disabled=true};
     }
     async function exec(mode){
-      if(!CAN_RUN&&!navigator.onLine){toast(T('Offline: running Kotlin needs a connection','Offline: rularea Kotlin are nevoie de conexiune'));return}
+      if(!navigator.onLine){toast(T('Offline: running Kotlin needs a connection','Offline: rularea Kotlin are nevoie de conexiune'));return}
       bR.disabled=bS.disabled=true;res.innerHTML=`<div class="res"><div class="rh wait">${mode==='submit'?T('Compiling and running all tests…','Compilez și rulez toate testele…'):T('Compiling and running the examples…','Compilez și rulez exemplele…')}<small>${T('Kotlin compiles in a few seconds','Kotlin compilează în câteva secunde')}</small></div></div>`;
-      try{if(!CAN_RUN){const j=await runPlayground(pid,ta.value,mode);renderRes(j,mode);if(mode==='submit'&&j.status==='done'&&j.result.passed===j.result.total)solve('tests');return}
-        const r=await api('/run',{method:'POST',body:JSON.stringify({problem:pid,code:ta.value,mode})});
-        if(r.status===401){needSetup(T('The server rejected the token.','Serverul a respins tokenul.'));return}
-        const j=await r.json();renderRes(j,mode);
-        if(mode==='submit'&&j.status==='done'&&j.result&&j.result.status==='ok'&&j.result.passed===j.result.total)solve('tests');
-      }catch(e){res.innerHTML=`<div class="res"><div class="rh bad">${CAN_RUN?T('Could not reach the server.','Serverul nu răspunde.'):T('Could not reach the Kotlin Playground server. Check your connection and try again.','Serverul Kotlin Playground nu răspunde. Verifică conexiunea și încearcă din nou.')}</div></div>`}
+      try{const j=await runPlayground(pid,ta.value,mode);renderRes(j,mode);if(mode==='submit'&&j.status==='done'&&j.result.passed===j.result.total)solve('tests')}
+      catch(e){res.innerHTML=`<div class="res"><div class="rh bad">${T('Could not reach the Kotlin Playground server. Check your connection and try again.','Serverul Kotlin Playground nu răspunde. Verifică conexiunea și încearcă din nou.')}</div></div>`}
       finally{bR.disabled=bS.disabled=false}
     }
     bR.onclick=()=>exec('run');bS.onclick=()=>exec('submit');
@@ -10243,7 +10268,7 @@ function mountProblem(el,id,pid){
   chat.ready.then(ok=>{if(!ok){$('#submit',el).hidden=true;if(!code||!CAN_RUN){const sb=$('#self',el);sb.hidden=false;sb.onclick=()=>solve(false)}}});
 }
 function mountChat(el,key,cfg){
-  el.innerHTML=`<div class="log"></div><form class="row" style="align-items:stretch"><textarea rows="2" placeholder="${esc(cfg.placeholder||T('Ask a question','Pune o întrebare'))}" aria-label="${T('Message to coach','Mesaj pentru antrenor')}" style="flex:1 1 220px"></textarea><button class="btn" type="submit">${T('Ask','Întreabă')}</button></form><p class="req" hidden data-off>${T('The AI buddy needs your server (with an Anthropic API key).','Antrenorul AI are nevoie de serverul tău (cu o cheie API Anthropic).')} <a href="#setup">${T('Connect','Conectează')}</a></p>`;
+  el.innerHTML=`<div class="log"></div><form class="row" style="align-items:stretch"><textarea rows="2" placeholder="${esc(cfg.placeholder||T('Ask a question','Pune o întrebare'))}" aria-label="${T('Message to coach','Mesaj pentru antrenor')}" style="flex:1 1 220px"></textarea><button class="btn" type="submit">${T('Ask','Întreabă')}</button></form><p class="req" hidden data-off>${T('The AI coach is available when you open Study Line in Claude.','Antrenorul AI e disponibil când deschizi Study Line în Claude.')}</p>`;
   const log=$('.log',el),form=$('form',el),inp=$('textarea',form),cid=CID,ck=cid+'-chat-'+key,dk='chats/'+cid+'-'+key;
   let msgs=[];try{msgs=JSON.parse(localStorage.getItem(ck)||'[]')}catch(e){}
   let busy=false;
@@ -10267,49 +10292,9 @@ function mountChat(el,key,cfg){
   inp.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();form.requestSubmit()}};
   return {send,ready};
 }
-/* ---------- server connection ---------- */
-const CONN={url:'',token:''};let CAN_RUN=false;
-try{const c=JSON.parse(localStorage.getItem('sl-conn')||'{}');CONN.url=c.url||'';CONN.token=c.token||''}catch(e){}
-const apiBase=(u=CONN.url)=>(u||'').replace(/\/+$/,'')+'/api';
-function api(p,o={},conn=CONN){return fetch(apiBase(conn.url)+p,{...o,headers:{'authorization':'Bearer '+conn.token,'content-type':'application/json'}})}
-async function apiCoach(input,opts={}){
-  const messages=typeof input==='string'?[{role:'user',content:input}]:input;
-  let r;try{r=await api('/coach',{method:'POST',body:JSON.stringify({messages,tier:opts.modelTier}),signal:opts.signal})}catch(e){if(e&&e.name==='AbortError')throw e;throw {code:'unavailable'}}
-  if(r.status===401){needSetup(T('The server rejected the token.','Serverul a respins tokenul.'));throw {code:'not_granted'}}
-  if(r.status===429)throw {code:'rate_limited'};if(!r.ok)throw {code:'unavailable'};
-  const rd=r.body.getReader(),dec=new TextDecoder();let text='';
-  for(;;){const {done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});if(opts.onText)opts.onText({text})}
-  return {text};
-}
-const DBSHIM={doc:p=>{const key=p.toLowerCase().replace(/[^a-z0-9-]/g,'-');return {
-  get:async()=>{const r=await api('/state/'+key);if(r.status===404)return {exists:false,data:()=>undefined};if(!r.ok)throw {code:'unavailable'};const j=await r.json();return {exists:true,data:()=>j}},
-  set:async o=>{const r=await api('/state/'+key,{method:'PUT',body:JSON.stringify(o)});if(!r.ok)throw {code:'unavailable'}}}}};
-async function connect(){
-  if(!CONN.token){SAMPLE_DONE=true;setSync(T('Not connected: saved on this device','Neconectat: salvat pe acest dispozitiv'));return}
-  try{const r=await api('/health');const j=await r.json();
-    if(!j.authed){SAMPLE_DONE=true;needSetup(T('The server rejected the token.','Serverul a respins tokenul.'));return}
-    SAMPLE=j.coach?apiCoach:null;SAMPLE_DONE=true;CAN_RUN=true;DB=DBSHIM;attachRemote();
-  }catch(e){SAMPLE_DONE=true;setSync(T('Offline: saved on this device','Offline: salvat pe acest dispozitiv'))}
-}
-function needSetup(msg){try{sessionStorage.setItem('sl-msg',msg||'')}catch(e){}location.hash='#setup'}
-function setupView(){
-  let msg='';try{msg=sessionStorage.getItem('sl-msg')||'';sessionStorage.removeItem('sl-msg')}catch(e){}
-  return `<section class="band wrap"><div class="hcard" style="grid-template-columns:1fr"><div><p class="eyebrow">${T('Connection','Conexiune')}</p><h1>${T('Connect your server','Conectează serverul')}</h1>
-  <p class="sub">${T('Lessons, quizzes and visuals work offline. Running Kotlin, the AI buddy and syncing between devices need your Study Line server.','Lecțiile, quizurile și vizualurile merg offline. Rularea Kotlin, antrenorul AI și sincronizarea între dispozitive au nevoie de serverul Study Line.')}</p>
-  ${msg?`<div class="note" style="border-color:var(--bad);background:var(--badsoft)">${esc(msg)}</div>`:''}
-  <form id="cf"><div class="field"><label for="cu">${T('Server URL','URL server')}</label><input id="cu" type="url" inputmode="url" autocomplete="url" placeholder="https://study.example.com" value="${esc(CONN.url)}"><small>${T('Leave empty if this app is served by the server itself.','Lasă gol dacă aplicația e servită chiar de server.')}</small></div>
-  <div class="field"><label for="ct">${T('Access token','Token de acces')}</label><input id="ct" type="password" autocomplete="current-password" value="${esc(CONN.token)}"><small>${T('The APP_TOKEN from the server\'s .env file.','APP_TOKEN din fișierul .env al serverului.')}</small></div>
-  <div class="row"><button class="btn pri" type="submit">${T('Connect','Conectează')}</button><a class="btn" href="#${CID}">${T('Continue offline','Continuă offline')}</a>${CONN.token?`<button class="btn" type="button" id="cout">${T('Disconnect','Deconectează')}</button>`:''}</div><p class="meta" id="cst"></p></form></div></div></section>`;
-}
-function mountSetup(){
-  const f=$('#cf');if(!f)return;
-  f.onsubmit=async e=>{e.preventDefault();const c={url:$('#cu').value.trim(),token:$('#ct').value.trim()};const st=$('#cst');st.textContent=T('Checking…','Verific…');
-    try{const r=await api('/health',{},c);const j=await r.json();if(!j.authed){st.textContent=T('Connected, but the token is wrong.','Conectat, dar tokenul e greșit.');return}
-      CONN.url=c.url;CONN.token=c.token;localStorage.setItem('sl-conn',JSON.stringify(CONN));st.textContent=j.coach?T('Connected.','Conectat.'):T('Connected (no Anthropic key on the server, so the coach is off).','Conectat (serverul n-are cheie Anthropic, deci antrenorul e oprit).');
-      LOADSEQ++;UNITS=null;connect();setTimeout(()=>{location.hash='#'+CID},400)}
-    catch(err){st.textContent=T('Could not reach ','Nu pot ajunge la ')+(c.url||location.origin)+T('. Check the URL and that the server allows this origin (ALLOWED_ORIGINS).','. Verifică URL-ul și dacă serverul permite această origine (ALLOWED_ORIGINS).')}};
-  const o=$('#cout');if(o)o.onclick=()=>{CONN.token='';localStorage.setItem('sl-conn',JSON.stringify(CONN));DB=null;REF=null;SAMPLE=null;CAN_RUN=false;location.hash='#'+CID};
-}
+/* No server: the coach runs only inside Claude; Kotlin tests use JetBrains' Playground. */
+const CAN_RUN=false;
+try{localStorage.removeItem('sl-conn')}catch(e){}
 
 /* ---------- app-like touch behavior ---------- */
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
@@ -10346,7 +10331,7 @@ if(IN_CLAUDE){(async()=>{
   claude.use('sample').then(x=>{SAMPLE=x||null;SAMPLE_DONE=true}).catch(()=>{SAMPLE_DONE=true});
   try{const db=await claude.use('db');if(!db){setSync(T('Saved on this device','Salvat pe acest dispozitiv'));return}DB=db;attachRemote()}catch(e){setSync(T('Not synced: saved on this device','Nesincronizat: salvat pe acest dispozitiv'))}
 })()}
-else{connect();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+else{SAMPLE_DONE=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* Native feel: no long-press context menu except where text can be edited or selected. */
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('textarea,input,[contenteditable]')&&!(document.body.classList.contains('is-lesson')&&e.target.closest('.part p,.part li,.part td,.part pre,.part code')))e.preventDefault()});

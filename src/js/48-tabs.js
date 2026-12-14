@@ -16,14 +16,14 @@ const IC2={
 function tabOf(h){h=h||'';
   if(h===''||h==='#'||h==='#home')return 'home';
   if(/^#note/.test(h))return 'notes';
-  if(/^#(?:(?:dsa|sdv|sys)-)?settings$|^#setup$/.test(h))return 'settings';
+  if(/^#(?:(?:dsa|sdv|sys)-)?settings$/.test(h))return 'settings';
   return 'course'}
 function depthOf(h){h=h||'';
-  if(/^#note-/.test(h)||h==='#setup')return 2;
+  if(/^#note-/.test(h))return 2;
   if(/^#(?:[a-z]+-)?drill-/.test(h))return 3;
   if(/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|stats|drills|mock|story)$/.test(h))return 2;
   return 1}
-const focusScreen=h=>/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|mock|drill-[a-z]+)$|^#note-|^#setup$/.test(h||'');
+const focusScreen=h=>/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|mock|drill-[a-z]+)$|^#note-/.test(h||'');
 const lastCourse=()=>{let c='dsa';try{c=localStorage.getItem('line-course')||'dsa'}catch(e){}return META[c]?c:'dsa'};
 const TABLAST={};
 function updTabs(){
@@ -55,10 +55,10 @@ function stats(){updTabs()}
 
 /* ----- bottom sheet (course picker and friends) ----- */
 function sheetUp(html,onClick){
-  let el=$('#bsh');if(!el){el=document.createElement('div');el.id='bsh';el.className='bsh';el.innerHTML='<div class="bsh-bg"></div><div class="bsh-p" role="dialog" aria-modal="true"><i class="bsh-h" aria-hidden="true"></i><div class="bsh-c"></div></div>';document.body.appendChild(el)}
+  let el=$('#bsh');if(!el){el=document.createElement('div');el.id='bsh';el.className='bsh';el.innerHTML=`<div class="bsh-bg"></div><div class="bsh-p" role="dialog" aria-modal="true"><i class="bsh-h" aria-hidden="true"></i><button type="button" class="ibtn bsh-x" aria-label="${T('Close','Închide')}">${SVGI('<path d="M6 6l12 12M18 6 6 18"/>',2.4)}</button><div class="bsh-c"></div></div>`;document.body.appendChild(el)}
   $('.bsh-c',el).innerHTML=html;el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
   const close=()=>{el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},260);window.removeEventListener('hashchange',close)};
-  $('.bsh-bg',el).onclick=close;$('.bsh-c',el).onclick=e=>{const r=onClick&&onClick(e);if(r)close()};window.addEventListener('hashchange',close);
+  $('.bsh-bg',el).onclick=close;$('.bsh-x',el).onclick=close;$('.bsh-c',el).onclick=e=>{const r=onClick&&onClick(e);if(r)close()};window.addEventListener('hashchange',close);
   return close;
 }
 function openCourseSheet(){
@@ -208,6 +208,19 @@ function lessonNotes(id){
   nb.addEventListener('click',()=>{const i=XSEL,lid=parseHash().l;if(!i||!lid)return;NQUOTE='> '+i.txt;xHide();window.getSelection().removeAllRanges();location.hash='#note-new-'+CID+'-'+lid})}
 /* Counts how many in-app steps there are to go back through, so Back can use history like a native app. */
 let NAVN=0;
+/* Every pushed screen gets a back button named after the screen it returns to, like a nav bar. */
+function screenName(h){h=h||'#home';
+  if(h==='#home'||h==='#')return T('Home','Acasă');if(h==='#notes')return T('Notes','Notițe');if(/^#note-/.test(h))return T('Note','Notița');if(/settings$/.test(h))return T('Settings','Setări');
+  const m=h.match(/^#(dsa|sdv|sys)(?:-(.+))?$/);if(!m)return T('Back','Înapoi');
+  const v=m[2]||'';if(!v)return T('Map','Harta');if(v.startsWith('l-'))return T('Lesson','Lecția');if(v.startsWith('drill-'))return T('Drill','Exercițiu');
+  return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),story:T('Story','Poveste'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
+function fixBack(){
+  if(depthOf(location.hash)<2)return;
+  const prev=typeof HSTACK!=='undefined'&&HSTACK.length>1?HSTACK[HSTACK.length-2]:null;
+  let b=$('#app .back');
+  if(!b){b=document.createElement('a');b.className='back';b.href='#home';const band=$('#app .band')||$('#app');band.prepend(b)}
+  if(prev&&tabOf(prev)===tabOf(location.hash)||prev&&depthOf(prev)<depthOf(location.hash)){if(b.tagName==='A')b.setAttribute('href',prev);const sv=b.querySelector('svg');b.textContent=screenName(prev);if(sv)b.prepend(sv)}
+}
 /* Back links behave like a nav bar back button: when the target is the previous screen, go back in history (keeps its scroll, plays the pop transition). */
 document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
   if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();history.back()}});

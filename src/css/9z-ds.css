@@ -173,3 +173,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bub,.mhero .spr,.stop.next .dot i{animation:none!important}
 @media (prefers-reduced-motion:no-preference){.mn.cur::after{animation-iteration-count:3!important}.mhero.walk .spr{animation:hwalk .35s ease-in-out infinite!important}}
 .world{contain:layout paint}
+
+/* ---------- bottom bar reaches the very bottom of the screen ----------
+   One bar colour (--barbg), also used for the system navigation area (theme-color,
+   manifest), and an extension under the bar for gesture areas and overscroll. */
+:root{--barbg:#0b1230}
+:root[data-theme=light]{--barbg:#e9eef9}
+.tabs,.done-bar{background:color-mix(in srgb,var(--barbg) 94%,transparent)!important}
+.tabs::after,.done-bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:var(--barbg)}
+.done-bar{position:sticky}
+@media (min-width:700px){.tabs::after{display:none}}
+html{background:var(--barbg)}
+/* sheet close button (an alternative to tapping outside) */
+.bsh-p{position:absolute}
+.bsh-x{position:absolute;top:10px;right:12px;width:40px;height:40px;min-width:40px;min-height:40px;border:0;background:var(--glass2)}
+.bsh-x svg{width:18px;height:18px}
+.bsh-t{padding-right:52px;min-height:40px;display:flex;align-items:center;margin-top:0}

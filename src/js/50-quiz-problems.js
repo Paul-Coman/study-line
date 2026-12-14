@@ -72,14 +72,10 @@ function mountProblem(el,id,pid){
       const w=$('#why',res);if(w&&r.firstFail)w.onclick=()=>{const f=r.firstFail;chat.send(`My code fails a test. Explain WHY in terms of my logic and give the smallest hint toward a fix. Do not write the fixed code.\nTest: ${f.name}\nInput: ${f.input}\nExpected: ${f.expected}\nGot: ${f.got??'(none)'}\nError: ${f.error??'(none)'}\n\nMY CODE (Kotlin):\n${ta.value}`,T(`Why does "${f.name}" fail?`,`De ce pică „${f.name}”?`),false);w.disabled=true};
     }
     async function exec(mode){
-      if(!CAN_RUN&&!navigator.onLine){toast(T('Offline: running Kotlin needs a connection','Offline: rularea Kotlin are nevoie de conexiune'));return}
+      if(!navigator.onLine){toast(T('Offline: running Kotlin needs a connection','Offline: rularea Kotlin are nevoie de conexiune'));return}
       bR.disabled=bS.disabled=true;res.innerHTML=`<div class="res"><div class="rh wait">${mode==='submit'?T('Compiling and running all tests…','Compilez și rulez toate testele…'):T('Compiling and running the examples…','Compilez și rulez exemplele…')}<small>${T('Kotlin compiles in a few seconds','Kotlin compilează în câteva secunde')}</small></div></div>`;
-      try{if(!CAN_RUN){const j=await runPlayground(pid,ta.value,mode);renderRes(j,mode);if(mode==='submit'&&j.status==='done'&&j.result.passed===j.result.total)solve('tests');return}
-        const r=await api('/run',{method:'POST',body:JSON.stringify({problem:pid,code:ta.value,mode})});
-        if(r.status===401){needSetup(T('The server rejected the token.','Serverul a respins tokenul.'));return}
-        const j=await r.json();renderRes(j,mode);
-        if(mode==='submit'&&j.status==='done'&&j.result&&j.result.status==='ok'&&j.result.passed===j.result.total)solve('tests');
-      }catch(e){res.innerHTML=`<div class="res"><div class="rh bad">${CAN_RUN?T('Could not reach the server.','Serverul nu răspunde.'):T('Could not reach the Kotlin Playground server. Check your connection and try again.','Serverul Kotlin Playground nu răspunde. Verifică conexiunea și încearcă din nou.')}</div></div>`}
+      try{const j=await runPlayground(pid,ta.value,mode);renderRes(j,mode);if(mode==='submit'&&j.status==='done'&&j.result.passed===j.result.total)solve('tests')}
+      catch(e){res.innerHTML=`<div class="res"><div class="rh bad">${T('Could not reach the Kotlin Playground server. Check your connection and try again.','Serverul Kotlin Playground nu răspunde. Verifică conexiunea și încearcă din nou.')}</div></div>`}
       finally{bR.disabled=bS.disabled=false}
     }
     bR.onclick=()=>exec('run');bS.onclick=()=>exec('submit');
@@ -87,7 +83,7 @@ function mountProblem(el,id,pid){
   chat.ready.then(ok=>{if(!ok){$('#submit',el).hidden=true;if(!code||!CAN_RUN){const sb=$('#self',el);sb.hidden=false;sb.onclick=()=>solve(false)}}});
 }
 function mountChat(el,key,cfg){
-  el.innerHTML=`<div class="log"></div><form class="row" style="align-items:stretch"><textarea rows="2" placeholder="${esc(cfg.placeholder||T('Ask a question','Pune o întrebare'))}" aria-label="${T('Message to coach','Mesaj pentru antrenor')}" style="flex:1 1 220px"></textarea><button class="btn" type="submit">${T('Ask','Întreabă')}</button></form><p class="req" hidden data-off>${T('The AI buddy needs your server (with an Anthropic API key).','Antrenorul AI are nevoie de serverul tău (cu o cheie API Anthropic).')} <a href="#setup">${T('Connect','Conectează')}</a></p>`;
+  el.innerHTML=`<div class="log"></div><form class="row" style="align-items:stretch"><textarea rows="2" placeholder="${esc(cfg.placeholder||T('Ask a question','Pune o întrebare'))}" aria-label="${T('Message to coach','Mesaj pentru antrenor')}" style="flex:1 1 220px"></textarea><button class="btn" type="submit">${T('Ask','Întreabă')}</button></form><p class="req" hidden data-off>${T('The AI coach is available when you open Study Line in Claude.','Antrenorul AI e disponibil când deschizi Study Line în Claude.')}</p>`;
   const log=$('.log',el),form=$('form',el),inp=$('textarea',form),cid=CID,ck=cid+'-chat-'+key,dk='chats/'+cid+'-'+key;
   let msgs=[];try{msgs=JSON.parse(localStorage.getItem(ck)||'[]')}catch(e){}
   let busy=false;
