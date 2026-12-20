@@ -483,48 +483,6 @@ button,a,.mn,.opt,.cln,.seg,.tg,summary{touch-action:manipulation}
 textarea,input,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .is-lesson #app :is(button,.opt,.vbtn,.btn) *{-webkit-user-select:none;user-select:none}
 .q>p,.opt span,.fb{overflow-wrap:anywhere}
-/* ---------- story: dialogue scenes, hero picker, hero on the map ---------- */
-.spr{display:inline-block;width:30px;height:35px;line-height:0}
-.spr svg{width:100%;height:100%;display:block}
-.spr.big{width:52px;height:60px}
-#scene{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(8,10,24,.55);opacity:0;pointer-events:none;transition:opacity .2s}
-#scene.on{opacity:1;pointer-events:auto}
-.sc-card{width:100%;max-width:560px;background:var(--panel);border:3px solid var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.35);border-radius:6px;padding:14px 14px 12px;transform:translateY(16px);transition:transform .2s}
-#scene.on .sc-card{transform:none}
-.sc-ban{font-size:9px;color:var(--acc);margin:0 0 12px;letter-spacing:.04em}
-.sc-row{display:flex;gap:12px;align-items:flex-start}
-.sc-row.me{flex-direction:row-reverse}
-.sc-por{flex:none;width:64px;height:72px;display:grid;place-items:center;background:var(--soft);border:2px solid var(--line);border-radius:4px}
-.sc-por .spr{width:48px;height:56px}
-.sc-bub{flex:1;min-width:0}
-.sc-bub b{display:block;font-size:9px;color:var(--muted);margin-bottom:6px;font-weight:400}
-.sc-row.me .sc-bub{text-align:right}
-.sc-txt{display:grid}
-.sc-txt>*{grid-area:1/1;margin:0;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
-.sc-txt .ghost,.motto .ghost{visibility:hidden}
-.sc-btns{justify-content:flex-end;margin-top:12px;gap:8px}
-.pick .heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.hcard-p{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;background:var(--soft);border:2px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
-.hcard-p b{font-size:14px}.hcard-p small{font-size:12px;color:var(--muted)}
-.hcard-p.on{border-color:var(--acc);background:var(--accsoft);box-shadow:0 0 0 3px var(--accsoft)}
-.pick .motto{display:grid;margin:12px 0 0}
-.pick .motto p{grid-area:1/1;margin:0;text-align:center;font-style:italic;color:var(--muted);font-size:14px}
-.mhero{position:absolute;left:0;top:0;z-index:2;pointer-events:none;width:30px;height:35px;will-change:transform}
-.mhero .spr{animation:hidle 1.6s steps(2) infinite}
-.mhero.walk .spr{animation:hwalk .22s steps(2) infinite}
-@keyframes hidle{50%{transform:translateY(-1px)}}
-@keyframes hwalk{50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.mhero .spr{animation:none}}
-.st-h{font-size:16px;line-height:1.5}
-.st-me{display:flex;gap:14px;align-items:center;padding:14px}
-.st-me b{display:block}.st-me small{display:block;color:var(--muted);margin:2px 0 10px}
-.chap{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.chap .btn{width:100%;justify-content:flex-start;gap:10px;text-align:left}
-.chap .btn svg{width:12px;height:12px;flex:none}
-.chap .btn.dis{opacity:.5}
-html.scene-lock,html.scene-lock body{overflow:hidden;overscroll-behavior:none}
-#scene{overscroll-behavior:contain;touch-action:none}
-#scene .sc-card{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 /* ---------- Dusk skin: night-dune glass, one accent per course ----------
    Colour: night sky to horizon (dark) / dusk haze (light); glass surfaces over it.
    Type: Sora for numbers, titles and game labels; Geist for reading; Geist Mono for code.
@@ -755,26 +713,7 @@ textarea,.field input{border-radius:14px}
 .ivbox{border-radius:18px;background:var(--glass2);box-shadow:none}
 .ivh p{font:600 13px var(--display)}
 .weak li span{font:600 12px var(--display)}
-/* story: portraits instead of sprites */
-.spr{display:inline-block;width:40px;height:40px;border-radius:50%;line-height:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
-.spr svg{width:100%;height:100%;display:block;border-radius:50%}
-.spr.big{width:64px;height:64px}
-#scene{background:rgba(5,8,26,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.sc-card{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--rim);border-radius:26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:18px 18px 14px;transform:translateY(24px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-#scene.on .sc-card{transform:none}
-.sc-ban{font:600 13px var(--display);color:var(--acc);letter-spacing:0;margin:0 0 14px}
-.sc-por{width:58px;height:58px;background:none;border:0;border-radius:50%}
-.sc-por .spr{width:58px;height:58px}
-.sc-bub b{font:600 13px var(--display);color:var(--muted);margin-bottom:4px}
-.sc-txt>*{font-size:16px}
-.hcard-p{background:var(--glass2);border:1px solid var(--rim);border-radius:20px;padding:16px 8px;transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
-.hcard-p .spr{width:64px;height:64px}
-.hcard-p.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--glass2));box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent);transform:translateY(-2px)}
-.mhero{width:34px;height:34px}.mhero .spr{width:34px;height:34px;box-shadow:0 0 0 3px var(--bg),0 8px 18px -6px rgba(0,0,0,.6)}
-@media (prefers-reduced-motion:no-preference){.mhero .spr{animation:hidle 2.4s ease-in-out infinite}.mhero.walk .spr{animation:hwalk .35s ease-in-out infinite}}
-@keyframes hidle{50%{transform:translateY(-2px)}}@keyframes hwalk{50%{transform:translateY(-4px) rotate(-4deg)}}
-.st-h{font-size:clamp(24px,6vw,32px);line-height:1.15}
-.st-me{border-radius:var(--r)}
+
 .chap .btn{border-radius:14px}
 /* ---------- app shell: no top bar, bottom tabs ---------- */
 html{background:var(--bg)}
@@ -1024,7 +963,7 @@ h1{font:var(--t-title1);letter-spacing:-.02em;margin:var(--s1) 0 var(--s2)}
 .pg-h h1,.hm-h h1{font:var(--t-large);letter-spacing:-.025em}
 h2{font:var(--t-title2);letter-spacing:-.015em}
 h3{font:var(--t-title3)}
-main .part :is(p,li,dd,td),main .lead,.sc-txt p{font-size:17px;line-height:1.55}
+main .part :is(p,li,dd,td),main .lead{font-size:17px;line-height:1.55}
 main .part li+li{margin-top:var(--s1)}
 .lead{color:var(--muted)}
 .kick,.eyebrow{font:var(--t-subhead);font-weight:500;color:var(--muted);margin:var(--s2) 0 var(--s1)}
@@ -1157,7 +1096,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 :root[data-theme=light] body::before{background-image:radial-gradient(120% 55% at 50% -10%,#ffffff 0%,transparent 60%),radial-gradient(120% 70% at 50% 120%,color-mix(in srgb,var(--acc) 18%,#9fb0dd) 0%,transparent 65%),linear-gradient(180deg,#eef2fb 0%,#d3dcf2 60%,#b9c6e8 100%)}
 .dune .tag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,16,41,.45)}
 .tabs,.done-bar{-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;background:color-mix(in srgb,var(--bg) 86%,transparent)!important}
-.bub,.mhero .spr,.stop.next .dot i{animation:none!important}
+.bub,.stop.next .dot i{animation:none!important}
 @media (prefers-reduced-motion:no-preference){.mn.cur::after{animation-iteration-count:3!important}.mhero.walk .spr{animation:hwalk .35s ease-in-out infinite!important}}
 .world{contain:layout paint}
 
@@ -1561,6 +1500,8 @@ body.stepmode .step.on section.part{background:transparent!important;border:0!im
 .band.settings section.part,#settings section.part{padding:18px!important}
 details{padding:6px 18px!important}
 .rq p{margin-left:0}
+.plinks{grid-template-columns:repeat(2,1fr)!important;max-width:320px;margin-left:auto!important;margin-right:auto!important}
+.world .cap h2{font:700 21px/27px var(--display)!important;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -5979,7 +5920,7 @@ FR.compatgate=()=>cod(['@ChangeId','@EnabledAfter(targetSdkVersion = VANILLA_ICE
 
 const COACH=`You are a terse, honest system design interviewer and coach for Android: mobile app design (client architecture, data layer, sync, networking, performance, battery) and AOSP platform design (system services, Binder, HALs, boot, updates, compatibility). The student is a senior Android/AOSP automotive engineer (Android since 2017, AAOS since 2019, Kotlin first); skip Android basics. Judge like a big-tech design interviewer: structure, explicit trade-offs, failure modes, numbers. Use the REFERENCE block as the grading notes; when the student goes beyond it, judge on engineering merit and say when something depends on the Android version. Rules: never write the full design for them unless the student's latest message contains the exact phrase SHOW SOLUTION. When something is wrong or missing, say so plainly and give the smallest hint that unblocks them. Under 130 words, plain text, simple "- " bullets, no headings, no praise padding.`;
 const REVIEW=`Review the design below as a system design interviewer. Begin your reply with exactly one line: "VERDICT: CORRECT", "VERDICT: WRONG" or "VERDICT: INCOMPLETE". CORRECT means it would pass this part of a senior design round: the essentials in the REFERENCE are covered with reasons (wording and equivalent alternatives are fine). WRONG means a choice that breaks a requirement. INCOMPLETE means essentials are missing. Then at most 4 short bullets: the biggest gap or risk first, and one hiring signal line (strong hire / hire / lean no / no). Never reveal the full expected design.`;
-const HOWTO=`<details><summary>How this works</summary><p>Each world covers one part of a design round: a concept section, usually a step-by-step diagram, a quiz, and a design checkpoint at the end. The checkpoints are written answers in plain text, the way you would talk through them on a whiteboard. Hints cost 10 XP from the checkpoint reward.</p><p>The coach reviews your design like an interviewer: a verdict, the biggest gap, and a hiring signal. It never writes the design for you unless you type SHOW SOLUTION. Worlds 1 to 9 are app design; worlds 10 to 12 are AOSP platform design, for platform and automotive roles.</p><p class="src">Android APIs and platform behaviour change every release. Where a detail depends on the version (background limits, foreground service types, update mechanisms), the lessons say so; check developer.android.com and source.android.com for your target release.</p></details>`;
+const HOWTO=`<details><summary>How this works</summary><p>Each unit covers one part of a design round: a concept section, usually a step-by-step diagram, a quiz, and a design checkpoint at the end. The checkpoints are written answers in plain text, the way you would talk through them on a whiteboard. Hints cost 10 XP from the checkpoint reward.</p><p>The coach reviews your design like an interviewer: a verdict, the biggest gap, and a hiring signal. It never writes the design for you unless you type SHOW SOLUTION. Units 1 to 9 are app design; units 10 to 12 are AOSP platform design, for platform and automotive roles.</p><p class="src">Android APIs and platform behaviour change every release. Where a detail depends on the version (background limits, foreground service types, update mechanisms), the lessons say so; check developer.android.com and source.android.com for your target release.</p></details>`;
 return {UNITS,L,P,FR,COACH,REVIEW,HOWTO};
 })();
 /* ---------- key terms per lesson ---------- */
@@ -9232,7 +9173,7 @@ recovery:{info:{orch:'Orchestrator-ul setează starea țintă a fiecărei instan
 RO.dsa.HOWTO=`<details><summary>Cum funcționează</summary><p>Fiecare lecție are o scurtă secțiune de concept, o vizualizare pas cu pas, un quiz și de obicei o problemă pe care o rezolvi în Kotlin. Răspunsurile din quiz explică <i>de ce</i> o opțiune greșită e greșită. Problemele au trei indicii; fiecare indiciu deschis costă 10 XP din recompensa problemei.</p><p>Pentru fiecare problemă, scrie-ți abordarea așa cum ai spune-o cu voce tare, apoi codul. Coach-ul le evaluează pe amândouă ca un intervievator. Dă un verdict, complexitatea, un contraexemplu sau un indiciu când ceva e greșit și un semnal de interviu (strong hire până la no). Nu scrie soluția decât dacă tastezi SHOW SOLUTION. Progresul și codul se sincronizează cu contul tău, așa că telefonul și laptopul rămân în pas.</p><p><b>Rulează exemplele</b> compilează Kotlin-ul tău pe serverul tău și rulează exemplele vizibile. <b>Trimite</b> rulează și testele ascunse, inclusiv intrări mari care prind soluțiile lente și overflow-ul; dacă le treci pe toate, problema e rezolvată. Ce afișezi cu println apare sub rezultate.</p></details>`;
 RO.sdv.HOWTO=`<details><summary>Cum funcționează</summary><p>Fiecare lecție are o secțiune de concept, o diagramă pas cu pas, un quiz, iar la finalul fiecărei unități un exercițiu de verificare. Fiecare verificare te lasă să treci testul unității. Indiciile costă 10 XP din recompensa exercițiului.</p><p>Coach-ul dă un verdict și indicii, niciodată răspunsul, decât dacă tastezi SHOW SOLUTION. <b>Știe doar ce e în lecție și în referința exercițiului.</b> AAOS SDV e nou și se schimbă în fiecare trimestru, așa că, pentru orice dincolo de asta, sursa AOSP de pe mașina ta și documentația oficială au câștig de cauză.</p><p class="src">Faptele vin din <a href="https://source.android.com/docs/automotive/sdv">source.android.com/docs/automotive/sdv</a> (verificat în decembrie 2026, 26Q2/26Q4). Acolo unde Android 17 și 17 QPR2 diferă, lecțiile o spun.</p></details>`;
 /* Romanian: System Design terms, drills and how-to */
-RO.sys.HOWTO=`<details><summary>Cum funcționează</summary><p>Fiecare lume acoperă o parte a unei runde de design: o secțiune de concept, de obicei o diagramă pas cu pas, un quiz și un checkpoint de design la final. Checkpoint-urile sunt răspunsuri scrise în text simplu, așa cum le-ai explica la tablă. Indiciile costă 10 XP din recompensa checkpoint-ului.</p><p>Coach-ul îți analizează designul ca un intervievator: un verdict, cea mai mare lipsă și un semnal de angajare. Nu scrie niciodată designul în locul tău, decât dacă tastezi SHOW SOLUTION. Lumile 1–9 sunt design de aplicații; lumile 10–12 sunt design de platformă AOSP, pentru roluri de platformă și automotive.</p><p class="src">API-urile și comportamentul platformei Android se schimbă la fiecare release. Unde un detaliu depinde de versiune (limitele de fundal, tipurile de foreground service, mecanismele de update), lecțiile spun asta; verifică developer.android.com și source.android.com pentru release-ul țintă.</p></details>`;
+RO.sys.HOWTO=`<details><summary>Cum funcționează</summary><p>Fiecare unitate acoperă o parte a unei runde de design: o secțiune de concept, de obicei o diagramă pas cu pas, un quiz și un checkpoint de design la final. Checkpoint-urile sunt răspunsuri scrise în text simplu, așa cum le-ai explica la tablă. Indiciile costă 10 XP din recompensa checkpoint-ului.</p><p>Coach-ul îți analizează designul ca un intervievator: un verdict, cea mai mare lipsă și un semnal de angajare. Nu scrie niciodată designul în locul tău, decât dacă tastezi SHOW SOLUTION. Unitățile 1–9 sunt design de aplicații; unitățile 10–12 sunt design de platformă AOSP, pentru roluri de platformă și automotive.</p><p class="src">API-urile și comportamentul platformei Android se schimbă la fiecare release. Unde un detaliu depinde de versiune (limitele de fundal, tipurile de foreground service, mecanismele de update), lecțiile spun asta; verifică developer.android.com și source.android.com pentru release-ul țintă.</p></details>`;
 RO.terms.sys={
 sdframe:[['Cerință funcțională','Ceva ce poate face un utilizator cu sistemul: să posteze o poză, să trimită un mesaj. Alege cele trei-cinci care contează pentru enunț.'],['Cerință non-funcțională','O calitate pe care sistemul trebuie să o aibă: latență, offline, consum de baterie, securitate. Pe mobil acestea dictează majoritatea deciziilor.'],['Deep dive','Partea rundei în care intri în detaliu pe una sau două componente grele, alese de tine sau de intervievator.'],['Compromis (trade-off)','Ce costă o alegere în schimbul a ce oferă. Intervievatorii notează dacă numești ambele părți.'],['Contract API','Cererile și răspunsurile dintre client și server: endpoint-uri, forme, paginare, erori. În rundele mobile îl definești tu.']],
 sdreqs:[['În afara scopului','Funcționalitățile pe care le lași deoparte explicit, spuse cu voce tare ca intervievatorul să te poată redirecționa devreme.'],['Estimare rapidă','Un calcul rapid cu numere rotunde (mărimi, cantități, rate) care justifică o alegere de design, cum ar fi un buget de cache.'],['Timpul până la primul conținut','Cât durează până vede utilizatorul conținut util după deschiderea aplicației. Pe mobil, servit de obicei din cache local.'],['Rețea cu plată la volum','O conexiune pe care utilizatorul o plătește după volum, ca datele mobile. Transferurile mari sau opționale așteaptă o rețea fără plată la volum.'],['Gama de dispozitive','Plaja de dispozitive pe care aplicația trebuie să le suporte: versiunea minimă de Android, RAM, mărimi de ecran, viteza stocării.']],
@@ -9423,19 +9364,18 @@ function lessonView(id){
 function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push(T('answer every quiz question correctly','răspunzi corect la toate întrebările'));if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return T('To finish: ','Ca să termini: ')+r.join(T(' and ',' și '))+'.'}
 function parseHash(){const m=location.hash.match(/^#(dsa|sdv|sys)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
-  if(typeof closeScene==='function')closeScene();
   if(location.hash==='#setup'){history.replaceState(null,'','#home')}
   closeSheet();xHide();
   if(typeof NED!=='undefined'&&NED){nPersist();NED=null}
   {const h=location.hash,nm=h.match(/^#note-([a-z0-9-]+)$/),V=h===''||h==='#'||h==='#home'?[homeTabView,mountHomeTab]:h==='#notes'?[notesView,mountNotes]:nm?[()=>noteEditView(nm[1]),mountNoteEdit]:null;
    if(V){if(!UNITS||(h!=='#notes'&&!nm))useCourse(lastCourse());document.body.classList.remove('is-lesson');$('#app').innerHTML=V[0]();stats();if(!keepScroll)window.scrollTo(0,0);V[1]();enter();return}}
-  const sp=location.hash.match(/^#(?:(dsa|sdv|sys)-)?(review|stats|settings|drills|mock|story|drill-[a-z]+)$/);
-  if(sp){document.body.classList.remove('is-lesson');useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock],story:[storyView,mountStory]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
+  const sp=location.hash.match(/^#(?:(dsa|sdv|sys)-)?(review|stats|settings|drills|mock|drill-[a-z]+)$/);
+  if(sp){document.body.classList.remove('is-lesson');useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
   const {c,l}=parseHash();useCourse(c);
   document.body.classList.toggle('is-lesson',!!l);
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
   if(l&&L[l]&&open(l)){mountLesson(l);lessonNotes(l);lessonSteps(l)}
-  if(!l){mountHome();const walked=homeUnlock();storyCheck(walked?1500:350)}
+  if(!l){mountHome();homeUnlock()}
   enter();
   document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
 }
@@ -9681,11 +9621,8 @@ if(typeof LANG!=='undefined'&&LANG==='ro'&&RO.flows)for(const c in RO.flows)for(
   (r.sc||[]).forEach((s,i)=>{const e=f.sc&&f.sc[i];if(!e)return;if(s.t)e.t=s.t;(s.s||[]).forEach((x,j)=>{if(e.s[j]&&x)e.s[j].say=x})})}
 const XPSEG={}; // last drawn XP segments per course+level, so only newly earned ones animate
 /* ---------- retro game layer ---------- */
-const WORLDS=LANG==='ro'?{dsa:['Câmpiile Array','Pădurea Hash','Peșterile Linked List','Turnul Stack','Canionul Binary','Regatul Tree','Vulcanul Heap','Insulele Graph','Labirintul Backtrack','Citadela DP','Bazarul Greedy','Grădinile Trie','Fabrica de Biți','Portul Obiectelor','Cerurile Sistemelor','Arena Interviului'],
- sdv:['Stația Core','Forja VSIDL','Sala Orchestrei','Minele Rust','Golful Cuttlefish','Poarta Authz','Centrala Electrică','Infirmeria','Portul SOME/IP','Depoul de Update-uri','Garajul de Servicii','Puntea de Siguranță','Turnul Telemetriei','Ruinele Platformei']}:{dsa:['Array Plains','Hash Forest','Linked Caverns','Stack Tower','Binary Canyon','Tree Kingdom','Heap Volcano','Graph Islands','Backtrack Maze','DP Citadel','Greedy Bazaar','Trie Gardens','Bit Factory','Object Harbor','System Skies','Interview Arena'],
- sdv:['Core Station','VSIDL Foundry','Orchestra Hall','Rust Mines','Cuttlefish Bay','Authz Gate','Power Plant','Health Ward','SOME/IP Port','Update Depot','Service Garage','Safety Deck','Telemetry Tower','Platform Ruins']};
 const sv=(d,f)=>`<svg viewBox="0 0 24 24" ${f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'} aria-hidden="true">${d}</svg>`;
-const PX={star:PH.star,check:PH.check,lock:PH.lock,crown:PH.crown,play:PH.play,flame:PH.flame,flag:PH.flag,q:PH.q,stats:PH.stats,drills:PH.drills,story:PH.story};
+const PX={star:PH.star,check:PH.check,lock:PH.lock,crown:PH.crown,play:PH.play,flame:PH.flame,flag:PH.flag,q:PH.q,stats:PH.stats,drills:PH.drills};
 /* A world card: dune contours, seeded per world. Each world gets its own sky mood and dune shape; the course accent tints the light. */
 const MOODS=[
  {sky:['#070d2b','#1d2a68','#5d70c2'],glow:.75,d:['#dfe6ff','#5468b8','#16205a'],e:['#a9b8ee','#2f3f8f','#0c1440']},        // night
@@ -9736,23 +9673,22 @@ function drawMapPath(map){
     const ax=Math.round(a.x+a.w/2),ay=Math.round(a.y+a.h+8),bx=Math.round(b.x+b.w/2),by=Math.round(bub?at(bub).y-6:b.y-8),my=Math.round((ay+by)/2);
     out+=`<path data-a="${nodes[i].dataset.id}" class="mseg${S.done[nodes[i].dataset.id]?' lit':''}" d="M${ax} ${ay}C${ax} ${my+(by-ay)*.25},${bx} ${my-(by-ay)*.25},${bx} ${by}"/>`}
   svg.innerHTML=out;
-  if(typeof placeHero==='function')placeHero(map);
 }
 
 function home(){
   const nx=nextLesson(),built=UNITS.flatMap(u=>u.ls),dn=built.filter(x=>S.done[x]).length,lv=levelOf(S.xp),t=S.days[today()]||0;
-  const totalStars=built.reduce((a,id)=>a+starsOf(id),0),W=WORLDS[CID]||[];
+  const totalStars=built.reduce((a,id)=>a+starsOf(id),0);
   const C=2*Math.PI*48,frac=lv.rest/lv.need,qf=Math.min(1,t/GOAL);
   let h=`<section class="band wrap"><div class="hcard player"><div class="pl-top"><div class="lring" role="img" aria-label="${T(`Level ${lv.L}, ${lv.rest} of ${lv.need} XP`,`Nivelul ${lv.L}, ${lv.rest} din ${lv.need} XP`)}"><svg viewBox="0 0 112 112"><defs><linearGradient id="lrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient></defs><circle class="tr" cx="56" cy="56" r="48"/><circle class="fg" cx="56" cy="56" r="48" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-off="${(C*(1-frac)).toFixed(1)}"/></svg><div class="in"><small>${T('Level','Nivel')}</small><b>${lv.L}</b></div></div>
     <div class="pl-xp"><button type="button" class="pl-cap cpick" id="cpick" aria-label="${T('Change course','Schimbă cursul')}">${esc(M.name)}${IC2.chev}</button><p class="pl-sub">${lv.rest} / ${lv.need} XP ${T('to level','până la nivelul')} ${lv.L+1}</p><div class="goal${t>=GOAL?' done':''}"><span>${t>=GOAL?T('Daily goal done','Obiectivul zilei atins'):T('Daily goal','Obiectivul zilei')}</span><b>${Math.min(t,GOAL)}/${GOAL} XP</b></div><div class="bar"><i style="width:0" data-w="${(qf*100).toFixed(0)}%"></i></div></div></div>
     <div class="pl-stats"><span>${PX.star}<b>${totalStars}</b> ${T('stars','stele')}</span><span>${PX.check}<b>${dn}/${built.length}</b> ${T('levels','niveluri')}</span><span>${PX.flame}<b>${streak()}</b> ${T(streak()===1?'day':'days',streak()===1?'zi':'zile')}</span></div>
-    <nav class="plinks" aria-label="${T('More','Mai mult')}"><a class="qa" href="#${CID}-stats"><i>${PX.stats}</i>${T('Stats','Statistici')}</a><a class="qa" href="#${CID}-drills"><i>${PX.drills}</i>${T('Drills','Exerciții')}</a><a class="qa" href="#${CID}-story"><i>${PX.story}</i>${T('Story','Poveste')}</a></nav><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}</section>`;
+    <nav class="plinks" aria-label="${T('More','Mai mult')}"><a class="qa" href="#${CID}-stats"><i>${PX.stats}</i>${T('Stats','Statistici')}</a><a class="qa" href="#${CID}-drills"><i>${PX.drills}</i>${T('Drills','Exerciții')}</a></nav><p class="meta">${esc(M.sub)} · <span data-sync>${esc(SYNC)}</span></p></div>${reviewCard()}</section>`;
   h+=`<section class="wrap" style="padding-bottom:40px">`;
   UNITS.filter(u=>u.ls.length).forEach(u=>{const d=u.ls.filter(x=>S.done[x]).length,cd=unitDone(u),op=unitOpen(u);
-    h+=`<div class="world${cd?' clear':''}${op?'':' locked'}" data-u="${u.n}"><div class="wh"><div class="dune">${duneArt(CID+u.n,u.n)}<p class="wnum">${T(`World ${u.n} of ${UNITS.length}`,`Lumea ${u.n} din ${UNITS.length}`)}</p><div class="cap"><h2>${esc(W[u.n-1]||u.t)}</h2><span class="tag">${cd?T('Cleared','Terminată'):`${d} / ${u.ls.length}`}</span></div></div><p class="topics">${esc(u.t)} · ${esc(u.k)}</p><div class="bar"><i style="width:${(d/u.ls.length*100).toFixed(0)}%"></i></div></div>${worldMap(u,nx)}<div class="lvc" aria-live="polite"></div></div>`});
+    h+=`<div class="world${cd?' clear':''}${op?'':' locked'}" data-u="${u.n}"><div class="wh"><div class="dune">${duneArt(CID+u.n,u.n)}<p class="wnum">${T(`Unit ${u.n} of ${UNITS.length}`,`Unitatea ${u.n} din ${UNITS.length}`)}</p><div class="cap"><h2>${esc(u.t)}</h2><span class="tag">${cd?T('Cleared','Terminată'):`${d} / ${u.ls.length}`}</span></div></div><p class="topics">${esc(u.k)}</p><div class="bar"><i style="width:${(d/u.ls.length*100).toFixed(0)}%"></i></div></div>${worldMap(u,nx)}<div class="lvc" aria-live="polite"></div></div>`});
   const probs=UNITS.flatMap(u=>u.ls.filter(id=>L[id].prob).map(id=>[id,L[id].prob]));
   if(probs.length)h+=`<p class="sec">${T(M.probWord+'s',CID==='dsa'?'Probleme':'Exerciții')}</p><div class="unit"><ol class="stops plain">`+probs.map(([id,pid])=>{const sv=S.solved[pid],o=open(id),cls=sv?'done':o?'open':'lock';const inner=`<span class="dot"><i>${sv?IC.check:o?'':IC.lock}</i></span><span class="tt">${esc(P[pid].t)}<small style="display:block;color:var(--muted);font-weight:400;font-size:13px">${esc(L[id].t)}</small></span><span class="st">${sv?(sv.v==='tests'?T('All tests pass','Toate testele trec'):T('Passed','Trecut')):o?T('Open','Deschis'):T('Locked','Blocat')}</span>`;return `<li class="stop ${cls}">${o?`<a href="${lh(id)}">${inner}</a>`:`<span class="lk">${inner}</span>`}</li>`}).join('')+`</ol></div>`;
-  if(UNITS.some(u=>!u.ls.length))h+=`<p class="sec">${T('Worlds ahead','Lumi ce urmează')}</p><div class="soon">`+UNITS.filter(u=>!u.ls.length).map(u=>`<div class="unit locked wt"><div class="uh"><div class="num px">${PX.lock}</div><div><h2>${esc(W[u.n-1]||u.t)}</h2><p class="topics">${T('World','Lumea')} ${u.n} · ${esc(u.t)}</p></div></div></div>`).join('')+`</div>`;
+  if(UNITS.some(u=>!u.ls.length))h+=`<p class="sec">${T('Coming next','Urmează')}</p><div class="soon">`+UNITS.filter(u=>!u.ls.length).map(u=>`<div class="unit locked wt"><div class="uh"><div class="num px">${PX.lock}</div><div><h2>${esc(u.t)}</h2><p class="topics">${T('Unit','Unitatea')} ${u.n}</p></div></div></div>`).join('')+`</div>`;
   h+=`${M.C.HOWTO}</section>`;
   return h;
 }
@@ -9765,8 +9701,8 @@ function mountHome(){
     const u=UNITS[+w.dataset.u-1],card=$('.lvc',w);
     function sel(id){w.querySelectorAll('.mn').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
       const i=u.ls.indexOf(id),l=L[id],d=S.done[id],o=open(id),boss=!!l.check,st=starsOf(id);
-      const status=d?(d==='skip'?T('Cleared by passing the final','Trecut prin finala lumii'):T('Cleared','Trecut')):id===nx?T('Your next level','Următorul tău nivel'):o?(boss?T('Pass it to clear the whole world','Trece-o ca să termini toată lumea'):T('Open','Deschis')):T('Locked: clear the level before it','Blocat: trece nivelul dinainte');
-      card.innerHTML=`<div class="lvc-in"><div><p class="lvc-cap">${boss?T('Final','Final'):T('Level ','Nivelul ')+(i+1)}, ${T('world','lumea')} ${u.n}</p><b>${esc(l.t.replace(/^(?:Checkpoint|Verificare): (.)/,(_,c)=>c.toUpperCase()))}</b><small>${status}</small>${d?starRow(st):''}</div>${o?`<a class="btn pri" href="${lh(id)}">${PX.play} ${d?T('Replay','Reia'):T('Play','Joacă')}</a>`:`<span class="btn" aria-disabled="true">${PX.lock} ${T('Locked','Blocat')}</span>`}</div>`}
+      const status=d?(d==='skip'?T('Cleared by passing the final','Trecut prin finala lumii'):T('Cleared','Trecut')):id===nx?T('Your next level','Următorul tău nivel'):o?(boss?T('Pass it to complete the unit','Trece-o ca să termini unitatea'):T('Open','Deschis')):T('Locked: clear the level before it','Blocat: trece nivelul dinainte');
+      card.innerHTML=`<div class="lvc-in"><div><p class="lvc-cap">${boss?T('Final','Final'):T('Level ','Nivelul ')+(i+1)}, ${T('unit','unitatea')} ${u.n}</p><b>${esc(l.t.replace(/^(?:Checkpoint|Verificare): (.)/,(_,c)=>c.toUpperCase()))}</b><small>${status}</small>${d?starRow(st):''}</div>${o?`<a class="btn pri" href="${lh(id)}">${PX.play} ${d?T('Replay','Reia'):T('Start','Începe')}</a>`:`<span class="btn" aria-disabled="true">${PX.lock} ${T('Locked','Blocat')}</span>`}</div>`}
     w.querySelectorAll('.mn').forEach(b=>b.addEventListener('click',()=>{fx('tap');sel(b.dataset.id)}));
     sel(u.ls.includes(nx)?nx:(u.ls.find(x=>!S.done[x]&&open(x))||u.ls[u.ls.length-1]));
   });
@@ -9774,7 +9710,7 @@ function mountHome(){
 function celebrate(o){
   let el=$('#cele');if(!el){el=document.createElement('div');el.id='cele';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const cols=['var(--acc)','var(--acc2)','var(--ok)','#ff8fa3','#ffffff'];const conf=range(34,i=>{const ang=Math.random()*Math.PI*2,dist=120+Math.random()*170;return `<i style="background:${cols[i%5]};--x:${(Math.cos(ang)*dist).toFixed(0)}px;--y:${(Math.sin(ang)*dist+90).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`}).join('');
-  el.innerHTML=`<div class="cele-card"><div class="confetti" aria-hidden="true">${conf}</div><p class="cele-title">${o.world?T('World cleared','Lume terminată'):T('Level cleared','Nivel trecut')}</p><b class="cele-name">${esc(o.name)}</b>${starRow(o.stars,'big')}<p class="cele-xp">+<b>0</b> XP</p>${o.levelUp?`<p class="cele-lv">${T('Level up: ','Nivel nou: ')}${o.levelUp}</p>`:''}${o.world?`<p class="cele-note">${o.nextWorld?T('A new world is unlocked.','O lume nouă s-a deblocat.'):T('Every built world is clear. New ones arrive with app updates.','Ai terminat toate lumile. Altele noi vin cu actualizările.')}</p>`:''}<div class="row cele-btns">${o.next?`<a class="btn pri" href="${o.next}">${o.world?T('Continue','Continuă'):T('Next level','Nivelul următor')} ${PX.play}</a>`:''}${o.world&&o.next?'':`<a class="btn" href="#${CID}">${T('Map','Harta')}</a>`}</div></div>`;
+  el.innerHTML=`<div class="cele-card"><div class="confetti" aria-hidden="true">${conf}</div><p class="cele-title">${o.world?T('Unit complete','Unitate terminată'):T('Level cleared','Nivel trecut')}</p><b class="cele-name">${esc(o.name)}</b>${starRow(o.stars,'big')}<p class="cele-xp">+<b>0</b> XP</p>${o.levelUp?`<p class="cele-lv">${T('Level up: ','Nivel nou: ')}${o.levelUp}</p>`:''}${o.world?`<p class="cele-note">${o.nextWorld?T('The next unit is unlocked.','Următoarea unitate s-a deblocat.'):T('You finished every unit available. New ones arrive with app updates.','Ai terminat toate unitățile disponibile. Altele noi vin cu actualizările.')}</p>`:''}<div class="row cele-btns">${o.next?`<a class="btn pri" href="${o.next}">${o.world?T('Continue','Continuă'):T('Next level','Nivelul următor')} ${PX.play}</a>`:''}${o.world&&o.next?'':`<a class="btn" href="#${CID}">${T('Map','Harta')}</a>`}</div></div>`;
   el.classList.add('on');fx('clear');el.querySelectorAll('.stars.big i.on').forEach((s,i)=>setTimeout(()=>fx('star'),450+i*280));if(o.levelUp)setTimeout(()=>fx('level'),1400);rollNum(el.querySelector('.cele-xp b'),o.xp);
   el.querySelectorAll('.stars.big i').forEach((s,i)=>{s.style.animationDelay=(0.25+i*0.28)+'s'});
   const close=()=>el.classList.remove('on');el.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
@@ -9848,7 +9784,7 @@ function statsView(){
   let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)} · ${T('how you\'re doing','cum stai')}</p><h1>${T('Stats','Statistici')}</h1>
   <div class="sgrid"><span><b class="px">${T("Level","Nivelul")} ${lv.L}</b><small>${S.xp} ${T('XP total','XP în total')}</small></span><span><b class="px">${acc==null?'–':acc+'%'}</b><small>${T('first-try accuracy','corecte din prima')}</small></span><span><b class="px">${stars}/${built.length*3}</b><small>${T('stars','stele')}</small></span><span><b class="px">${streak()}</b><small>${T('day streak','zile la rând')}</small></span></div>
   <section class="part"><p class="plabel">${T(`XP, last 14 days · goal ${GOAL}`,`XP, ultimele 14 zile · obiectiv ${GOAL}`)}</p><div class="xpch">${days.map(d=>{const v=S.days[d]||0;return `<div title="${d}: ${v} XP"><i class="${v>=GOAL?'g':''}" style="height:${Math.round(v/mx*100)}%"></i><small>${new Date(d+'T12:00').getDate()}</small></div>`}).join('')}<span class="gl" style="bottom:calc(${Math.round(GOAL/mx*100)}% * .82 + 18px)"></span></div></section>`;
-  h+=`<section class="part"><p class="plabel">${T('Worlds · first-try accuracy and stars','Lumi · corecte din prima și stele')}</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(((WORLDS[CID]||[])[u.n-1]||u.t))}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} ${T('levels','niveluri')} · ${st}/${u.ls.length*3} ${T('stars','stele')}</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?T('not started','neînceput'):a+'%'}</small></div></div>`}).join('')}</section>`;
+  h+=`<section class="part"><p class="plabel">${T('Units · first-try accuracy and stars','Unități · corecte din prima și stele')}</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(u.t)}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} ${T('levels','niveluri')} · ${st}/${u.ls.length*3} ${T('stars','stele')}</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?T('not started','neînceput'):a+'%'}</small></div></div>`}).join('')}</section>`;
   const cnt={};for(const id of built)for(const r of Object.values(S.quiz[id]||{}))if(!r.f)cnt[id]=(cnt[id]||0)+1;for(const m of S.miss||[])if(L[m.l])cnt[m.l]=(cnt[m.l]||0)+1;
   const weak=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   h+=`<section class="part"><p class="plabel">${T('Weak spots · most misses','Puncte slabe · cele mai multe greșeli')}</p>${weak.length?`<ol class="weak">${weak.map(([id,n])=>`<li><a href="${lh(id)}">${esc(L[id].t)}</a><span class="px">${T(`${n} miss${n>1?'es':''}`,`${n} ${n>1?'greșeli':'greșeală'}`)}</span></li>`).join('')}</ol><p class="meta">${T('Misses already sit in your review quest. Rereading the concept card of your top weak spot is the best 10 minutes you can spend.','Greșelile sunt deja în recapitulare. Recitirea conceptului de la primul punct slab e cel mai bun mod de a folosi 10 minute.')}</p>`:`<p class="meta">${T('No misses yet. They show up here as you go.','Încă nicio greșeală. Apar aici pe parcurs.')}</p>`}</section>`;
@@ -9907,7 +9843,7 @@ async function runPlayground(pid,code,mode){
 }
 
 /* ---------- settings + backup ---------- */
-const BKEYS=k=>/^(dsa|sdv|sys)-|^line-|^sl-(prefs|lastbackup|seen-setup|lang|hero|notes)$/.test(k);
+const BKEYS=k=>/^(dsa|sdv|sys)-|^line-|^sl-(prefs|lastbackup|seen-setup|lang|notes)$/.test(k);
 function backupJSON(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKEYS(k))data[k]=localStorage.getItem(k)}return JSON.stringify({app:'study-line',v:1,at:new Date().toISOString(),data})}
 function lastBackup(){try{return +localStorage.getItem('sl-lastbackup')||0}catch(e){return 0}}
 function needBackup(){const any=Object.keys(S.done||{}).length>0;return any&&Date.now()-lastBackup()>7*864e5}
@@ -9954,10 +9890,10 @@ function mountSettings(){
 }
 if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p&&matchMedia('(display-mode: standalone)').matches)navigator.storage.persist()}).catch(()=>{});
 function homeUnlock(){let u=null;try{u=JSON.parse(sessionStorage.getItem('sl-unlock')||'null');sessionStorage.removeItem('sl-unlock')}catch(e){}
-  if(!u||u.c!==CID)return false;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce'){placeHeroes();return false}
+  if(!u||u.c!==CID)return false;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce')return false;
   const seg=document.querySelector(`.mseg[data-a="${u.from}"]`);if(seg){seg.classList.add('draw');setTimeout(()=>fx('step'),300)}
   if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},1100)}
-  if(u.from&&u.to)walkHero(u.from,u.to);return true}
+  return true}
 /* ---------- drills ---------- */
 const DKIND={pattern:{n:T('Pattern spotting','Recunoaște tiparul'),d:T('Which technique fits? Quick rounds of 10. Spotting the pattern is most of the interview.','Ce tehnică se potrivește? Runde rapide de 10. Recunoașterea tiparului e cea mai mare parte din interviu.'),k:10},
  order:{n:T('Rebuild the code','Reconstruiește codul'),d:T('Tap shuffled lines into the right order. Builds recall of whole solutions without typing on a phone.','Atinge liniile amestecate în ordinea corectă. Îți fixezi soluții întregi fără să tastezi pe telefon.'),k:4},
@@ -9968,7 +9904,7 @@ function drillPool(kind){const D=(DRILLS[CID]||{})[kind]||[];return D.map((it,i)
 function drillsView(){
   const D=DRILLS[CID]||{};S.drill=S.drill||{best:{},n:{}};
   const cards=Object.keys(DKIND).filter(k=>D[k]&&D[k].length).map(k=>{const pool=drillPool(k),best=S.drill.best[k];
-    return `<${pool.length?`a href="#${CID}-drill-${k}"`:'div'} class="dk${pool.length?'':' locked'}"><div><p class="px">${DKIND[k].n}</p><span>${DKIND[k].d}</span><small>${pool.length}/${D[k].length} ${T('unlocked','deblocate')}${best!=null?T(` · best ${best}%`,` · record ${best}%`):''}${k==='pattern'?T(' · includes patterns from later worlds',' · include tipare din lumile următoare'):''}</small></div><i class="dk-go">${pool.length?PH.caretR:PX.lock}</i></${pool.length?'a':'div'}>`}).join('');
+    return `<${pool.length?`a href="#${CID}-drill-${k}"`:'div'} class="dk${pool.length?'':' locked'}"><div><p class="px">${DKIND[k].n}</p><span>${DKIND[k].d}</span><small>${pool.length}/${D[k].length} ${T('unlocked','deblocate')}${best!=null?T(` · best ${best}%`,` · record ${best}%`):''}${k==='pattern'?T(' · includes patterns from later units',' · include tipare din unitățile următoare'):''}</small></div><i class="dk-go">${pool.length?PH.caretR:PX.lock}</i></${pool.length?'a':'div'}>`}).join('');
   const probs=CID==='dsa'?UNITS.flatMap(u=>u.ls).filter(id=>L[id].prob&&open(id)):[];
   const mock=CID==='dsa'?`<${probs.length?`a href="#${CID}-mock"`:'div'} class="dk${probs.length?'':' locked'}"><div><p class="px">${T('Mock interview','Interviu de probă')}</p><span>${T('A random problem from the levels you\'ve opened, with the 45-minute clock running and no lesson context.','O problemă aleatoare din nivelurile deschise, cu ceasul de 45 de minute pornit și fără contextul lecției.')}</span><small>${T(`${probs.length} problem${probs.length===1?'':'s'} in the pool`,`${probs.length} ${probs.length===1?'problemă':'probleme'} disponibile`)}</small></div><i class="dk-go">${probs.length?PH.caretR:PX.lock}</i></${probs.length?'a':'div'}>`:'';
   return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)} · ${T('practice','exersare')}</p><h1>${T('Drills','Exerciții')}</h1><p class="lead">${T('Short, replayable rounds. +2 XP per right answer.','Runde scurte, care se pot relua. +2 XP pentru fiecare răspuns corect.')}</p><div class="glist">${mock}${cards}</div></section>`;
@@ -10073,265 +10009,6 @@ function enhanceEditor(ta,lang){
   refresh();
 }
 const edLang=pid=>M.kind==='code'&&!P[pid].lang?'kotlin':/rust/i.test(P[pid].lang||'')?'rust':'text';
-/* ---------- story: an original school-of-magic tale wrapped around each course ---------- */
-/* Multi-colour pixel sprite: each character in a row is a palette key; '.' is empty. */
-function pixc(rows,pal){const h=rows.length,w=rows[0].length;let r='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.'&&pal[c])r+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${pal[c]}"/>`}));return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
-
-const SPR={
- hat:['.....hh.....','....hhhh....','...hhhhgh...','..hhhhhhhh..','hhhhhhhhhhhh','..ssssssss..','..sesssses..','..ssssssss..','.cccgccgccc.','cccccccccccc','sccccccccccs','.cccccccccc.','.cccccccccc.','..bb....bb..'],
- hood:['....hhhh....','...hhhhhh...','..hhhhhhhh..','..hssssssh..','..hsesssesh.','..hssssssh..','..hhssssshh.','.cccgggcccc.','cccccccccccc','sccccccccccs','.cccccccccc.','.cccccccccc.','.cccccccccc.','..bb....bb..'],
- goggle:['...hhhhhh...','..hhhhhhhh..','..gggggggg..','..gegssgeg..','..ssssssss..','..ssssssss..','...ssssss...','.ccccgcccc..','cccccccccccc','scccggcccccs','.cccccccccc.','.cccccccccc.','.cccccccccc.','..bb....bb..'],
- crown:['..g..g..g...','..gggggggg..','..hhhhhhhh..','.hhhhhhhhhh.','.hssssssssh.','.hsesssessh.','.hssssssssh.','..hssssssh..','.cccccccccc.','ccccggcccccc','sccccccccccs','.cccccccccc.','.cccccccccc.','..bb....bb..'],
- sage:['.....hh.....','....hhhh....','...hhghhh...','..hhhhhhhh..','.hhhhhhhhhh.','..ssssssss..','..sesssses..','..swwwwwws..','..wwwwwwww..','.cwwwwwwwwc.','ccccwwwwcccc','scccccccccs.','.cccccccccc.','..bb....bb..'],
- smith:['............','...hhhhhh...','..hhhhhhhh..','..ssssssss..','..sgesgesg..','..ssssssss..','..swwwwwws..','.ccwwwwwwcc.','cccccccccccc','sccccgccccs.','.cccccccccc.','.cccccccccc.','.cccccccccc.','..bb....bb..']
-};
-const HEROES=[
- {id:'rook',name:'Rook Ashveil',role:T('Runesmith','Făurar de rune'),motto:T('Hammers ideas until they hold.','Bate ideile până țin.'),spr:'hat',pal:{h:'#b8362b',g:'#ffd166',s:'#f3c49b',e:'#1c1d2b',c:'#d9572b',b:'#4a2a1f'}},
- {id:'isla',name:'Isla Marrow',role:T('Star cartographer','Cartograf de stele'),motto:T('Maps every path before taking one.','Desenează fiecare drum înainte să pornească pe unul.'),spr:'hood',pal:{h:'#2f5bd3',g:'#9be7ff',s:'#e9b98f',e:'#1c1d2b',c:'#3c73f0',b:'#22305e'}},
- {id:'bram',name:'Bram Thistlewick',role:T('Golem tinkerer','Meșter de golemi'),motto:T('If it can be built, it can be fixed.','Ce se poate construi se poate și repara.'),spr:'goggle',pal:{h:'#6b4a2b',g:'#58e1c1',s:'#d9a274',e:'#1c1d2b',c:'#3e9d52',b:'#2b3a22'}},
- {id:'nyx',name:'Nyx Calder',role:T('Shadow archivist','Arhivar al umbrelor'),motto:T('Reads the margins nobody else reads.','Citește marginile pe care nu le citește nimeni.'),spr:'crown',pal:{h:'#3b2766',g:'#ffd166',s:'#c99a7a',e:'#f4f1ff',c:'#7b4fd6',b:'#24183f'}}
-];
-const MENTORS={
- dsa:{name:T('Archivist Thessaly Quorn','Arhivista Thessaly Quorn'),spr:'sage',pal:{h:'#5c4bb5',g:'#ffd166',s:'#efc9a4',e:'#1c1d2b',w:'#e8e6f0',c:'#4a3c94',b:'#2a2250'}},
- sdv:{name:T('Artificer Dorrin Vale','Meșterul Dorrin Vale'),spr:'smith',pal:{h:'#8a8f98',g:'#58e1c1',s:'#d8a47c',e:'#1c1d2b',w:'#cfd3da',c:'#a0602e',b:'#3a2414'}}
-};
-/* Illustrated avatar: a round portrait drawn from the character's palette and headwear. */
-let AVN=0;
-function avatar(h){const P=h.pal,k='av'+(++AVN),t=h.spr;
-  const skin=P.s,eye=P.e==='#f4f1ff'?'#1c1d2b':P.e,hair=P.h,acc=P.g,cloth=P.c,white=P.w||'#e8e6f0';
-  let back='',front='';
-  if(t==='hat'||t==='sage')front+=`<path d="M14 27 Q32 21 50 27 L46 30 Q32 25 18 30Z" fill="${hair}"/><path d="M19 28 Q25 6 40 2 Q36 12 45 28Z" fill="${hair}"/><path d="M20 25 Q32 21 44 25 L45 28 Q32 24 19 28Z" fill="${acc}"/><circle cx="40" cy="3" r="2.2" fill="${acc}"/>`;
-  if(t==='hood'){back+=`<path d="M14 40 Q12 12 32 10 Q52 12 50 40 Q46 46 32 47 Q18 46 14 40Z" fill="${hair}"/>`;front+=`<path d="M18 30 Q20 14 32 13 Q44 14 46 30 Q40 20 32 20 Q24 20 18 30Z" fill="${hair}"/><circle cx="32" cy="12" r="2" fill="${acc}"/>`}
-  if(t==='goggle'){front+=`<path d="M19 27 Q19 13 32 13 Q45 13 45 27 Q40 22 32 22 Q24 22 19 27Z" fill="${hair}"/><rect x="18" y="23" width="28" height="4" rx="2" fill="${hair}" opacity=".9"/><circle cx="26" cy="25" r="5" fill="${acc}" stroke="#2b2f45" stroke-width="1.6"/><circle cx="38" cy="25" r="5" fill="${acc}" stroke="#2b2f45" stroke-width="1.6"/><circle cx="24.5" cy="23.5" r="1.4" fill="#fff" opacity=".8"/><circle cx="36.5" cy="23.5" r="1.4" fill="#fff" opacity=".8"/>`}
-  if(t==='crown'){back+=`<path d="M17 42 Q14 18 32 16 Q50 18 47 42 Q44 36 44 30 L20 30 Q20 36 17 42Z" fill="${hair}"/>`;front+=`<path d="M19 28 Q21 17 32 17 Q43 17 45 28 Q38 22 32 22 Q26 22 19 28Z" fill="${hair}"/><path d="M22 18 L24 10 L28 15 L32 8 L36 15 L40 10 L42 18Z" fill="${acc}"/><circle cx="32" cy="8" r="1.6" fill="#fff"/>`}
-  if(t==='smith'){front+=`<path d="M19 28 Q19 14 32 14 Q45 14 45 28 Q41 21 32 21 Q23 21 19 28Z" fill="${hair}"/><rect x="19" y="22" width="26" height="3.4" rx="1.7" fill="${acc}"/>`}
-  const beard=(t==='sage'||t==='smith')?`<path d="M22 34 Q23 47 32 48 Q41 47 42 34 Q38 39 32 39 Q26 39 22 34Z" fill="${white}"/>`:'';
-  const eyes=t==='goggle'?'':`<ellipse cx="27" cy="32" rx="1.9" ry="2.4" fill="${eye}"/><ellipse cx="37" cy="32" rx="1.9" ry="2.4" fill="${eye}"/><circle cx="27.6" cy="31.2" r=".7" fill="#fff"/><circle cx="37.6" cy="31.2" r=".7" fill="#fff"/>`;
-  const mouth=beard?'':`<path d="M29 38.5 Q32 41 35 38.5" fill="none" stroke="${eye}" stroke-width="1.4" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${acc}" stop-opacity=".9"/><stop offset="1" stop-color="${cloth}"/></linearGradient><clipPath id="${k}c"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#${k}c)"><rect width="64" height="64" fill="url(#${k})"/>${back}<path d="M8 66 Q10 48 32 47 Q54 48 56 66Z" fill="${cloth}"/><path d="M26 47 L32 53 L38 47Z" fill="${acc}" opacity=".85"/><rect x="28" y="40" width="8" height="8" rx="3" fill="${skin}"/><ellipse cx="32" cy="31" rx="12" ry="13" fill="${skin}"/><ellipse cx="23.5" cy="36" rx="2.4" ry="1.5" fill="#ff8a8a" opacity=".35"/><ellipse cx="40.5" cy="36" rx="2.4" ry="1.5" fill="#ff8a8a" opacity=".35"/>${eyes}${mouth}${beard}${front}</g></svg>`}
-const heroSprite=(h,cls='')=>`<span class="spr ${cls}">${avatar(h)}</span>`;
-
-/* Each course: a prologue, then an intro and an outro per world. {h} is the hero's first name. Lines: [speaker, text], speaker 'm' mentor or 'h' hero. */
-const STORY={
-dsa:{title:'The Scrambled Index',
- pro:[['m','Welcome to Lumenreach Academy, {h}. I am Thessaly Quorn, keeper of the Great Index: the book that knows where every spell is written.'],['m','Last night the Tangle got in. A moth made of pure disorder. It shredded the Index and scattered its pages across sixteen realms.'],['h','So every spell in the academy is… lost?'],['m','Lost, not gone. Each realm hides one rune of order. Learn its craft, pass its final trial, and the rune comes home. Start with the plains. Bring a pencil.']],
- w:[
- [[['m','The Array Plains. Everything here stands in a row, and every spot has a number. Learn to walk them with two feet, and to look back with a prefix.']],[['m','The Rune of Rows. You walked the plains in one pass, {h}. The Index already reads a little straighter.']]],
- [[['m','The Hash Forest. Every tree is labelled, and a good label finds any tree in one step. Bad labels, and you wander for hours.']],[['m','The Rune of Keys. One look, one answer. The Tangle hates that.']]],
- [[['m','The Linked Caverns. Each chamber only knows the next. Lose a pointer here and you lose the way back. Carry a dummy lantern.']],[['m','The Rune of Links. You reversed the caverns without dropping a single chamber.']]],
- [[['m','The Stack Tower. Last one up is first one down. The tower remembers what is still waiting for an answer.']],[['m','The Rune of Order. Every bracket closed, every temperature warmer. Well climbed.']]],
- [[['m','Binary Canyon. Halve the canyon, and halve it again. The trick is knowing which half the answer cannot be in.']],[['m','The Rune of Halves. Even the rotated cliffs gave up their secrets.']]],
- [[['m','The Tree Kingdom. Every ruler has children, and every question travels down or bubbles up. Trust the recursion, {h}.']],[['m','The Rune of Roots. The kingdom\'s lines of succession are restored.']]],
- [[['m','Heap Volcano. The hottest stone always rises to the top. Ask for the top k, never for everything.']],[['m','The Rune of Peaks. You tamed the median of a moving river. Not many apprentices can.']]],
- [[['m','The Graph Islands. Bridges everywhere, some one-way, some with tolls. Mark where you have been, or the islands will keep you forever.']],[['m','The Rune of Bridges. Shortest paths, safe orders, joined islands. The map is whole.']]],
- [[['m','The Backtrack Maze. Choose, explore, then undo the choice. The maze only punishes those who forget to step back.']],[['m','The Rune of Choices. Even the eight queens agreed to share the board.']]],
- [[['m','The DP Citadel. Its walls are built from smaller walls, and every brick has been laid before. Remember them, {h}.']],[['m','The Rune of Memory. The citadel never solves the same riddle twice again.']]],
- [[['m','The Greedy Bazaar. Merchants offer the best deal right now. Sometimes that is wisdom. Sometimes it is a trap. Learn to prove which.']],[['m','The Rune of Bargains. You knew when to grab and when to walk away.']]],
- [[['m','The Trie Gardens. Every hedge is a letter, and every path a word. The gardeners keep a sum tree for the fountains.']],[['m','The Rune of Prefixes. Wildcards and all, the gardens answer you now.']]],
- [[['m','The Bit Factory. Machines of ones and zeros, and numbers that overflow if you blink. Measure twice, shift once.']],[['m','The Rune of Bits. Even a power of 10 to the 18th bowed to your squaring.']]],
- [[['m','Object Harbor. Ships are built from parts that each know their job. A good design survives the next storm of requirements.']],[['m','The Rune of Forms. Parking towers and lift shafts, all in order.']]],
- [[['m','The System Skies. Here we build for a million travellers at once. Caches, shards, queues: every choice costs something. Say what.']],[['m','The Rune of Scale. The skies hold, even at peak.']]],
- [[['m','The Interview Arena, {h}. The Council of Examiners waits. No new magic here: only what you already know, spoken clearly, under the clock.']],[['m','The last rune. The Great Index is whole again, and the Tangle has nowhere left to hide.'],['h','Then what\'s next?'],['m','Next, you walk into a real arena. Review what fades, run a mock every few days, and you will be ready. Lumenreach is proud of you.']]]
- ]},
-sdv:{title:'The Clockwork Carriage',
- pro:[['m','So you\'re the new apprentice, {h}. Dorrin Vale, Artificer. That machine behind me is the Wayfarer: the carriage that carries Lumenreach between realms.'],['m','Its spirit cores went dark. The Core thinks, the Media core paints the windows, the IVI core talks to passengers. Without them it\'s just a very heavy box.'],['h','Can we wake them?'],['m','Part by part. Fourteen workshops, from the core station to the ruins under the platform. Read the official schematics when in doubt: the carriage changes every season.']],
- w:[
- [[['m','Core Station. The carriage\'s mind runs headless here, no grand interpreter, just lean services in sealed bundles.']],[['m','The core hums again. You know what a bundle is, what talks to what, and on which channel.']]],
- [[['m','The VSIDL Foundry. Every service starts as a contract inked in VSIDL and proto. The forge, vsidlc, turns contracts into machinery.']],[['m','Contracts forged. The carriage\'s parts finally agree on what they are saying.']]],
- [[['m','Orchestra Hall. The conductor decides who plays in which mode, and what to do when a musician stumbles.']],[['m','The orchestra keeps time. Modes, precedence, retries: you heard every rule play out.']]],
- [[['m','The Rust Mines. Ownership is the law down here. Borrow carefully and the walls never collapse.']],[['m','You came up with no dangling references and no deadlocks. Rare for a first descent.']]],
- [[['m','Cuttlefish Bay. A whole carriage simulated in tide pools: build, launch, read the logs, trace the slow parts.']],[['m','You can build, run and debug the carriage without leaving the bay. That is real power.']]],
- [[['m','The Authz Gate. Wardens check every message: who sent it, to whom, and from which core. Default answer: no.']],[['m','The wardens let the right messages through, and you know which "violations" are meant to be denied.']]],
- [[['m','The Power Plant. The carriage sleeps and wakes. Do your last important work before the lights go out.']],[['m','The carriage naps and wakes without losing a single trip log.']]],
- [[['m','The Health Ward. A healer listens to every heartbeat in the core. Silence means trouble.']],[['m','Every heartbeat has a meaning now, and every late message gets noticed.']]],
- [[['m','SOME/IP Port. Old golem ECUs speak an ancient protocol. We built a broker to translate, and a gateway for the passengers.']],[['m','The golems answer the carriage now, and the passengers can see them.']]],
- [[['m','The Update Depot. New parts arrive by caravan. Prepare, activate, verify, and keep the old part until you are sure.']],[['m','Updates land safely, with a way back if they don\'t.']]],
- [[['m','The Service Garage. Calibrations, diagnostics, and each passenger\'s favourite seat warmth.']],[['m','The garage runs itself. Workshops can read it, and passengers feel at home.']]],
- [[['m','The Safety Deck. These beacons must shine even if every other core is asleep. A renderer that never blinks.']],[['m','The beacons hold. If the passenger window freezes, placeholders take over and the warnings still sound.']]],
- [[['m','The Telemetry Tower. Watch the whole caravan without hauling every raw reading home.']],[['m','The tower reports only what matters. The cloud thanks you.']]],
- [[['m','The Platform Ruins. Under everything: build files, frozen interfaces, and the wards of SELinux. Old magic, still load-bearing.']],[['m','All three cores are awake, {h}. The Wayfarer rolls again.'],['h','Where to first?'],['m','Your own carriage. The real one, at work. Keep the schematics close; they change every quarter.']]]
- ]}
-};
-
-function heroId(){let id=S.hero;try{id=id||localStorage.getItem('sl-hero')}catch(e){}return HEROES.find(h=>h.id===id)?id:null}
-function heroOf(){return HEROES.find(h=>h.id===heroId())||HEROES[0]}
-function setHero(id){S.hero=id;save();try{localStorage.setItem('sl-hero',id)}catch(e){}}
-function storySeen(k){return !!(S.story&&S.story[k])}
-function markSeen(k){S.story=S.story||{};S.story[k]=1;save()}
-
-/* Freeze the page behind a scene. position:fixed is what actually stops iOS Safari from scrolling the body. */
-let SCROLL_Y=null;
-function lockPage(){if(SCROLL_Y!==null)return;SCROLL_Y=window.scrollY;const b=document.body.style;b.position='fixed';b.top=`-${SCROLL_Y}px`;b.left='0';b.right='0';b.width='100%';document.documentElement.classList.add('scene-lock')}
-function unlockPage(){if(SCROLL_Y===null)return;const y=SCROLL_Y;SCROLL_Y=null;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';document.documentElement.classList.remove('scene-lock');window.scrollTo(0,y)}
-function showScene(el){el.classList.add('on');lockPage()}
-function hideScene(el){el.classList.remove('on');unlockPage()}
-let SCENE_DONE=null;
-/* Close any open scene (route change); resolves whoever is waiting on it. */
-function closeScene(){const el=$('#scene');if(el)hideScene(el);if(SCENE_DONE){const f=SCENE_DONE;SCENE_DONE=null;f(null)}}
-/* Dialogue overlay. lines: [[speaker,text]], banner: small caption. Resolves when closed. */
-function playScene(banner,lines){return new Promise(res0=>{
-  closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
-  const st=STORY[CID],m=MENTORS[CID],hero=heroOf(),first=hero.name.split(' ')[0];if(!st||!lines||!lines.length)return res();
-  let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
-  let i=0,typing=null;
-  const draw=()=>{const [who,raw]=lines[i],t=raw.replace(/\{h\}/g,first),isM=who==='m',sp=isM?m:hero;
-    el.innerHTML=`<div class="sc-card"><p class="px sc-ban">${esc(banner)}</p><div class="sc-row ${isM?'':'me'}"><div class="sc-por">${heroSprite(sp)}</div><div class="sc-bub"><b class="px">${esc(isM?m.name:hero.name)}</b><div class="sc-txt">${lines.map(([,r])=>`<span class="ghost" aria-hidden="true">${esc(r.replace(/\{h\}/g,first))}</span>`).join('')}<p aria-live="polite"></p></div></div></div><div class="row sc-btns"><button class="btn px" data-k="skip">${T('Skip','Sari peste')}</button><button class="btn pri px" data-k="next">${i<lines.length-1?T('Next','Înainte'):T('Continue','Continuă')} ${PX.play}</button></div></div>`;
-    const p=$('.sc-txt p',el);clearInterval(typing);
-    p.textContent=t;typing=null
-    el.querySelector('[data-k=next]').focus()};
-  const finish=()=>{clearInterval(typing);hideScene(el);res(true)};
-  el.onclick=e=>{const b=e.target.closest('[data-k]');
-    if(b&&b.dataset.k==='skip'){fx('tap');finish();return}
-    if(typing){clearInterval(typing);typing=null;const [,raw]=lines[i];$('.sc-txt p',el).textContent=raw.replace(/\{h\}/g,first);return}
-    if(b||e.target.closest('.sc-card')){fx('tap');if(i<lines.length-1){i++;draw()}else finish()}};
-  el.onkeydown=e=>{if(e.key==='Escape')finish()};
-  draw();showScene(el);
-})}
-
-/* Hero picker. Resolves with the chosen id. */
-function pickHero(){return new Promise(res0=>{
-  closeScene();const res=v=>{SCENE_DONE=null;res0(v)};SCENE_DONE=res0;
-  let el=$('#scene');if(!el){el=document.createElement('div');el.id='scene';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
-  const cur=heroId()||HEROES[0].id;let sel=cur;
-  const draw=()=>{el.innerHTML=`<div class="sc-card pick"><p class="px sc-ban">${T('Choose your apprentice','Alege-ți ucenicul')}</p><div class="heroes">${HEROES.map(h=>`<button class="hcard-p${h.id===sel?' on':''}" data-h="${h.id}" aria-pressed="${h.id===sel}">${heroSprite(h,'big')}<b>${esc(h.name)}</b><small>${esc(h.role)}</small></button>`).join('')}</div><div class="motto">${HEROES.map(h=>`<p class="${h.id===sel?'':'ghost'}"${h.id===sel?'':' aria-hidden="true"'}>“${esc(h.motto)}”</p>`).join('')}</div><div class="row sc-btns"><button class="btn pri px" data-k="go">${T('Begin','Începe')} ${PX.play}</button></div></div>`;
-    el.querySelector('[data-k=go]').focus()};
-  el.onclick=e=>{const h=e.target.closest('[data-h]');if(h){sel=h.dataset.h;fx('tap');draw();return}
-    if(e.target.closest('[data-k=go]')){setHero(sel);fx('ok');hideScene(el);res(sel)}};
-  el.onkeydown=null;draw();showScene(el);
-})}
-
-/* Which scenes are due on the map, in order. */
-function dueScenes(){
-  const st=STORY[CID];if(!st)return [];const out=[];const W=WORLDS[CID]||[];
-  if(!storySeen('pro')){out.push(['pro',st.title,st.pro]);
-    // Returning players: don't replay every cleared world at once; those chapters stay in the story log.
-    UNITS.filter(u=>u.ls.length&&unitDone(u)).forEach(u=>{markSeen('i'+u.n);markSeen('o'+u.n)})}
-  UNITS.filter(u=>u.ls.length).forEach(u=>{const w=st.w[u.n-1];if(!w)return;const name=`${T('World','Lumea')} ${u.n} · ${(W[u.n-1]||u.t)}`;
-    if(unitDone(u)&&!storySeen('o'+u.n)){if(!storySeen('i'+u.n))markSeen('i'+u.n);out.push(['o'+u.n,name+T(' · Clear',' · Final'),w[1]])}
-    else if(!unitDone(u)&&unitOpen(u)&&u.ls.some(id=>open(id))&&!storySeen('i'+u.n))out.push(['i'+u.n,name,w[0]])});
-  // Only the current (lowest) intro: later worlds introduce themselves when you reach them.
-  let introShown=false;return out.filter(([k])=>{if(k[0]!=='i')return true;if(introShown)return false;introShown=true;return true});
-}
-let STORY_BUSY=false;
-async function storyCheck(delay){
-  if(STORY_BUSY||!STORY[CID]||!$('.world'))return;STORY_BUSY=true;
-  try{
-    if(delay)await new Promise(r=>setTimeout(r,delay));
-    if(!$('.world'))return;
-    if(!heroId()){const h=await pickHero();if(!h)return;placeHeroes()}
-    for(const [k,ban,lines] of dueScenes()){if(!$('.world'))break;const done=await playScene(ban,lines);if(done===null)break;markSeen(k)}
-  }finally{STORY_BUSY=false}
-}
-
-/* The hero stands beside the current node and walks the path when a level unlocks. */
-function heroPos(map,node){const a=(el=>{let x=0,y=0,e=el;while(e&&e!==map){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return {x,y,w:el.offsetWidth,h:el.offsetHeight}})(node);
-  const right=!!node.closest('.mrow.r'),H=35;return {x:Math.round(right?a.x+a.w-14:a.x-16),y:Math.round(a.y+a.h-H+8)}}
-function placeHeroes(){document.querySelectorAll('.world .map').forEach(placeHero)}
-function placeHero(map){
-  if(!heroId())return;const nx=nextLesson(),node=map.querySelector(`.mn[data-id="${nx}"]`);let el=$('.mhero',map);
-  if(!node){if(el)el.remove();return}
-  if(!el){el=document.createElement('span');el.className='mhero';el.setAttribute('aria-hidden','true');map.appendChild(el)}
-  el.innerHTML=heroSprite(heroOf());if(el.dataset.walking)return;const p=heroPos(map,node);el.style.transform=`translate(${p.x}px,${p.y}px)`;
-}
-function walkHero(fromId,toId){
-  const to=document.querySelector(`.mn[data-id="${toId}"]`),from=document.querySelector(`.mn[data-id="${fromId}"]`);if(!to||!heroId())return;
-  const map=to.closest('.map');if(!map||!from||from.closest('.map')!==map){placeHero(map);return}
-  placeHero(map);const el=$('.mhero',map);if(!el||PREF.mo==='reduce'||!el.animate)return;
-  const a=heroPos(map,from),b=heroPos(map,to),my=Math.round((a.y+b.y)/2);
-  el.dataset.walking='1';el.classList.add('walk');
-  const k=[[a.x,a.y],[a.x,my],[b.x,my],[b.x,b.y]].map(([x,y])=>({transform:`translate(${x}px,${y}px)`}));
-  const an=el.animate(k,{duration:1100,easing:'steps(22,end)',fill:'forwards'});
-  an.onfinish=()=>{delete el.dataset.walking;el.classList.remove('walk');el.style.transform=`translate(${b.x}px,${b.y}px)`;an.cancel();placeHero(map)};
-}
-
-/* Story view: hero, change button, replay any scene already seen. */
-function storyView(){const st=STORY[CID],W=WORLDS[CID]||[],h=heroOf();if(!st)return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p>${T('No story for this course yet.','Încă nu există o poveste pentru acest curs.')}</p></section>`;
-  const rows=[['pro',T('Prologue','Prolog'),st.pro]].concat(UNITS.flatMap(u=>{const w=st.w[u.n-1];if(!w)return [];const n=`${T('World','Lumea')} ${u.n} · ${W[u.n-1]||u.t}`;return [['i'+u.n,n,w[0]],['o'+u.n,n+T(' · clear',' · final'),w[1]]]}));
-  return `<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)}</p><h1 class="px st-h">${esc(st.title)}</h1>
-  <div class="hcard st-me">${heroSprite(h,'big')}<div><b>${esc(h.name)}</b><small>${esc(h.role)} · “${esc(h.motto)}”</small><button class="btn px" id="chg">${T('Change','Schimbă')}</button></div></div>
-  <p class="sec px">${T('Chapters','Capitole')}</p><ol class="chap">${rows.map(([k,n])=>{const s=storySeen(k);return `<li><button class="btn${s?'':' dis'}" data-k="${k}" ${s?'':'disabled'}>${s?PX.play:PX.lock}<span>${esc(n)}</span></button></li>`}).join('')}</ol></section>`}
-function mountStory(){const st=STORY[CID];if(!st)return;const W=WORLDS[CID]||[];
-  const c=$('#chg');if(c)c.onclick=async()=>{await pickHero();$('#app').innerHTML=storyView();mountStory()};
-  document.querySelectorAll('.chap [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='pro')return playScene(st.title,st.pro);
-    const n=+k.slice(1),w=st.w[n-1];playScene(`${T('World','Lumea')} ${n} · ${(W[n-1]||'')}`,k[0]==='i'?w[0]:w[1])})}
-
-/* Romanian story. Same structure as STORY; technical terms stay in English. */
-if(LANG==='ro')Object.assign(STORY,{
-dsa:{title:'Indexul Amestecat',
- pro:[['m','Bun venit la Academia Lumenreach, {h}. Eu sunt Thessaly Quorn, păstrătoarea Marelui Index: cartea care știe unde e scrisă fiecare vrajă.'],['m','Azi-noapte a intrat Încâlceala. O molie făcută din dezordine pură. A sfâșiat Indexul și i-a împrăștiat paginile prin șaisprezece tărâmuri.'],['h','Deci toate vrăjile academiei sunt… pierdute?'],['m','Rătăcite, nu dispărute. Fiecare tărâm ascunde o rună a ordinii. Învață-i meșteșugul, trece proba finală și runa se întoarce acasă. Începe cu câmpiile. Ia-ți un creion.']],
- w:[
- [[['m','Câmpiile Array. Aici totul stă în rând și fiecare loc are un număr. Învață să le străbați cu doi pointeri și să privești înapoi cu un prefix.']],[['m','Runa Rândurilor. Ai străbătut câmpiile dintr-o singură trecere, {h}. Indexul arată deja puțin mai drept.']]],
- [[['m','Pădurea Hash. Fiecare copac are o etichetă, iar o etichetă bună găsește orice copac dintr-un pas. Cu etichete proaste, rătăcești ore întregi.']],[['m','Runa Cheilor. O privire, un răspuns. Încâlceala urăște asta.']]],
- [[['m','Peșterile Linked List. Fiecare încăpere o știe doar pe următoarea. Pierzi un pointer și pierzi drumul înapoi. Ia cu tine un felinar dummy.']],[['m','Runa Legăturilor. Ai inversat peșterile fără să scapi nicio încăpere.']]],
- [[['m','Turnul Stack. Ultimul urcat e primul coborât. Turnul ține minte tot ce încă așteaptă un răspuns.']],[['m','Runa Ordinii. Fiecare paranteză închisă, fiecare temperatură mai caldă. Bine urcat.']]],
- [[['m','Canionul Binary. Împarte canionul în două, apoi încă o dată. Secretul e să știi în care jumătate răspunsul nu poate fi.']],[['m','Runa Jumătăților. Până și stâncile rotite și-au dat secretele.']]],
- [[['m','Regatul Tree. Fiecare conducător are copii, iar fiecare întrebare coboară sau urcă. Ai încredere în recursivitate, {h}.']],[['m','Runa Rădăcinilor. Liniile de succesiune ale regatului sunt refăcute.']]],
- [[['m','Vulcanul Heap. Piatra cea mai fierbinte urcă mereu în vârf. Cere doar primele k, niciodată totul.']],[['m','Runa Piscurilor. Ai îmblânzit mediana unui râu în mișcare. Puțini ucenici reușesc.']]],
- [[['m','Insulele Graph. Poduri peste tot, unele cu sens unic, altele cu taxă. Marchează pe unde ai fost, sau insulele te țin pentru totdeauna.']],[['m','Runa Podurilor. Drumuri minime, ordini sigure, insule unite. Harta e întreagă.']]],
- [[['m','Labirintul Backtrack. Alegi, explorezi, apoi anulezi alegerea. Labirintul îi pedepsește doar pe cei care uită să facă un pas înapoi.']],[['m','Runa Alegerilor. Până și cele opt regine au acceptat să împartă tabla.']]],
- [[['m','Citadela DP. Zidurile ei sunt făcute din ziduri mai mici, iar fiecare cărămidă a mai fost pusă o dată. Ține-le minte, {h}.']],[['m','Runa Memoriei. Citadela nu mai rezolvă niciodată aceeași ghicitoare de două ori.']]],
- [[['m','Bazarul Greedy. Negustorii îți oferă cea mai bună afacere chiar acum. Uneori e înțelepciune. Alteori e o capcană. Învață să demonstrezi care e care.']],[['m','Runa Târgului. Ai știut când să apuci și când să pleci.']]],
- [[['m','Grădinile Trie. Fiecare gard viu e o literă și fiecare cărare un cuvânt. Grădinarii țin un arbore de sume pentru fântâni.']],[['m','Runa Prefixelor. Cu wildcard-uri cu tot, grădinile îți răspund acum.']]],
- [[['m','Fabrica de Biți. Mașini de unu și zero, și numere care dau overflow dacă clipești. Măsoară de două ori, deplasează o dată.']],[['m','Runa Biților. Până și o putere de 10 la a 18-a s-a plecat în fața ridicărilor tale la pătrat.']]],
- [[['m','Portul Obiectelor. Corăbiile sunt făcute din piese care își știu fiecare treaba. Un design bun supraviețuiește următoarei furtuni de cerințe.']],[['m','Runa Formelor. Turnuri de parcare și puțuri de lift, toate în ordine.']]],
- [[['m','Cerurile Sistemelor. Aici construim pentru un milion de călători deodată. Cache-uri, shard-uri, cozi: fiecare alegere costă ceva. Spune ce anume.']],[['m','Runa Scalei. Cerurile rezistă, chiar și la vârf de trafic.']]],
- [[['m','Arena Interviului, {h}. Consiliul Examinatorilor te așteaptă. Nicio magie nouă aici: doar ce știi deja, spus limpede, sub ceas.']],[['m','Ultima rună. Marele Index e din nou întreg, iar Încâlceala nu mai are unde să se ascundă.'],['h','Și acum ce urmează?'],['m','Acum intri într-o arenă adevărată. Recapitulează ce se estompează, fă un interviu de probă la câteva zile și vei fi pregătit. Lumenreach e mândră de tine.']]]
- ]},
-sdv:{title:'Trăsura cu Mecanisme',
- pro:[['m','Deci tu ești noul ucenic, {h}. Dorrin Vale, meșter artificier. Mașinăria din spatele meu e Wayfarer: trăsura care poartă Lumenreach între tărâmuri.'],['m','Nucleele ei de spirit s-au stins. Core gândește, nucleul Media pictează ferestrele, nucleul IVI vorbește cu pasagerii. Fără ele e doar o cutie foarte grea.'],['h','Le putem trezi?'],['m','Piesă cu piesă. Paisprezece ateliere, de la stația core până la ruinele de sub platformă. Când ai dubii, citește schemele oficiale: trăsura se schimbă în fiecare anotimp.']],
- w:[
- [[['m','Stația Core. Mintea trăsurii rulează aici headless, fără mare interpretor, doar servicii suple în bundle-uri sigilate.']],[['m','Nucleul vibrează din nou. Știi ce e un bundle, ce vorbește cu ce și pe ce canal.']]],
- [[['m','Forja VSIDL. Fiecare serviciu începe ca un contract scris în VSIDL și proto. Forja, vsidlc, transformă contractele în mecanisme.']],[['m','Contracte forjate. Piesele trăsurii sunt în sfârșit de acord asupra a ceea ce își spun.']]],
- [[['m','Sala Orchestrei. Dirijorul decide cine cântă în ce mod și ce se face când un muzician se împiedică.']],[['m','Orchestra ține ritmul. Moduri, precedență, reîncercări: ai auzit fiecare regulă cântată.']]],
- [[['m','Minele Rust. Aici jos legea e ownership. Împrumută cu grijă și pereții nu se prăbușesc niciodată.']],[['m','Ai ieșit fără referințe atârnate și fără deadlock-uri. Rar la prima coborâre.']]],
- [[['m','Golful Cuttlefish. O trăsură întreagă simulată în bălți de maree: compilezi, pornești, citești logurile, urmărești ce e lent.']],[['m','Poți compila, rula și depana trăsura fără să ieși din golf. Asta e putere adevărată.']]],
- [[['m','Poarta Authz. Paznicii verifică fiecare mesaj: cine l-a trimis, cui și din ce nucleu. Răspunsul implicit: nu.']],[['m','Paznicii lasă să treacă mesajele potrivite, iar tu știi care „încălcări” trebuie refuzate.']]],
- [[['m','Centrala Electrică. Trăsura doarme și se trezește. Termină treaba importantă înainte să se stingă luminile.']],[['m','Trăsura ațipește și se trezește fără să piardă niciun jurnal de drum.']]],
- [[['m','Infirmeria. Un vindecător ascultă fiecare heartbeat din nucleu. Tăcerea înseamnă necazuri.']],[['m','Fiecare heartbeat are acum un sens, iar fiecare mesaj întârziat e observat.']]],
- [[['m','Portul SOME/IP. Golemii ECU bătrâni vorbesc un protocol străvechi. Am construit un broker care traduce și un gateway pentru pasageri.']],[['m','Golemii răspund acum trăsurii, iar pasagerii îi pot vedea.']]],
- [[['m','Depoul de Update-uri. Piesele noi vin cu caravana. Pregătește, activează, verifică și păstrează piesa veche până ești sigur.']],[['m','Update-urile ajung în siguranță, cu drum de întoarcere dacă nu merg.']]],
- [[['m','Garajul de Servicii. Calibrări, diagnoză și căldura preferată a scaunului fiecărui pasager.']],[['m','Garajul merge singur. Atelierele îl pot citi, iar pasagerii se simt ca acasă.']]],
- [[['m','Puntea de Siguranță. Farurile acestea trebuie să lumineze chiar dacă toate celelalte nuclee dorm. Un renderer care nu clipește niciodată.']],[['m','Farurile rezistă. Dacă fereastra pasagerilor îngheață, placeholder-ele preiau, iar avertizările tot se aud.']]],
- [[['m','Turnul Telemetriei. Urmărește toată caravana fără să cari acasă fiecare citire brută.']],[['m','Turnul raportează doar ce contează. Cloud-ul îți mulțumește.']]],
- [[['m','Ruinele Platformei. Sub toate: fișiere de build, interfețe înghețate și gărzile SELinux. Magie veche, dar încă de rezistență.']],[['m','Toate trei nucleele sunt treze, {h}. Wayfarer pornește din nou.'],['h','Încotro mai întâi?'],['m','Spre propria ta trăsură. Cea adevărată, de la muncă. Ține schemele aproape; se schimbă în fiecare trimestru.']]]
- ]}
-});
-/* ---------- story: System Design for Android ---------- */
-MENTORS.sys={name:T('Architect Ines Calloway','Arhitecta Ines Calloway'),spr:'hat',pal:{h:'#2b2f6b',g:'#a594ff',s:'#c98e6b',e:'#1c1d2b',w:'#e8e6f0',c:'#5a48c8',b:'#1d1a46'}};
-WORLDS.sys=LANG==='ro'?['Sala Planurilor','Arhivele Subterane','Podul Semnalelor','Pivnițele Cache','Piața Gazetei','Poșta Curierilor','Moara de Noapte','Cartierul Seifurilor','Halele Breslelor','Turnul Serviciilor','Forja Hardware','Citadela Update-urilor']
- :['Blueprint Hall','Archive Vaults','Signal Bridge','Cache Cellars','Gazette Square','Courier Post','Night Mill','Vault Quarter','Guild Halls','Service Spire','Hardware Forge','Update Citadel'];
-STORY.sys=LANG==='ro'?{title:'Orașul Semnalelor',
- pro:[['m','Tu trebuie să fii {h}. Ines Calloway, arhitecta Halcyon Spire. Orașul de sub noi trăiește din mesaje: scrisori, gazete, plăți, ordine pentru mașinării.'],['m','Acum trei nopți a venit Marea Statică. Turnurile tac, arhivele s-au amestecat și jumătate din oraș crede că e încă ieri.'],['h','De unde începem?'],['m','De unde încep toți arhitecții buni: cu întrebări. Douăsprezece cartiere, fiecare cu planul ei. Le reconstruim pe rând, și de data asta vor rezista la furtună.']],
- w:[
- [[['m','Sala Planurilor. Înainte să ridici o piatră, afli cine va locui aici, ce trebuie să meargă pe furtună și câtă greutate duce podul.']],[['m','Planul e pe masă: cerințe, cifre, straturi. Acum fiecare zid are un motiv.']]],
- [[['m','Arhivele Subterane. Funcționarii lucrează și când drumurile sunt închise. Registrul local e adevărul; curierii aduc doar actualizări.']],[['m','Arhivele țin pasul chiar și pe furtună, iar două registre care nu se înțeleg știu acum cum să se împace.']]],
- [[['m','Podul Semnalelor. Mesajele trec peste prăpastie pe frânghii care se rup. Fiecare trimitere trebuie să poată fi repetată fără să dubleze nimic.']],[['m','Podul ține. Cererile repetate nu mai creează comenzi duble, iar mulțimea nu mai năvălește toată odată.']]],
- [[['m','Pivnițele Cache. Ce e greu de adus de departe păstrezi aproape. Secretul e să știi când ce ai păstrat s-a stricat.']],[['m','Pivnițele sunt pline, dar cu măsură. Nimic nu se mai decodează de zece ori mai mare decât trebuie.']]],
- [[['m','Piața Gazetei. Toată lumea citește foaia zilei, iar foaia se schimbă cât citesc. Nu le smulge pagina din mână.']],[['m','Gazeta curge lin, iar știrile noi așteaptă politicoase până le cere cititorul.']]],
- [[['m','Poșta Curierilor. O scrisoare scrisă e deja în cutie, chiar dacă poștașul n-a plecat încă. Iar ordinea o dă oficiul, nu ceasul fiecăruia.']],[['m','Fiecare scrisoare ajunge o singură dată, în ordinea bună, și știi când a fost citită.']]],
- [[['m','Moara de Noapte. Orașul doarme și roțile trebuie să se oprească. Doar munca pe care o vede cineva are voie să meargă toată noaptea.']],[['m','Moara lucrează cât trebuie și doarme restul. Încărcăturile mari continuă de unde au rămas.']]],
- [[['m','Cartierul Seifurilor. Cheile stau în piatră, nu în buzunar. Și niciun negustor nu decide singur că a fost plătit.']],[['m','Seifurile sunt închise, tokenurile se reînnoiesc o singură dată, iar plățile le confirmă cine trebuie.']]],
- [[['m','Halele Breslelor. Trei sute de meșteri în aceeași clădire se calcă pe picioare. Fiecare breaslă primește atelierul ei și câte un comutator de urgență.']],[['m','Breslele lucrează în paralel, iar o lansare proastă se oprește dintr-un comutator, nu dintr-o rugăciune.']]],
- [[['m','Turnul Serviciilor. Sub străzi e mașinăria orașului însuși. Aici paznicul verifică pe cine sună, nu ce scrie pe ecusonul adus de vizitator.']],[['m','Turnul răspunde tuturor fără să se blocheze în cel mai lent dintre ei. Contractele lui vor rezista și peste zece versiuni.']]],
- [[['m','Forja Hardware. Aici metalul vorbește cu orașul. Forja dă doar ce știe metalul; regulile le scrie orașul de deasupra.']],[['m','Senzorii noi vorbesc din prima secundă a dimineții, iar forja nu mai ține tot orașul treaz.']]],
- [[['m','Citadela Update-urilor. Ultimul zid, {h}. Orașul se schimbă fără să cadă vreodată: o jumătate nouă, o jumătate veche, și drum de întoarcere.']],[['m','Turnurile cântă din nou, {h}. Halcyon Spire a supraviețuit Marii Statici și va supraviețui și următoarei.'],['h','Și dacă vine alta?'],['m','Atunci desenezi planul înainte să ridici prima piatră. Exact ca azi.']]]
- ]}
-:{title:'The Signal City',
- pro:[['m','You must be {h}. Ines Calloway, architect of Halcyon Spire. The city below us lives on messages: letters, gazettes, payments, orders for the machines.'],['m','Three nights ago the Long Static came. The towers went quiet, the archives scrambled, and half the city thinks it is still yesterday.'],['h','Where do we start?'],['m','Where every good architect starts: with questions. Twelve districts, each with its own blueprint. We rebuild them one by one, and this time they hold in a storm.']],
- w:[
- [[['m','Blueprint Hall. Before you lay a stone, find out who will live here, what must work in a storm, and how much weight the bridge carries.']],[['m','The blueprint is on the table: requirements, numbers, layers. Now every wall has a reason.']]],
- [[['m','The Archive Vaults. The clerks keep working when the roads are closed. The local ledger is the truth; couriers only bring updates.']],[['m','The archives keep up even in a storm, and two ledgers that disagree now know how to make peace.']]],
- [[['m','Signal Bridge. Messages cross the gorge on ropes that snap. Every send must be safe to repeat without doubling anything.']],[['m','The bridge holds. Repeated requests no longer create double orders, and the crowd no longer rushes back all at once.']]],
- [[['m','The Cache Cellars. What is hard to fetch from far away, keep close. The trick is knowing when what you kept has gone bad.']],[['m','The cellars are full, but within their budget. Nothing is decoded ten times bigger than it needs to be.']]],
- [[['m','Gazette Square. Everyone reads the daily sheet, and the sheet changes while they read. Don\'t snatch the page from their hands.']],[['m','The gazette flows smoothly, and fresh news waits politely until the reader asks for it.']]],
- [[['m','The Courier Post. A written letter is already in the box, even if the courier hasn\'t left. And the post office sets the order, not everyone\'s own clock.']],[['m','Every letter arrives once, in the right order, and you know when it was read.']]],
- [[['m','The Night Mill. The city sleeps and the wheels must stop. Only work someone can see may run all night.']],[['m','The mill works when it must and sleeps the rest. Big loads continue from where they stopped.']]],
- [[['m','The Vault Quarter. Keys live in stone, not in pockets. And no merchant decides on their own that they were paid.']],[['m','The vaults are shut, tokens refresh exactly once, and payments are confirmed by the right authority.']]],
- [[['m','The Guild Halls. Three hundred craftspeople in one building trip over each other. Each guild gets its own workshop, and an emergency switch.']],[['m','The guilds work in parallel, and a bad launch stops with a switch, not a prayer.']]],
- [[['m','The Service Spire. Under the streets runs the city\'s own machinery. Here the guard checks who is calling, not the badge the visitor brought.']],[['m','The spire answers everyone without getting stuck on the slowest. Its contracts will hold for ten versions to come.']]],
- [[['m','The Hardware Forge. Here metal talks to the city. The forge offers only what the metal can do; the city above writes the rules.']],[['m','New sensors speak from the first second of the morning, and the forge no longer keeps the whole city awake.']]],
- [[['m','The Update Citadel. The last wall, {h}. The city changes without ever falling: one half new, one half old, and a way back.']],[['m','The towers sing again, {h}. Halcyon Spire survived the Long Static, and it will survive the next one.'],['h','And if another comes?'],['m','Then you draw the blueprint before you lay the first stone. Just like today.']]]
- ]};
 /* ---------- app shell: bottom tabs, Home overview, notes ---------- */
 const CACC={dsa:'light-dark(#a35f00,#f5b041)',sdv:'light-dark(#2266c4,#5aa9ff)',sys:'light-dark(#5a45d8,#a594ff)'};
 const SVGI=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -10349,7 +10026,7 @@ function tabOf(h){h=h||'';
 function depthOf(h){h=h||'';
   if(/^#note-/.test(h))return 2;
   if(/^#(?:[a-z]+-)?drill-/.test(h))return 3;
-  if(/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|stats|drills|mock|story)$/.test(h))return 2;
+  if(/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|stats|drills|mock)$/.test(h))return 2;
   return 1}
 const focusScreen=h=>/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|mock|drill-[a-z]+)$|^#note-/.test(h||'');
 const lastCourse=()=>{let c='dsa';try{c=localStorage.getItem('line-course')||'dsa'}catch(e){}return META[c]?c:'dsa'};
@@ -10408,7 +10085,7 @@ function homeTabView(){
    <div class="td-r"><p class="td-cap">${tx>=goal?T('Daily goal done','Obiectivul zilei atins'):T('Today','Azi')}</p><p class="td-sub">${T(`Level ${lv.L} · ${lv.rest} / ${lv.need} XP to level ${lv.L+1}`,`Nivelul ${lv.L} · ${lv.rest} / ${lv.need} XP până la nivelul ${lv.L+1}`)}</p>
    <div class="wk" aria-label="${T(`Last 7 days: ${wsum} XP`,`Ultimele 7 zile: ${wsum} XP`)}">${wk.map(x=>`<span class="${x.tod?'tod':''}${x.v?' on':''}"><i style="height:${Math.max(x.v?10:4,Math.round(x.v/mx*100))}%"></i><small>${esc(x.l)}</small></span>`).join('')}</div><p class="td-foot">${T(`${wsum} XP this week`,`${wsum} XP săptămâna asta`)} · ${str?T(`${str} day streak`,`${str} ${str===1?'zi':'zile'} la rând`):T('Start a streak today','Începe o serie azi')}</p></div></div>`;
   const lc=csum(lastCourse()),cont=lc.started?lc:started[0];
-  if(cont){h+=cont.nx?`<a class="hcard cont" href="#${cont.c}-l-${cont.nx}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${T('Continue','Continuă')} · ${esc(META[cont.c].name)}</p><b>${esc(cont.C.L[cont.nx].t)}</b><small>${T('World','Lumea')} ${cont.u.n} · ${esc(cont.u.t)}</small></div><span class="ct-go">${IC2.arrow}</span></a>`:`<a class="hcard cont" href="#${cont.c}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${esc(META[cont.c].name)}</p><b>${T('Course complete','Curs terminat')}</b><small>${T('Replay levels or keep your review going','Reia niveluri sau continuă recapitularea')}</small></div><span class="ct-go">${IC2.arrow}</span></a>`}
+  if(cont){h+=cont.nx?`<a class="hcard cont" href="#${cont.c}-l-${cont.nx}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${T('Continue','Continuă')} · ${esc(META[cont.c].name)}</p><b>${esc(cont.C.L[cont.nx].t)}</b><small>${T('Unit','Unitatea')} ${cont.u.n} · ${esc(cont.u.t)}</small></div><span class="ct-go">${IC2.arrow}</span></a>`:`<a class="hcard cont" href="#${cont.c}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${esc(META[cont.c].name)}</p><b>${T('Course complete','Curs terminat')}</b><small>${T('Replay levels or keep your review going','Reia niveluri sau continuă recapitularea')}</small></div><span class="ct-go">${IC2.arrow}</span></a>`}
   const dueS=sums.filter(s=>s.due);
   if(dueS.length){const tot=dueS.reduce((a,s)=>a+s.due,0);h+=`<div class="hcard hrv"><div><p class="ct-cap">${T('Review','Recapitulare')}</p><b>${T(`${tot} question${tot>1?'s':''} due`,`${tot} ${tot>1?'întrebări':'întrebare'} de recapitulat`)}</b></div><div class="hrv-l">${dueS.map(s=>`<a class="chip2" href="#${s.c}-review" style="--cc:${CACC[s.c]}"><i></i>${esc(META[s.c].name)} <b>${s.due}</b></a>`).join('')}</div></div>`}
   const crow=s=>`<a class="crs" href="#${s.c}" data-c="${s.c}" style="--cc:${CACC[s.c]}"><i class="cs-ic">${CICON[s.c]}</i><div class="crs-m"><div class="crs-t"><b>${esc(META[s.c].name)}</b><span>${s.started?s.pct+'%':T('Not started','Neînceput')}</span></div><small>${esc(plainText(META[s.c].title))}</small>${s.started?`<div class="bar"><i style="width:0" data-w="${s.pct}%"></i></div><small class="crs-f">${s.dn}/${s.n} ${T('levels','niveluri')} · ${s.xp} XP</small>`:''}</div></a>`;
@@ -10488,7 +10165,7 @@ function noteLinkSheet(){
   let h=`<p class="bsh-t">${T('Course','Curs')}</p>`+row('',T('General','Generală'),T('Not tied to a course','Nelegată de un curs'),!n.c,'data-c')+Object.keys(META).map(c=>row(c,META[c].name,plainText(META[c].title),n.c===c,'data-c')).join('');
   if(n.c){const C=META[n.c].C;
     h+=`<p class="bsh-t bsh-t2">${T('Lesson','Lecție')}</p>${n.l?`<a class="ned-go" href="#${n.c}-l-${n.l}">${T('Open the linked lesson','Deschide lecția legată')} ${IC2.arrow}</a>`:''}`+row('',T('No lesson','Fără lecție'),'',!n.l,'data-l')+
-    C.UNITS.filter(u=>u.ls.length).map(u=>`<p class="pk-grp">${esc((WORLDS[n.c]||[])[u.n-1]||u.t)}</p>`+u.ls.map(id=>row(id,C.L[id].t,'',n.l===id,'data-l')).join('')).join('')}
+    C.UNITS.filter(u=>u.ls.length).map(u=>`<p class="pk-grp">${esc(u.t)}</p>`+u.ls.map(id=>row(id,C.L[id].t,'',n.l===id,'data-l')).join('')).join('')}
   sheetUp(h,e=>{const b=e.target.closest('.cs-row');if(!b)return !!e.target.closest('a');fx('tap');
     if(b.hasAttribute('data-c')){const c=b.dataset.c;if(c!==n.c){n.c=c;n.l=''}nTouch(true);nlsRender();setTimeout(noteLinkSheet,0);return false}
     n.l=b.dataset.l;nTouch(true);nlsRender();return true});
@@ -10554,7 +10231,7 @@ function screenName(h){h=h||'#home';
   if(h==='#home'||h==='#')return T('Home','Acasă');if(h==='#notes')return T('Notes','Notițe');if(/^#note-/.test(h))return T('Note','Notița');if(/settings$/.test(h))return T('Settings','Setări');
   const m=h.match(/^#(dsa|sdv|sys)(?:-(.+))?$/);if(!m)return T('Back','Înapoi');
   const v=m[2]||'';if(!v)return T('Map','Harta');if(v.startsWith('l-'))return T('Lesson','Lecția');if(v.startsWith('drill-'))return T('Drill','Exercițiu');
-  return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),story:T('Story','Poveste'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
+  return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
 function fixBack(){
   if(depthOf(location.hash)<2||$('#app .lhead'))return;
   const prev=typeof HSTACK!=='undefined'&&HSTACK.length>1?HSTACK[HSTACK.length-2]:null;
@@ -10796,7 +10473,7 @@ window.addEventListener('hashchange',e=>{
   if(k==='pop'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===to)HSTACK.pop();else if(k==='push')HSTACK.push(to);else HSTACK[HSTACK.length-1]=to;
   if(k==='tab')HSTACK.splice(0,HSTACK.length,to);
   NAVN=HSTACK.length-1;
-  const anim=document.startViewTransition&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
+  const anim=k!=='tab'&&document.startViewTransition&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
   if(!anim){route();return}
   document.documentElement.dataset.vt=k;VT=true;
   const t=document.startViewTransition(()=>route());
@@ -10814,7 +10491,7 @@ else{SAMPLE_DONE=true;if('serviceWorker' in navigator)addEventListener('load',()
 /* Native feel: no long-press context menu except where text can be edited or selected. */
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('textarea,input,[contenteditable]')&&!(document.body.classList.contains('is-lesson')&&e.target.closest('.part p,.part li,.part td,.part pre,.part code')))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(!e.target.closest||!e.target.closest('textarea,input'))e.preventDefault()});
-try{if(localStorage.getItem('sl-debug'))window.__sl={playScene,pickHero,celebrate,closeScene,STORY,duneArt,openCourseSheet}}catch(e){}
+try{if(localStorage.getItem('sl-debug'))window.__sl={celebrate,duneArt,openCourseSheet}}catch(e){}
 }
 </script>
 </body>

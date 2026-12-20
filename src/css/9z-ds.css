@@ -37,7 +37,7 @@ h1{font:var(--t-title1);letter-spacing:-.02em;margin:var(--s1) 0 var(--s2)}
 .pg-h h1,.hm-h h1{font:var(--t-large);letter-spacing:-.025em}
 h2{font:var(--t-title2);letter-spacing:-.015em}
 h3{font:var(--t-title3)}
-main .part :is(p,li,dd,td),main .lead,.sc-txt p{font-size:17px;line-height:1.55}
+main .part :is(p,li,dd,td),main .lead{font-size:17px;line-height:1.55}
 main .part li+li{margin-top:var(--s1)}
 .lead{color:var(--muted)}
 .kick,.eyebrow{font:var(--t-subhead);font-weight:500;color:var(--muted);margin:var(--s2) 0 var(--s1)}
@@ -170,7 +170,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 :root[data-theme=light] body::before{background-image:radial-gradient(120% 55% at 50% -10%,#ffffff 0%,transparent 60%),radial-gradient(120% 70% at 50% 120%,color-mix(in srgb,var(--acc) 18%,#9fb0dd) 0%,transparent 65%),linear-gradient(180deg,#eef2fb 0%,#d3dcf2 60%,#b9c6e8 100%)}
 .dune .tag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,16,41,.45)}
 .tabs,.done-bar{-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;background:color-mix(in srgb,var(--bg) 86%,transparent)!important}
-.bub,.mhero .spr,.stop.next .dot i{animation:none!important}
+.bub,.stop.next .dot i{animation:none!important}
 @media (prefers-reduced-motion:no-preference){.mn.cur::after{animation-iteration-count:3!important}.mhero.walk .spr{animation:hwalk .35s ease-in-out infinite!important}}
 .world{contain:layout paint}
 

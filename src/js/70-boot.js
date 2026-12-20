@@ -18,7 +18,7 @@ window.addEventListener('hashchange',e=>{
   if(k==='pop'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===to)HSTACK.pop();else if(k==='push')HSTACK.push(to);else HSTACK[HSTACK.length-1]=to;
   if(k==='tab')HSTACK.splice(0,HSTACK.length,to);
   NAVN=HSTACK.length-1;
-  const anim=document.startViewTransition&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
+  const anim=k!=='tab'&&document.startViewTransition&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
   if(!anim){route();return}
   document.documentElement.dataset.vt=k;VT=true;
   const t=document.startViewTransition(()=>route());
@@ -36,4 +36,4 @@ else{SAMPLE_DONE=true;if('serviceWorker' in navigator)addEventListener('load',()
 /* Native feel: no long-press context menu except where text can be edited or selected. */
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('textarea,input,[contenteditable]')&&!(document.body.classList.contains('is-lesson')&&e.target.closest('.part p,.part li,.part td,.part pre,.part code')))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(!e.target.closest||!e.target.closest('textarea,input'))e.preventDefault()});
-try{if(localStorage.getItem('sl-debug'))window.__sl={playScene,pickHero,celebrate,closeScene,STORY,duneArt,openCourseSheet}}catch(e){}
+try{if(localStorage.getItem('sl-debug'))window.__sl={celebrate,duneArt,openCourseSheet}}catch(e){}

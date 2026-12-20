@@ -208,3 +208,5 @@ body.stepmode .step.on section.part{background:transparent!important;border:0!im
 .band.settings section.part,#settings section.part{padding:18px!important}
 details{padding:6px 18px!important}
 .rq p{margin-left:0}
+.plinks{grid-template-columns:repeat(2,1fr)!important;max-width:320px;margin-left:auto!important;margin-right:auto!important}
+.world .cap h2{font:700 21px/27px var(--display)!important;letter-spacing:-.02em}

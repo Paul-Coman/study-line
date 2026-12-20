@@ -15,7 +15,7 @@ function tabOf(h){h=h||'';
 function depthOf(h){h=h||'';
   if(/^#note-/.test(h))return 2;
   if(/^#(?:[a-z]+-)?drill-/.test(h))return 3;
-  if(/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|stats|drills|mock|story)$/.test(h))return 2;
+  if(/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|stats|drills|mock)$/.test(h))return 2;
   return 1}
 const focusScreen=h=>/^#[a-z]+-l-|^#(?:[a-z]+-)?(review|mock|drill-[a-z]+)$|^#note-/.test(h||'');
 const lastCourse=()=>{let c='dsa';try{c=localStorage.getItem('line-course')||'dsa'}catch(e){}return META[c]?c:'dsa'};
@@ -74,7 +74,7 @@ function homeTabView(){
    <div class="td-r"><p class="td-cap">${tx>=goal?T('Daily goal done','Obiectivul zilei atins'):T('Today','Azi')}</p><p class="td-sub">${T(`Level ${lv.L} · ${lv.rest} / ${lv.need} XP to level ${lv.L+1}`,`Nivelul ${lv.L} · ${lv.rest} / ${lv.need} XP până la nivelul ${lv.L+1}`)}</p>
    <div class="wk" aria-label="${T(`Last 7 days: ${wsum} XP`,`Ultimele 7 zile: ${wsum} XP`)}">${wk.map(x=>`<span class="${x.tod?'tod':''}${x.v?' on':''}"><i style="height:${Math.max(x.v?10:4,Math.round(x.v/mx*100))}%"></i><small>${esc(x.l)}</small></span>`).join('')}</div><p class="td-foot">${T(`${wsum} XP this week`,`${wsum} XP săptămâna asta`)} · ${str?T(`${str} day streak`,`${str} ${str===1?'zi':'zile'} la rând`):T('Start a streak today','Începe o serie azi')}</p></div></div>`;
   const lc=csum(lastCourse()),cont=lc.started?lc:started[0];
-  if(cont){h+=cont.nx?`<a class="hcard cont" href="#${cont.c}-l-${cont.nx}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${T('Continue','Continuă')} · ${esc(META[cont.c].name)}</p><b>${esc(cont.C.L[cont.nx].t)}</b><small>${T('World','Lumea')} ${cont.u.n} · ${esc(cont.u.t)}</small></div><span class="ct-go">${IC2.arrow}</span></a>`:`<a class="hcard cont" href="#${cont.c}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${esc(META[cont.c].name)}</p><b>${T('Course complete','Curs terminat')}</b><small>${T('Replay levels or keep your review going','Reia niveluri sau continuă recapitularea')}</small></div><span class="ct-go">${IC2.arrow}</span></a>`}
+  if(cont){h+=cont.nx?`<a class="hcard cont" href="#${cont.c}-l-${cont.nx}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${T('Continue','Continuă')} · ${esc(META[cont.c].name)}</p><b>${esc(cont.C.L[cont.nx].t)}</b><small>${T('Unit','Unitatea')} ${cont.u.n} · ${esc(cont.u.t)}</small></div><span class="ct-go">${IC2.arrow}</span></a>`:`<a class="hcard cont" href="#${cont.c}" style="--cc:${CACC[cont.c]}"><i class="cs-ic">${CICON[cont.c]}</i><div><p class="ct-cap">${esc(META[cont.c].name)}</p><b>${T('Course complete','Curs terminat')}</b><small>${T('Replay levels or keep your review going','Reia niveluri sau continuă recapitularea')}</small></div><span class="ct-go">${IC2.arrow}</span></a>`}
   const dueS=sums.filter(s=>s.due);
   if(dueS.length){const tot=dueS.reduce((a,s)=>a+s.due,0);h+=`<div class="hcard hrv"><div><p class="ct-cap">${T('Review','Recapitulare')}</p><b>${T(`${tot} question${tot>1?'s':''} due`,`${tot} ${tot>1?'întrebări':'întrebare'} de recapitulat`)}</b></div><div class="hrv-l">${dueS.map(s=>`<a class="chip2" href="#${s.c}-review" style="--cc:${CACC[s.c]}"><i></i>${esc(META[s.c].name)} <b>${s.due}</b></a>`).join('')}</div></div>`}
   const crow=s=>`<a class="crs" href="#${s.c}" data-c="${s.c}" style="--cc:${CACC[s.c]}"><i class="cs-ic">${CICON[s.c]}</i><div class="crs-m"><div class="crs-t"><b>${esc(META[s.c].name)}</b><span>${s.started?s.pct+'%':T('Not started','Neînceput')}</span></div><small>${esc(plainText(META[s.c].title))}</small>${s.started?`<div class="bar"><i style="width:0" data-w="${s.pct}%"></i></div><small class="crs-f">${s.dn}/${s.n} ${T('levels','niveluri')} · ${s.xp} XP</small>`:''}</div></a>`;
@@ -154,7 +154,7 @@ function noteLinkSheet(){
   let h=`<p class="bsh-t">${T('Course','Curs')}</p>`+row('',T('General','Generală'),T('Not tied to a course','Nelegată de un curs'),!n.c,'data-c')+Object.keys(META).map(c=>row(c,META[c].name,plainText(META[c].title),n.c===c,'data-c')).join('');
   if(n.c){const C=META[n.c].C;
     h+=`<p class="bsh-t bsh-t2">${T('Lesson','Lecție')}</p>${n.l?`<a class="ned-go" href="#${n.c}-l-${n.l}">${T('Open the linked lesson','Deschide lecția legată')} ${IC2.arrow}</a>`:''}`+row('',T('No lesson','Fără lecție'),'',!n.l,'data-l')+
-    C.UNITS.filter(u=>u.ls.length).map(u=>`<p class="pk-grp">${esc((WORLDS[n.c]||[])[u.n-1]||u.t)}</p>`+u.ls.map(id=>row(id,C.L[id].t,'',n.l===id,'data-l')).join('')).join('')}
+    C.UNITS.filter(u=>u.ls.length).map(u=>`<p class="pk-grp">${esc(u.t)}</p>`+u.ls.map(id=>row(id,C.L[id].t,'',n.l===id,'data-l')).join('')).join('')}
   sheetUp(h,e=>{const b=e.target.closest('.cs-row');if(!b)return !!e.target.closest('a');fx('tap');
     if(b.hasAttribute('data-c')){const c=b.dataset.c;if(c!==n.c){n.c=c;n.l=''}nTouch(true);nlsRender();setTimeout(noteLinkSheet,0);return false}
     n.l=b.dataset.l;nTouch(true);nlsRender();return true});
@@ -220,7 +220,7 @@ function screenName(h){h=h||'#home';
   if(h==='#home'||h==='#')return T('Home','Acasă');if(h==='#notes')return T('Notes','Notițe');if(/^#note-/.test(h))return T('Note','Notița');if(/settings$/.test(h))return T('Settings','Setări');
   const m=h.match(/^#(dsa|sdv|sys)(?:-(.+))?$/);if(!m)return T('Back','Înapoi');
   const v=m[2]||'';if(!v)return T('Map','Harta');if(v.startsWith('l-'))return T('Lesson','Lecția');if(v.startsWith('drill-'))return T('Drill','Exercițiu');
-  return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),story:T('Story','Poveste'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
+  return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
 function fixBack(){
   if(depthOf(location.hash)<2||$('#app .lhead'))return;
   const prev=typeof HSTACK!=='undefined'&&HSTACK.length>1?HSTACK[HSTACK.length-2]:null;

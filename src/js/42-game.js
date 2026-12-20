@@ -64,7 +64,7 @@ function statsView(){
   let h=`<section class="band wrap"><a class="back" href="#${CID}">${T('Map','Harta')}</a><p class="kick">${esc(M.name)} · ${T('how you\'re doing','cum stai')}</p><h1>${T('Stats','Statistici')}</h1>
   <div class="sgrid"><span><b class="px">${T("Level","Nivelul")} ${lv.L}</b><small>${S.xp} ${T('XP total','XP în total')}</small></span><span><b class="px">${acc==null?'–':acc+'%'}</b><small>${T('first-try accuracy','corecte din prima')}</small></span><span><b class="px">${stars}/${built.length*3}</b><small>${T('stars','stele')}</small></span><span><b class="px">${streak()}</b><small>${T('day streak','zile la rând')}</small></span></div>
   <section class="part"><p class="plabel">${T(`XP, last 14 days · goal ${GOAL}`,`XP, ultimele 14 zile · obiectiv ${GOAL}`)}</p><div class="xpch">${days.map(d=>{const v=S.days[d]||0;return `<div title="${d}: ${v} XP"><i class="${v>=GOAL?'g':''}" style="height:${Math.round(v/mx*100)}%"></i><small>${new Date(d+'T12:00').getDate()}</small></div>`}).join('')}<span class="gl" style="bottom:calc(${Math.round(GOAL/mx*100)}% * .82 + 18px)"></span></div></section>`;
-  h+=`<section class="part"><p class="plabel">${T('Worlds · first-try accuracy and stars','Lumi · corecte din prima și stele')}</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(((WORLDS[CID]||[])[u.n-1]||u.t))}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} ${T('levels','niveluri')} · ${st}/${u.ls.length*3} ${T('stars','stele')}</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?T('not started','neînceput'):a+'%'}</small></div></div>`}).join('')}</section>`;
+  h+=`<section class="part"><p class="plabel">${T('Units · first-try accuracy and stars','Unități · corecte din prima și stele')}</p>${UNITS.filter(u=>u.ls.length).map(u=>{let q=0,ok=0;u.ls.forEach(id=>Object.values(S.quiz[id]||{}).forEach(r=>{q++;if(r.f)ok++}));const st=u.ls.reduce((a,id)=>a+starsOf(id),0),a=q?Math.round(ok/q*100):null;return `<div class="wrow"><div><b>${esc(u.t)}</b><small>${u.ls.filter(x=>S.done[x]).length}/${u.ls.length} ${T('levels','niveluri')} · ${st}/${u.ls.length*3} ${T('stars','stele')}</small></div><div class="acc"><div class="segbar sm">${range(10,i=>`<i class="${a!=null&&i<Math.round(a/10)?'f':''}"></i>`).join('')}</div><small>${a==null?T('not started','neînceput'):a+'%'}</small></div></div>`}).join('')}</section>`;
   const cnt={};for(const id of built)for(const r of Object.values(S.quiz[id]||{}))if(!r.f)cnt[id]=(cnt[id]||0)+1;for(const m of S.miss||[])if(L[m.l])cnt[m.l]=(cnt[m.l]||0)+1;
   const weak=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   h+=`<section class="part"><p class="plabel">${T('Weak spots · most misses','Puncte slabe · cele mai multe greșeli')}</p>${weak.length?`<ol class="weak">${weak.map(([id,n])=>`<li><a href="${lh(id)}">${esc(L[id].t)}</a><span class="px">${T(`${n} miss${n>1?'es':''}`,`${n} ${n>1?'greșeli':'greșeală'}`)}</span></li>`).join('')}</ol><p class="meta">${T('Misses already sit in your review quest. Rereading the concept card of your top weak spot is the best 10 minutes you can spend.','Greșelile sunt deja în recapitulare. Recitirea conceptului de la primul punct slab e cel mai bun mod de a folosi 10 minute.')}</p>`:`<p class="meta">${T('No misses yet. They show up here as you go.','Încă nicio greșeală. Apar aici pe parcurs.')}</p>`}</section>`;
@@ -123,7 +123,7 @@ async function runPlayground(pid,code,mode){
 }
 
 /* ---------- settings + backup ---------- */
-const BKEYS=k=>/^(dsa|sdv|sys)-|^line-|^sl-(prefs|lastbackup|seen-setup|lang|hero|notes)$/.test(k);
+const BKEYS=k=>/^(dsa|sdv|sys)-|^line-|^sl-(prefs|lastbackup|seen-setup|lang|notes)$/.test(k);
 function backupJSON(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKEYS(k))data[k]=localStorage.getItem(k)}return JSON.stringify({app:'study-line',v:1,at:new Date().toISOString(),data})}
 function lastBackup(){try{return +localStorage.getItem('sl-lastbackup')||0}catch(e){return 0}}
 function needBackup(){const any=Object.keys(S.done||{}).length>0;return any&&Date.now()-lastBackup()>7*864e5}
@@ -170,7 +170,7 @@ function mountSettings(){
 }
 if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p&&matchMedia('(display-mode: standalone)').matches)navigator.storage.persist()}).catch(()=>{});
 function homeUnlock(){let u=null;try{u=JSON.parse(sessionStorage.getItem('sl-unlock')||'null');sessionStorage.removeItem('sl-unlock')}catch(e){}
-  if(!u||u.c!==CID)return false;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce'){placeHeroes();return false}
+  if(!u||u.c!==CID)return false;const n=u.to&&document.querySelector(`.mn[data-id="${u.to}"]`);if(n)n.scrollIntoView({block:'center'});if(PREF.mo==='reduce')return false;
   const seg=document.querySelector(`.mseg[data-a="${u.from}"]`);if(seg){seg.classList.add('draw');setTimeout(()=>fx('step'),300)}
   if(n){n.classList.add('unlocking');setTimeout(()=>{n.classList.remove('unlocking');n.classList.add('unlocked');fx('unlock')},1100)}
-  if(u.from&&u.to)walkHero(u.from,u.to);return true}
+  return true}

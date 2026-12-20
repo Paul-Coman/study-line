@@ -79,19 +79,18 @@ function lessonView(id){
 function reqText(id){const l=L[id],r=[];if(l.quiz&&!quizOk(id))r.push(T('answer every quiz question correctly','răspunzi corect la toate întrebările'));if(l.prob&&!S.solved[l.prob])r.push(M.solveWord);return T('To finish: ','Ca să termini: ')+r.join(T(' and ',' și '))+'.'}
 function parseHash(){const m=location.hash.match(/^#(dsa|sdv|sys)(?:-l-([a-z0-9]+))?$/);if(m)return {c:m[1],l:m[2]||null};const lm=location.hash.match(/^#l-([a-z0-9]+)$/);let last='dsa';try{last=localStorage.getItem('line-course')||'dsa'}catch(e){}return {c:META[last]?last:'dsa',l:lm?lm[1]:null}}
 function route(keepScroll){
-  if(typeof closeScene==='function')closeScene();
   if(location.hash==='#setup'){history.replaceState(null,'','#home')}
   closeSheet();xHide();
   if(typeof NED!=='undefined'&&NED){nPersist();NED=null}
   {const h=location.hash,nm=h.match(/^#note-([a-z0-9-]+)$/),V=h===''||h==='#'||h==='#home'?[homeTabView,mountHomeTab]:h==='#notes'?[notesView,mountNotes]:nm?[()=>noteEditView(nm[1]),mountNoteEdit]:null;
    if(V){if(!UNITS||(h!=='#notes'&&!nm))useCourse(lastCourse());document.body.classList.remove('is-lesson');$('#app').innerHTML=V[0]();stats();if(!keepScroll)window.scrollTo(0,0);V[1]();enter();return}}
-  const sp=location.hash.match(/^#(?:(dsa|sdv|sys)-)?(review|stats|settings|drills|mock|story|drill-[a-z]+)$/);
-  if(sp){document.body.classList.remove('is-lesson');useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock],story:[storyView,mountStory]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
+  const sp=location.hash.match(/^#(?:(dsa|sdv|sys)-)?(review|stats|settings|drills|mock|drill-[a-z]+)$/);
+  if(sp){document.body.classList.remove('is-lesson');useCourse(sp[1]||parseHash().c);const v=sp[2],dk=v.startsWith('drill-')?v.slice(6):null;const VW={review:[reviewView,mountReview],stats:[statsView,mountStats],settings:[settingsView,mountSettings],drills:[drillsView,mountDrills],mock:[mockView,mountMock]}[v]||[()=>drillView(dk),()=>mountDrill(dk)];if(dk&&!DKIND[dk]){location.hash='#'+CID+'-drills';return}$('#app').innerHTML=VW[0]();stats();if(!keepScroll)window.scrollTo(0,0);VW[1]();enter();return}
   const {c,l}=parseHash();useCourse(c);
   document.body.classList.toggle('is-lesson',!!l);
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
   if(l&&L[l]&&open(l)){mountLesson(l);lessonNotes(l);lessonSteps(l)}
-  if(!l){mountHome();const walked=homeUnlock();storyCheck(walked?1500:350)}
+  if(!l){mountHome();homeUnlock()}
   enter();
   document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
 }

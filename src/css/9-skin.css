@@ -228,24 +228,5 @@ textarea,.field input{border-radius:14px}
 .ivbox{border-radius:18px;background:var(--glass2);box-shadow:none}
 .ivh p{font:600 13px var(--display)}
 .weak li span{font:600 12px var(--display)}
-/* story: portraits instead of sprites */
-.spr{display:inline-block;width:40px;height:40px;border-radius:50%;line-height:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
-.spr svg{width:100%;height:100%;display:block;border-radius:50%}
-.spr.big{width:64px;height:64px}
-#scene{background:rgba(5,8,26,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.sc-card{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--rim);border-radius:26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:18px 18px 14px;transform:translateY(24px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-#scene.on .sc-card{transform:none}
-.sc-ban{font:600 13px var(--display);color:var(--acc);letter-spacing:0;margin:0 0 14px}
-.sc-por{width:58px;height:58px;background:none;border:0;border-radius:50%}
-.sc-por .spr{width:58px;height:58px}
-.sc-bub b{font:600 13px var(--display);color:var(--muted);margin-bottom:4px}
-.sc-txt>*{font-size:16px}
-.hcard-p{background:var(--glass2);border:1px solid var(--rim);border-radius:20px;padding:16px 8px;transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
-.hcard-p .spr{width:64px;height:64px}
-.hcard-p.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--glass2));box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent);transform:translateY(-2px)}
-.mhero{width:34px;height:34px}.mhero .spr{width:34px;height:34px;box-shadow:0 0 0 3px var(--bg),0 8px 18px -6px rgba(0,0,0,.6)}
-@media (prefers-reduced-motion:no-preference){.mhero .spr{animation:hidle 2.4s ease-in-out infinite}.mhero.walk .spr{animation:hwalk .35s ease-in-out infinite}}
-@keyframes hidle{50%{transform:translateY(-2px)}}@keyframes hwalk{50%{transform:translateY(-4px) rotate(-4deg)}}
-.st-h{font-size:clamp(24px,6vw,32px);line-height:1.15}
-.st-me{border-radius:var(--r)}
+
 .chap .btn{border-radius:14px}
