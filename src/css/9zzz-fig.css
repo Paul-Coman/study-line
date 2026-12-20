@@ -276,3 +276,4 @@ details{padding:6px 18px!important}
 .cs-row.on .cs-st .ph{width:26px;height:26px;color:var(--acc)}
 .cs-st small{font:600 11px var(--display)!important;color:var(--acc)}
 .cs-row .cs-st{flex:0 0 auto!important}.cs-row .cs-m{flex:1 1 auto!important}
+.pill.lvp .xpm{background:rgba(255,255,255,.28)!important;box-shadow:none!important}.pill.lvp .xpm i{background:#fff!important}

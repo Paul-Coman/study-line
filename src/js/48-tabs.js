@@ -69,7 +69,7 @@ function homeTabView(){
   const wk=range(7,i=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dkey(d);return {k,v:days[k]||0,l:d.toLocaleDateString(LOC,{weekday:'narrow'}),tod:i===6}});
   const mx=Math.max(goal,...wk.map(x=>x.v)),wsum=wk.reduce((a,x)=>a+x.v,0);
   const C=2*Math.PI*40,gf=Math.min(1,tx/goal);
-  let h=`<section class="band wrap hm"><header class="hm-h"><div><p class="hm-hi">${hello}</p><h1>Study Line</h1></div><div class="hm-pills"><span class="pill lvp" aria-label="${T(`Level ${lv.L}`,`Nivelul ${lv.L}`)}"><b>${T('Lv','Nv')} ${lv.L}</b><span class="xpm" aria-hidden="true"><i style="width:${Math.round(lv.rest/lv.need*100)}%"></i></span></span></div></header>`;
+  let h=`<section class="band wrap hm"><header class="hm-h"><div><p class="hm-hi">${hello}</p><h1>Study Line</h1></div><div class="hm-pills"><span class="pill lvp" aria-label="${T(`Level ${lv.L}`,`Nivelul ${lv.L}`)}"><b>${T('Level','Nivel')} ${lv.L}</b><span class="xpm" aria-hidden="true"><i style="width:${Math.round(lv.rest/lv.need*100)}%"></i></span></span></div></header>`;
   h+=sessCard(days);
   const crow=s=>`<a class="crs" href="#${s.c}" data-c="${s.c}" style="--cc:${CACC[s.c]}"><i class="cs-ic">${CICON[s.c]}</i><div class="crs-m"><div class="crs-t"><b>${esc(META[s.c].name)}</b><span>${s.started?s.pct+'%':T('Not started','Neînceput')}</span></div><small>${esc(plainText(META[s.c].title))}</small>${s.started?`<div class="bar"><i style="width:0" data-w="${s.pct}%"></i></div><small class="crs-f">${s.dn}/${s.n} ${T('levels','niveluri')} · ${s.xp} XP</small>`:''}</div></a>`;
   if(started.length)h+=`<h2 class="hm-sec">${T('Your courses','Cursurile tale')}</h2><div class="crs-l crs-g">${started.map(crow).join('')}</div>`;

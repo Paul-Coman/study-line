@@ -44,7 +44,7 @@ async function flush(){if(!REF||saving||!dirty)return;saving=true;dirty=false;co
 function setSync(t){SYNC=t;document.querySelectorAll('[data-sync]').forEach(e=>e.textContent=t)}
 const today=()=>dkey(new Date());
 function streak(){return streakInfo(allDays()).n}
-function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?T('Level up! LV ','Nivel nou! LV ')+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
+function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?T('Level up! Level ','Nivel nou! Nivelul ')+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
 const IC={flame:PH.flame,bolt:PH.bolt,check:PH.check,lock:PH.lock};
 
