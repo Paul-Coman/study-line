@@ -239,3 +239,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||
   const sync=()=>document.querySelector('#bsh.on,#cele.on')?lock():unlock();
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true,childList:true});
 })();
+
+/* Edge swipe back in the note editor. iOS cancels our touches when its own back gesture takes over, so this only runs when the system gesture does not (for example while the keyboard is up). */
+(()=>{let st=null;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];st=(e.touches.length===1&&t.clientX<28&&$('#app .ned'))?{x:t.clientX,y:t.clientY,h:location.hash}:null},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=Math.abs(t.clientY-st.y);
+    if(dy>40&&dy>dx){st=null;return}
+    if(dx>70&&location.hash===st.h){st=null;if(document.activeElement)document.activeElement.blur();noteBack()}},{passive:true});
+  document.addEventListener('touchcancel',()=>{st=null},{passive:true});
+  document.addEventListener('touchend',()=>{st=null},{passive:true});
+})();
