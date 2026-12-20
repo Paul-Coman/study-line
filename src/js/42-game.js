@@ -3,7 +3,7 @@ const PREF=Object.assign({ts:1,snd:true,mo:'full',th:'dark'},(()=>{try{return JS
 const ZOOMS=[.92,1,1.12,1.25],ZN=['S','M','L','XL'];
 const THQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 function themeNow(){return PREF.th==='system'?(THQ&&THQ.matches?'light':'dark'):PREF.th==='light'?'light':'dark'}
-function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#e9eef9':'#121834')}
+function applyPrefs(){const r=document.documentElement;r.style.setProperty('--zoom',ZOOMS[PREF.ts]||1);r.dataset.motion=PREF.mo;const th=themeNow();r.dataset.theme=th;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=th==='light'?'#f3f6fb':'#1b2029')}
 if(THQ&&THQ.addEventListener)THQ.addEventListener('change',()=>{if(PREF.th==='system')applyPrefs()});
 function savePrefs(){try{localStorage.setItem('sl-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
 applyPrefs();

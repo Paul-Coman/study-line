@@ -130,12 +130,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ndel{color:var(--muted)}
 .ned-t{display:block;width:100%;resize:none;overflow:hidden;border:0;background:none;padding:0;margin:0;color:var(--ink);font:var(--t-title1);letter-spacing:-.02em;outline:none}
 .ned-meta{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2) var(--s3);margin:var(--s3) 0 var(--s5)}
-.ned-tag{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:36px;padding:0 var(--s3) 0 var(--s3);border-radius:999px;border:1px solid var(--rim);background:var(--glass);color:var(--ink);font:500 15px/20px Geist,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.ned-tag{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:36px;padding:0 var(--s3) 0 var(--s3);border-radius:999px;border:1px solid var(--rim);background:var(--glass);color:var(--ink);font:500 15px/20px Poppins,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
 .ned-tag .dot{width:8px;height:8px;border-radius:50%;background:var(--cc);flex:none}
 .ned-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ned-tag .ph{width:14px;height:14px;color:var(--muted);flex:none}
 .ned-date{font:var(--t-footnote);color:var(--muted)}
-.ned-b{display:block;width:100%;resize:none;border:0;background:none;padding:0 0 var(--s7);color:var(--ink);font:400 17px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;outline:none}
+.ned-b{display:block;width:100%;resize:none;border:0;background:none;padding:0 0 var(--s7);color:var(--ink);font:400 17px/1.6 Poppins,ui-sans-serif,system-ui,sans-serif;outline:none}
 .ned-t::placeholder,.ned-b::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 /* picker sheet rows */
 .bsh-t2{margin-top:var(--s5)}

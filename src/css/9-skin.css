@@ -2,7 +2,7 @@
    Colour: night sky to horizon (dark) / dusk haze (light); glass surfaces over it.
    Type: Sora for numbers, titles and game labels; Geist for reading; Geist Mono for code.
    Signature: each world is a card of flowing dune contours, tinted by the course. */
-:root{color-scheme:dark;--display:Sora,Geist,ui-sans-serif,system-ui,sans-serif;
+:root{color-scheme:dark;--display:Poppins,Poppins,ui-sans-serif,system-ui,sans-serif;
 --bg:#0a1029;--panel:#141c41;--soft:#1b2452;--line:rgba(196,206,255,.12);--ink:#eef1ff;--muted:#9aa5d3;
 --ok:#5fe0a2;--oksoft:rgba(95,224,162,.13);--bad:#ff7088;--badsoft:rgba(255,112,136,.13);--onsolid:#0a1029;
 --glass:rgba(26,36,86,.62);--glass2:rgba(150,170,255,.1);--rim:rgba(214,222,255,.14);--sh:0 18px 40px -18px rgba(2,5,20,.75);
