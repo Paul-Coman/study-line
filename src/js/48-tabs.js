@@ -56,7 +56,7 @@ function sheetUp(html,onClick){
   return close;
 }
 function openCourseSheet(){
-  const h=`<p class="bsh-t">${T('Courses','Cursuri')}</p>`+Object.keys(META).map(c=>{const s=csum(c);return `<button type="button" class="cs-row${c===CID?' on':''}" data-c="${c}" style="--cc:${CACC[c]}"><i class="cs-ic">${CICON[c]}</i><span><b>${esc(META[c].name)}</b><small>${esc(plainText(META[c].title))}</small></span><span class="cs-pc">${s.pct}%</span></button>`}).join('');
+  const h=`<p class="bsh-t">${T('Choose a course','Alege cursul')}</p><p class="cs-sub">${T('Each course keeps its own progress. Switching loses nothing.','Fiecare curs își păstrează progresul. Nu pierzi nimic dacă schimbi.')}</p>`+Object.keys(META).map(c=>{const s=csum(c),on=c===CID;return `<button type="button" class="cs-row${on?' on':''}" data-c="${c}" aria-current="${on}"><i class="cs-ic">${CICON[c]}</i><span class="cs-m"><b>${esc(META[c].name)}</b><small>${esc(plainText(META[c].title))}</small><span class="cs-bar"><i style="width:${s.pct}%"></i></span><small class="cs-n">${s.started?T(`${s.dn} of ${s.n} lessons · ${s.pct}%`,`${s.dn} din ${s.n} lecții · ${s.pct}%`):T(`Not started · ${s.n} lessons`,`Neînceput · ${s.n} lecții`)}</small></span><span class="cs-st">${on?`${PH.checkc}<small>${T('Current','Curent')}</small>`:PH.caretR}</span></button>`}).join('');
   sheetUp(h,e=>{const b=e.target.closest('.cs-row');if(!b)return false;fx('tap');const c=b.dataset.c;if(c!==CID||tabOf(location.hash)!=='course'||parseHash().l)location.hash='#'+c;return true});
 }
 const plainText=t=>{const d=document.createElement('div');d.innerHTML=t;return d.textContent};
