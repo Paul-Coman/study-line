@@ -231,3 +231,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||
 {const tb=document.createElement('div');tb.className='topbar';tb.setAttribute('aria-hidden','true');document.body.prepend(tb);
  let up=false,dn=null;const chk=()=>{const y=window.scrollY,s=y>2,m=y+innerHeight<document.documentElement.scrollHeight-2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}if(m!==dn){dn=m;document.body.classList.toggle('more',m)}};
  window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));window.addEventListener('resize',chk,{passive:true});new ResizeObserver(()=>requestAnimationFrame(chk)).observe($('#app'));chk()}
+
+/* While a sheet or dialog is open, the page behind it does not scroll. */
+(()=>{let lk=null;
+  const lock=()=>{if(lk)return;lk={y:window.scrollY,h:location.hash};const b=document.body.style;b.position='fixed';b.top=`-${lk.y}px`;b.left='0';b.right='0';b.width='100%';document.documentElement.classList.add('modal-open')};
+  const unlock=()=>{if(!lk)return;const {y,h}=lk;lk=null;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';document.documentElement.classList.remove('modal-open');if(location.hash===h)window.scrollTo(0,y)};
+  const sync=()=>document.querySelector('#bsh.on,#cele.on')?lock():unlock();
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true,childList:true});
+})();

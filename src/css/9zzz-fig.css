@@ -281,3 +281,5 @@ details{padding:6px 18px!important}
 /* no visible scrollbars anywhere (scrolling still works) */
 html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}
+.bsh-p,#cele{overscroll-behavior:contain}
+html.modal-open,html.modal-open body{overscroll-behavior:none}
