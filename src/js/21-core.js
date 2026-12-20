@@ -46,7 +46,7 @@ const today=()=>dkey(new Date());
 function streak(){let c=0;const d=new Date();if(!(S.days[dkey(d)]>0))d.setDate(d.getDate()-1);while(S.days[dkey(d)]>0){c++;d.setDate(d.getDate()-1)}return c}
 function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?T('Level up! LV ','Nivel nou! LV ')+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
-const IC={flame:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.7-1.3 2.4-3.4C17.6 10.4 19 12.7 19 15a7 7 0 1 1-14 0c0-4.6 4.5-7.2 7-13z"/></svg>',bolt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'};
+const IC={flame:PH.flame,bolt:PH.bolt,check:PH.check,lock:PH.lock};
 
 
 /* ---------- progress ---------- */
@@ -129,9 +129,9 @@ function renderRows(stage,rows){
 }
 function mountViz(el,id){
   const vz=L[id].viz,gen=FR[vz],spec=(M.C.VIN||{})[vz];let Fr=gen(),i=0;
-  const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
-  const chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-  const again='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+  const chevL=PH.chevL;
+  const chevR=PH.chevR;
+  const again=PH.again;
   const vin=spec?`<details class="vin"><summary>${T('Try your own input','Încearcă propriile date')}</summary><form class="vinf" novalidate>${spec.f.map(([k,lab,ph,ty])=>`<div class="field"><label for="vin-${k}">${esc(lab)}</label><input id="vin-${k}" name="${k}" inputmode="${k==='a'||ty?'text':'numeric'}" autocomplete="off" placeholder="${esc(ph)}" value="${esc(ph)}"></div>`).join('')}<p class="verr" hidden></p><div class="row"><button type="submit" class="btn pri">${T('Run it','Rulează')}</button><button type="button" class="btn" data-rand>${T('Random','Aleator')}</button></div></form></details>`:'';
   el.innerHTML=`${vin}<div class="viz" tabindex="0" aria-label="${T('Step-by-step visual. Use the left and right arrow keys.','Vizual pas cu pas. Folosește săgețile stânga și dreapta.')}"><div class="stage"></div><p class="vnote" aria-live="polite"></p><div class="vstat"></div><div class="vctl"><button type="button" class="vbtn" data-a="prev" aria-label="${T('Previous step','Pasul anterior')}">${chevL}</button><div class="vprog"><div class="vbar"><span></span></div><span class="ctr"></span></div><button type="button" class="vbtn pri" data-a="next"></button></div></div>`;
   const v=$('.viz',el),stage=$('.stage',el),prev=$('[data-a=prev]',el),next=$('[data-a=next]',el);

@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Refinement pass: fewer containers, one icon set, one accent.
+   Rules:
+   - A card (raised surface) only for the one thing a screen is about:
+     "Continue" on Home, world banners on the map, the level card, sheets.
+   - Everything else sits on the page: sections separated by space and
+     hairlines, repeated items in grouped lists (one surface, thin dividers).
+   - Colour: the current course accent, green for success, red for errors.
+     No decorative gradients; solid fills only. The streak flame keeps its
+     orange because it is the streak's symbol, not decoration.
+   ========================================================================== */
+:root{--sep:color-mix(in srgb,var(--ink) 10%,transparent);--surface:var(--glass);--flame:#ff9f0a}
+:root[data-theme=light]{--flame:#c25e00}
+
+/* ---------- icons ---------- */
+.ph{width:1em;height:1em;flex:none;vertical-align:-.125em}
+svg.ph{display:inline-block}
+.btn .ph,.back .ph{width:18px;height:18px}
+.stars .ph{width:14px;height:14px}
+
+/* ---------- flat, solid colour ---------- */
+.btn.pri,:root[data-theme=dark] .btn.pri,.vbtn.pri{background:var(--acc)!important;box-shadow:none!important}
+.bar i,.vbar span,.segbar i.f,.xpch i,.xpm i,.cele-lv{background:var(--acc)!important}
+.xpch i.g,.wk span.on i{background:var(--ok)!important}
+.mark i{background:var(--acc);box-shadow:none}
+.player::before{display:none}
+.mn,.mn.done,.mn.cur,.mn.boss,.mn.boss.done{box-shadow:none!important}
+.mn.done,.mn.boss.done{background:var(--ok)!important;color:#05301c!important}
+.mn.cur{background:var(--acc)!important;color:var(--onacc)!important}
+.mn.boss:not(.done):not(.cur){background:var(--surface)!important;color:var(--ink)!important;border:1.5px solid var(--acc)!important}
+.mn.cur::after{border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
+.stars i.on,.pl-stats .ph:first-child{color:var(--acc)}
+.pill.streak.hot{background:var(--glass)!important;border-color:var(--rim)!important}
+.pill.streak .ph,.pl-stats span:last-child .ph{color:var(--flame)}
+.pill.streak:not(.hot) .ph{color:var(--muted)}
+.td-ring .fg{stroke:var(--ok)}
+
+/* ---------- Home ---------- */
+.hcard.today{background:none;border:0;box-shadow:none;padding:var(--s2) 0 var(--s4);margin-top:var(--s2)}
+.cont{background:var(--surface)!important;border-color:var(--rim)!important;box-shadow:var(--sh)}
+.cont .ct-cap{color:var(--muted)}
+.ct-go{background:var(--acc)!important;color:var(--onacc)!important}
+.hcard.hrv{background:none;border:0;box-shadow:none;padding:var(--s4) 0;border-radius:0;border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);margin-top:var(--s6)}
+.chip2 b{color:var(--ink)}
+.crs-t span{color:var(--muted)}
+.hm-sec{margin-top:var(--s7)}
+
+/* ---------- grouped lists: one surface, thin dividers ---------- */
+.crs-l,.hm .nl,.nts .nl,#lnotes .nl,.glist{display:block;background:var(--surface);border:1px solid var(--rim);border-radius:var(--rl);overflow:hidden;gap:0}
+@media(min-width:700px){.crs-l,.nl{grid-template-columns:none}}
+.crs-l .crs,.nl .ncard,.glist .dk{display:flex;border:0;border-radius:0;background:none;box-shadow:none;margin:0;position:relative}
+.nl .ncard{display:block}
+.crs-l .crs+.crs::before,.nl .ncard+.ncard::after,.glist .dk+.dk::before{content:"";position:absolute;top:0;right:0;left:var(--inset,16px);height:1px;background:var(--sep)}
+.crs-l{--inset:74px}
+.crs .bar{height:4px}
+.crs:active,.ncard:active,.dk:active{transform:none!important;opacity:1!important;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ncard::before{display:none}
+.nc-c{background:none;padding:0;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.nc-c::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cc,var(--muted))}
+.nc-c.gen::before{background:var(--muted)}
+.nl+.nl{margin-top:var(--s3)}
+.nc-pin .ph{width:16px;height:16px;color:var(--muted)}
+
+/* drills hub rows */
+.glist{margin-top:var(--s5)}
+.glist .dk{align-items:center;gap:var(--s3);padding:var(--s4);color:inherit;text-decoration:none}
+.glist .dk>div{flex:1;min-width:0}
+.glist .dk p{color:var(--ink)!important;font:var(--t-headline);margin:0 0 2px}
+.glist .dk span{display:block;color:var(--muted);font:var(--t-footnote)}
+.glist .dk small{display:block;margin-top:6px}
+.dk-go{flex:none;color:var(--muted);display:grid;place-items:center}
+.dk-go .ph{width:18px;height:18px}
+.glist .dk.locked{opacity:.5}
+
+/* ---------- course page: header sits on the page ---------- */
+.hcard.player{background:none;border:0;box-shadow:none;padding:var(--s2) 0 var(--s4)}
+.rq{background:none!important;border:0!important;border-top:1px solid var(--sep)!important;border-bottom:1px solid var(--sep)!important;border-radius:0!important;padding:var(--s4) 0!important;box-shadow:none!important}
+.rq p{color:var(--muted)!important}
+
+/* ---------- lessons: sections on the page, not in boxes ---------- */
+.is-lesson section.part,.band>section.part:not(.rvdone){background:none;border:0;box-shadow:none;border-radius:0;padding:var(--s6) 0 0;margin-top:var(--s6);border-top:1px solid var(--sep)}
+.is-lesson section.part:first-of-type{border-top:0;margin-top:var(--s3);padding-top:0}
+.viz,.flow,pre,.vin,.res{border-radius:var(--rm)}
+/* settings stay as grouped sections (one surface per group), like iOS Settings */
+.band.settings section.part,#settings section.part{background:var(--surface);border:1px solid var(--rim);border-radius:var(--rl);padding:var(--s4);margin-top:var(--s4)}

@@ -4,19 +4,7 @@ const WORLDS=LANG==='ro'?{dsa:['Câmpiile Array','Pădurea Hash','Peșterile Lin
  sdv:['Stația Core','Forja VSIDL','Sala Orchestrei','Minele Rust','Golful Cuttlefish','Poarta Authz','Centrala Electrică','Infirmeria','Portul SOME/IP','Depoul de Update-uri','Garajul de Servicii','Puntea de Siguranță','Turnul Telemetriei','Ruinele Platformei']}:{dsa:['Array Plains','Hash Forest','Linked Caverns','Stack Tower','Binary Canyon','Tree Kingdom','Heap Volcano','Graph Islands','Backtrack Maze','DP Citadel','Greedy Bazaar','Trie Gardens','Bit Factory','Object Harbor','System Skies','Interview Arena'],
  sdv:['Core Station','VSIDL Foundry','Orchestra Hall','Rust Mines','Cuttlefish Bay','Authz Gate','Power Plant','Health Ward','SOME/IP Port','Update Depot','Service Garage','Safety Deck','Telemetry Tower','Platform Ruins']};
 const sv=(d,f)=>`<svg viewBox="0 0 24 24" ${f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'} aria-hidden="true">${d}</svg>`;
-const PX={
- star:sv('<path d="M12 2.8l2.75 5.9 6.45.72-4.8 4.4 1.3 6.37L12 17l-5.7 3.2 1.3-6.37-4.8-4.4 6.45-.72z"/>',1),
- check:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
- lock:sv('<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'),
- crown:sv('<path d="M4 18h16M5 15l-1-8 5 4 3-6 3 6 5-4-1 8z"/>'),
- play:sv('<path d="M8 5.5v13l10.5-6.5z"/>',1),
- flame:sv('<path d="M12 2.5c1 3.5-1.6 5.2-1.6 7.7 0 1.4 1 2.5 2.4 2.5 1.6 0 2.7-1.3 2.4-3.4C17.4 10.6 19 13 19 15.5A7 7 0 0 1 5 15.5c0-4.5 4.6-7 7-13z"/>',1),
- flag:sv('<path d="M6 21V4M6 4.5h11l-2.5 4 2.5 4H6"/>'),
- q:sv('<path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.25c-.75.36-1.1.9-1.1 1.75v.5M12 17.5h.01"/>'),
- stats:sv('<path d="M5 20V11M12 20V4M19 20v-6"/>'),
- drills:sv('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),
- story:sv('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/>')
-};
+const PX={star:PH.star,check:PH.check,lock:PH.lock,crown:PH.crown,play:PH.play,flame:PH.flame,flag:PH.flag,q:PH.q,stats:PH.stats,drills:PH.drills,story:PH.story};
 /* A world card: dune contours, seeded per world. Each world gets its own sky mood and dune shape; the course accent tints the light. */
 const MOODS=[
  {sky:['#070d2b','#1d2a68','#5d70c2'],glow:.75,d:['#dfe6ff','#5468b8','#16205a'],e:['#a9b8ee','#2f3f8f','#0c1440']},        // night
