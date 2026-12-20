@@ -83,3 +83,70 @@ svg.ph{display:inline-block}
 .viz,.flow,pre,.vin,.res{border-radius:var(--rm)}
 /* settings stay as grouped sections (one surface per group), like iOS Settings */
 .band.settings section.part,#settings section.part{background:var(--surface);border:1px solid var(--rim);border-radius:var(--rl);padding:var(--s4);margin-top:var(--s4)}
+
+/* ---------- lessons in steps ---------- */
+.lhead{position:sticky;top:calc(max(env(safe-area-inset-top),6px) + 2px);z-index:20;display:flex;align-items:center;gap:var(--s2);margin:0 calc(-1*var(--s2)) var(--s3);padding:var(--s1) 0;background:var(--bg)}
+body:not(.scrolled) .lhead{background:transparent}
+.lh-x,.lh-m{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;background:none;color:var(--muted);border-radius:50%;cursor:pointer;text-decoration:none}
+.lh-x .ph,.lh-m .ph{width:22px;height:22px}
+.lh-bar{flex:1;display:flex;gap:4px;min-width:0}
+.lh-bar button{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}
+.lh-bar button:disabled{cursor:default}
+.lh-bar i{display:block;width:100%;height:6px;border-radius:9px;background:var(--line);transition:background .25s}
+.lh-bar button.done i,.lh-bar button.cur i{background:var(--acc)}
+.steps .step{display:none}
+.steps .step.on{display:block}
+.step.in-r{animation:st-in-r .28s var(--ease) both}.step.in-l{animation:st-in-l .28s var(--ease) both}
+@keyframes st-in-r{from{opacity:0;transform:translateX(28px)}}@keyframes st-in-l{from{opacity:0;transform:translateX(-28px)}}
+.step>section.part,.is-lesson .step section.part:first-of-type{border-top:0!important;margin-top:0!important;padding-top:0!important}
+.step>.q{padding-top:0}
+.step>h1{margin-top:var(--s2)}
+.step>p:first-of-type:not(.kick):not(.plabel){margin-top:var(--s2)}
+.step .terms{margin-top:var(--s5)}
+.st-end h2{font:var(--t-title1);margin:var(--s1) 0 var(--s2)}
+.stepbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--barbg);border-top:1px solid var(--barline);padding:var(--s3) 0 calc(var(--s3) + env(safe-area-inset-bottom))}
+.stepbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:var(--barbg)}
+.stepbar .wrap{display:flex;gap:var(--s3)}
+.sb-prev{width:50px;min-width:50px;min-height:50px;padding:0}
+.sb-prev .ph{width:20px;height:20px}
+.sb-next{flex:1}
+body.stepmode .done-bar{display:none}
+body.stepmode.at-end .done-bar{display:block}
+body.stepmode.at-end .stepbar{display:none}
+body.stepmode main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.lm-sw{display:inline-flex;align-items:center;gap:6px;float:right;min-height:44px;padding:0 var(--s2);border:0;background:none;color:var(--acct);font:500 15px var(--display);cursor:pointer}
+.lm-sw .ph{width:18px;height:18px}
+
+/* ---------- text fields: the caret is the focus indicator ---------- */
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+
+/* ---------- note editor ---------- */
+.ned{padding-top:var(--s2)}
+.ned-bar{display:flex;align-items:center;gap:var(--s1);min-height:44px;margin-bottom:var(--s4)}
+.ned-st{margin-left:auto;margin-right:var(--s2);font:var(--t-footnote);color:var(--muted)}
+.nib{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--acct);cursor:pointer}
+.nib .ph{width:22px;height:22px}
+.nib.on{color:var(--acct)}
+#ndel{color:var(--muted)}
+.ned-t{display:block;width:100%;resize:none;overflow:hidden;border:0;background:none;padding:0;margin:0;color:var(--ink);font:var(--t-title1);letter-spacing:-.02em;outline:none}
+.ned-meta{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2) var(--s3);margin:var(--s3) 0 var(--s5)}
+.ned-tag{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:36px;padding:0 var(--s3) 0 var(--s3);border-radius:999px;border:1px solid var(--rim);background:var(--glass);color:var(--ink);font:500 15px/20px Geist,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.ned-tag .dot{width:8px;height:8px;border-radius:50%;background:var(--cc);flex:none}
+.ned-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ned-tag .ph{width:14px;height:14px;color:var(--muted);flex:none}
+.ned-date{font:var(--t-footnote);color:var(--muted)}
+.ned-b{display:block;width:100%;resize:none;border:0;background:none;padding:0 0 var(--s7);color:var(--ink);font:400 17px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;outline:none}
+.ned-t::placeholder,.ned-b::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+/* picker sheet rows */
+.bsh-t2{margin-top:var(--s5)}
+.pk{padding:var(--s3)}
+.pk .pk-ck{width:22px;height:22px;display:grid;place-items:center;color:var(--acct);flex:none}
+.pk .pk-ck .ph{width:18px;height:18px}
+.pk-grp{margin:var(--s4) var(--s3) var(--s1);font:var(--t-footnote);color:var(--muted)}
+.bsh-c .ned-go{display:flex;margin:0 var(--s3) var(--s2)}
+.q.in-r{animation:st-in-r .28s var(--ease) both}.q.in-l{animation:st-in-l .28s var(--ease) both}
+.step #quiz .q{padding-top:0}
+body.stepmode.at-end .done-bar{position:fixed;left:0;right:0;bottom:0;z-index:25}
+.step>*+section.part,.step>.terms+section,.step>section+section{margin-top:var(--s6)!important}
+.step>section.part>.plabel{margin-bottom:var(--s3)}
+.ned-t,.ned-t:focus,.ned-b,.ned-b:focus{box-shadow:none!important;border:0!important;outline:none!important;background:none!important}

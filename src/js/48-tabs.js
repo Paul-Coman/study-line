@@ -134,18 +134,30 @@ function noteEditView(arg){
   else n=noteGet(arg);
   if(!n)return `<section class="band wrap"><button type="button" class="back" data-nback>${IC2.back} ${T('Notes','Notițe')}</button><h1>${T('Note not found','Notița nu există')}</h1><p class="lead">${T('It may have been deleted.','Poate a fost ștearsă.')}</p></section>`;
   NED=n;
-  return `<section class="band wrap ned"><div class="ned-bar"><button type="button" class="back" data-nback>${IC2.back} ${T('Notes','Notițe')}</button><span class="ned-st" id="nst" aria-live="polite">${n._new?'':T('Saved','Salvat')}</span><button type="button" class="ibtn${n.pin?' on':''}" id="npin" aria-pressed="${!!n.pin}" aria-label="${T('Pin','Fixează')}">${n.pin?PH.pinf:PH.pin}</button><button type="button" class="ibtn" id="ndel" aria-label="${T('Delete','Șterge')}">${IC2.trash}</button></div>
-  <input class="ned-t" id="nt" value="${esc(n.t)}" placeholder="${T('Title','Titlu')}" maxlength="120" enterkeyhint="next" autocomplete="off">
-  <div class="ned-ctx"><div class="ned-cs" id="ncs">${[['',T('General','Generală')],...Object.keys(META).map(c=>[c,META[c].name])].map(([v,nm])=>`<button type="button" class="seg2${n.c===v?' on':''}" data-c="${v}"${CACC[v]?` style="--cc:${CACC[v]}"`:''}>${esc(nm)}</button>`).join('')}</div><div id="nls"></div></div>
-  <textarea class="ned-b" id="nb" placeholder="${T('Write here. Start a line with "- " for a list.','Scrie aici. Începe un rând cu „- ” pentru o listă.')}" autocapitalize="sentences">${esc(n.b)}</textarea>
-  <p class="meta ned-m">${n._new?T('New note','Notiță nouă'):T(`Created ${new Date(n.at).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})} · edited ${relTime(n.up)}`,`Creată ${new Date(n.at).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})} · editată ${relTime(n.up)}`)}</p></section>`;
+  return `<section class="band wrap ned"><div class="ned-bar"><button type="button" class="back" data-nback>${IC2.back} ${T('Notes','Notițe')}</button><span class="ned-st" id="nst" aria-live="polite"></span><button type="button" class="nib${n.pin?' on':''}" id="npin" aria-pressed="${!!n.pin}" aria-label="${T('Pin','Fixează')}">${n.pin?PH.pinf:PH.pin}</button><button type="button" class="nib" id="ndel" aria-label="${T('Delete','Șterge')}">${IC2.trash}</button></div>
+  <textarea class="ned-t" id="nt" rows="1" placeholder="${T('Title','Titlu')}" maxlength="120" enterkeyhint="next" autocomplete="off" aria-label="${T('Title','Titlu')}">${esc(n.t)}</textarea>
+  <div class="ned-meta"><button type="button" class="ned-tag" id="ntag"></button><span class="ned-date" id="ndate"></span></div>
+  <textarea class="ned-b" id="nb" placeholder="${T('Start writing…','Începe să scrii…')}" autocapitalize="sentences" aria-label="${T('Note','Notiță')}">${esc(n.b)}</textarea></section>`;
 }
 function nlsRender(){
-  const n=NED,el=$('#nls');if(!el)return;
-  if(!n.c){el.innerHTML='';return}
-  const C=META[n.c].C;
-  el.innerHTML=`<label class="ned-l">${IC2.link}<select id="nlsel" aria-label="${T('Linked lesson','Lecția legată')}"><option value="">${T('No lesson linked','Nicio lecție legată')}</option>${C.UNITS.filter(u=>u.ls.length).map(u=>`<optgroup label="${esc((WORLDS[n.c]||[])[u.n-1]||u.t)}">${u.ls.map(id=>`<option value="${id}"${id===n.l?' selected':''}>${esc(C.L[id].t)}</option>`).join('')}</optgroup>`).join('')}</select>${IC2.chev}</label>${n.l?`<a class="ned-go" href="#${n.c}-l-${n.l}">${T('Open lesson','Deschide lecția')} ${IC2.arrow}</a>`:''}`;
-  $('#nlsel').onchange=e=>{n.l=e.target.value;nTouch(true);nlsRender()};
+  const n=NED,b=$('#ntag'),d=$('#ndate');if(!b)return;
+  const ln=lessonName(n.c,n.l);
+  b.style.setProperty('--cc',n.c?CACC[n.c]:'var(--muted)');
+  b.innerHTML=`<i class="dot"></i><span>${n.c?esc(META[n.c].name):T('General','Generală')}${ln?` · ${esc(ln)}`:''}</span>${IC2.chev}`;
+  b.setAttribute('aria-label',T('Course and lesson: ','Curs și lecție: ')+b.textContent);
+  if(d)d.textContent=n._new?'':T(`Edited ${relTime(n.up)}`,`Editată ${relTime(n.up)}`);
+}
+/* Course and lesson picker in a sheet: keeps the editor itself to a title and the text. */
+function noteLinkSheet(){
+  const n=NED;if(!n)return;
+  const row=(v,label,sub,on,attr)=>`<button type="button" class="cs-row pk${on?' on':''}" ${attr}="${v}"${CACC[v]?` style="--cc:${CACC[v]}"`:' style="--cc:var(--muted)"'}><span><b>${esc(label)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><i class="pk-ck">${on?PH.check:''}</i></button>`;
+  let h=`<p class="bsh-t">${T('Course','Curs')}</p>`+row('',T('General','Generală'),T('Not tied to a course','Nelegată de un curs'),!n.c,'data-c')+Object.keys(META).map(c=>row(c,META[c].name,plainText(META[c].title),n.c===c,'data-c')).join('');
+  if(n.c){const C=META[n.c].C;
+    h+=`<p class="bsh-t bsh-t2">${T('Lesson','Lecție')}</p>${n.l?`<a class="ned-go" href="#${n.c}-l-${n.l}">${T('Open the linked lesson','Deschide lecția legată')} ${IC2.arrow}</a>`:''}`+row('',T('No lesson','Fără lecție'),'',!n.l,'data-l')+
+    C.UNITS.filter(u=>u.ls.length).map(u=>`<p class="pk-grp">${esc((WORLDS[n.c]||[])[u.n-1]||u.t)}</p>`+u.ls.map(id=>row(id,C.L[id].t,'',n.l===id,'data-l')).join('')).join('')}
+  sheetUp(h,e=>{const b=e.target.closest('.cs-row');if(!b)return !!e.target.closest('a');fx('tap');
+    if(b.hasAttribute('data-c')){const c=b.dataset.c;if(c!==n.c){n.c=c;n.l=''}nTouch(true);nlsRender();setTimeout(noteLinkSheet,0);return false}
+    n.l=b.dataset.l;nTouch(true);nlsRender();return true});
 }
 function nTouch(now){
   const n=NED;if(!n)return;const st=$('#nst');
@@ -157,15 +169,16 @@ function nPersist(){
   const n=NED;if(!n)return;clearTimeout(NSAVE);if(n._new&&!n.t.trim()&&!n.b.trim())return;
   n.up=Date.now();
   if(n._new){delete n._new;notesAll().push(n);history.replaceState(null,'','#note-'+n.id);TABLAST.notes='#notes'}
-  notesSave();const st=$('#nst');if(st)st.textContent=T('Saved','Salvat');
+  notesSave();const st=$('#nst');if(st){st.textContent=T('Saved','Salvat');clearTimeout(st._t);st._t=setTimeout(()=>{st.textContent=''},1500)}nlsRender();
 }
 function noteBack(){nPersist();if(NAVN>0)history.back();else location.hash='#notes'}
 function mountNoteEdit(){
   $$('[data-nback]').forEach(b=>b.onclick=noteBack);
   const n=NED;if(!n||!$('#nb'))return;
   const ta=$('#nb'),ti=$('#nt');
-  const grow=()=>{ta.style.height='auto';ta.style.height=Math.max(220,ta.scrollHeight+2)+'px'};grow();
-  ti.oninput=()=>{n.t=ti.value;nTouch()};ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.focus()}};
+  const grow=()=>{ta.style.height='auto';ta.style.height=Math.max(Math.round(innerHeight*.5),ta.scrollHeight+2)+'px'};grow();
+  const tgrow=()=>{ti.style.height='auto';ti.style.height=ti.scrollHeight+'px'};tgrow();
+  ti.oninput=()=>{n.t=ti.value.replace(/\n/g,' ');if(ti.value!==n.t)ti.value=n.t;tgrow();nTouch()};ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.focus()}};
   ta.oninput=()=>{n.b=ta.value;grow();nTouch()};
   ta.onkeydown=e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
     const v=ta.value,p=ta.selectionStart,ls=v.lastIndexOf('\n',p-1)+1,line=v.slice(ls,p),m=line.match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/);if(!m)return;
@@ -173,7 +186,7 @@ function mountNoteEdit(){
     if(!m[3].trim()){ta.setRangeText('',ls,p,'end')}
     else{const mk=/\d/.test(m[2])?(parseInt(m[2])+1)+m[2].slice(-1):m[2];ta.setRangeText('\n'+m[1]+mk+' ',p,ta.selectionEnd,'end')}
     n.b=ta.value;grow();nTouch()};
-  $('#ncs').onclick=e=>{const b=e.target.closest('.seg2');if(!b)return;fx('tap');n.c=b.dataset.c;n.l='';$$('#ncs .seg2').forEach(x=>x.classList.toggle('on',x===b));nlsRender();nTouch(true)};
+  $('#ntag').onclick=()=>{fx('tap');noteLinkSheet()};
   nlsRender();
   $('#npin').onclick=()=>{fx('tap');n.pin=n.pin?0:1;const b=$('#npin');b.classList.toggle('on',!!n.pin);b.innerHTML=n.pin?PH.pinf:PH.pin;b.setAttribute('aria-pressed',!!n.pin);if(n._new&&!n.t.trim()&&!n.b.trim())return;nTouch(true);toast(n.pin?T('Pinned','Fixată'):T('Unpinned','Nu mai e fixată'))};
   $('#ndel').onclick=()=>{
@@ -209,7 +222,7 @@ function screenName(h){h=h||'#home';
   const v=m[2]||'';if(!v)return T('Map','Harta');if(v.startsWith('l-'))return T('Lesson','Lecția');if(v.startsWith('drill-'))return T('Drill','Exercițiu');
   return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),story:T('Story','Poveste'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
 function fixBack(){
-  if(depthOf(location.hash)<2)return;
+  if(depthOf(location.hash)<2||$('#app .lhead'))return;
   const prev=typeof HSTACK!=='undefined'&&HSTACK.length>1?HSTACK[HSTACK.length-2]:null;
   let b=$('#app .back');
   if(!b){b=document.createElement('a');b.className='back';b.href='#home';const band=$('#app .band')||$('#app');band.prepend(b)}

@@ -1284,6 +1284,73 @@ svg.ph{display:inline-block}
 .viz,.flow,pre,.vin,.res{border-radius:var(--rm)}
 /* settings stay as grouped sections (one surface per group), like iOS Settings */
 .band.settings section.part,#settings section.part{background:var(--surface);border:1px solid var(--rim);border-radius:var(--rl);padding:var(--s4);margin-top:var(--s4)}
+
+/* ---------- lessons in steps ---------- */
+.lhead{position:sticky;top:calc(max(env(safe-area-inset-top),6px) + 2px);z-index:20;display:flex;align-items:center;gap:var(--s2);margin:0 calc(-1*var(--s2)) var(--s3);padding:var(--s1) 0;background:var(--bg)}
+body:not(.scrolled) .lhead{background:transparent}
+.lh-x,.lh-m{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;background:none;color:var(--muted);border-radius:50%;cursor:pointer;text-decoration:none}
+.lh-x .ph,.lh-m .ph{width:22px;height:22px}
+.lh-bar{flex:1;display:flex;gap:4px;min-width:0}
+.lh-bar button{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}
+.lh-bar button:disabled{cursor:default}
+.lh-bar i{display:block;width:100%;height:6px;border-radius:9px;background:var(--line);transition:background .25s}
+.lh-bar button.done i,.lh-bar button.cur i{background:var(--acc)}
+.steps .step{display:none}
+.steps .step.on{display:block}
+.step.in-r{animation:st-in-r .28s var(--ease) both}.step.in-l{animation:st-in-l .28s var(--ease) both}
+@keyframes st-in-r{from{opacity:0;transform:translateX(28px)}}@keyframes st-in-l{from{opacity:0;transform:translateX(-28px)}}
+.step>section.part,.is-lesson .step section.part:first-of-type{border-top:0!important;margin-top:0!important;padding-top:0!important}
+.step>.q{padding-top:0}
+.step>h1{margin-top:var(--s2)}
+.step>p:first-of-type:not(.kick):not(.plabel){margin-top:var(--s2)}
+.step .terms{margin-top:var(--s5)}
+.st-end h2{font:var(--t-title1);margin:var(--s1) 0 var(--s2)}
+.stepbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--barbg);border-top:1px solid var(--barline);padding:var(--s3) 0 calc(var(--s3) + env(safe-area-inset-bottom))}
+.stepbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:var(--barbg)}
+.stepbar .wrap{display:flex;gap:var(--s3)}
+.sb-prev{width:50px;min-width:50px;min-height:50px;padding:0}
+.sb-prev .ph{width:20px;height:20px}
+.sb-next{flex:1}
+body.stepmode .done-bar{display:none}
+body.stepmode.at-end .done-bar{display:block}
+body.stepmode.at-end .stepbar{display:none}
+body.stepmode main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.lm-sw{display:inline-flex;align-items:center;gap:6px;float:right;min-height:44px;padding:0 var(--s2);border:0;background:none;color:var(--acct);font:500 15px var(--display);cursor:pointer}
+.lm-sw .ph{width:18px;height:18px}
+
+/* ---------- text fields: the caret is the focus indicator ---------- */
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+
+/* ---------- note editor ---------- */
+.ned{padding-top:var(--s2)}
+.ned-bar{display:flex;align-items:center;gap:var(--s1);min-height:44px;margin-bottom:var(--s4)}
+.ned-st{margin-left:auto;margin-right:var(--s2);font:var(--t-footnote);color:var(--muted)}
+.nib{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--acct);cursor:pointer}
+.nib .ph{width:22px;height:22px}
+.nib.on{color:var(--acct)}
+#ndel{color:var(--muted)}
+.ned-t{display:block;width:100%;resize:none;overflow:hidden;border:0;background:none;padding:0;margin:0;color:var(--ink);font:var(--t-title1);letter-spacing:-.02em;outline:none}
+.ned-meta{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2) var(--s3);margin:var(--s3) 0 var(--s5)}
+.ned-tag{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:36px;padding:0 var(--s3) 0 var(--s3);border-radius:999px;border:1px solid var(--rim);background:var(--glass);color:var(--ink);font:500 15px/20px Geist,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.ned-tag .dot{width:8px;height:8px;border-radius:50%;background:var(--cc);flex:none}
+.ned-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ned-tag .ph{width:14px;height:14px;color:var(--muted);flex:none}
+.ned-date{font:var(--t-footnote);color:var(--muted)}
+.ned-b{display:block;width:100%;resize:none;border:0;background:none;padding:0 0 var(--s7);color:var(--ink);font:400 17px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;outline:none}
+.ned-t::placeholder,.ned-b::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+/* picker sheet rows */
+.bsh-t2{margin-top:var(--s5)}
+.pk{padding:var(--s3)}
+.pk .pk-ck{width:22px;height:22px;display:grid;place-items:center;color:var(--acct);flex:none}
+.pk .pk-ck .ph{width:18px;height:18px}
+.pk-grp{margin:var(--s4) var(--s3) var(--s1);font:var(--t-footnote);color:var(--muted)}
+.bsh-c .ned-go{display:flex;margin:0 var(--s3) var(--s2)}
+.q.in-r{animation:st-in-r .28s var(--ease) both}.q.in-l{animation:st-in-l .28s var(--ease) both}
+.step #quiz .q{padding-top:0}
+body.stepmode.at-end .done-bar{position:fixed;left:0;right:0;bottom:0;z-index:25}
+.step>*+section.part,.step>.terms+section,.step>section+section{margin-top:var(--s6)!important}
+.step>section.part>.plabel{margin-bottom:var(--s3)}
+.ned-t,.ned-t:focus,.ned-b,.ned-b:focus{box-shadow:none!important;border:0!important;outline:none!important;background:none!important}
 </style>
 </head>
 <body>
@@ -1306,7 +1373,7 @@ const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const B=(id,b,s)=>({id,b,s});
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 /* Icons: Phosphor Icons (MIT). One set for the whole app: regular or bold outlines, fill for active or earned states. */
-const PH={"star": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z\"/></svg>", "check": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/></svg>", "lock": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z\"/></svg>", "crown": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M239.75,90.81c0,.11,0,.21-.07.32L217,195a16,16,0,0,1-15.72,13H54.71A16,16,0,0,1,39,195L16.32,91.13c0-.11-.05-.21-.07-.32A16,16,0,0,1,44,77.39l33.67,36.29,35.8-80.29a1,1,0,0,0,0-.1,16,16,0,0,1,29.06,0,1,1,0,0,0,0,.1l35.8,80.29L212,77.39a16,16,0,0,1,27.71,13.42Z\"/></svg>", "play": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z\"/></svg>", "flame": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/></svg>", "flag": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M248,104a8,8,0,0,1-5.37,7.56L64,173.69V216a8,8,0,0,1-16,0V40a8,8,0,0,1,10.63-7.56l184,64A8,8,0,0,1,248,104Z\"/></svg>", "q": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z\"/></svg>", "stats": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z\"/></svg>", "drills": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z\"/></svg>", "story": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z\"/></svg>", "bolt": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z\"/></svg>", "plus": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z\"/></svg>", "search": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z\"/></svg>", "pin": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z\"/></svg>", "pinf": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M235.33,104l-53.47,53.65c4.56,12.67,6.45,33.89-13.19,60A15.93,15.93,0,0,1,157,224c-.38,0-.75,0-1.13,0a16,16,0,0,1-11.32-4.69L96.29,171,53.66,213.66a8,8,0,0,1-11.32-11.32L85,159.71l-48.3-48.3A16,16,0,0,1,38,87.63c25.42-20.51,49.75-16.48,60.4-13.14L152,20.7a16,16,0,0,1,22.63,0l60.69,60.68A16,16,0,0,1,235.33,104Z\"/></svg>", "trash": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z\"/></svg>", "back": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z\"/></svg>", "link": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z\"/></svg>", "chev": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z\"/></svg>", "note": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M184,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h64A8,8,0,0,1,184,112Zm-8,24H112a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm48-88V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM48,208H72V48H48Zm160,0V48H88V208H208Z\"/></svg>", "arrow": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z\"/></svg>", "cal": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z\"/></svg>", "chevL": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z\"/></svg>", "chevR": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z\"/></svg>", "again": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z\"/></svg>", "spark": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z\"/></svg>", "pencil": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z\"/></svg>", "close": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z\"/></svg>", "caretR": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z\"/></svg>", "target": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z\"/></svg>", "trophy": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z\"/></svg>"};
+const PH={"star": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z\"/></svg>", "check": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/></svg>", "lock": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z\"/></svg>", "crown": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M239.75,90.81c0,.11,0,.21-.07.32L217,195a16,16,0,0,1-15.72,13H54.71A16,16,0,0,1,39,195L16.32,91.13c0-.11-.05-.21-.07-.32A16,16,0,0,1,44,77.39l33.67,36.29,35.8-80.29a1,1,0,0,0,0-.1,16,16,0,0,1,29.06,0,1,1,0,0,0,0,.1l35.8,80.29L212,77.39a16,16,0,0,1,27.71,13.42Z\"/></svg>", "play": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z\"/></svg>", "flame": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/></svg>", "flag": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M248,104a8,8,0,0,1-5.37,7.56L64,173.69V216a8,8,0,0,1-16,0V40a8,8,0,0,1,10.63-7.56l184,64A8,8,0,0,1,248,104Z\"/></svg>", "q": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z\"/></svg>", "stats": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z\"/></svg>", "drills": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z\"/></svg>", "story": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z\"/></svg>", "bolt": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z\"/></svg>", "plus": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z\"/></svg>", "search": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z\"/></svg>", "pin": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z\"/></svg>", "pinf": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M235.33,104l-53.47,53.65c4.56,12.67,6.45,33.89-13.19,60A15.93,15.93,0,0,1,157,224c-.38,0-.75,0-1.13,0a16,16,0,0,1-11.32-4.69L96.29,171,53.66,213.66a8,8,0,0,1-11.32-11.32L85,159.71l-48.3-48.3A16,16,0,0,1,38,87.63c25.42-20.51,49.75-16.48,60.4-13.14L152,20.7a16,16,0,0,1,22.63,0l60.69,60.68A16,16,0,0,1,235.33,104Z\"/></svg>", "trash": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z\"/></svg>", "back": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z\"/></svg>", "link": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z\"/></svg>", "chev": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z\"/></svg>", "note": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M184,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h64A8,8,0,0,1,184,112Zm-8,24H112a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm48-88V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM48,208H72V48H48Zm160,0V48H88V208H208Z\"/></svg>", "arrow": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z\"/></svg>", "cal": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z\"/></svg>", "chevL": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z\"/></svg>", "chevR": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z\"/></svg>", "again": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z\"/></svg>", "spark": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z\"/></svg>", "pencil": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z\"/></svg>", "close": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z\"/></svg>", "caretR": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z\"/></svg>", "target": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z\"/></svg>", "trophy": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z\"/></svg>", "rows": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z\"/></svg>", "cards": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M184,72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V88A16,16,0,0,0,184,72Zm0,128H40V88H184V200ZM232,56V176a8,8,0,0,1-16,0V56H64a8,8,0,0,1,0-16H216A16,16,0,0,1,232,56Z\"/></svg>", "xbold": "<svg class=\"ph\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z\"/></svg>"};
 /* ---------- language ----------
    UI text is written inline as T('English','Română'). Course content stays in the course
    modules (English); Romanian packs (RO.*) overlay it at startup, falling back to English
@@ -9157,7 +9224,7 @@ function route(keepScroll){
   const {c,l}=parseHash();useCourse(c);
   document.body.classList.toggle('is-lesson',!!l);
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
-  if(l&&L[l]&&open(l)){mountLesson(l);lessonNotes(l)}
+  if(l&&L[l]&&open(l)){mountLesson(l);lessonNotes(l);lessonSteps(l)}
   if(!l){mountHome();const walked=homeUnlock();storyCheck(walked?1500:350)}
   enter();
   document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
@@ -10191,18 +10258,30 @@ function noteEditView(arg){
   else n=noteGet(arg);
   if(!n)return `<section class="band wrap"><button type="button" class="back" data-nback>${IC2.back} ${T('Notes','Notițe')}</button><h1>${T('Note not found','Notița nu există')}</h1><p class="lead">${T('It may have been deleted.','Poate a fost ștearsă.')}</p></section>`;
   NED=n;
-  return `<section class="band wrap ned"><div class="ned-bar"><button type="button" class="back" data-nback>${IC2.back} ${T('Notes','Notițe')}</button><span class="ned-st" id="nst" aria-live="polite">${n._new?'':T('Saved','Salvat')}</span><button type="button" class="ibtn${n.pin?' on':''}" id="npin" aria-pressed="${!!n.pin}" aria-label="${T('Pin','Fixează')}">${n.pin?PH.pinf:PH.pin}</button><button type="button" class="ibtn" id="ndel" aria-label="${T('Delete','Șterge')}">${IC2.trash}</button></div>
-  <input class="ned-t" id="nt" value="${esc(n.t)}" placeholder="${T('Title','Titlu')}" maxlength="120" enterkeyhint="next" autocomplete="off">
-  <div class="ned-ctx"><div class="ned-cs" id="ncs">${[['',T('General','Generală')],...Object.keys(META).map(c=>[c,META[c].name])].map(([v,nm])=>`<button type="button" class="seg2${n.c===v?' on':''}" data-c="${v}"${CACC[v]?` style="--cc:${CACC[v]}"`:''}>${esc(nm)}</button>`).join('')}</div><div id="nls"></div></div>
-  <textarea class="ned-b" id="nb" placeholder="${T('Write here. Start a line with "- " for a list.','Scrie aici. Începe un rând cu „- ” pentru o listă.')}" autocapitalize="sentences">${esc(n.b)}</textarea>
-  <p class="meta ned-m">${n._new?T('New note','Notiță nouă'):T(`Created ${new Date(n.at).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})} · edited ${relTime(n.up)}`,`Creată ${new Date(n.at).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})} · editată ${relTime(n.up)}`)}</p></section>`;
+  return `<section class="band wrap ned"><div class="ned-bar"><button type="button" class="back" data-nback>${IC2.back} ${T('Notes','Notițe')}</button><span class="ned-st" id="nst" aria-live="polite"></span><button type="button" class="nib${n.pin?' on':''}" id="npin" aria-pressed="${!!n.pin}" aria-label="${T('Pin','Fixează')}">${n.pin?PH.pinf:PH.pin}</button><button type="button" class="nib" id="ndel" aria-label="${T('Delete','Șterge')}">${IC2.trash}</button></div>
+  <textarea class="ned-t" id="nt" rows="1" placeholder="${T('Title','Titlu')}" maxlength="120" enterkeyhint="next" autocomplete="off" aria-label="${T('Title','Titlu')}">${esc(n.t)}</textarea>
+  <div class="ned-meta"><button type="button" class="ned-tag" id="ntag"></button><span class="ned-date" id="ndate"></span></div>
+  <textarea class="ned-b" id="nb" placeholder="${T('Start writing…','Începe să scrii…')}" autocapitalize="sentences" aria-label="${T('Note','Notiță')}">${esc(n.b)}</textarea></section>`;
 }
 function nlsRender(){
-  const n=NED,el=$('#nls');if(!el)return;
-  if(!n.c){el.innerHTML='';return}
-  const C=META[n.c].C;
-  el.innerHTML=`<label class="ned-l">${IC2.link}<select id="nlsel" aria-label="${T('Linked lesson','Lecția legată')}"><option value="">${T('No lesson linked','Nicio lecție legată')}</option>${C.UNITS.filter(u=>u.ls.length).map(u=>`<optgroup label="${esc((WORLDS[n.c]||[])[u.n-1]||u.t)}">${u.ls.map(id=>`<option value="${id}"${id===n.l?' selected':''}>${esc(C.L[id].t)}</option>`).join('')}</optgroup>`).join('')}</select>${IC2.chev}</label>${n.l?`<a class="ned-go" href="#${n.c}-l-${n.l}">${T('Open lesson','Deschide lecția')} ${IC2.arrow}</a>`:''}`;
-  $('#nlsel').onchange=e=>{n.l=e.target.value;nTouch(true);nlsRender()};
+  const n=NED,b=$('#ntag'),d=$('#ndate');if(!b)return;
+  const ln=lessonName(n.c,n.l);
+  b.style.setProperty('--cc',n.c?CACC[n.c]:'var(--muted)');
+  b.innerHTML=`<i class="dot"></i><span>${n.c?esc(META[n.c].name):T('General','Generală')}${ln?` · ${esc(ln)}`:''}</span>${IC2.chev}`;
+  b.setAttribute('aria-label',T('Course and lesson: ','Curs și lecție: ')+b.textContent);
+  if(d)d.textContent=n._new?'':T(`Edited ${relTime(n.up)}`,`Editată ${relTime(n.up)}`);
+}
+/* Course and lesson picker in a sheet: keeps the editor itself to a title and the text. */
+function noteLinkSheet(){
+  const n=NED;if(!n)return;
+  const row=(v,label,sub,on,attr)=>`<button type="button" class="cs-row pk${on?' on':''}" ${attr}="${v}"${CACC[v]?` style="--cc:${CACC[v]}"`:' style="--cc:var(--muted)"'}><span><b>${esc(label)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><i class="pk-ck">${on?PH.check:''}</i></button>`;
+  let h=`<p class="bsh-t">${T('Course','Curs')}</p>`+row('',T('General','Generală'),T('Not tied to a course','Nelegată de un curs'),!n.c,'data-c')+Object.keys(META).map(c=>row(c,META[c].name,plainText(META[c].title),n.c===c,'data-c')).join('');
+  if(n.c){const C=META[n.c].C;
+    h+=`<p class="bsh-t bsh-t2">${T('Lesson','Lecție')}</p>${n.l?`<a class="ned-go" href="#${n.c}-l-${n.l}">${T('Open the linked lesson','Deschide lecția legată')} ${IC2.arrow}</a>`:''}`+row('',T('No lesson','Fără lecție'),'',!n.l,'data-l')+
+    C.UNITS.filter(u=>u.ls.length).map(u=>`<p class="pk-grp">${esc((WORLDS[n.c]||[])[u.n-1]||u.t)}</p>`+u.ls.map(id=>row(id,C.L[id].t,'',n.l===id,'data-l')).join('')).join('')}
+  sheetUp(h,e=>{const b=e.target.closest('.cs-row');if(!b)return !!e.target.closest('a');fx('tap');
+    if(b.hasAttribute('data-c')){const c=b.dataset.c;if(c!==n.c){n.c=c;n.l=''}nTouch(true);nlsRender();setTimeout(noteLinkSheet,0);return false}
+    n.l=b.dataset.l;nTouch(true);nlsRender();return true});
 }
 function nTouch(now){
   const n=NED;if(!n)return;const st=$('#nst');
@@ -10214,15 +10293,16 @@ function nPersist(){
   const n=NED;if(!n)return;clearTimeout(NSAVE);if(n._new&&!n.t.trim()&&!n.b.trim())return;
   n.up=Date.now();
   if(n._new){delete n._new;notesAll().push(n);history.replaceState(null,'','#note-'+n.id);TABLAST.notes='#notes'}
-  notesSave();const st=$('#nst');if(st)st.textContent=T('Saved','Salvat');
+  notesSave();const st=$('#nst');if(st){st.textContent=T('Saved','Salvat');clearTimeout(st._t);st._t=setTimeout(()=>{st.textContent=''},1500)}nlsRender();
 }
 function noteBack(){nPersist();if(NAVN>0)history.back();else location.hash='#notes'}
 function mountNoteEdit(){
   $$('[data-nback]').forEach(b=>b.onclick=noteBack);
   const n=NED;if(!n||!$('#nb'))return;
   const ta=$('#nb'),ti=$('#nt');
-  const grow=()=>{ta.style.height='auto';ta.style.height=Math.max(220,ta.scrollHeight+2)+'px'};grow();
-  ti.oninput=()=>{n.t=ti.value;nTouch()};ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.focus()}};
+  const grow=()=>{ta.style.height='auto';ta.style.height=Math.max(Math.round(innerHeight*.5),ta.scrollHeight+2)+'px'};grow();
+  const tgrow=()=>{ti.style.height='auto';ti.style.height=ti.scrollHeight+'px'};tgrow();
+  ti.oninput=()=>{n.t=ti.value.replace(/\n/g,' ');if(ti.value!==n.t)ti.value=n.t;tgrow();nTouch()};ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.focus()}};
   ta.oninput=()=>{n.b=ta.value;grow();nTouch()};
   ta.onkeydown=e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
     const v=ta.value,p=ta.selectionStart,ls=v.lastIndexOf('\n',p-1)+1,line=v.slice(ls,p),m=line.match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/);if(!m)return;
@@ -10230,7 +10310,7 @@ function mountNoteEdit(){
     if(!m[3].trim()){ta.setRangeText('',ls,p,'end')}
     else{const mk=/\d/.test(m[2])?(parseInt(m[2])+1)+m[2].slice(-1):m[2];ta.setRangeText('\n'+m[1]+mk+' ',p,ta.selectionEnd,'end')}
     n.b=ta.value;grow();nTouch()};
-  $('#ncs').onclick=e=>{const b=e.target.closest('.seg2');if(!b)return;fx('tap');n.c=b.dataset.c;n.l='';$$('#ncs .seg2').forEach(x=>x.classList.toggle('on',x===b));nlsRender();nTouch(true)};
+  $('#ntag').onclick=()=>{fx('tap');noteLinkSheet()};
   nlsRender();
   $('#npin').onclick=()=>{fx('tap');n.pin=n.pin?0:1;const b=$('#npin');b.classList.toggle('on',!!n.pin);b.innerHTML=n.pin?PH.pinf:PH.pin;b.setAttribute('aria-pressed',!!n.pin);if(n._new&&!n.t.trim()&&!n.b.trim())return;nTouch(true);toast(n.pin?T('Pinned','Fixată'):T('Unpinned','Nu mai e fixată'))};
   $('#ndel').onclick=()=>{
@@ -10266,7 +10346,7 @@ function screenName(h){h=h||'#home';
   const v=m[2]||'';if(!v)return T('Map','Harta');if(v.startsWith('l-'))return T('Lesson','Lecția');if(v.startsWith('drill-'))return T('Drill','Exercițiu');
   return {stats:T('Stats','Statistici'),drills:T('Drills','Exerciții'),story:T('Story','Poveste'),review:T('Review','Recapitulare'),mock:T('Mock interview','Interviu de probă')}[v]||T('Back','Înapoi')}
 function fixBack(){
-  if(depthOf(location.hash)<2)return;
+  if(depthOf(location.hash)<2||$('#app .lhead'))return;
   const prev=typeof HSTACK!=='undefined'&&HSTACK.length>1?HSTACK[HSTACK.length-2]:null;
   let b=$('#app .back');
   if(!b){b=document.createElement('a');b.className='back';b.href='#home';const band=$('#app .band')||$('#app');band.prepend(b)}
@@ -10281,6 +10361,96 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||
 {const tb=document.createElement('div');tb.className='topbar';tb.setAttribute('aria-hidden','true');document.body.prepend(tb);
  let up=false,dn=null;const chk=()=>{const y=window.scrollY,s=y>2,m=y+innerHeight<document.documentElement.scrollHeight-2;if(s!==up){up=s;document.body.classList.toggle('scrolled',s)}if(m!==dn){dn=m;document.body.classList.toggle('more',m)}};
  window.addEventListener('scroll',chk,{passive:true});window.addEventListener('hashchange',()=>requestAnimationFrame(chk));window.addEventListener('resize',chk,{passive:true});new ResizeObserver(()=>requestAnimationFrame(chk)).observe($('#app'));chk()}
+/* ---------- lessons in steps ----------
+   One idea per screen, like Brilliant or Duolingo: a progress bar on top, one
+   Continue button at the bottom. Built on top of the normal lesson page, after
+   everything is mounted, by moving its parts into steps; nothing is re-rendered,
+   so quizzes, visuals, problems and the coach keep working exactly as before.
+   "Whole lesson" switches back to the single scrolling page. */
+const LMODE_KEY='sl-lmode';
+const lmode=()=>{try{return localStorage.getItem(LMODE_KEY)||'steps'}catch(e){return 'steps'}};
+function setLmode(m){try{localStorage.setItem(LMODE_KEY,m)}catch(e){}route(true)}
+
+/* Split the concept text into screens of roughly one idea: a paragraph or two,
+   or one table, list or code block with the sentence that introduces it. */
+function chunkConcept(nodes){
+  const out=[];let cur=[],len=0;
+  const big=n=>/^(TABLE|PRE|UL|OL|DIV)$/.test(n.tagName);
+  const tl=n=>(n.textContent||'').replace(/\s+/g,' ').trim().length;
+  const flush=()=>{if(cur.length)out.push(cur);cur=[];len=0};
+  for(const n of nodes){
+    const l=tl(n),intro=cur.length===1&&cur[0].tagName==='P'&&len<240;
+    if(cur.length&&(len>=320||(big(n)?!intro:len+l>560)))flush();
+    cur.push(n);len+=l;
+    if(big(n))flush();
+  }
+  flush();
+  return out;
+}
+function lessonSteps(id){
+  const l=L[id],app=$('#app'),band=$('.band',app);if(!band)return;
+  document.body.classList.remove('stepmode','at-end');
+  if(lmode()==='all'){const b=$('.back',band);if(b){const t=document.createElement('button');t.type='button';t.className='lm-sw';t.innerHTML=`${PH.cards}<span>${T('Steps','Pe pași')}</span>`;t.onclick=()=>{fx('tap');setLmode('steps')};b.after(t)}return}
+  const parts=[...band.querySelectorAll(':scope>section.part')],concept=parts[0];
+  const kids=[...concept.children].filter(n=>!n.classList.contains('plabel')&&!n.classList.contains('terms'));
+  const terms=$('.terms',concept);
+  const head=[...band.children].filter(n=>n.matches('.kick,h1'));
+  const steps=[];
+  chunkConcept(kids).forEach((ch,i)=>steps.push({kind:'read',nodes:i===0?[...head,...ch]:ch}));
+  const rest=parts.slice(1),ask=$('#ask',band),askSec=ask&&ask.closest('section'),lnotes=$('#lnotes',band);
+  for(const p of rest){
+    if(p===askSec||p===lnotes)continue;
+    if($('#quiz',p)){const qs=[...$('#quiz',p).querySelectorAll(':scope>.q')],lab=$('.plabel',p);const shared={nodes:[p]};
+      qs.forEach((q,i)=>steps.push({kind:'quiz',q,qi:i,shared,lab,label:T(`Question ${i+1} of ${qs.length}`,`Întrebarea ${i+1} din ${qs.length}`)}));continue}
+    steps.push({kind:p.id==='prob'?'prob':'part',nodes:[p]});
+  }
+  steps.push({kind:'end',nodes:[terms,lnotes,askSec].filter(Boolean),end:true});
+  if(steps.length<3){return}
+
+  /* build */
+  document.body.classList.add('stepmode');
+  const wrap=document.createElement('div');wrap.className='steps';
+  steps.forEach((s,i)=>{
+    if(s.shared&&s.shared.el){s.el=s.shared.el;return}
+    const el=document.createElement('div');el.className='step';el.dataset.i=i;if(s.shared)s.shared.el=el;
+    if(s.kind==='end'){const h=document.createElement('div');h.className='st-end';h.innerHTML=`<p class="kick">${esc(l.t)}</p><h2>${S.done[id]?T('Lesson complete','Lecție terminată'):T('That\'s the lesson','Asta a fost lecția')}</h2><p class="lead">${T('Keep a note of what you want to remember, or ask the coach about anything that wasn\'t clear.','Notează ce vrei să ții minte sau întreabă antrenorul despre orice n-a fost clar.')}</p>`;el.appendChild(h)}
+    (s.nodes||s.shared.nodes).forEach(n=>el.appendChild(n));s.el=el;wrap.appendChild(el)});
+  [...band.children].forEach(n=>{if(n.matches('section.part,.crumbs')&&!wrap.contains(n))n.remove()});
+  const back=$('.back',band);
+  const top=document.createElement('div');top.className='lhead';
+  top.innerHTML=`<a class="lh-x" href="${back?back.getAttribute('href'):'#'+CID}" aria-label="${T('Close lesson','Închide lecția')}">${PH.xbold}</a><div class="lh-bar" role="tablist" aria-label="${T('Lesson progress','Progresul lecției')}">${steps.map((s,i)=>`<button type="button" role="tab" data-i="${i}" aria-label="${T(`Step ${i+1}`,`Pasul ${i+1}`)}"><i></i></button>`).join('')}</div><button type="button" class="lh-m" aria-label="${T('Show the whole lesson','Arată toată lecția')}">${PH.rows}</button>`;
+  if(back)back.replaceWith(top);else band.prepend(top);
+  band.appendChild(wrap);
+  const bar=document.createElement('div');bar.className='stepbar';
+  bar.innerHTML=`<div class="wrap"><button type="button" class="btn sb-prev" aria-label="${T('Previous','Înapoi')}">${PH.chevL}</button><button type="button" class="btn pri lg sb-next"></button></div>`;
+  app.appendChild(bar);
+
+  /* state */
+  const key='sl-step-'+CID+'-'+id;let cur=0;
+  try{const v=+sessionStorage.getItem(key);if(v>0&&v<steps.length&&!S.done[id])cur=v}catch(e){}
+  let seen=cur;
+  const qOk=s=>!!s.q.querySelector('.fb.good');
+  const okToGo=s=>s.kind!=='quiz'||qOk(s);
+  function paint(dir){
+    const st=steps[cur];new Set(steps.map(s=>s.el)).forEach(el=>{const on=el===st.el;el.classList.toggle('on',on);el.setAttribute('aria-hidden',!on);el.inert=!on});
+    if(st.kind==='quiz'){steps.filter(s=>s.shared===st.shared).forEach(s=>s.q.hidden=s!==st);if(st.lab)st.lab.textContent=st.label+T(' · 10 XP, first try',' · 10 XP, din prima')}
+    top.querySelectorAll('.lh-bar button').forEach((b,i)=>{b.classList.toggle('done',i<cur||(i<=seen&&i!==cur));b.classList.toggle('cur',i===cur);b.disabled=i>seen;b.setAttribute('aria-selected',i===cur)});
+    const s=steps[cur],end=!!s.end;document.body.classList.toggle('at-end',end);
+    const nx=$('.sb-next',bar),pv=$('.sb-prev',bar);pv.disabled=cur===0;
+    if(!end){const ok=okToGo(s);nx.disabled=!ok;nx.textContent=s.kind==='quiz'&&!ok?T('Pick an answer','Alege un răspuns'):s.kind==='prob'&&!S.solved[l.prob]?T('Continue for now','Continuă deocamdată'):T('Continue','Continuă')}
+    if(dir&&PREF.mo!=='reduce'){const a=s.kind==='quiz'?s.q:s.el;a.classList.remove('in-l','in-r');void a.offsetWidth;a.classList.add(dir>0?'in-r':'in-l')}
+    try{sessionStorage.setItem(key,cur)}catch(e){}
+    window.dispatchEvent(new Event('resize'));
+  }
+  function go(i){if(i<0||i>=steps.length||i===cur)return;const d=i>cur?1:-1;cur=i;seen=Math.max(seen,cur);window.scrollTo(0,0);paint(d)}
+  $('.sb-next',bar).onclick=()=>{fx('tap');go(cur+1)};
+  $('.sb-prev',bar).onclick=()=>{fx('tap');go(cur-1)};
+  top.querySelector('.lh-bar').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){fx('tap');go(+b.dataset.i)}};
+  top.querySelector('.lh-m').onclick=()=>{fx('tap');setLmode('all')};
+  /* a correct answer unlocks Continue without any extra tap */
+  steps.filter(s=>s.kind==='quiz').forEach(s=>new MutationObserver(()=>{if(steps[cur]===s)paint(0)}).observe(s.q,{childList:true,subtree:true}));
+  paint(0);
+}
 /* ---------- quiz ---------- */
 function mountQuiz(el,id){
   const Q=L[id].quiz;S.quiz[id]=S.quiz[id]||{};let combo=0;
@@ -10288,7 +10458,7 @@ function mountQuiz(el,id){
   function showOk(i){const box=el.querySelector(`[data-q="${i}"]`),q=Q[i],j=q.o.findIndex(o=>o[1]);box.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add('good')});box.querySelector('.fbx').innerHTML=`<p class="fb good"><b>${T('Correct.','Corect.')}</b> ${esc(q.o[j][2])}</p>`}
   Q.forEach((q,i)=>{const r=S.quiz[id][i];if(r&&r.ok)showOk(i)});
   el.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const box=b.closest('.q'),i=+box.dataset.q,j=+b.dataset.o,q=Q[i],good=!!q.o[j][1];
-    let r=S.quiz[id][i];const first=!r;if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;if(!good){logMiss(id,i,j);srsAdd(id,i,true)}if(first){combo=good?combo+1:0;if(good&&combo>=3){addXP(5,true);toast('COMBO x'+combo+'! +5 XP')}}save();fx(good?(first&&combo>=3?'combo':'ok'):'bad');if(!good){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+    let r=S.quiz[id][i];const first=!r;if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;if(!good){logMiss(id,i,j);srsAdd(id,i,true)}if(first){combo=good?combo+1:0;if(good&&combo>=3){addXP(5,true);toast(T(`${combo} in a row! +5 XP`,`${combo} la rând! +5 XP`))}}save();fx(good?(first&&combo>=3?'combo':'ok'):'bad');if(!good){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
     if(good){showOk(i);refreshBar(id)}else{box.querySelectorAll('.opt').forEach(x=>x.classList.remove('bad'));b.classList.add('bad');box.querySelector('.fbx').innerHTML=`<p class="fb bad"><b>${T('Not quite.','Nu chiar.')}</b> ${esc(q.o[j][2])} ${T('Try again.','Mai încearcă.')}</p>`}};
 }
 

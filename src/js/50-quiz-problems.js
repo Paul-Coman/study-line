@@ -5,7 +5,7 @@ function mountQuiz(el,id){
   function showOk(i){const box=el.querySelector(`[data-q="${i}"]`),q=Q[i],j=q.o.findIndex(o=>o[1]);box.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add('good')});box.querySelector('.fbx').innerHTML=`<p class="fb good"><b>${T('Correct.','Corect.')}</b> ${esc(q.o[j][2])}</p>`}
   Q.forEach((q,i)=>{const r=S.quiz[id][i];if(r&&r.ok)showOk(i)});
   el.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const box=b.closest('.q'),i=+box.dataset.q,j=+b.dataset.o,q=Q[i],good=!!q.o[j][1];
-    let r=S.quiz[id][i];const first=!r;if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;if(!good){logMiss(id,i,j);srsAdd(id,i,true)}if(first){combo=good?combo+1:0;if(good&&combo>=3){addXP(5,true);toast('COMBO x'+combo+'! +5 XP')}}save();fx(good?(first&&combo>=3?'combo':'ok'):'bad');if(!good){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+    let r=S.quiz[id][i];const first=!r;if(!r){r=S.quiz[id][i]={f:good,ok:good};if(good)addXP(10)}else if(good)r.ok=true;if(!good){logMiss(id,i,j);srsAdd(id,i,true)}if(first){combo=good?combo+1:0;if(good&&combo>=3){addXP(5,true);toast(T(`${combo} in a row! +5 XP`,`${combo} la rând! +5 XP`))}}save();fx(good?(first&&combo>=3?'combo':'ok'):'bad');if(!good){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
     if(good){showOk(i);refreshBar(id)}else{box.querySelectorAll('.opt').forEach(x=>x.classList.remove('bad'));b.classList.add('bad');box.querySelector('.fbx').innerHTML=`<p class="fb bad"><b>${T('Not quite.','Nu chiar.')}</b> ${esc(q.o[j][2])} ${T('Try again.','Mai încearcă.')}</p>`}};
 }
 

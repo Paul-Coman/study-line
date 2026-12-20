@@ -90,7 +90,7 @@ function route(keepScroll){
   const {c,l}=parseHash();useCourse(c);
   document.body.classList.toggle('is-lesson',!!l);
   $('#app').innerHTML=l?lessonView(l):home();stats();if(!keepScroll)window.scrollTo(0,0);
-  if(l&&L[l]&&open(l)){mountLesson(l);lessonNotes(l)}
+  if(l&&L[l]&&open(l)){mountLesson(l);lessonNotes(l);lessonSteps(l)}
   if(!l){mountHome();const walked=homeUnlock();storyCheck(walked?1500:350)}
   enter();
   document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
