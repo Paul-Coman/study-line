@@ -43,7 +43,7 @@ function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify
 async function flush(){if(!REF||saving||!dirty)return;saving=true;dirty=false;const ref=REF;try{await ref.set(JSON.parse(JSON.stringify(S)));setSync(T('Synced','Sincronizat'))}catch(e){setSync(T('Not synced: saved on this device','Nesincronizat: salvat pe acest dispozitiv'))}saving=false;if(dirty&&REF===ref)flush()}
 function setSync(t){SYNC=t;document.querySelectorAll('[data-sync]').forEach(e=>e.textContent=t)}
 const today=()=>dkey(new Date());
-function streak(){let c=0;const d=new Date();if(!(S.days[dkey(d)]>0))d.setDate(d.getDate()-1);while(S.days[dkey(d)]>0){c++;d.setDate(d.getDate()-1)}return c}
+function streak(){return streakInfo(allDays()).n}
 function addXP(n,quiet){const b=levelOf(S.xp).L;S.xp+=n;const k=today();S.days[k]=(S.days[k]||0)+n;save();const a=levelOf(S.xp).L;if(!quiet){toast(a>b?T('Level up! LV ','Nivel nou! LV ')+a:'+'+n+' XP');if(a>b)fx('level')}stats();return a>b?a:0}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
 const IC={flame:PH.flame,bolt:PH.bolt,check:PH.check,lock:PH.lock};
@@ -95,7 +95,7 @@ function route(keepScroll){
   document.querySelectorAll('#app table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(!hs.length)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||''))});
 }
 function refreshBar(id){const nb=$('.done-bar');if(!nb)return;const tmp=document.createElement('div');tmp.innerHTML=lessonView(id);nb.replaceWith(tmp.querySelector('.done-bar'));const cr=$('.crumbs');if(cr)cr.replaceWith(tmp.querySelector('.crumbs'));bindComplete(id)}
-function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;const u=unitOf(id);S.done[id]=1;if(L[id].check)for(const x of u.ls)if(!S.done[x])S.done[x]='skip';const lv=addXP(20,true);save();(L[id].quiz||[]).forEach((_,i)=>srsAdd(id,i,false));save();const world=unitDone(u),nx=nextLesson(),nu=UNITS[u.n];try{sessionStorage.setItem('sl-unlock',JSON.stringify({c:CID,from:id,to:nx}))}catch(e){}celebrate({name:L[id].t.replace(/^(Checkpoint|Verificare): /,''),stars:starsOf(id),xp:20,levelUp:lv,world,nextWorld:world&&nu&&nu.ls.length>0,next:world?'#'+CID:nx?lh(nx):null});refreshBar(id)}}
+function bindComplete(id){const b=$('#complete');if(b)b.onclick=()=>{if(!canComplete(id))return;const u=unitOf(id);S.done[id]=1;if(L[id].check)for(const x of u.ls)if(!S.done[x])S.done[x]='skip';const lv=addXP(20,true);save();(L[id].quiz||[]).forEach((_,i)=>srsAdd(id,i,false));save();logLesson(CID,id);const world=unitDone(u),nx=nextLesson(),nu=UNITS[u.n];try{sessionStorage.setItem('sl-unlock',JSON.stringify({c:CID,from:id,to:nx}))}catch(e){}celebrate({name:L[id].t.replace(/^(Checkpoint|Verificare): /,''),stars:starsOf(id),xp:20,levelUp:lv,world,nextWorld:world&&nu&&nu.ls.length>0,sess:sessOn(),next:sessOn()?(sessNext()||'#home'):world?'#'+CID:nx?lh(nx):null});refreshBar(id)}}
 function mountLesson(id){
   const l=L[id];
   if(l.viz)(l.viz==='growth'?mountGrowth:mountViz)($('#viz'),id);
