@@ -33,7 +33,10 @@ $('#tabs').addEventListener('click',e=>{const a=e.target.closest('.tab');if(!a)r
   let dest=t===cur?root:(TABLAST[t]&&tabOf(TABLAST[t])===t?TABLAST[t]:root);
   if(t==='course'&&cur!=='course'&&TABLAST.course){const m=TABLAST.course.match(/^#(dsa|sdv|sys)/);if(m&&m[1]!==lastCourse())dest=root}
   if(dest===location.hash||(dest==='#home'&&!location.hash)){window.scrollTo({top:0,behavior:PREF.mo==='reduce'?'auto':'smooth'});return}
-  location.hash=dest});
+  tabGo(dest)});
+/* A link to another tab's root (Home → a course, "All notes", Finish session) switches tabs instead of stacking. */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||a.closest('#tabs')||a.classList.contains('back'))return;const h=a.getAttribute('href');if(!h||h==='#')return;
+  if(depthOf(h)===0&&tabOf(h)!==tabOf(location.hash||'#home')){e.preventDefault();tabGo(h)}});
 if(LANG==='ro'){const sp=$$('#tabs .tab span');sp[0].textContent='Acasă';sp[2].textContent='Notițe';sp[3].textContent='Setări';$('#tabs').setAttribute('aria-label','Navigare')}
 
 /* ----- data across all courses ----- */

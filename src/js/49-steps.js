@@ -101,7 +101,13 @@ function lessonSteps(id){
     if(String(window.getSelection()||'').length)return;
     if(Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6&&Date.now()-s.t<800)step(dx<0?1:-1)},{passive:true});
   document.addEventListener('touchcancel',()=>{st=null},{passive:true});
-  document.addEventListener('click',e=>{if(!document.body.classList.contains('stepmode'))return;const tg=e.target;
-    if(!(tg===document.body||tg.matches('main,#app,.steps,.band,.wrap.band')))return;if(String(window.getSelection()||'').length)return;
-    step(e.clientX>innerWidth/2?1:-1)});
+  /* Tap like story pages: left third goes back, the rest goes forward. Taps on anything interactive, long presses and taps that end a text selection are ignored. */
+  let tp=null;
+  document.addEventListener('touchstart',e=>{tp=null;if(!document.body.classList.contains('stepmode')||e.touches.length!==1)return;const t=e.touches[0];
+    if(e.target.closest('a,button,input,textarea,select,label,summary,[role=button],[tabindex],.opt,.term,[data-term],pre,code,.viz,.flow,.lhead,.stepbar,#selbar,#sheet,.cm-editor,img,svg'))return;
+    tp={x:t.clientX,y:t.clientY,t:Date.now(),sel:String(window.getSelection()||'').length>0}},{passive:true,capture:true});
+  document.addEventListener('touchend',e=>{const p=tp;tp=null;if(!p||p.sel)return;const t=e.changedTouches[0];
+    if(Math.abs(t.clientX-p.x)>10||Math.abs(t.clientY-p.y)>10||Date.now()-p.t>350)return;
+    if(String(window.getSelection()||'').length)return;
+    step(t.clientX<innerWidth*.3?-1:1)},{passive:true});
 })();
