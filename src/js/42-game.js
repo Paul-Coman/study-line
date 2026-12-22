@@ -164,7 +164,7 @@ function mountSettings(){
       const sum=id=>{try{const s=JSON.parse(j.data[id+'-v1']||'{}');return `${META[id].name}: ${Object.keys(s.done||{}).length} ${T('levels','niveluri')}, ${s.xp||0} XP`}catch(e){return ''}};
       c.innerHTML=`<div class="note"><b>${T('Backup from ','Backup din ')}${new Date(j.at).toLocaleString(LOC)}</b><br>${Object.keys(META).map(sum).filter(Boolean).join(' · ')}<br>${T('This replaces the progress on this device.','Asta înlocuiește progresul de pe acest dispozitiv.')}<div class="row" style="margin-top:10px"><button class="btn pri px" id="impy">${T('Replace','Înlocuiește')}</button><button class="btn px" id="impn">${T('Cancel','Anulează')}</button></div></div>`;
       $('#impn').onclick=()=>{c.innerHTML='';e.target.value=''};
-      $('#impy').onclick=()=>{for(const k of ks)localStorage.setItem(k,j.data[k]);fx('clear');toast(T('Progress restored','Progres restaurat'));UNITS=null;setTimeout(()=>{location.hash='#'+CID;location.reload()},500)};
+      $('#impy').onclick=()=>{for(const k of ks)localStorage.setItem(k,j.data[k]);fx('clear');toast(T('Progress restored','Progres restaurat'));UNITS=null;setTimeout(()=>{goTo('#'+CID);location.reload()},500)};
     }catch(err){c.innerHTML=`<div class="note" style="border-color:var(--bad)">${T('That file is not a Study Line backup.','Fișierul nu e un backup Study Line.')}</div>`;fx('bad')}};
   storageStatus();
 }

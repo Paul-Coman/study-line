@@ -15,7 +15,7 @@ function vtKind(from,to){
 }
 /* Tab switches never stack in history: unwind to the base entry, then replace it. Swiping back on a tab root then does nothing, like a native tab bar. */
 let TABGO=null;const SCRY={};try{history.scrollRestoration='manual'}catch(e){}
-function tabGo(dest){const d=HSTACK.length-1;if(d>0){TABGO=dest;history.go(-d)}else location.replace(dest)}
+function tabGo(dest){if(NO_HIST){location.replace(dest);return}const d=HSTACK.length-1;if(d>0){TABGO=dest;history.go(-d)}else location.replace(dest)}
 /* iOS edge swipe back already animates with its own snapshot: skip our transition and entry animations then. */
 let EDGE_T=0;document.addEventListener('touchstart',e=>{if(e.touches[0]&&e.touches[0].clientX<30)EDGE_T=Date.now()},{passive:true,capture:true});
 /* A plain tap ends with touchend; the system gesture takes the touch over and we get touchcancel instead. */
@@ -28,13 +28,14 @@ function slideIn(dir){
     const r=e.getBoundingClientRect();if(!r.height||r.bottom<0)continue;if(r.top>innerHeight||vis.length>7)break;vis.push(e)}
   vis.forEach(e=>e.animate([{transform:`translateX(${dir*32}px)`,opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'}));
 }
+if(NO_HIST)window.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();goTo(h)});
 window.addEventListener('hashchange',e=>{
   if(TABGO){const d=TABGO;TABGO=null;HSTACK.splice(0,HSTACK.length,location.hash||'#home');location.replace(d);return}
   const to=location.hash||'#home',from=HSTACK[HSTACK.length-1],k=vtKind(from,to);
-  const swiped=Date.now()-EDGE_T<2500;if(swiped)EDGE_T=0;
+  const swiped=!NO_HIST&&Date.now()-EDGE_T<2500;if(swiped)EDGE_T=0;
   SCRY[from]=window.scrollY;const back=k==='pop'||k==='tab',restore=()=>{if(back&&SCRY[to])window.scrollTo(0,SCRY[to])};
   if(k==='pop'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===to)HSTACK.pop();else if(k==='push')HSTACK.push(to);else HSTACK[HSTACK.length-1]=to;
-  if(k==='tab')HSTACK.splice(0,HSTACK.length,to);
+  if(k==='tab'||(NO_HIST&&depthOf(to)===0))HSTACK.splice(0,HSTACK.length,to);
   NAVN=HSTACK.length-1;
   const anim=k!=='tab'&&!swiped&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
   VT=anim||swiped;try{route();restore()}finally{VT=false}

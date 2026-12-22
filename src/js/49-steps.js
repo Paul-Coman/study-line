@@ -96,7 +96,7 @@ function lessonSteps(id){
     if(b.disabled){if(d>0){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');fx('bad')}return}
     b.click()}
   const skip=el=>el.closest('textarea,input,select,.lhead,.stepbar,[contenteditable],.cm-editor')||[...el.closest('.step')?[el]:[]].some(x=>{for(let e=x;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(e).overflowX))return true}return false});
-  document.addEventListener('touchstart',e=>{st=null;if(!document.body.classList.contains('stepmode')||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX<24)return;if(skip(e.target))return;st={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
+  document.addEventListener('touchstart',e=>{st=null;if(!document.body.classList.contains('stepmode')||e.touches.length!==1)return;const t=e.touches[0];if(!NO_HIST&&t.clientX<24)return;if(skip(e.target))return;st={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
   document.addEventListener('touchend',e=>{if(!st)return;const t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;const s=st;st=null;
     if(String(window.getSelection()||'').length)return;
     if(Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6&&Date.now()-s.t<800)step(dx<0?1:-1)},{passive:true});

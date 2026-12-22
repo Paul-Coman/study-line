@@ -60,7 +60,7 @@ function sheetUp(html,onClick){
 }
 function openCourseSheet(){
   const h=`<p class="bsh-t">${T('Choose a course','Alege cursul')}</p><p class="cs-sub">${T('Each course keeps its own progress. Switching loses nothing.','Fiecare curs își păstrează progresul. Nu pierzi nimic dacă schimbi.')}</p>`+Object.keys(META).map(c=>{const s=csum(c),on=c===CID;return `<button type="button" class="cs-row${on?' on':''}" data-c="${c}" aria-current="${on}"><i class="cs-ic">${CICON[c]}</i><span class="cs-m"><b>${esc(META[c].name)}</b><small>${esc(plainText(META[c].title))}</small><span class="cs-bar"><i style="width:${s.pct}%"></i></span><small class="cs-n">${s.started?T(`${s.dn} of ${s.n} lessons · ${s.pct}%`,`${s.dn} din ${s.n} lecții · ${s.pct}%`):T(`Not started · ${s.n} lessons`,`Neînceput · ${s.n} lecții`)}</small></span><span class="cs-st">${on?`${PH.checkc}<small>${T('Current','Curent')}</small>`:PH.caretR}</span></button>`}).join('');
-  sheetUp(h,e=>{const b=e.target.closest('.cs-row');if(!b)return false;fx('tap');const c=b.dataset.c;if(c!==CID||tabOf(location.hash)!=='course'||parseHash().l)location.hash='#'+c;return true});
+  sheetUp(h,e=>{const b=e.target.closest('.cs-row');if(!b)return false;fx('tap');const c=b.dataset.c;if(c!==CID||tabOf(location.hash)!=='course'||parseHash().l)goTo('#'+c);return true});
 }
 const plainText=t=>{const d=document.createElement('div');d.innerHTML=t;return d.textContent};
 
@@ -168,7 +168,7 @@ function nPersist(){
   if(n._new){delete n._new;notesAll().push(n);if(/^#note-new/.test(location.hash))history.replaceState(null,'','#note-'+n.id);TABLAST.notes='#notes'}
   notesSave();const st=$('#nst');if(st){st.textContent=T('Saved','Salvat');clearTimeout(st._t);st._t=setTimeout(()=>{st.textContent=''},1500)}nlsRender();
 }
-function noteBack(){nPersist();if(NAVN>0)history.back();else location.hash='#notes'}
+function noteBack(){nPersist();if(NAVN>0)goBack();else goTo('#notes')}
 function mountNoteEdit(){
   $$('[data-nback]').forEach(b=>b.onclick=noteBack);
   const n=NED;if(!n||!$('#nb'))return;
@@ -190,7 +190,7 @@ function mountNoteEdit(){
     if(n._new){NED=null;noteBack();return}
     const all=notesAll(),i=all.indexOf(n);if(i<0)return;all.splice(i,1);notesSave();NED=null;
     snack(T('Note deleted','Notiță ștearsă'),T('Undo','Anulează'),()=>{notesAll().splice(Math.min(i,NOTES.length),0,n);notesSave();if(tabOf(location.hash)==='notes'&&!/^#note-/.test(location.hash))notesList();else route(true)});
-    if(NAVN>0)history.back();else location.hash='#notes'};
+    if(NAVN>0)goBack();else goTo('#notes')};
   if(n._new){if(n.b){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}else ti.focus()}
 }
 window.addEventListener('pagehide',()=>{if(NED)nPersist()});
@@ -209,7 +209,7 @@ function lessonNotes(id){
 /* Select text in a lesson, then Note: starts a note that quotes it and links back to the lesson. */
 {const nb=$('#nbtn');nb.querySelector('span').textContent=T('Note','Notează');nb.setAttribute('aria-label',T('Save the selection to a note','Salvează selecția într-o notiță'));
   nb.addEventListener('pointerdown',e=>e.preventDefault());
-  nb.addEventListener('click',()=>{const i=XSEL,lid=parseHash().l;if(!i||!lid)return;NQUOTE='> '+i.txt;xHide();window.getSelection().removeAllRanges();location.hash='#note-new-'+CID+'-'+lid})}
+  nb.addEventListener('click',()=>{const i=XSEL,lid=parseHash().l;if(!i||!lid)return;NQUOTE='> '+i.txt;xHide();window.getSelection().removeAllRanges();goTo('#note-new-'+CID+'-'+lid)})}
 /* Counts how many in-app steps there are to go back through, so Back can use history like a native app. */
 let NAVN=0;
 /* Every pushed screen gets a back button named after the screen it returns to, like a nav bar. */
@@ -227,7 +227,7 @@ function fixBack(){
 }
 /* Back links behave like a nav bar back button: when the target is the previous screen, go back in history (keeps its scroll, plays the pop transition). */
 document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
-  if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();history.back()}});
+  if(typeof HSTACK!=='undefined'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===h){e.preventDefault();goBack()}});
 
 /* Top bar under the system status bar: same colour and elevation as the bottom bar.
    Its shadow appears once the content scrolls under it. */
@@ -243,12 +243,3 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.back');if(!a||
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true,childList:true});
 })();
 
-/* Edge swipe back in the note editor. iOS cancels our touches when its own back gesture takes over, so this only runs when the system gesture does not (for example while the keyboard is up). */
-(()=>{let st=null;
-  document.addEventListener('touchstart',e=>{const t=e.touches[0];st=(e.touches.length===1&&t.clientX<28&&$('#app .ned'))?{x:t.clientX,y:t.clientY,h:location.hash}:null},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=Math.abs(t.clientY-st.y);
-    if(dy>40&&dy>dx){st=null;return}
-    if(dx>70&&location.hash===st.h){st=null;if(document.activeElement)document.activeElement.blur();noteBack()}},{passive:true});
-  document.addEventListener('touchcancel',()=>{st=null},{passive:true});
-  document.addEventListener('touchend',()=>{st=null},{passive:true});
-})();
