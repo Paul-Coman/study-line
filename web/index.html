@@ -723,7 +723,7 @@ main.has-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .toast.act{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px}
 .toast .snk{border:0;background:transparent;color:var(--acc);font:700 14px var(--display);padding:8px 10px;border-radius:10px;cursor:pointer}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right));
- background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border-top:1px solid var(--rim);view-transition-name:tabbar;transition:transform .28s cubic-bezier(.32,.72,0,1)}
+ background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border-top:1px solid var(--rim);transition:transform .28s cubic-bezier(.32,.72,0,1)}
 body.no-tabs .tabs{transform:translateY(110%);pointer-events:none}
 .tab{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--muted);font:600 12px var(--display);letter-spacing:-.005em;padding:2px 0;-webkit-user-select:none;user-select:none;min-width:0}
 .tab i{display:grid;place-items:center;width:58px;height:32px;border-radius:999px;transition:background .25s,color .25s}
@@ -734,27 +734,6 @@ body.no-tabs .tabs{transform:translateY(110%);pointer-events:none}
 .tab:active i{transform:scale(.92)}
 .tab i{transition:background .25s,color .25s,transform .15s}
 @media (min-width:700px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:520px;bottom:14px;border:1px solid var(--rim);border-radius:24px;padding-bottom:8px}body.no-tabs .tabs{transform:translate(-50%,140%)}}
-
-/* native-like screen transitions */
-@media (prefers-reduced-motion:no-preference){
- ::view-transition-group(root){animation-duration:.36s}
- :root[data-vt=push]::view-transition-old(root){animation:vt-back .36s cubic-bezier(.32,.72,0,1) both}
- :root[data-vt=push]::view-transition-new(root){animation:vt-front .36s cubic-bezier(.32,.72,0,1) both}
- :root[data-vt=pop]::view-transition-old(root){animation:vt-out-r .32s cubic-bezier(.32,.72,0,1) both;z-index:2}
- :root[data-vt=pop]::view-transition-new(root){animation:vt-in-l .32s cubic-bezier(.32,.72,0,1) both;z-index:1}
- :root[data-vt=tab]::view-transition-old(root){animation:vt-fo .1s linear both}
- :root[data-vt=tab]::view-transition-new(root){animation:vt-fi .24s cubic-bezier(.2,.8,.2,1) .06s both}
- ::view-transition-group(tabbar){animation:none}
- ::view-transition-old(tabbar),::view-transition-new(tabbar){animation:none}
- ::view-transition-old(tabbar):only-child{animation:vt-fo .15s linear both}
- ::view-transition-new(tabbar):only-child{animation:vt-fi .2s ease-out .12s both}
-}
-@keyframes vt-front{from{transform:translateX(100%);box-shadow:-12px 0 30px rgba(0,0,0,.35)}to{transform:none;box-shadow:-12px 0 30px rgba(0,0,0,0)}}
-@keyframes vt-back{to{transform:translateX(-26%);filter:brightness(.72)}}
-@keyframes vt-out-r{from{box-shadow:-12px 0 30px rgba(0,0,0,.35)}to{transform:translateX(100%);box-shadow:-12px 0 30px rgba(0,0,0,0)}}
-@keyframes vt-in-l{from{transform:translateX(-26%);filter:brightness(.72)}}
-@keyframes vt-fo{to{opacity:0}}
-@keyframes vt-fi{from{opacity:0;transform:translateY(8px)}}
 
 /* page headers on top-level tabs */
 .pg-h{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
@@ -882,7 +861,7 @@ body.no-tabs .tabs{transform:translateY(110%);pointer-events:none}
 .nempty p{color:var(--muted);max-width:420px;margin:0 auto 18px;line-height:1.5}
 .nempty .btn svg{width:18px;height:18px}
 .nnone{color:var(--muted);text-align:center;padding:28px 0}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));z-index:25;display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 16px;border-radius:18px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:var(--onacc);font:600 15px var(--display);text-decoration:none;box-shadow:0 14px 30px -10px var(--acc);view-transition-name:fab;transition:transform .15s}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));z-index:25;display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 16px;border-radius:18px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:var(--onacc);font:600 15px var(--display);text-decoration:none;box-shadow:0 14px 30px -10px var(--acc);transition:transform .15s}
 .fab:active{transform:scale(.95)}
 .fab svg{width:22px;height:22px}
 @media(min-width:700px){.fab{bottom:110px}}
@@ -1115,7 +1094,7 @@ html{background:var(--bg)}
 .bsh-x{position:absolute;top:10px;right:12px;width:40px;height:40px;min-width:40px;min-height:40px;border:0;background:var(--glass2)}
 .bsh-x svg{width:18px;height:18px}
 .bsh-t{padding-right:52px;min-height:40px;display:flex;align-items:center;margin-top:0}
-body:has(#app .ned)::before{background-image:none}
+body.note-ed::before{background-image:none}
 
 /* tab bar icons: outline when idle, filled when selected */
 .tab i svg{width:24px;height:24px}
@@ -1128,7 +1107,7 @@ body:has(#app .ned)::before{background-image:none}
    shows that content scrolls underneath it. */
 :root{--barline:rgba(196,206,255,.10);--barshade:rgba(0,0,0,.42)}
 :root[data-theme=light]{--barline:rgba(17,23,51,.10);--barshade:rgba(17,23,51,.14)}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:31;height:max(env(safe-area-inset-top),6px);background:var(--barbg);pointer-events:none;view-transition-name:topbar}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:31;height:max(env(safe-area-inset-top),6px);background:var(--barbg);pointer-events:none}
 .topbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--barshade),transparent);border-top:1px solid var(--barline);opacity:0;transition:opacity .2s}
 body.scrolled .topbar::after{opacity:1}
 main{padding-top:calc(max(env(safe-area-inset-top),6px) + 2px)}
@@ -1137,7 +1116,6 @@ main{padding-top:calc(max(env(safe-area-inset-top),6px) + 2px)}
 .tabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--barshade));border-bottom:1px solid var(--barline);pointer-events:none;opacity:0;transition:opacity .2s}
 body.more .tabs::before{opacity:1}
 @media (min-width:700px){.tabs::before{display:none}}
-::view-transition-group(topbar),::view-transition-old(topbar),::view-transition-new(topbar){animation:none}
 /* ==========================================================================
    Refinement pass: fewer containers, one icon set, one accent.
    Rules:
@@ -1341,7 +1319,7 @@ body::before{background-color:var(--bg)!important;
 body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),var(--grad)!important}
 :root[data-theme=light] body::before{background-image:linear-gradient(161deg,var(--bg) 0 47%,transparent 47.1%),linear-gradient(152deg,#7fdcf2 0%,#8e8bf7 115%)!important}
 :root[data-theme=light] body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),linear-gradient(152deg,#7fdcf2 0%,#8e8bf7 115%)!important}
-body:has(#app .ned)::before{background-image:none!important}
+body.note-ed::before{background-image:none!important}
 
 /* --- surfaces --- */
 section.part,.unit,.hcard,details,.vin,.res,.world,.rq,.ivbox,.cele-card,.csm,.note,.hcard.today,.hcard.hrv,.hcard.player{
@@ -10170,7 +10148,7 @@ function updTabs(){
   if(!focusScreen(h))TABLAST[tab]=h||'#home';
   bar.querySelectorAll('.tab').forEach(a=>{const on=a.dataset.tab===tab;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const ct=$('#tabc');ct.querySelector('i').innerHTML=TICON[c];ct.querySelector('span').textContent=META[c].name;ct.style.setProperty('--tc',CACC[c]);ct.setAttribute('aria-label',META[c].name);
-  const hide=focusScreen(h);document.body.classList.toggle('no-tabs',hide);$('#app').classList.toggle('has-tabs',!hide);
+  const hide=focusScreen(h);document.body.classList.toggle('no-tabs',hide);document.body.classList.toggle('note-ed',/^#note-/.test(h));$('#app').classList.toggle('has-tabs',!hide);
 }
 $('#tabs').addEventListener('click',e=>{const a=e.target.closest('.tab');if(!a)return;e.preventDefault();fx('tap');
   const t=a.dataset.tab,cur=tabOf(location.hash);
@@ -10310,7 +10288,7 @@ function nTouch(now){
 function nPersist(){
   const n=NED;if(!n)return;clearTimeout(NSAVE);if(n._new&&!n.t.trim()&&!n.b.trim())return;
   n.up=Date.now();
-  if(n._new){delete n._new;notesAll().push(n);history.replaceState(null,'','#note-'+n.id);TABLAST.notes='#notes'}
+  if(n._new){delete n._new;notesAll().push(n);if(/^#note-new/.test(location.hash))history.replaceState(null,'','#note-'+n.id);TABLAST.notes='#notes'}
   notesSave();const st=$('#nst');if(st){st.textContent=T('Saved','Salvat');clearTimeout(st._t);st._t=setTimeout(()=>{st.textContent=''},1500)}nlsRender();
 }
 function noteBack(){nPersist();if(NAVN>0)history.back();else location.hash='#notes'}
@@ -10630,7 +10608,7 @@ if(LANG==='ro'){const tx=(sel,t)=>{const e=$(sel);if(e)e.textContent=t},ar=(sel,
   tx('#xbtn span','Explică');tx('#sheet .shd b','Explicație');tx('#sfu','Pune o întrebare în chatul lecției');ar('#sheet','Explicație');ar('#sx','Închide');
   const ld=$('#app .lead');if(ld)ld.textContent='Se încarcă…'}
 /* ---------- boot ---------- */
-/* Screen transitions, like a native app: push and pop slide within a tab, switching tabs fades through. */
+/* Screen transitions, like a native app: push and pop slide within a tab, switching tabs is instant. */
 const HSTACK=[location.hash||'#home'];
 function vtKind(from,to){
   if(tabOf(from)!==tabOf(to))return 'tab';
@@ -10647,6 +10625,14 @@ function tabGo(dest){const d=HSTACK.length-1;if(d>0){TABGO=dest;history.go(-d)}e
 let EDGE_T=0;document.addEventListener('touchstart',e=>{if(e.touches[0]&&e.touches[0].clientX<30)EDGE_T=Date.now()},{passive:true,capture:true});
 /* A plain tap ends with touchend; the system gesture takes the touch over and we get touchcancel instead. */
 document.addEventListener('touchend',()=>{EDGE_T=0},{passive:true,capture:true});
+/* Push and pop: only the blocks on screen slide in, with transform and opacity. No page snapshots, so it stays cheap on a phone.
+   Fixed bars are skipped: a transform on a parent would detach them from the screen edge. */
+function slideIn(dir){
+  const band=$('#app>.band')||$('#app');if(!band||!band.animate)return;const vis=[];
+  for(const e of band.children){if(getComputedStyle(e).position==='fixed'||e.querySelector('.stepbar,.done-bar,.fab'))continue;
+    const r=e.getBoundingClientRect();if(!r.height||r.bottom<0)continue;if(r.top>innerHeight||vis.length>7)break;vis.push(e)}
+  vis.forEach(e=>e.animate([{transform:`translateX(${dir*32}px)`,opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'}));
+}
 window.addEventListener('hashchange',e=>{
   if(TABGO){const d=TABGO;TABGO=null;HSTACK.splice(0,HSTACK.length,location.hash||'#home');location.replace(d);return}
   const to=location.hash||'#home',from=HSTACK[HSTACK.length-1],k=vtKind(from,to);
@@ -10655,11 +10641,9 @@ window.addEventListener('hashchange',e=>{
   if(k==='pop'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===to)HSTACK.pop();else if(k==='push')HSTACK.push(to);else HSTACK[HSTACK.length-1]=to;
   if(k==='tab')HSTACK.splice(0,HSTACK.length,to);
   NAVN=HSTACK.length-1;
-  const anim=k!=='tab'&&!swiped&&document.startViewTransition&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
-  if(!anim){if(swiped)VT=true;route();restore();VT=false;return}
-  document.documentElement.dataset.vt=k;VT=true;
-  const t=document.startViewTransition(()=>{route();restore()});
-  t.finished.finally(()=>{VT=false;delete document.documentElement.dataset.vt});
+  const anim=k!=='tab'&&!swiped&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
+  VT=anim||swiped;try{route();restore()}finally{VT=false}
+  if(anim)slideIn(k==='pop'?-1:1);
 });
 const _rs=history.replaceState.bind(history);history.replaceState=(s,t,u)=>{_rs(s,t,u);if(typeof u==='string'&&u.startsWith('#'))HSTACK[HSTACK.length-1]=u};
 {const xb=$('#xbtn');xb.addEventListener('pointerdown',ev=>ev.preventDefault());xb.addEventListener('click',openSheet);$('#sx').onclick=closeSheet;document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()})}

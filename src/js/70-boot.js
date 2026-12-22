@@ -3,7 +3,7 @@ if(LANG==='ro'){const tx=(sel,t)=>{const e=$(sel);if(e)e.textContent=t},ar=(sel,
   tx('#xbtn span','Explică');tx('#sheet .shd b','Explicație');tx('#sfu','Pune o întrebare în chatul lecției');ar('#sheet','Explicație');ar('#sx','Închide');
   const ld=$('#app .lead');if(ld)ld.textContent='Se încarcă…'}
 /* ---------- boot ---------- */
-/* Screen transitions, like a native app: push and pop slide within a tab, switching tabs fades through. */
+/* Screen transitions, like a native app: push and pop slide within a tab, switching tabs is instant. */
 const HSTACK=[location.hash||'#home'];
 function vtKind(from,to){
   if(tabOf(from)!==tabOf(to))return 'tab';
@@ -20,6 +20,14 @@ function tabGo(dest){const d=HSTACK.length-1;if(d>0){TABGO=dest;history.go(-d)}e
 let EDGE_T=0;document.addEventListener('touchstart',e=>{if(e.touches[0]&&e.touches[0].clientX<30)EDGE_T=Date.now()},{passive:true,capture:true});
 /* A plain tap ends with touchend; the system gesture takes the touch over and we get touchcancel instead. */
 document.addEventListener('touchend',()=>{EDGE_T=0},{passive:true,capture:true});
+/* Push and pop: only the blocks on screen slide in, with transform and opacity. No page snapshots, so it stays cheap on a phone.
+   Fixed bars are skipped: a transform on a parent would detach them from the screen edge. */
+function slideIn(dir){
+  const band=$('#app>.band')||$('#app');if(!band||!band.animate)return;const vis=[];
+  for(const e of band.children){if(getComputedStyle(e).position==='fixed'||e.querySelector('.stepbar,.done-bar,.fab'))continue;
+    const r=e.getBoundingClientRect();if(!r.height||r.bottom<0)continue;if(r.top>innerHeight||vis.length>7)break;vis.push(e)}
+  vis.forEach(e=>e.animate([{transform:`translateX(${dir*32}px)`,opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'}));
+}
 window.addEventListener('hashchange',e=>{
   if(TABGO){const d=TABGO;TABGO=null;HSTACK.splice(0,HSTACK.length,location.hash||'#home');location.replace(d);return}
   const to=location.hash||'#home',from=HSTACK[HSTACK.length-1],k=vtKind(from,to);
@@ -28,11 +36,9 @@ window.addEventListener('hashchange',e=>{
   if(k==='pop'&&HSTACK.length>1&&HSTACK[HSTACK.length-2]===to)HSTACK.pop();else if(k==='push')HSTACK.push(to);else HSTACK[HSTACK.length-1]=to;
   if(k==='tab')HSTACK.splice(0,HSTACK.length,to);
   NAVN=HSTACK.length-1;
-  const anim=k!=='tab'&&!swiped&&document.startViewTransition&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
-  if(!anim){if(swiped)VT=true;route();restore();VT=false;return}
-  document.documentElement.dataset.vt=k;VT=true;
-  const t=document.startViewTransition(()=>{route();restore()});
-  t.finished.finally(()=>{VT=false;delete document.documentElement.dataset.vt});
+  const anim=k!=='tab'&&!swiped&&PREF.mo!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
+  VT=anim||swiped;try{route();restore()}finally{VT=false}
+  if(anim)slideIn(k==='pop'?-1:1);
 });
 const _rs=history.replaceState.bind(history);history.replaceState=(s,t,u)=>{_rs(s,t,u);if(typeof u==='string'&&u.startsWith('#'))HSTACK[HSTACK.length-1]=u};
 {const xb=$('#xbtn');xb.addEventListener('pointerdown',ev=>ev.preventDefault());xb.addEventListener('click',openSheet);$('#sx').onclick=closeSheet;document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()})}

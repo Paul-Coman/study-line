@@ -49,7 +49,7 @@ body::before{background-color:var(--bg)!important;
 body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),var(--grad)!important}
 :root[data-theme=light] body::before{background-image:linear-gradient(161deg,var(--bg) 0 47%,transparent 47.1%),linear-gradient(152deg,#7fdcf2 0%,#8e8bf7 115%)!important}
 :root[data-theme=light] body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),linear-gradient(152deg,#7fdcf2 0%,#8e8bf7 115%)!important}
-body:has(#app .ned)::before{background-image:none!important}
+body.note-ed::before{background-image:none!important}
 
 /* --- surfaces --- */
 section.part,.unit,.hcard,details,.vin,.res,.world,.rq,.ivbox,.cele-card,.csm,.note,.hcard.today,.hcard.hrv,.hcard.player{

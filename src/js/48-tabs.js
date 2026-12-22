@@ -25,7 +25,7 @@ function updTabs(){
   if(!focusScreen(h))TABLAST[tab]=h||'#home';
   bar.querySelectorAll('.tab').forEach(a=>{const on=a.dataset.tab===tab;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const ct=$('#tabc');ct.querySelector('i').innerHTML=TICON[c];ct.querySelector('span').textContent=META[c].name;ct.style.setProperty('--tc',CACC[c]);ct.setAttribute('aria-label',META[c].name);
-  const hide=focusScreen(h);document.body.classList.toggle('no-tabs',hide);$('#app').classList.toggle('has-tabs',!hide);
+  const hide=focusScreen(h);document.body.classList.toggle('no-tabs',hide);document.body.classList.toggle('note-ed',/^#note-/.test(h));$('#app').classList.toggle('has-tabs',!hide);
 }
 $('#tabs').addEventListener('click',e=>{const a=e.target.closest('.tab');if(!a)return;e.preventDefault();fx('tap');
   const t=a.dataset.tab,cur=tabOf(location.hash);
@@ -165,7 +165,7 @@ function nTouch(now){
 function nPersist(){
   const n=NED;if(!n)return;clearTimeout(NSAVE);if(n._new&&!n.t.trim()&&!n.b.trim())return;
   n.up=Date.now();
-  if(n._new){delete n._new;notesAll().push(n);history.replaceState(null,'','#note-'+n.id);TABLAST.notes='#notes'}
+  if(n._new){delete n._new;notesAll().push(n);if(/^#note-new/.test(location.hash))history.replaceState(null,'','#note-'+n.id);TABLAST.notes='#notes'}
   notesSave();const st=$('#nst');if(st){st.textContent=T('Saved','Salvat');clearTimeout(st._t);st._t=setTimeout(()=>{st.textContent=''},1500)}nlsRender();
 }
 function noteBack(){nPersist();if(NAVN>0)history.back();else location.hash='#notes'}
