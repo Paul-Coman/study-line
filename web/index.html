@@ -1556,6 +1556,12 @@ html.modal-open,html.modal-open body{overscroll-behavior:none}
 .sb-next.nudge{animation:sb-nudge .38s ease}
 @keyframes sb-nudge{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 body.stepmode main{touch-action:pan-y pinch-zoom}
+
+/* Back stays reachable on long screens (there is no swipe back on iOS): the button sticks under the status bar, its label hides once content scrolls under it. */
+.band>.back{position:sticky!important;top:calc(max(env(safe-area-inset-top),6px) + 8px);z-index:22;vertical-align:top;white-space:nowrap;transition:color .15s}
+body.scrolled .band>.back{width:40px;overflow:visible;color:transparent!important}
+.ned-bar{position:sticky!important;top:max(env(safe-area-inset-top),6px);z-index:22;background:var(--bg);padding-top:6px!important;padding-bottom:6px!important}
+.lm-sw{background:var(--card)!important;box-shadow:var(--up)!important;border-radius:var(--rs)!important;color:var(--ink)!important;min-height:40px!important;padding:0 14px!important;font:500 14px var(--display)!important}
 </style>
 </head>
 <body>
