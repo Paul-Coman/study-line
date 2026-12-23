@@ -10067,7 +10067,7 @@ function hl(src,lang){
     if(m[1])out+=`<i class="t-c">${esc(t)}</i>`;
     else if(m[2])out+=`<i class="t-s">${esc(t)}</i>`;
     else if(m[3])out+=`<i class="t-n">${esc(t)}</i>`;
-    else if(lang==='text')out+=`<i class="t-k">${esc(t)}</i>`;
+    else if(lang==='text')out+=/\p{L}/u.test(src[m.index-1]||'')?esc(t):`<i class="t-k">${esc(t)}</i>`; /* \b splits words at diacritics */
     else if(kw.has(t))out+=`<i class="t-k">${esc(t)}</i>`;
     else if(/^[A-Z]/.test(t))out+=`<i class="t-t">${esc(t)}</i>`;
     else if(src[re.lastIndex]==='(')out+=`<i class="t-f">${esc(t)}</i>`;
