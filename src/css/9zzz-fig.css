@@ -6,11 +6,11 @@
  --t-title3:600 19px/26px var(--display);--t-headline:600 16px/22px var(--display);--t-body:400 16px/1.65 var(--display);
  --t-callout:400 15px/22px var(--display);--t-subhead:600 15px/20px var(--display);--t-footnote:400 13px/19px var(--display);--t-caption:500 12px/16px var(--display);
  --grad:linear-gradient(152deg,#34c8e8 0%,#4e4af2 115%);
- --grad-btn:linear-gradient(90deg,#3ca4eb 0%,#4286ee 100%);
+ --grad-btn:linear-gradient(90deg,#1f76c4 0%,#3a62dc 100%);--grad-t:linear-gradient(152deg,#1c78b4 0%,#4e4af2 115%);--slab:linear-gradient(152deg,#2281ad 0%,#4340d6 115%);
  --bg:#242c3b;--panel:#28303f;--soft:#323b4f;--sheet:#262e3d;
  --card:linear-gradient(154deg,#353f54 0%,#222834 60%);
  --line:rgba(255,255,255,.07);--rim:rgba(255,255,255,.06);
- --ink:#ffffff;--muted:rgba(255,255,255,.6);
+ --ink:#ffffff;--muted:rgba(255,255,255,.68);
  --glass:var(--panel);--glass2:var(--soft);
  --up:-4px -4px 10px #38445a,4px 4px 10px #252b39;
  --down:inset -4px -4px 8px #364055,inset 4px 4px 8px #202633;
@@ -19,23 +19,23 @@
  --sheetsh:0 -20px 60px rgba(0,0,0,.25);
  --r:26px;--rl:24px;--rxl:30px;--rs:10px;--rm:12px;
  --barbg:#1b2029;--barline:rgba(255,255,255,.05);--barshade:rgba(0,0,0,.45);
- --acc:#3d9cea;--acc2:#34c8e8;--acct:#3d9cea;--onacc:#fff;--onsolid:#fff;
+ --acc:#5cb1f6;--acc2:#34c8e8;--acct:#5cb1f6;--onacc:#0d1a2b;--onsolid:#0d1a2b;
  --ok:#3ddc97;--oksoft:rgba(61,220,151,.14);--bad:#ff6b7a;--badsoft:rgba(255,107,122,.14);
  --accsoft:rgba(61,156,234,.16);--accline:rgba(61,156,234,.5);
 }
-:root[data-course],:root[data-theme=dark][data-course]{--acc:#3d9cea;--acc2:#34c8e8;--acct:#3d9cea;--onacc:#fff}
+:root[data-course],:root[data-theme=dark][data-course]{--acc:#5cb1f6;--acc2:#34c8e8;--acct:#5cb1f6;--onacc:#0d1a2b}
 :root[data-theme=light],:root[data-theme=light][data-course]{
  --bg:#e4e9f2;--panel:#edf1f7;--soft:#dde3ee;--sheet:#eef2f8;
  --card:linear-gradient(154deg,#f8faff 0%,#e3e9f3 60%);
  --line:rgba(36,44,59,.09);--rim:rgba(255,255,255,.7);
- --ink:#1d2433;--muted:rgba(29,36,51,.62);
+ --ink:#1d2433;--muted:rgba(29,36,51,.78);--slab:linear-gradient(152deg,#9fe4f5 0%,#b3b1fb 115%);
  --up:-4px -4px 10px #ffffff,4px 4px 10px #c3ccdb;
  --down:inset -4px -4px 8px #ffffff,inset 4px 4px 8px #c6cfdd;
  --lift:0 24px 50px -10px rgba(70,86,120,.35);--sh:0 16px 32px -12px rgba(70,86,120,.35);
  --pop:0 -14px 24px rgba(255,255,255,.7),0 16px 26px rgba(60,80,130,.35);
  --sheetsh:0 -16px 40px rgba(70,86,120,.16);
  --barbg:#f3f6fb;--barline:rgba(36,44,59,.06);--barshade:rgba(70,86,120,.18);
- --acc:#2f86d8;--acct:#1f6fc0;--onacc:#fff;--ok:#159a63;--oksoft:rgba(21,154,99,.12);--bad:#d63345;--badsoft:rgba(214,51,69,.1);
+ --acc:#1b5fae;--acct:#1b5fae;--onacc:#fff;--onsolid:#fff;--ok:#0b6e44;--oksoft:rgba(21,154,99,.12);--bad:#d63345;--badsoft:rgba(214,51,69,.1);
  --accsoft:rgba(47,134,216,.13);
 }
 body,button,input,textarea,select,.btn,.tab,.chip,.chip2,.seg,.opt{font-family:var(--display)}
@@ -45,10 +45,10 @@ code,pre,kbd{font-family:"Geist Mono",ui-monospace,monospace}
 
 /* --- page background: slate with the diagonal gradient slab --- */
 body::before{background-color:var(--bg)!important;
- background-image:linear-gradient(161deg,var(--bg) 0 47%,transparent 47.1%),var(--grad)!important;background-attachment:scroll!important}
-body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),var(--grad)!important}
-:root[data-theme=light] body::before{background-image:linear-gradient(161deg,var(--bg) 0 47%,transparent 47.1%),linear-gradient(152deg,#7fdcf2 0%,#8e8bf7 115%)!important}
-:root[data-theme=light] body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),linear-gradient(152deg,#7fdcf2 0%,#8e8bf7 115%)!important}
+ background-image:linear-gradient(161deg,var(--bg) 0 47%,transparent 47.1%),var(--slab)!important;background-attachment:scroll!important}
+body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),var(--slab)!important}
+:root[data-theme=light] body::before{background-image:linear-gradient(161deg,var(--bg) 0 47%,transparent 47.1%),var(--slab)!important}
+:root[data-theme=light] body.no-tabs::before{background-image:linear-gradient(240deg,transparent 0 24%,var(--bg) 24.1%),var(--slab)!important}
 body.note-ed::before{background-image:none!important}
 
 /* --- surfaces --- */
@@ -292,3 +292,28 @@ body.stepmode main{touch-action:pan-y pinch-zoom}
 body.scrolled .band>.back{width:40px;overflow:visible;color:transparent!important}
 .ned-bar{position:sticky!important;top:max(env(safe-area-inset-top),6px);z-index:22;background:var(--bg);padding-top:6px!important;padding-bottom:6px!important}
 .lm-sw{background:var(--card)!important;box-shadow:var(--up)!important;border-radius:var(--rs)!important;color:var(--ink)!important;min-height:40px!important;padding:0 14px!important;font:500 14px var(--display)!important}
+
+/* ---- readability: every text at least 4.5:1, icons 3:1, in both themes ---- */
+.pill.lvp,.fab,.chip2.on,.seg2.on{background:var(--grad-t)!important}
+.seg2.on small,.chip2.on b{color:#fff!important}
+.dk-go{color:var(--muted)!important;box-shadow:none!important;background:none!important}
+/* code editor keeps its dark theme everywhere */
+.ed{border-radius:14px!important;border:1px solid var(--rim)!important;overflow:auto}
+textarea.code.ed-ta,textarea.code.ed-ta:focus{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:transparent!important;caret-color:#fff!important}
+.ed-gut{color:#8791b0!important}
+/* locked and inactive things are quieter, not invisible */
+.dk.lk,.dk[aria-disabled=true],.box.dim{opacity:.78!important}
+/* text that sits straight on the page, over the diagonal slab */
+.kick,.lead,.hm-hi,.hm-sec,.hm-sec a,.band>.meta,.nudge{color:var(--ink)!important}
+.hm-sec a{text-decoration:underline;text-underline-offset:3px}
+/* the raised active tab must not peek out when the bar is hidden */
+body.no-tabs .tabs{transform:translateY(calc(100% + 70px))!important;visibility:hidden}
+.dk.locked,.dk.locked>*{opacity:1!important}.dk.locked :is(p,span,small){color:var(--muted)!important}
+:root[data-theme] :is(.btn:disabled,.btn.dis,.btn[aria-disabled=true],.sb-next:disabled){opacity:1!important;color:var(--muted)!important;background:var(--soft)!important;box-shadow:var(--down)!important}
+::placeholder{color:var(--muted)!important;opacity:1!important}
+.seg2.on small{color:#fff!important;opacity:1!important}
+.settings .meta b{color:var(--ink)!important}
+:root[data-theme=light] :is(.mn.done,.mn.boss.done){color:#fff!important}
+:root[data-theme=light] .ss-f .ph,:root[data-theme=light] .ss-wk .fz i{color:#1b6fae!important}
+.ed pre.ed-hl{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#e6e9ef!important}
+.ed{background:#0f1218!important}

@@ -95,10 +95,10 @@ function relTime(ms){const s=(Date.now()-ms)/1000,rt=new Intl.RelativeTimeFormat
   return new Date(ms).toLocaleDateString(LOC,{day:'numeric',month:'short',year:new Date(ms).getFullYear()===new Date().getFullYear()?undefined:'numeric'})}
 const noteTitle=n=>(n.t||'').trim()||(n.b||'').trim().split('\n')[0].replace(/^[>\-*#\s"„“]+/,'').slice(0,80)||T('Untitled note','Notiță fără titlu');
 const lessonName=(c,l)=>c&&l&&META[c]&&META[c].C.L[l]?META[c].C.L[l].t:'';
-function hl(text,q){const e=esc(text);if(!q)return e;const f=fold(text),fq=fold(q);let out='',i=0,j;while((j=f.indexOf(fq,i))>=0&&fq){out+=esc(text.slice(i,j))+'<mark>'+esc(text.slice(j,j+fq.length))+'</mark>';i=j+fq.length}return i?out+esc(text.slice(i)):e}
+function noteHl(text,q){const e=esc(text);if(!q)return e;const f=fold(text),fq=fold(q);let out='',i=0,j;while((j=f.indexOf(fq,i))>=0&&fq){out+=esc(text.slice(i,j))+'<mark>'+esc(text.slice(j,j+fq.length))+'</mark>';i=j+fq.length}return i?out+esc(text.slice(i)):e}
 function noteCard(n,q){const title=noteTitle(n),body=(n.t?(n.b||''):(n.b||'').split('\n').slice(1).join('\n')).replace(/^[>\-*]\s?/gm,'').replace(/\s+/g,' ').trim(),ln=lessonName(n.c,n.l);
   let pv=body;if(q){const k=fold(body).indexOf(fold(q));if(k>40)pv='…'+body.slice(k-30)}
-  return `<a class="ncard" href="#note-${n.id}"${n.c?` style="--cc:${CACC[n.c]}"`:''}><div class="nc-h"><b>${hl(title,q)}</b>${n.pin?`<i class="nc-pin" aria-label="${T('Pinned','Fixată')}">${PH.pinf}</i>`:''}</div>${pv?`<p>${hl(pv.slice(0,220),q)}</p>`:''}<div class="nc-f">${n.c?`<span class="nc-c">${esc(META[n.c].name)}</span>`:`<span class="nc-c gen">${T('General','Generală')}</span>`}${ln?`<span class="nc-l">${IC2.link}${esc(ln)}</span>`:''}<span class="nc-d">${relTime(n.up)}</span></div></a>`}
+  return `<a class="ncard" href="#note-${n.id}"${n.c?` style="--cc:${CACC[n.c]}"`:''}><div class="nc-h"><b>${noteHl(title,q)}</b>${n.pin?`<i class="nc-pin" aria-label="${T('Pinned','Fixată')}">${PH.pinf}</i>`:''}</div>${pv?`<p>${noteHl(pv.slice(0,220),q)}</p>`:''}<div class="nc-f">${n.c?`<span class="nc-c">${esc(META[n.c].name)}</span>`:`<span class="nc-c gen">${T('General','Generală')}</span>`}${ln?`<span class="nc-l">${IC2.link}${esc(ln)}</span>`:''}<span class="nc-d">${relTime(n.up)}</span></div></a>`}
 const NF={q:'',c:'all'};
 function notesView(){
   const all=notesAll(),cnt=c=>all.filter(n=>c==='all'?1:c==='gen'?!n.c:n.c===c).length;
